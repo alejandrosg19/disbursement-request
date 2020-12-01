@@ -1,0 +1,49 @@
+import falcon
+import redis
+import mongoengine as mongo
+
+from sqlalchemy import create_engine
+from sqlalchemy.ext.automap import automap_base
+from sqlalchemy.orm import sessionmaker
+
+from spectree import SpecTree
+from config import settings
+from config.openapi import PAGES
+from config.openapi import PATH
+from config.openapi import TITLE
+from config.openapi import VERSION
+
+Base = automap_base()
+engine = create_engine(settings.mysql_connection())
+Session = sessionmaker(bind=engine)
+
+"""
+Initialize MongoDB
+"""
+mongo.connect(
+    db=settings.MONGO['db'],
+    username=settings.MONGO['username'],
+    password=settings.MONGO['password'],
+    host=settings.MONGO['host'],
+    port=settings.MONGO['port']
+)
+
+redis = redis.Redis(
+    host=settings.REDIS['host'],
+    port=settings.REDIS['port'],
+    password=settings.REDIS['password'],
+)
+
+app = falcon.API(
+    middleware=settings.MIDDLEWARES
+)
+
+api = SpecTree(
+    'falcon',
+    title=TITLE,
+    version=VERSION,
+    path=PATH,
+    page=PAGES["swagger"]
+)
+
+from app.api.v1 import urls

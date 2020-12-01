@@ -1,0 +1,61 @@
+from sqlalchemy import Column, String, Integer, Date
+from config import Session, Base, engine
+
+def as_dict(model_instance):
+    if model_instance is None:
+        return
+    return {c.name: str(getattr(model_instance, c.name)) for c in model_instance.__table__.columns}
+
+class Contacts(Base):
+    __tablename__ = 'contacts'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query={}):
+        session = Session()
+        query['deleted_at'] = None
+        contact = session.query(Contacts) \
+            .filter_by(**query) \
+            .first()
+
+        return as_dict(contact)
+
+class Applications(Base):
+    __tablename__ = 'applications'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+
+class ApplicationHistories(Base):
+    __tablename__ = 'application_histories'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+
+class CreditLines(Base):
+    __tablename__ = 'credit_lines'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+
+class CreditLineHistories(Base):
+    __tablename__ = 'credit_line_histories'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+
+class ApplicationQuotas(Base):
+    __tablename__ = 'application_quotas'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+# This line is mandatory, it is to avoid writing the columns names for each table
+# Google it sqlalchemy automap
+Base.prepare(engine, reflect=True)
