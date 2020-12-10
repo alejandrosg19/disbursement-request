@@ -36,7 +36,7 @@ docker:
       - docker/
     when: always
   only:
-    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+    - /^release\.(\S{3,20})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
   except:
     - branches
 
@@ -53,7 +53,7 @@ build-app:
     - echo "Pushing images..."
     - docker push "$REPOSITORY_URL/$SERVICE-app-$STAGE:$IMAGE_TAG"
   only:
-    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+    - /^release\.(\S{3,20})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
   except:
     - branches
 
@@ -71,7 +71,7 @@ build-nginx:
     - echo "Pushing images..."
     - docker push "$REPOSITORY_URL/$SERVICE-nginx-$STAGE:$IMAGE_TAG"
   only:
-    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+    - /^release\.(\S{3,20})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
   except:
     - branches
 
@@ -85,6 +85,6 @@ deploy:
     - echo $PAYLOAD
     - aws lambda invoke --function-name deploy-service --payload "${PAYLOAD}" out --log-type Tail --query 'LogResult' --output text |  base64 -d || exit
   only:
-    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+    - /^release\.(\S{3,20})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
   except:
     - branches
