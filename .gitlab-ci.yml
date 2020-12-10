@@ -10,7 +10,7 @@ variables:
 
 .deploy_vars: &deploy_vars
   - IMAGE_TAG="$(echo $CI_COMMIT_TAG | grep -Eo 'v(\d{1,2})\.(\d{1,2})\.(\d{1,2})' | sed 's/v//g')"
-  - SERVICE="$(echo $CI_COMMIT_TAG | grep -Eo '\.(\S{3,15})\.' | sed 's/\.//g')"
+  - SERVICE="$(echo $CI_COMMIT_TAG | grep -Eo '\.(\S{3,20})\.' | sed 's/\.//g')"
   - STAGE="$(echo $CI_COMMIT_TAG | grep -Eo '\.(production|staging|qa)\-' | sed 's/\.//g' | sed 's/\-//g')"
 
 stages:
