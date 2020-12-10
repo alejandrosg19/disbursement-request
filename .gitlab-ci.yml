@@ -1,0 +1,90 @@
+image: amazon/aws-cli:latest
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+
+variables:
+    REPOSITORY_URL: $AWS_ACCOUNT.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+    AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+
+
+.deploy_vars: &deploy_vars
+  - IMAGE_TAG="$(echo $CI_COMMIT_TAG | grep -Eo 'v(\d{1,2})\.(\d{1,2})\.(\d{1,2})' | sed 's/v//g')"
+  - SERVICE="$(echo $CI_COMMIT_TAG | grep -Eo '\.(\S{3,15})\.' | sed 's/\.//g')"
+  - STAGE="$(echo $CI_COMMIT_TAG | grep -Eo '\.(production|staging|qa)\-' | sed 's/\.//g' | sed 's/\-//g')"
+
+stages:
+  - linter_tests
+  - docker
+  - build
+  - deploy
+
+linter_tests:
+  stage: linter_tests
+  image: python
+  script:
+    - echo 'Testing...'
+
+docker:
+  stage: docker
+  before_script:
+    - chmod +x $DOCKERS
+  script:
+    - sh $DOCKERS
+  artifacts:
+    paths:
+      - docker/
+    when: always
+  only:
+    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+  except:
+    - branches
+
+build-app:
+  stage: build
+  services:
+    - docker:dind
+  before_script:
+    - *deploy_vars
+  script:
+    - $(aws ecr get-login --no-include-email --region $AWS_DEFAULT_REGION)
+    - echo "Building app image..."
+    - docker build --build-arg SERVICE=$SERVICE --build-arg STAGE=$STAGE --no-cache -t "$REPOSITORY_URL/$SERVICE-app-$STAGE:$IMAGE_TAG" -f docker/$STAGE/app/Dockerfile ./
+    - echo "Pushing images..."
+    - docker push "$REPOSITORY_URL/$SERVICE-app-$STAGE:$IMAGE_TAG"
+  only:
+    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+  except:
+    - branches
+
+
+build-nginx:
+  stage: build
+  services:
+    - docker:dind
+  before_script:
+    - *deploy_vars
+  script:
+    - $(aws ecr get-login --no-include-email --region $AWS_DEFAULT_REGION)
+    - echo "Building app image..."
+    - docker build --build-arg SERVICE=$SERVICE --build-arg STAGE=$STAGE --no-cache -t "$REPOSITORY_URL/$SERVICE-nginx-$STAGE:$IMAGE_TAG" -f docker/$STAGE/nginx/Dockerfile ./
+    - echo "Pushing images..."
+    - docker push "$REPOSITORY_URL/$SERVICE-nginx-$STAGE:$IMAGE_TAG"
+  only:
+    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+  except:
+    - branches
+
+deploy:
+  stage: deploy
+  before_script:
+    - *deploy_vars
+    - CLUSTER="$(printenv $(echo $SERVICE"_"$STAGE"_CLUSTER" | awk '{print toupper($0)}' | sed 's/-/_/g'))"
+    - PAYLOAD="$(printenv $(echo $SERVICE"_"$STAGE"_PAYLOAD" | awk '{print toupper($0)}' | sed 's/-/_/g') | sed "s/%CLUSTER/${CLUSTER}/g" | sed "s/%SERVICE/${SERVICE}/g" | sed "s/%STAGE/${STAGE}/g" | sed "s/%REPOSITORY_URL/${REPOSITORY_URL}/g" | sed "s/%IMAGE_TAG/${IMAGE_TAG}/g" | sed "s/%VERSION/${IMAGE_TAG}/g")" # Get dynamic payload
+  script:
+    - echo $PAYLOAD
+    - aws lambda invoke --function-name deploy-service --payload "${PAYLOAD}" out --log-type Tail --query 'LogResult' --output text |  base64 -d || exit
+  only:
+    - /^release\.(\S{3,15})\.(production|staging|qa)-v(\d{1,2})\.(\d{1,2})\.(\d{1,2})$/
+  except:
+    - branches
