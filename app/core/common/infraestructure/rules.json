@@ -1,10 +1,89 @@
 {
-    "8b53edd8-6abd-11ea-bc21-7fb486208671": {
-        "calculator": [
-            "initialization",
-            "disbursement_get_grace_period",
-            "disbursement_get_exception_date",
-            "calculate"
-        ]
+    "b3f5c7ac-3482-41f6-a997-e89f3e1a9726": {
+        "calculator_config": {
+            "calculation_steps": [
+                "disbursement_get_grace_period",
+                "disbursement_get_exception_date"
+            ],
+            "charges_configuration": {
+                "administracion": {
+                    "name": "administracion",
+                    "has_iva": true
+                },
+                "tecnologia": {
+                    "name": "tecnologia",
+                    "has_iva": true
+                },
+                "seguro": {
+                    "name": "seguro",
+                    "has_iva": false
+                },
+                "interes": {
+                    "name": "interes",
+                    "has_iva": false
+                },
+                "mora": {
+                    "name": "mora",
+                    "has_iva": false
+                }
+            },
+            "taxes_types": [
+                "iva"
+            ]
+        },
+        "transitions": {
+            "disbursement-request-init": {
+                "to": {
+                    "disbursement-request-fulfilled": {},
+                    "disbursement-request-expired": {
+                        "actions": [
+                            "return_capital"
+                        ]
+                    },
+                    "disbursement-request-rejected-by-lineru": {
+                        "actions": [
+                            "return_capital"
+                        ]
+                    },
+                    "disbursement-request-rejected-by-client": {
+                        "actions": [
+                            "return_capital"
+                        ]
+                    }
+                }
+            },
+            "disbursement-request-fulfilled": {
+                "to": {
+                    "disbursement-request-approved": {},
+                    "disbursement-request-rejected": {},
+                    "disbursement-request-rejected-by-lineru": {}
+                }
+            },
+            "disbursement-request-approved": {
+                "to": {
+                    "disbursement-request-contract-cancelled": {},
+                    "disbursement-request-contract-sign": {},
+                    "disbursement-request-rejected-by-lineru": {}
+                }
+            },
+            "disbursement-request-contract-sign": {
+                "to": {
+                    "disbursement-request-completed": {
+                        "actions": [
+                            "create_quotas"
+                        ]
+                    },
+                    "disbursement-request-rejected-by-lineru": {},
+                    "disbursement-request-rejected-by-client": {}
+                }
+            },
+            "disbursement-request-completed": {
+                "to": {
+                    "disbursement-request-paid": {},
+                    "disbursement-request-bank-rejected": {}
+                }
+            }
+        }
     }
 }
+

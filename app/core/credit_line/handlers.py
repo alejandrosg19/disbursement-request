@@ -1,0 +1,28 @@
+import uuid
+from app.core.common.utils import get_now
+from app.core.common.helpers import get_base_records
+from app.core.common.infraestructure.queryset import CreditLinesQuerySet
+
+class CreditLineHandler:
+    def create(params, data):
+        contact, product, _ = get_base_records(params)
+        disbursement_data = {
+            'uuid': str(uuid.uuid4()),
+            'uid': 'luhn algorithm',
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'is_active': True,
+            'is_blocked': False,
+            'blocked_reason': 'None',
+            'payment_day': 'comes from products',
+            'base': data.get('amount'),
+            'amount_allowed': data.get('amount'),
+            'amount_enabled': data.get('amount'),
+            'max_quotas_allowed': data.get('max_quotas_allowed'),
+            'created_at': get_now(),
+            'updated_at': get_now(),
+            'deleted_at': None
+        }
+
+        record = CreditLinesQuerySet.save_record(disbursement_data)
+        return record
