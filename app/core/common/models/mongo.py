@@ -24,17 +24,39 @@ class DisbursementsModel(DynamicDocument):
         record.save()
         return record
 
+    @staticmethod
+    def find(query):
+        record = DisbursementsModel.objects(**query).first()
+        return record
+        
+    @staticmethod
+    def update(record, data):
+        record = DisbursementsModel.objects(**record).modify(**data)
+        return record.reload()
 
-class DisbursementHistoriesModel(Document):
-    pass
+
+class DisbursementHistoricalModel(DynamicDocument):
+    @staticmethod
+    def save_record(data):
+        record = DisbursementHistoricalModel(**data)
+        record.save()
+        return record
 
 
-class CreditLinesModel(Document):
-    pass
+class CreditLinesModel(DynamicDocument):
+    @staticmethod
+    def save_record(data):
+        record = CreditLinesModel(**data)
+        record.save()
+        return record
 
 
-class CreditLinesHistoryModel(Document):
-    pass
+class CreditLinesHistoricalModel(DynamicDocument):
+    @staticmethod
+    def save_record(data):
+        record = CreditLinesHistoricalModel(**data)
+        record.save()
+        return record
 
 
 class ContactsModel(Document):

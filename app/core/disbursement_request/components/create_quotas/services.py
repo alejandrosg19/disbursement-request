@@ -1,0 +1,47 @@
+from app.core.common.infraestructure.queryset import ProductsQuerySet, ContactQuerySet, DisbursementQuerySet
+from app.core.common.calculate_process import CalculateProcess
+from app.core.common.exceptions import ContactNotFound
+from app.core.common.utils import *
+
+class Service:
+    @staticmethod
+    def run(**kwargs):
+        disbursement = kwargs.get('disbursement')
+        data = kwargs.get('data')
+        product = kwargs.get('product')
+
+        contact = ContactQuerySet.find({'id': disbursement['contact_id']})
+        if contact is None:
+            raise ContactNotFound
+
+        disbursement = Service._update_disbursement_start_date(data, disbursement['id'])
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement
+        )
+
+        calculate_instance.process()
+        quotas = calculate_instance.get_quotas(formatted=True)
+        Service._update_disbursement_quotas(quotas, disbursement['id'])
+
+    def _update_disbursement_start_date(data, disbursement_id):
+        plan_start_date = get_now(True)
+        if 'startDate' in data:
+            plan_start_date = parse_date(data['startDate'], True).isoformat()
+
+        data_to_update = {
+            'plan_start_date': plan_start_date
+        }
+        return DisbursementQuerySet.update({'id': disbursement_id}, data_to_update)
+
+    def _update_disbursement_quotas(quotas, disbursement_id):
+        plan_finish_date = quotas[-1]['payment_date']
+        
+        data_to_update = {
+            'quotas': quotas,
+            'plan_finish_date': plan_finish_date
+        }
+        return DisbursementQuerySet.update({'id': disbursement_id}, data_to_update)

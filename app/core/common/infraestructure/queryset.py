@@ -3,11 +3,11 @@ import os #only used by rules file, when rules be in the product then delete thi
 
 from app.core.common.models.mongo import *
 from app.core.common.models.mysql import *
+from app.core.common.utils import get_now
 
 
+# This collection is not meant to be used for updating
 class ProductsQuerySet:
-    # def __init__(self):
-    #     self.orm = ProductsModel()
     @staticmethod
     def save_record(data):
         ProductsModel.save_record(data)
@@ -22,13 +22,28 @@ class ProductsQuerySet:
         return 'collection droped'
 
     @staticmethod
-    def get_calculation_steps(product):
+    def get_calculation_config(product):
         # testing code, in the future the rules will come on the product configuration
         product_uuid = product['uuid']
         file_path = os.getcwd() + '/app/core/common/infraestructure/rules.json'
+        calculator_steps = None
         with open(file_path) as rules:
             data = json.load(rules)
-        return data[product_uuid]['calculator']
+        if product_uuid in data:
+            calculator_steps = data[product_uuid]['calculator_config']
+        return calculator_steps
+
+    @staticmethod
+    def get_transitions_config(product):
+        # testing code, in the future the transitions will come on the product configuration
+        product_uuid = product['uuid']
+        file_path = os.getcwd() + '/app/core/common/infraestructure/rules.json'
+        disbursement_transitions = None
+        with open(file_path) as rules:
+            data = json.load(rules)
+        if product_uuid in data:
+            disbursement_transitions = data[product_uuid]['transitions']
+        return disbursement_transitions
 
 class ContactQuerySet:
     @staticmethod
@@ -39,8 +54,46 @@ class DisbursementQuerySet:
     @staticmethod
     def save_record(data):
         result = DisbursementsModel.save_record(data)
+        historical_data = data
+        historical_data['disbursement_id'] = str(result.id)
+        DisbursementHistoricalModel.save_record(historical_data)
         response = {
             'id': result.uuid,
+            'uid': str(result.id)
+        }
+        return response
+
+    @staticmethod
+    def find(query):
+        result = DisbursementsModel.find(query)
+        return result
+
+    @staticmethod
+    def update(record, data):
+        data['updated_at'] = get_now()
+        result = DisbursementsModel.update(record, data)
+        historical_data = result
+        historical_data['disbursement_id'] = str(result.id)
+        historical_data['created_at'] = get_now()
+        historical_data['updated_at'] = get_now()
+        DisbursementHistoricalModel.save_record(historical_data.to_mongo())
+
+        return result
+        
+class PaymentsQuerySet:
+    @staticmethod
+    def find(date, data):
+        result = Payments.find(date, data)
+        return result
+
+class CreditLinesQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = CreditLinesModel.save_record(data)
+        historical_data = data
+        historical_data['credit_line_id'] = str(result.id)
+        CreditLinesHistoricalModel.save_record(historical_data)
+        response = {
             'uid': str(result.id)
         }
         return response

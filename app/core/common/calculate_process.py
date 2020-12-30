@@ -1,16 +1,262 @@
+import requests
+import datetime
+import json
+import uuid
+
+from os import environ
+from app.core.common.utils import parse_date
+
+from app.core.common.infraestructure.queryset import PaymentsQuerySet
+
 class CalculateProcess:
     def __init__(self, **args):
         self.contact = args.get('contact')
         self.product = args.get('product')
-        self.application = args.get('application')
-        self.steps = args.get('steps')
-        self.specific_date = args.get('specific_date')
-        self.check_steps()
+        self.disbursement = args.get('disbursement')
+        self.calculations_config = args.get('calculations_config')
+        self.specific_date = args.get('specific_date', None)
+        self.calculator_object = None
+        self.result = None
+        self.quotas = None
+        self.charges_detail = None
+        self.accumulated_charges = None
+    
+    # Main method-------------------------------------------------------------
+    def process(self):
+        self._initialization()
+        calculations_step = self.calculations_config['calculation_steps']
+        if calculations_step:
+            for step in calculations_step:
+                getattr(self, step)()
+        self._calculate()
+    
+    # Methods related with the calculation itself------------------------------
+    def _initialization(self):
+        constants = self.disbursement['calculator_config']['constants']
+        constants['periodos_constant'] = self.disbursement['periods']
+        constants['capital_constant'] = self.disbursement['principal']
 
-    def check_steps(self):
-        if self.steps[0] != 'initialization':
-            raise Exception('the first step of this product is not initialization')
-        if self.steps[-1] != 'calculate':
-            raise Exception('the last step of this product is not calculate')
-    
-    
+        self.calculator_object = {
+            'constants': [constants],
+            'period': self.disbursement['calculator_config']['period'],
+            'output': self.disbursement['calculator_config']['output'],
+            'user': {
+                'id': self.contact['uuid'],
+                'name': self.contact['name'],
+            },
+            'product': {
+                'id': self.product['uuid'],
+                'name': self.product['name'],
+            },
+            'applications': [
+                {
+                    'item': 0,
+                    'id': self.disbursement['uuid'],
+                    'capital': self.disbursement['principal'],
+                    'date': self.disbursement['plan_start_date']
+                }
+            ]
+        }
+        if self.specific_date is not None:
+            self.calculator_object['specific_date'] = self.specific_date
+            current_payments = self.load_payments()
+            if current_payments:
+                self.calculator_object['payments'] = current_payments
+                self.calculator_object['output']['filters'].append('payment')
+
+    def load_payments(self):
+        # when the new column is in the mysql db then filter by that column
+        query = {
+            'application_id': str(self.disbursement['id'])
+        }
+        payments_created_at = self._end_of_day(self.specific_date)
+        payments = PaymentsQuerySet.find(payments_created_at, query)
+        if payments is None:
+            return
+        current_payments = []
+        for key, pay in enumerate(payments):
+            single_pay = {
+                'item': key,
+                'id': pay['uuid'],
+                'amount': int(float(pay['original_amount'])),
+                'date': pay['date_at']
+            }
+            current_payments.append(single_pay)
+        return current_payments
+
+    def _end_of_day(self, date):
+        return '{} 23:59:59'.format(date)
+
+    def _calculate(self):
+        print('calculate method')
+        url = '{}/api/v1/amortization'.format(environ.get('CALCULATOR_URL'))
+        headers = {
+            'Content-Type': 'application/json'
+        }
+        try:
+            response = requests.post(
+                url,
+                json=self.calculator_object,
+                headers=headers
+            )
+            self.result = response.json()
+            response.raise_for_status()
+        except requests.exceptions.RequestException as e:
+            error = 'calculator error: {}, message: {}'.format(e, e.response.text)
+            raise Exception(error)
+
+    # Methods related with the response--------------------------------------------
+
+    def get_quotas(self, formatted=False):
+        print('quotas')
+        result = self.result
+        payment_plan = result['data']['quota'][self.disbursement['uuid']]
+        if not formatted:
+            return payment_plan
+
+        formatted_quotas = []
+        for number, quota in payment_plan.items():
+            number = int(number)
+            init_date = None
+            if number == 0:
+                init_date = self.disbursement['plan_start_date']
+            else:
+                quota_before_date = payment_plan[str(number - 1)]['daypay']['date']
+                init_date = str(parse_date(quota_before_date, no_time=True) + datetime.timedelta(days=1))
+            single_quota = {
+                'uuid': str(uuid.uuid4()),
+                'quota_number': number + 1,
+                'charges': quota['paymentplan'],
+                'start_date': init_date,
+                'payment_date': quota['daypay']['date'],
+                'is_late': None,
+                'late_till': None
+            }
+            formatted_quotas.append(single_quota)
+
+        return formatted_quotas
+
+    def accumulated(self, formatted=False):
+        print('accumulated')
+        result = self.result
+        accumulated_till_now = result['data']['total']['0']
+        if not formatted:
+            return accumulated_till_now
+
+        result =  self._format_details(accumulated_till_now, 'accumulated')
+        result['last_quota_capital'] = accumulated_till_now['capital']['vencido']
+        result['quota_capital'] = accumulated_till_now['capital']['cuota']
+        result['total_capital'] = accumulated_till_now['capital']['vigente']
+
+        return result
+
+    def payment_cascade(self, formatted=False):
+        print('cascade')
+        result = self.result
+        payments = []
+        if 'payment' not in result['data']:
+            return payments
+        application_identifier = self.calculator_object['applications'][0]['id']
+        payments_cascade = result['data']['payment'][application_identifier]
+
+        if not formatted:
+            return payments_cascade
+
+        current_payments = self.load_payments()
+        if not current_payments:
+            return []
+
+        last_payment = current_payments[-1:]
+        detail_of_last_payment = payments_cascade[last_payment[0]['id']]
+
+        result =  self._format_details(detail_of_last_payment, 'cascade')
+        result['last_quota_capital'] = detail_of_last_payment['capital']['vencido']
+        result['quota_capital'] = detail_of_last_payment['capital']['cuota']
+        result['total_capital'] = detail_of_last_payment['capital']['vigente']
+
+        return result
+
+    def _format_details(self, charges, accumulated_or_cascade):
+        tax_value = self.calculator_object['constants'][0]['iva_constant'] * 100
+        charges_configuration = self.calculations_config['charges_configuration']
+        taxes_types = self.calculations_config['taxes_types']
+        if not charges_configuration:
+            return charges
+
+        charges_detail = []
+        charges_total = 0
+        taxes_total = 0
+        for charge_name, values in charges.items():
+            if charge_name not in charges_configuration:
+                continue
+
+            charge_resume = {
+                'code': charge_name,
+                'name': charges_configuration[charge_name]['name'],
+                'quantity': 1,
+                'unity_price': values[accumulated_or_cascade],
+                'base': values[accumulated_or_cascade],
+                'discount': 0,
+                'neto': values[accumulated_or_cascade],
+                'total_taxes': 0,
+                'total': values[accumulated_or_cascade],
+                'taxes': []
+            }
+
+            for tax in taxes_types:
+                has_iva = charges_configuration[charge_name]['has_iva']
+
+                if has_iva and isinstance(values, dict) and tax in values:
+                    tax_object = {
+                        'code': tax,
+                        'name': tax,
+                        'tax': tax_value,
+                        'base': values[accumulated_or_cascade],
+                        'val':  values[f'{tax}_{accumulated_or_cascade}'],
+                    }
+                    charge_resume['taxes'].append(tax_object)
+                    charge_resume['total_taxes'] += tax_object['val']
+                    charge_resume['total'] += tax_object['val']
+
+            taxes_total += charge_resume['total_taxes']
+            charges_total += charge_resume['total']
+            charges_detail.append(charge_resume)
+        
+        final_object = {
+            'charges_total': charges_total,
+            'charges_detail': charges_detail,
+            'taxes_total': taxes_total
+        }
+
+        return final_object
+
+    # Methods related with the raw response--------------------------------------------
+
+    def payments(self):
+        print('payments')
+        result = self.result
+        payments = []
+        if 'payment' in result['data']:
+            application_identifier = self.calculator_object['applications'][0]['id']
+            payments = result['data']['payment'][application_identifier]
+        return payments
+
+    def payment_plan(self):
+        print('payment_plan')
+        result = self.result
+        application_identifier = self.calculator_object['applications'][0]['id']
+        plan = result['data']['quota'][application_identifier]
+        return plan
+
+    def to_pay_at_date(self):
+        result = self.result
+        to_pay = result['data']['total']['0']['daypay']
+        return to_pay
+
+    # Custom methods defined by product--------------------------------------------
+
+    def disbursement_get_grace_period(self):
+        print('grace period method')
+
+    def disbursement_get_exception_date(self):
+        print('exception date method')
