@@ -56,6 +56,24 @@ class ApplicationQuotas(Base):
 
     id = Column(Integer, primary_key=True)
 
+
+class Payments(Base):
+    __tablename__ = 'payments'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(date, query):
+        session = Session()
+        query['deleted_at'] = None
+        payments = session.query(Payments) \
+            .filter_by(**query) \
+            .filter(Payments.date_at <= date) \
+            .all()
+
+        return [as_dict(pay) for pay in payments]
+
 # This line is mandatory, it is to avoid writing the columns names for each table
 # Google it sqlalchemy automap
 Base.prepare(engine, reflect=True)
