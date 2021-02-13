@@ -22,10 +22,12 @@ REDIS = {
     'password': environ.get("REDIS_PASS")
 }
 
-def mysql_connection ():
+
+def mysql_connection():
     user = environ.get('MYSQL_DATABASE_USER')
     password = environ.get('MYSQL_DATABASE_PASSWORD')
     name = environ.get('MYSQL_DATABASE_DB')
     host = environ.get('MYSQL_DATABASE_HOST')
     port = environ.get('MYSQL_DATABASE_PORT')
-    return "mysql+pymysql://{}:{}@{}:{}/{}".format(user, password, host, port, name)
+    return "mysql+pymysql://{}:{}@{}:{}/{}".format(user, password, host, port,
+                                                   name)
