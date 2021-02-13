@@ -23,7 +23,8 @@ app.add_route(
 )
 
 app.add_route(
-    '/api/contacts/{contactId}/applications/{disbursedId}/change-state/{state}',
+    '/api/contacts/{contactId}/applications/'
+    '{disbursedId}/change-state/{state}',
     ApplicationTransitionView()
 )
 

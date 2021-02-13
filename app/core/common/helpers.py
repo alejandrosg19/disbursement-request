@@ -9,10 +9,10 @@ from app.core.common.exceptions import (
     DisbursementNotFound,
     ContactNotFound
 )
+IS_UUID = "[a-f0-9]{8}\-[a-f0-9]{4}\-[a-f0-9]{4}\-[a-f0-9]{4}\-[a-f0-9]{12}"
 
 
 def get_base_records(params):
-    is_uuid = "[a-f0-9]{8}\-[a-f0-9]{4}\-[a-f0-9]{4}\-[a-f0-9]{4}\-[a-f0-9]{12}"
     contact = None
     product = None
     disbursement = None
@@ -26,14 +26,14 @@ def get_base_records(params):
 
     if 'productId' in params:
         product_id = str(params['productId'])
-        key = 'uuid' if re.match(is_uuid, product_id) else 'uid'
+        key = 'uuid' if re.match(IS_UUID, product_id) else 'uid'
         product = ProductsQuerySet.find({key: product_id})
         if not product:
             raise ProductNotFound
 
     if 'disbursedId' in params:
         disbursed_id = str(params['disbursedId'])
-        key = 'uuid' if re.match(is_uuid, disbursed_id) else 'id'
+        key = 'uuid' if re.match(IS_UUID, disbursed_id) else 'id'
         disbursement = DisbursementQuerySet.find({key: disbursed_id})
         if not disbursement:
             raise DisbursementNotFound

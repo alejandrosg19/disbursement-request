@@ -4,8 +4,9 @@ from os import environ
 from config import redis
 from app.core.common.infraestructure.queryset import ProductsQuerySet
 
+
 class ProductsApi:
-    API_TOKEN_REDIS_KEY='product_api_token'
+    API_TOKEN_REDIS_KEY = 'product_api_token'
 
     @staticmethod
     def set_all_products():
@@ -111,7 +112,7 @@ class ProductsApi:
             headers=headers
         )
         return response.json()
-    
+
     def _get_product_api_token():
         token = redis.get(ProductsApi.API_TOKEN_REDIS_KEY)
         if token is not None:
@@ -149,5 +150,3 @@ class ProductsApi:
 
         for product in all_data['data']['all_products']:
             ProductsQuerySet.save_record(product)
-
-

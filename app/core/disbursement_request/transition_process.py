@@ -16,7 +16,8 @@ class TransitionProcess:
         disbursement_current_state = self.disbursement['flow_state']
         disbursement_next_state = self.params['state']
         disbursement_id = self.disbursement['id']
-        state_from_to = self.transitions[disbursement_current_state]['to'][disbursement_next_state]
+        state_from_to = self.transitions[
+            disbursement_current_state]['to'][disbursement_next_state]
         if 'actions' in state_from_to:
             for action in state_from_to['actions']:
                 module_instance = self._get_module(action)
@@ -43,16 +44,20 @@ class TransitionProcess:
             'flow_state_reason': reason
         }
         record = DisbursementQuerySet.update(record, data_to_update)
-        return record.uuid
+        return record
 
     def _current_states_validation(self):
         disbursement_id = self.disbursement['id']
         disbursement_current_state = self.disbursement['flow_state']
         if disbursement_current_state not in self.transitions:
             raise IncorrectState(
-                f"the current state {disbursement_current_state} for the disbursement {disbursement_id} can not be found in the 'from' state")
+                f"the current state {disbursement_current_state} "
+                "for the disbursement {disbursement_id} can "
+                "not be found in the 'from' state")
 
         disbursement_next_state = self.params['state']
-        if disbursement_next_state not in self.transitions[disbursement_current_state]['to']:
+        transition_to = self.transitions[disbursement_current_state]['to']
+        if disbursement_next_state not in transition_to:
             raise IncorrectState(
-                f"Disbursement {disbursement_id} has no transition to {disbursement_next_state}")
+                f"Disbursement {disbursement_id} "
+                "has no transition to {disbursement_next_state}")

@@ -28,7 +28,9 @@ PAGES = {
 
 <body>
     <redoc spec-url='{}'></redoc>
-    <script src="https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js"> </script>
+<script
+src="https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js">
+</script>
 </body>
 
 </html>""",

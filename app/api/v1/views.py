@@ -1,7 +1,7 @@
 import json
 import falcon
 import traceback
-from pydantic import errors
+import os
 
 from spectree import Response
 from config import api
@@ -48,10 +48,7 @@ class ApplicationView:
             response.status = falcon.HTTP_200
             response.context['response'] = result
         except Exception as e:
-            message, server_error = _handle_exception(
-                e, traceback.format_exc())
-            response.status = falcon.HTTP_500 if server_error else falcon.HTTP_400
-            response.media = message
+            format_error(e, response)
 
 
 class ApplicationPaymentPlanView:
@@ -72,10 +69,7 @@ class ApplicationPaymentPlanView:
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
-            message, server_error = _handle_exception(
-                e, traceback.format_exc())
-            response.status = falcon.HTTP_500 if server_error else falcon.HTTP_400
-            response.media = message
+            format_error(e, response)
 
 
 class ApplicationTransitionView:
@@ -88,14 +82,17 @@ class ApplicationTransitionView:
             'state': state,
         }
         try:
-            result = DisbursementHandler.change_state(params, data)
+            disbursement_updated = DisbursementHandler.change_state(
+                params,
+                data
+            )
             response.status = falcon.HTTP_200
-            response.media = result
+            response.media = {
+                "id": str(disbursement_updated.id),
+                "uid": disbursement_updated.uuid
+            }
         except Exception as e:
-            message, server_error = _handle_exception(
-                e, traceback.format_exc())
-            response.status = falcon.HTTP_500 if server_error else falcon.HTTP_400
-            response.media = message
+            format_error(e, response)
 
 
 class CreditLineView:
@@ -117,10 +114,7 @@ class CreditLineView:
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
-            message, server_error = _handle_exception(
-                e, traceback.format_exc())
-            response.status = falcon.HTTP_500 if server_error else falcon.HTTP_400
-            response.media = message
+            format_error(e, response)
 
 
 class HealthViews:
@@ -136,3 +130,10 @@ class HealthViews:
         }
         response.body = json.dumps(output)
         response.status = falcon.HTTP_200
+
+
+def format_error(error, response):
+    message, server_error = _handle_exception(
+        error, traceback.format_exc())
+    response.status = falcon.HTTP_500 if server_error else falcon.HTTP_400
+    response.media = message

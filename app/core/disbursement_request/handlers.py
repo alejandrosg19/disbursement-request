@@ -1,7 +1,10 @@
 import uuid
 import json
 
-from app.core.common.infraestructure.queryset import *
+from app.core.common.infraestructure.queryset import (
+    ProductsQuerySet,
+    DisbursementQuerySet,
+)
 from app.core.common.utils import get_now
 from app.core.common.utils import parse_date
 from app.core.common.calculate_process import CalculateProcess
