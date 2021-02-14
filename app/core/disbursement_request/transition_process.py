@@ -1,4 +1,5 @@
 import importlib
+from config import settings
 from app.core.common.infraestructure.queryset import DisbursementQuerySet
 from app.core.disbursement_request.exceptions import IncorrectState
 
@@ -30,7 +31,7 @@ class TransitionProcess:
         return self._update_state(disbursement_id, disbursement_next_state)
 
     def _get_module(self, action):
-        service_location = f"app.core.disbursement_request.components.{action}.services"
+        service_location = settings.DISBURSEMENTS_COMPONENTS.format(action)
         module = importlib.import_module(service_location)
         return getattr(module, 'Service')
 

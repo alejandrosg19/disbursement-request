@@ -98,7 +98,25 @@ class DisbursementHandler:
         return record
 
     @staticmethod
-    def change_state(params, data):
+    def change_state(params: dict, data: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId': '111',
+                        'disbursedId':'b3f5c7ac-3482-41f6-a997-e89f3e1a9726',
+                        'state': 'disbursement-request-completed'
+                        }
+
+                data (dict): Example
+                    ::
+                        {
+                            "reason: "reason"
+                        }
+            Returns:
+                object disbursement or error
+        """
         _, _, disbursement = get_base_records(params)
         _, product, _ = get_base_records(
             {'productId': disbursement['product_id']})

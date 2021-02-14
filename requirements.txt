@@ -14,3 +14,4 @@ spectree @ git+git://github.com/oscfrayle/spectree.git@15999f36fc89eaa61bf3ff98c
 SQLAlchemy==1.3.20
 urllib3==1.26.2
 flake8==3.8.4
+constants-and-utils==0.0.5

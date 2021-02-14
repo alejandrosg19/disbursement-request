@@ -1,7 +1,11 @@
 import requests
 
 from os import environ
-from config import redis
+from constants_and_utils.utils.helpers import recursive_get
+
+from config import (
+    redis, settings
+)
 from app.core.common.infraestructure.queryset import ProductsQuerySet
 
 
@@ -101,7 +105,11 @@ class ProductsApi:
 
     def _get_data(query):
         auth_token = ProductsApi._get_product_api_token()
-        url = '{}/client/graphql'.format(environ.get('PRODUCTS_API_URL'))
+
+        url = recursive_get(settings.SOURCES,
+                            'PRODUCTS_API.get_products',
+                            default=False,
+                            )
         headers = {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer {}'.format(auth_token)
@@ -130,7 +138,10 @@ class ProductsApi:
         return token
 
     def _login():
-        url = '{}/login'.format(environ.get('PRODUCTS_API_URL'))
+        url = recursive_get(settings.SOURCES,
+                            'PRODUCTS_API.login',
+                            default=False,
+                            )
         data = {
             'username': environ.get('PRODUCTS_API_USER'),
             'password': environ.get('PRODUCTS_API_PASSWORD')

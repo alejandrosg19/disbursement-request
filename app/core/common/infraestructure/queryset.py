@@ -1,5 +1,5 @@
 import json
-import os
+from config import settings
 
 from app.core.common.models.mongo import (
     ProductsModel,
@@ -31,31 +31,42 @@ class ProductsQuerySet:
         return 'collection droped'
 
     @staticmethod
-    def get_calculation_config(product):
-        # TODO
+    def get_calculation_config(product: dict) -> dict:
+        """
+            Args:
+                product (dict)
+            Returns:
+                dict calculator_steps or None
+        """
+
+        # TODO testing code
         '''
         testing code, in the future the rules will come on
         the product configuration
         '''
         product_uuid = product['uuid']
-        file_path = os.getcwd() + '/app/core/common/infraestructure/rules.json'
         calculator_steps = None
-        with open(file_path) as rules:
+        with open(settings.FILE_RULES) as rules:
             data = json.load(rules)
         if product_uuid in data:
             calculator_steps = data[product_uuid]['calculator_config']
         return calculator_steps
 
     @staticmethod
-    def get_transitions_config(product):
-        # TODO
+    def get_transitions_config(product: dict) -> dict:
+        """
+            Args:
+                product (dict)
+            Returns:
+                dict disbursement_transitions or None
+        """
+
+        # TODO testing code
         ''' testing code, in the future the transitions will
         come on the product configuration'''
-
         product_uuid = product['uuid']
-        file_path = os.getcwd() + '/app/core/common/infraestructure/rules.json'
         disbursement_transitions = None
-        with open(file_path) as rules:
+        with open(settings.FILE_RULES) as rules:
             data = json.load(rules)
         if product_uuid in data:
             disbursement_transitions = data[product_uuid]['transitions']

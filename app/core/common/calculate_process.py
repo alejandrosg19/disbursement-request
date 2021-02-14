@@ -2,9 +2,10 @@ import requests
 import datetime
 import uuid
 
-from os import environ
-from app.core.common.utils import parse_date
+from constants_and_utils.utils.helpers import recursive_get
 
+from config import settings
+from app.core.common.utils import parse_date
 from app.core.common.infraestructure.queryset import PaymentsQuerySet
 
 
@@ -57,7 +58,7 @@ class CalculateProcess:
                 }
             ]
         }
-        if self.specific_date is not None:
+        if self.specific_date:
             self.calculator_object['specific_date'] = self.specific_date
             current_payments = self.load_payments()
             if current_payments:
@@ -71,7 +72,7 @@ class CalculateProcess:
         }
         payments_created_at = self._end_of_day(self.specific_date)
         payments = PaymentsQuerySet.find(payments_created_at, query)
-        if payments is None:
+        if not payments:
             return
         current_payments = []
         for key, pay in enumerate(payments):
@@ -88,8 +89,10 @@ class CalculateProcess:
         return '{} 23:59:59'.format(date)
 
     def _calculate(self):
-        print('calculate method')
-        url = '{}/api/v1/amortization'.format(environ.get('CALCULATOR_URL'))
+        url = recursive_get(settings.SOURCES,
+                            'CALCULATOR.amortization',
+                            default=False
+                            )
         headers = {
             'Content-Type': 'application/json'
         }
@@ -142,7 +145,6 @@ class CalculateProcess:
         return formatted_quotas
 
     def accumulated(self, formatted=False):
-        print('accumulated')
         result = self.result
         accumulated_till_now = result['data']['total']['0']
         if not formatted:
@@ -157,7 +159,6 @@ class CalculateProcess:
         return result
 
     def payment_cascade(self, formatted=False):
-        print('cascade')
         result = self.result
         payments = []
         if 'payment' not in result['data']:
@@ -243,7 +244,6 @@ class CalculateProcess:
     # Methods related with the raw response------------------------------------
 
     def payments(self):
-        print('payments')
         result = self.result
         payments = []
         if 'payment' in result['data']:
@@ -253,7 +253,6 @@ class CalculateProcess:
         return payments
 
     def payment_plan(self):
-        print('payment_plan')
         result = self.result
         application_identifier = self.calculator_object[
             'applications'][0]['id']
