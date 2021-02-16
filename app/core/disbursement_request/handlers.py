@@ -1,12 +1,16 @@
 import uuid
 import json
 
-from app.core.common.infraestructure.queryset import *
+from app.core.common.infraestructure.queryset import (
+    ProductsQuerySet,
+    DisbursementQuerySet,
+)
 from app.core.common.utils import get_now
 from app.core.common.utils import parse_date
 from app.core.common.calculate_process import CalculateProcess
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records
+
 
 class DisbursementHandler:
     @staticmethod
@@ -57,7 +61,7 @@ class DisbursementHandler:
         contact, product, _ = get_base_records(params)
 
         # TODO cretiline is associated by product_id but productsAPI
-        # doesnt have product id so we need that the service gives  
+        # doesnt have product id so we need that the service gives
         # an id in order to compare creditline rules.
         # in the meantime create an application
 
@@ -82,7 +86,7 @@ class DisbursementHandler:
             'contact_forms': {},
             'principal': data.get('principalAmount'),
             'periods': data.get('numberOfPeriods'),
-            'period_type': json.loads(product['period'])['type'],
+            'period_type': json.loads(product['period']).get('type', ''),
             'days_late': 0,
             'is_active': 'true',
             'created_at': get_now(),
@@ -94,9 +98,28 @@ class DisbursementHandler:
         return record
 
     @staticmethod
-    def change_state(params, data):
+    def change_state(params: dict, data: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId': '111',
+                        'disbursedId':'b3f5c7ac-3482-41f6-a997-e89f3e1a9726',
+                        'state': 'disbursement-request-completed'
+                        }
+
+                data (dict): Example
+                    ::
+                        {
+                            "reason: "reason"
+                        }
+            Returns:
+                object disbursement or error
+        """
         _, _, disbursement = get_base_records(params)
-        _, product, _ = get_base_records({'productId': disbursement['product_id']})
+        _, product, _ = get_base_records(
+            {'productId': disbursement['product_id']})
         product_transitions = ProductsQuerySet.get_transitions_config(product)
         transition_processor = TransitionProcess(
             data=data,

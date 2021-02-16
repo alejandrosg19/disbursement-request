@@ -1,31 +1,61 @@
-from app.core.common.infraestructure.queryset import *
-from app.core.common.exceptions import *
-import re
+from uuid import UUID
+from app.core.common.infraestructure.queryset import (
+    ContactQuerySet,
+    ProductsQuerySet,
+    DisbursementQuerySet
+)
+from app.core.common.exceptions import (
+    ProductNotFound,
+    DisbursementNotFound,
+    ContactNotFound
+)
 
-def get_base_records(params):
-    is_uuid = "[a-f0-9]{8}\-[a-f0-9]{4}\-[a-f0-9]{4}\-[a-f0-9]{4}\-[a-f0-9]{12}"
+
+def get_base_records(params) -> tuple:
+    """
+    Args:
+        params (dict): Example
+            ::
+                {
+                    'contactId': {}
+                    'productId': {}
+                    'disbursedId': {}
+                }
+
+    Returns:
+        (contact, product, disbursement) or error not found
+    """
     contact = None
     product = None
     disbursement = None
+
     if 'contactId' in params:
-        contact_id = str(params.get('contactId'))
-        key = 'uuid' if re.match(is_uuid, contact_id) else 'doc_nro'
+        contact_id = str(params['contactId'])
+        key = 'uuid' if validate_uuid4(contact_id) else 'doc_nro'
         contact = ContactQuerySet.find({key: contact_id})
-        if contact is None:
+        if not contact:
             raise ContactNotFound
-    
+
     if 'productId' in params:
-        product_id = str(params.get('productId'))
-        key = 'uuid' if re.match(is_uuid, product_id) else 'uid'
+        product_id = str(params['productId'])
+        key = 'uuid' if validate_uuid4(product_id) else 'uid'
         product = ProductsQuerySet.find({key: product_id})
-        if product is None:
-            raise ProductNotFound.message
+        if not product:
+            raise ProductNotFound
 
     if 'disbursedId' in params:
-        disbursed_id = str(params.get('disbursedId'))
-        key = 'uuid' if re.match(is_uuid, disbursed_id) else 'id'
+        disbursed_id = str(params['disbursedId'])
+        key = 'uuid' if validate_uuid4(disbursed_id) else 'id'
         disbursement = DisbursementQuerySet.find({key: disbursed_id})
-        if disbursement is None:
-            raise DisbursementNotFound.message
+        if not disbursement:
+            raise DisbursementNotFound
 
     return (contact, product, disbursement)
+
+
+def validate_uuid4(uuid_string):
+    try:
+        UUID(uuid_string, version=4)
+    except ValueError:
+        return False
+    return True

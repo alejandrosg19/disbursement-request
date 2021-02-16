@@ -1,12 +1,13 @@
 import requests
 import datetime
-import json
 import uuid
 
-from os import environ
-from app.core.common.utils import parse_date
+from constants_and_utils.utils.helpers import recursive_get
 
+from config import settings
+from app.core.common.utils import parse_date
 from app.core.common.infraestructure.queryset import PaymentsQuerySet
+
 
 class CalculateProcess:
     def __init__(self, **args):
@@ -20,7 +21,7 @@ class CalculateProcess:
         self.quotas = None
         self.charges_detail = None
         self.accumulated_charges = None
-    
+
     # Main method-------------------------------------------------------------
     def process(self):
         self._initialization()
@@ -29,7 +30,7 @@ class CalculateProcess:
             for step in calculations_step:
                 getattr(self, step)()
         self._calculate()
-    
+
     # Methods related with the calculation itself------------------------------
     def _initialization(self):
         constants = self.disbursement['calculator_config']['constants']
@@ -57,7 +58,7 @@ class CalculateProcess:
                 }
             ]
         }
-        if self.specific_date is not None:
+        if self.specific_date:
             self.calculator_object['specific_date'] = self.specific_date
             current_payments = self.load_payments()
             if current_payments:
@@ -71,7 +72,7 @@ class CalculateProcess:
         }
         payments_created_at = self._end_of_day(self.specific_date)
         payments = PaymentsQuerySet.find(payments_created_at, query)
-        if payments is None:
+        if not payments:
             return
         current_payments = []
         for key, pay in enumerate(payments):
@@ -88,8 +89,10 @@ class CalculateProcess:
         return '{} 23:59:59'.format(date)
 
     def _calculate(self):
-        print('calculate method')
-        url = '{}/api/v1/amortization'.format(environ.get('CALCULATOR_URL'))
+        url = recursive_get(settings.SOURCES,
+                            'CALCULATOR.amortization',
+                            default=False
+                            )
         headers = {
             'Content-Type': 'application/json'
         }
@@ -102,13 +105,15 @@ class CalculateProcess:
             self.result = response.json()
             response.raise_for_status()
         except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}, message: {}'.format(e, e.response.text)
+            error = 'calculator error: {}, message: {}'.format(
+                e,
+                e.response.text
+            )
             raise Exception(error)
 
-    # Methods related with the response--------------------------------------------
+    # Methods related with the response----------------------------------------
 
     def get_quotas(self, formatted=False):
-        print('quotas')
         result = self.result
         payment_plan = result['data']['quota'][self.disbursement['uuid']]
         if not formatted:
@@ -121,8 +126,11 @@ class CalculateProcess:
             if number == 0:
                 init_date = self.disbursement['plan_start_date']
             else:
-                quota_before_date = payment_plan[str(number - 1)]['daypay']['date']
-                init_date = str(parse_date(quota_before_date, no_time=True) + datetime.timedelta(days=1))
+                quota_before_date = payment_plan[str(
+                    number - 1)]['daypay']['date']
+                init_date = str(parse_date(quota_before_date,
+                                           no_time=True
+                                           ) + datetime.timedelta(days=1))
             single_quota = {
                 'uuid': str(uuid.uuid4()),
                 'quota_number': number + 1,
@@ -137,26 +145,26 @@ class CalculateProcess:
         return formatted_quotas
 
     def accumulated(self, formatted=False):
-        print('accumulated')
         result = self.result
         accumulated_till_now = result['data']['total']['0']
         if not formatted:
             return accumulated_till_now
 
-        result =  self._format_details(accumulated_till_now, 'accumulated')
-        result['last_quota_capital'] = accumulated_till_now['capital']['vencido']
+        result = self._format_details(accumulated_till_now, 'accumulated')
+        result['last_quota_capital'] = accumulated_till_now[
+            'capital']['vencido']
         result['quota_capital'] = accumulated_till_now['capital']['cuota']
         result['total_capital'] = accumulated_till_now['capital']['vigente']
 
         return result
 
     def payment_cascade(self, formatted=False):
-        print('cascade')
         result = self.result
         payments = []
         if 'payment' not in result['data']:
             return payments
-        application_identifier = self.calculator_object['applications'][0]['id']
+        application_identifier = self.calculator_object[
+            'applications'][0]['id']
         payments_cascade = result['data']['payment'][application_identifier]
 
         if not formatted:
@@ -169,16 +177,19 @@ class CalculateProcess:
         last_payment = current_payments[-1:]
         detail_of_last_payment = payments_cascade[last_payment[0]['id']]
 
-        result =  self._format_details(detail_of_last_payment, 'cascade')
-        result['last_quota_capital'] = detail_of_last_payment['capital']['vencido']
+        result = self._format_details(detail_of_last_payment, 'cascade')
+        result['last_quota_capital'] = detail_of_last_payment[
+            'capital']['vencido']
         result['quota_capital'] = detail_of_last_payment['capital']['cuota']
         result['total_capital'] = detail_of_last_payment['capital']['vigente']
 
         return result
 
     def _format_details(self, charges, accumulated_or_cascade):
-        tax_value = self.calculator_object['constants'][0]['iva_constant'] * 100
-        charges_configuration = self.calculations_config['charges_configuration']
+        tax_value = self.calculator_object[
+            'constants'][0]['iva_constant'] * 100
+        charges_configuration = self.calculations_config[
+            'charges_configuration']
         taxes_types = self.calculations_config['taxes_types']
         if not charges_configuration:
             return charges
@@ -221,7 +232,7 @@ class CalculateProcess:
             taxes_total += charge_resume['total_taxes']
             charges_total += charge_resume['total']
             charges_detail.append(charge_resume)
-        
+
         final_object = {
             'charges_total': charges_total,
             'charges_detail': charges_detail,
@@ -230,21 +241,21 @@ class CalculateProcess:
 
         return final_object
 
-    # Methods related with the raw response--------------------------------------------
+    # Methods related with the raw response------------------------------------
 
     def payments(self):
-        print('payments')
         result = self.result
         payments = []
         if 'payment' in result['data']:
-            application_identifier = self.calculator_object['applications'][0]['id']
+            application_identifier = self.calculator_object[
+                'applications'][0]['id']
             payments = result['data']['payment'][application_identifier]
         return payments
 
     def payment_plan(self):
-        print('payment_plan')
         result = self.result
-        application_identifier = self.calculator_object['applications'][0]['id']
+        application_identifier = self.calculator_object[
+            'applications'][0]['id']
         plan = result['data']['quota'][application_identifier]
         return plan
 
@@ -253,7 +264,7 @@ class CalculateProcess:
         to_pay = result['data']['total']['0']['daypay']
         return to_pay
 
-    # Custom methods defined by product--------------------------------------------
+    # Custom methods defined by product----------------------------------------
 
     def disbursement_get_grace_period(self):
         print('grace period method')

@@ -1,8 +1,17 @@
-import json #only used by rules file, when rules be in the product then delete this line
-import os #only used by rules file, when rules be in the product then delete this line
+import json
+from config import settings
 
-from app.core.common.models.mongo import *
-from app.core.common.models.mysql import *
+from app.core.common.models.mongo import (
+    ProductsModel,
+    DisbursementsModel,
+    DisbursementHistoricalModel,
+    CreditLinesModel,
+    CreditLinesHistoricalModel,
+)
+from app.core.common.models.mysql import (
+    Contacts,
+    Payments,
+)
 from app.core.common.utils import get_now
 
 
@@ -12,7 +21,7 @@ class ProductsQuerySet:
     def save_record(data):
         ProductsModel.save_record(data)
         return 'all records saved'
-    
+
     def find(query):
         return ProductsModel.find(query)
 
@@ -22,33 +31,53 @@ class ProductsQuerySet:
         return 'collection droped'
 
     @staticmethod
-    def get_calculation_config(product):
-        # testing code, in the future the rules will come on the product configuration
+    def get_calculation_config(product: dict) -> dict:
+        """
+            Args:
+                product (dict)
+            Returns:
+                dict calculator_steps or None
+        """
+
+        # TODO testing code
+        '''
+        testing code, in the future the rules will come on
+        the product configuration
+        '''
         product_uuid = product['uuid']
-        file_path = os.getcwd() + '/app/core/common/infraestructure/rules.json'
         calculator_steps = None
-        with open(file_path) as rules:
+        with open(settings.FILE_RULES) as rules:
             data = json.load(rules)
         if product_uuid in data:
             calculator_steps = data[product_uuid]['calculator_config']
         return calculator_steps
 
     @staticmethod
-    def get_transitions_config(product):
-        # testing code, in the future the transitions will come on the product configuration
+    def get_transitions_config(product: dict) -> dict:
+        """
+            Args:
+                product (dict)
+            Returns:
+                dict disbursement_transitions or None
+        """
+
+        # TODO testing code
+        ''' testing code, in the future the transitions will
+        come on the product configuration'''
         product_uuid = product['uuid']
-        file_path = os.getcwd() + '/app/core/common/infraestructure/rules.json'
         disbursement_transitions = None
-        with open(file_path) as rules:
+        with open(settings.FILE_RULES) as rules:
             data = json.load(rules)
         if product_uuid in data:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
+
 class ContactQuerySet:
     @staticmethod
     def find(query):
         return Contacts.find(query)
+
 
 class DisbursementQuerySet:
     @staticmethod
@@ -73,18 +102,20 @@ class DisbursementQuerySet:
         data['updated_at'] = get_now()
         result = DisbursementsModel.update(record, data)
         historical_data = result
-        historical_data['disbursement_id'] = str(result.id)
+        # historical_data['disbursement_id'] = str(result.id) #TODO
         historical_data['created_at'] = get_now()
         historical_data['updated_at'] = get_now()
         DisbursementHistoricalModel.save_record(historical_data.to_mongo())
 
         return result
-        
+
+
 class PaymentsQuerySet:
     @staticmethod
     def find(date, data):
         result = Payments.find(date, data)
         return result
+
 
 class CreditLinesQuerySet:
     @staticmethod

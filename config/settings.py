@@ -1,6 +1,8 @@
-from app.api.v1.middlewares import RequireJSON
+import os
 from dotenv import load_dotenv
 from os import environ
+from app.api.v1.middlewares import RequireJSON
+
 
 load_dotenv()
 
@@ -22,10 +24,36 @@ REDIS = {
     'password': environ.get("REDIS_PASS")
 }
 
-def mysql_connection ():
+
+def mysql_connection():
     user = environ.get('MYSQL_DATABASE_USER')
     password = environ.get('MYSQL_DATABASE_PASSWORD')
     name = environ.get('MYSQL_DATABASE_DB')
     host = environ.get('MYSQL_DATABASE_HOST')
     port = environ.get('MYSQL_DATABASE_PORT')
-    return "mysql+pymysql://{}:{}@{}:{}/{}".format(user, password, host, port, name)
+    return "mysql+pymysql://{}:{}@{}:{}/{}".format(user, password, host, port,
+                                                   name)
+
+
+# Sources externals services
+SOURCES = {
+    "CALCULATOR": {
+        "amortization": '{}/api/v1/amortization'.format(
+            environ.get('CALCULATOR_URL'))
+    },
+    "PRODUCTS_API": {
+        "get_products": '{}/client/graphql'.format(environ.get(
+            'PRODUCTS_API_URL')),
+        "login": '{}/login'.format(environ.get('PRODUCTS_API_URL'))
+    }
+}
+
+# Components
+DISBURSEMENTS_COMPONENTS = "app.core.disbursement_request.components"\
+    ".{}.services"
+
+# Locals Files
+FILE_RULES = "{}{}".format(
+    os.getcwd(),
+    '/app/core/common/infraestructure/rules.json'
+)

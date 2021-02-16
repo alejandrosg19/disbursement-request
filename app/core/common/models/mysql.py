@@ -1,10 +1,13 @@
-from sqlalchemy import Column, String, Integer, Date
+from sqlalchemy import Column, Integer
 from config import Session, Base, engine
+
 
 def as_dict(model_instance):
     if model_instance is None:
         return
-    return {c.name: str(getattr(model_instance, c.name)) for c in model_instance.__table__.columns}
+    return {c.name: str(getattr(
+        model_instance, c.name)) for c in model_instance.__table__.columns}
+
 
 class Contacts(Base):
     __tablename__ = 'contacts'
@@ -16,11 +19,10 @@ class Contacts(Base):
     def find(query={}):
         session = Session()
         query['deleted_at'] = None
-        contact = session.query(Contacts) \
-            .filter_by(**query) \
-            .first()
+        contact = session.query(Contacts).filter_by(**query).first()
 
         return as_dict(contact)
+
 
 class Applications(Base):
     __tablename__ = 'applications'
@@ -74,6 +76,8 @@ class Payments(Base):
 
         return [as_dict(pay) for pay in payments]
 
-# This line is mandatory, it is to avoid writing the columns names for each table
+
+# This line is mandatory, it is to avoid writing the columns names for
+# each table
 # Google it sqlalchemy automap
 Base.prepare(engine, reflect=True)

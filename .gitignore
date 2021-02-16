@@ -12,4 +12,6 @@ app/core/credit_line/__pycache__
 app/core/common/__pycache__
 app/core/common/models/__pycache__
 app/core/common/infraestructure/__pycache__
+test/api/v1/routes/__pycache__
+test/__pycache__
 venv

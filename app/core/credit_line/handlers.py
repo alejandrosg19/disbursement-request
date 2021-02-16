@@ -3,6 +3,7 @@ from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
 from app.core.common.infraestructure.queryset import CreditLinesQuerySet
 
+
 class CreditLineHandler:
     def create(params, data):
         contact, product, _ = get_base_records(params)
