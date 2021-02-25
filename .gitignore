@@ -15,3 +15,6 @@ app/core/common/infraestructure/__pycache__
 test/api/v1/routes/__pycache__
 test/__pycache__
 venv
+sonnar.sh
+.sonar_lock
+report-task.txt

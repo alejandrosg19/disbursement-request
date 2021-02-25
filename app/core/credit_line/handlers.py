@@ -5,6 +5,7 @@ from app.core.common.infraestructure.queryset import CreditLinesQuerySet
 
 
 class CreditLineHandler:
+    @staticmethod
     def create(params, data):
         contact, product, _ = get_base_records(params)
         disbursement_data = {

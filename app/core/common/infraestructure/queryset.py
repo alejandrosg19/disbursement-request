@@ -22,6 +22,7 @@ class ProductsQuerySet:
         ProductsModel.save_record(data)
         return 'all records saved'
 
+    @staticmethod
     def find(query):
         return ProductsModel.find(query)
 

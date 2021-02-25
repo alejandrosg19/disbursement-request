@@ -103,6 +103,7 @@ class ProductsApi:
         all_products_data = ProductsApi._get_data(query)
         ProductsApi._overwrite_product_data(all_products_data)
 
+    @staticmethod
     def _get_data(query):
         auth_token = ProductsApi._get_product_api_token()
 
@@ -121,6 +122,7 @@ class ProductsApi:
         )
         return response.json()
 
+    @staticmethod
     def _get_product_api_token():
         token = redis.get(ProductsApi.API_TOKEN_REDIS_KEY)
         if token is not None:
@@ -137,6 +139,7 @@ class ProductsApi:
 
         return token
 
+    @staticmethod
     def _login():
         url = recursive_get(settings.SOURCES,
                             'PRODUCTS_API.login',
@@ -156,6 +159,7 @@ class ProductsApi:
         )
         return response.json()
 
+    @staticmethod
     def _overwrite_product_data(all_data):
         ProductsQuerySet.drop_collection()
 
