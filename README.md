@@ -7,4 +7,4 @@
 * virtualenv venv (Just to create the virtualenv, it does not need to be created again)
 * source venv/bin/activate (to activate the virtualenv)
 * pip install -r requirements.txt
-* to run the project: gunicorn config:app -b :8002 --reload
+* to run the project: gunicorn config:app -b :8002 --reload --timeout 90

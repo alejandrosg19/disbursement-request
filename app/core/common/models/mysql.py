@@ -2,11 +2,11 @@ from sqlalchemy import Column, Integer
 from config import Session, Base, engine
 
 
-def as_dict(model_instance):
+def as_dict(model_instance, array_fields={}):
     if model_instance is None:
         return
-    return {c.name: str(getattr(
-        model_instance, c.name)) for c in model_instance.__table__.columns}
+    return {c: str(getattr(
+        model_instance, c)) for c in (model_instance.__table__.columns.keys() if array_fields=={} else array_fields)}  
 
 
 class Contacts(Base):
@@ -44,6 +44,15 @@ class CreditLines(Base):
 
     id = Column(Integer, primary_key=True)
 
+    @staticmethod
+    def all_uids(query):
+        session = Session()
+        query['deleted_at'] = None
+        fields = {'uid'}
+        uids = session.query(CreditLines.uid) \
+                .filter_by(**query) \
+                .all()  
+        return [as_dict(uid,fields) for uid in uids]
 
 class CreditLineHistories(Base):
     __tablename__ = 'credit_line_histories'

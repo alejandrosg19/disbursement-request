@@ -11,6 +11,7 @@ from app.core.common.models.mongo import (
 from app.core.common.models.mysql import (
     Contacts,
     Payments,
+    CreditLines
 )
 from app.core.common.utils import get_now
 
@@ -73,7 +74,6 @@ class ProductsQuerySet:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
-
 class ContactQuerySet:
     @staticmethod
     def find(query):
@@ -129,3 +129,14 @@ class CreditLinesQuerySet:
             'uid': str(result.id)
         }
         return response
+
+    @staticmethod
+    def get_all_uid(query):
+        return CreditLinesModel.all_uids(query)
+
+
+class CreditLineSqlQuerySet:
+    @staticmethod
+    def get_all_uid(query):
+        return CreditLines.all_uids(query)
+
