@@ -12,8 +12,8 @@ class CreditLineHandler:
     @staticmethod
     def create(params, data):
         contact, product, _ = get_base_records(params)
-        uids_sql = CreditLineSqlQuerySet.get_all_uid({'is_active':1},{'uid'})
-        uids_mongo = CreditLinesQuerySet.get_all_uid({'is_active':True},{'uid'})
+        uids_sql = CreditLineSqlQuerySet.filter_records({'is_active':1},{'uid'})
+        uids_mongo = CreditLinesQuerySet.filter_records({'is_active':True},{'uid'})
         uids = uids_sql+uids_mongo
         uid=number_luhn.get_number(101,uids)
         disbursement_data = {
