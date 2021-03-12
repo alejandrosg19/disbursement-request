@@ -12,12 +12,6 @@ from mongoengine import (
 from ..base_classes import BaseDocument
 import json
 
-def as_dict(model_instance):
-    if model_instance is None:
-        return
-    return {c: str(getattr(
-        model_instance, c)) for c in (model_instance.__table__.columns.keys() if array_fields=={} else array_fields)} 
-
 class ProductsModel(DynamicDocument):
 
     @staticmethod
@@ -90,8 +84,8 @@ class CreditLinesModel(DynamicDocument):
 
 
     @staticmethod
-    def all_uids(query):
-        uids = CreditLinesModel.objects(**query).only('uid').exclude('id')
+    def all_uids(query,fields_to_get):
+        uids = CreditLinesModel.objects(**query).only(*fields_to_get).exclude('id')
         json_data = uids.to_json()
         json_load = json.loads(json_data)   
         return json_load

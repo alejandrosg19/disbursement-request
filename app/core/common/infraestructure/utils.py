@@ -4,10 +4,12 @@ class number_luhn:
 
     @staticmethod
     def get_number(prefix,uids):
-        uid_candidate = number_luhn.number_candidate(prefix)    
+        is_unique = False
+        uid_candidate = None   
         uids_list = number_luhn.uids_list(uids)
-        while(uid_candidate in uids_list):
+        while(not is_unique):
             uid_candidate = number_luhn.number_candidate(prefix)
+            is_unique = uid_candidate not in uids_list
         return uid_candidate    
 
     @staticmethod

@@ -131,12 +131,12 @@ class CreditLinesQuerySet:
         return response
 
     @staticmethod
-    def get_all_uid(query):
-        return CreditLinesModel.all_uids(query)
+    def get_all_uid(query,fields_to_get={}):
+        return CreditLinesModel.all_uids(query,fields_to_get)
 
 
 class CreditLineSqlQuerySet:
     @staticmethod
-    def get_all_uid(query):
-        return CreditLines.all_uids(query)
+    def get_all_uid(query,fields_to_get={}):
+        return CreditLines.all_uids(query,fields_to_get)
 

@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer
+from sqlalchemy.orm import load_only
 from config import Session, Base, engine
 
 
@@ -45,14 +46,13 @@ class CreditLines(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def all_uids(query):
+    def all_uids(query,fields_to_get):
         session = Session()
-        query['deleted_at'] = None
-        fields = {'uid'}
-        uids = session.query(CreditLines.uid) \
-                .filter_by(**query) \
-                .all()  
-        return [as_dict(uid,fields) for uid in uids]
+        uids = session.query(CreditLines) \
+            .options(load_only(*fields_to_get)) \
+            .filter_by(**query) \
+            .all()
+        return [as_dict(uid,fields_to_get) for uid in uids]     
 
 class CreditLineHistories(Base):
     __tablename__ = 'credit_line_histories'
