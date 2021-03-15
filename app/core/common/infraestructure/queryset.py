@@ -98,6 +98,39 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
+    def find_before_current(**kwargs):
+        """Find first :obj:`Disbursements` by given params
+        Args:
+            kwargs
+        Returns:
+            Disbursements
+        """
+        _ = ["disbursement-request-completed",
+             "disbursement-request-paid"
+             ]  # TODO change by constants status
+
+        result = DisbursementsModel.objects(
+            **kwargs,
+            flow_state__in=_
+        ).order_by('-created_at').first()
+
+        return result
+
+    @staticmethod
+    def find_all(**kwargs):
+        """Find first :obj:`Disbursements` by given params
+        Args:
+            kwargs
+        Returns:
+            Disbursements
+        """
+        result = DisbursementsModel.objects(
+            **kwargs,
+        ).order_by('created_at').all()
+
+        return result
+
+    @staticmethod
     def update(record, data):
         data['updated_at'] = get_now()
         result = DisbursementsModel.update(record, data)

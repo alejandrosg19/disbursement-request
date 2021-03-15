@@ -1,0 +1,2 @@
+./config/__init__.py:48:1: E402 module level import not at top of file
+./config/__init__.py:48:1: F401 'app.api.v1.urls' imported but unused

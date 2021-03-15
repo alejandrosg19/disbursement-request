@@ -6,7 +6,9 @@ from constants_and_utils.utils.helpers import recursive_get
 
 from config import settings
 from app.core.common.utils import parse_date
-from app.core.common.infraestructure.queryset import PaymentsQuerySet
+from app.core.common.infraestructure.queryset import (
+    PaymentsQuerySet, DisbursementQuerySet
+)
 
 
 class CalculateProcess:
@@ -256,18 +258,46 @@ class CalculateProcess:
         result = self.result
         application_identifier = self.calculator_object[
             'applications'][0]['id']
-        plan = result['data']['quota'][application_identifier]
-        return plan
+        return result['data']['quota'][application_identifier]
 
     def to_pay_at_date(self):
         result = self.result
-        to_pay = result['data']['total']['0']['daypay']
-        return to_pay
+        return result['data']['total']['0']['daypay']
 
     # Custom methods defined by product----------------------------------------
 
     def disbursement_get_grace_period(self):
-        print('grace period method')
+        first_app = DisbursementQuerySet.find_all(
+            contact_id=self.contact.get("id"),
+        ).first()
+        return first_app.plan_start_date
 
     def disbursement_get_exception_date(self):
-        print('exception date method')
+        dates = {
+            'exceptionDate': None,
+        }
+        # 1-If there is no app, the date is the realization of the current app
+        application_before_current = DisbursementQuerySet.find_before_current(
+            contact_id=self.contact.get("id"),
+            created_at__lt=self.disbursement.created_at
+        )
+        if not application_before_current:
+            return dates
+
+        # 2- If the credit is active, I bring the date on which the credit ends
+        dates["exceptionDate"] = application_before_current.plan_finish_date
+        cond_1 = not application_before_current.quotas
+        cond_2 = application_before_current.\
+            flow_state == "disbursement-request-completed"  # TODO get from cons
+
+        if cond_1 or cond_2:
+            return dates
+
+        # 3 If the credit is paid, I bring the date of the last payment made
+        #TODO VALIDATE THIS SORTED
+        quota = sorted(
+            application_before_current.quotas,
+            key=lambda key: key['quota_number'])[-1]
+
+        dates['exceptionDate'] = quota.get("payment_date")
+        return dates
