@@ -10,7 +10,7 @@ from mongoengine import (
     DictField,
 )
 from ..base_classes import BaseDocument
-
+import json
 
 class ProductsModel(DynamicDocument):
 
@@ -81,6 +81,14 @@ class CreditLinesModel(DynamicDocument):
         record = CreditLinesModel(**data)
         record.save()
         return record
+
+
+    @staticmethod
+    def all_uids(query,fields_to_get):
+        uids = CreditLinesModel.objects(**query).only(*fields_to_get).exclude('id')
+        json_data = uids.to_json()
+        json_load = json.loads(json_data)   
+        return json_load
 
 
 class CreditLinesHistoricalModel(DynamicDocument):

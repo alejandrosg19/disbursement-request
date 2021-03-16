@@ -37,11 +37,11 @@ class ApplicationView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_post(self, request, response, contactId, productId):
+    def on_post(self, request, response, contact_id, product_id):
         data = request.media
         params = {
-            'contactId': contactId,
-            'productId': productId
+            'contactId': contact_id,
+            'productId': product_id
         }
         try:
             result = DisbursementHandler.create_disbursement(params, data)
@@ -59,10 +59,10 @@ class ApplicationPaymentPlanView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_post(self, request, response, productId):
+    def on_post(self, request, response, product_id):
         data = request.media
         params = {
-            'productId': productId
+            'productId': product_id
         }
         try:
             result = DisbursementHandler.payment_plan(params, data)
@@ -74,11 +74,11 @@ class ApplicationPaymentPlanView:
 
 class ApplicationTransitionView:
 
-    def on_get(self, request, response, contactId, disbursedId, state):
+    def on_get(self, request, response, contact_id, disbursed_id, state):
         data = request.media if request.media else {}
         params = {
-            'contactId': contactId,
-            'disbursedId': disbursedId,
+            'contactId': contact_id,
+            'disbursedId': disbursed_id,
             'state': state,
         }
         try:
@@ -103,11 +103,11 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_post(self, request, response, contactId, productId):
+    def on_post(self, request, response, contact_id, product_id):
         data = request.media
         params = {
-            'contactId': contactId,
-            'productId': productId
+            'contactId': contact_id,
+            'productId': product_id
         }
         try:
             result = CreditLineHandler.create(params, data)

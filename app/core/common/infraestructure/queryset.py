@@ -11,6 +11,7 @@ from app.core.common.models.mongo import (
 from app.core.common.models.mysql import (
     Contacts,
     Payments,
+    CreditLines
 )
 from app.core.common.utils import get_now
 
@@ -22,6 +23,7 @@ class ProductsQuerySet:
         ProductsModel.save_record(data)
         return 'all records saved'
 
+    @staticmethod
     def find(query):
         return ProductsModel.find(query)
 
@@ -161,3 +163,13 @@ class CreditLinesQuerySet:
             'uid': str(result.id)
         }
         return response
+
+    @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return CreditLinesModel.all_uids(query, fields_to_get)
+
+
+class CreditLineSqlQuerySet:
+    @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return CreditLines.all_uids(query, fields_to_get)

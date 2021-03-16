@@ -1,15 +1,24 @@
 import uuid
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
-from app.core.common.infraestructure.queryset import CreditLinesQuerySet
+from app.core.common.infraestructure.utils import number_luhn
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    CreditLineSqlQuerySet
+)
 
 
 class CreditLineHandler:
+    @staticmethod
     def create(params, data):
         contact, product, _ = get_base_records(params)
+        uids_sql = CreditLineSqlQuerySet.filter_records({'is_active':1},{'uid'})
+        uids_mongo = CreditLinesQuerySet.filter_records({'is_active':True},{'uid'})
+        uids = uids_sql+uids_mongo
+        uid=number_luhn.get_number(101,uids)
         disbursement_data = {
             'uuid': str(uuid.uuid4()),
-            'uid': 'luhn algorithm',
+            'uid': uid,
             'contact_id': contact['id'],
             'product_id': product['uuid'],
             'is_active': True,
@@ -24,6 +33,6 @@ class CreditLineHandler:
             'updated_at': get_now(),
             'deleted_at': None
         }
-
+    
         record = CreditLinesQuerySet.save_record(disbursement_data)
         return record

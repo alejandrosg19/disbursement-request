@@ -7,4 +7,3 @@ class Service:
         print(disbursement)
         print('data')
         print(data)
-        pass

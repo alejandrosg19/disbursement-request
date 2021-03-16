@@ -36,6 +36,7 @@ class Service:
         quotas = calculate_instance.get_quotas(formatted=True)
         Service._update_disbursement_quotas(quotas, disbursement['id'])
 
+    @staticmethod
     def _update_disbursement_start_date(data, disbursement_id):
         plan_start_date = get_now(True)
         if 'startDate' in data:
@@ -48,6 +49,7 @@ class Service:
             {'id': disbursement_id}, data_to_update
         )
 
+    @staticmethod
     def _update_disbursement_quotas(quotas, disbursement_id):
         plan_finish_date = quotas[-1]['payment_date']
 
