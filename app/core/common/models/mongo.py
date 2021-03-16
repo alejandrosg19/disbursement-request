@@ -75,21 +75,71 @@ class DisbursementHistoricalModel(DynamicDocument):
         return record
 
 
-class CreditLinesModel(DynamicDocument):
+class CreditLinesModel(BaseDocument, Document):
+    uuid = StringField()
+    uid = StringField()
+    contact_id = StringField()
+    product_id = StringField()
+    is_active = BooleanField()
+    is_blocked = BooleanField()
+    state = StringField()
+    blocked_reason = StringField()
+    payment_day = StringField()
+    base = FloatField()
+    amount_allowed = FloatField()
+    amount_enabled = FloatField()
+    max_quotas_allowed = IntField()
+    created_at = StringField()
+    updated_at = StringField()
+    deleted_at = StringField()
+
     @staticmethod
     def save_record(data):
         record = CreditLinesModel(**data)
         record.save()
         return record
 
+    @staticmethod
+    def check_if_exist(query):
+        creditLine = CreditLinesModel.objects(**query)
+        if creditLine:
+            if creditLine[0].state!= 'paid' and creditLine[0].state!= 'rejected':
+                return creditLine
+        return []
 
     @staticmethod
-    def all_uids(query,fields_to_get):
+    def filter_records(query,fields_to_get):
         uids = CreditLinesModel.objects(**query).only(*fields_to_get).exclude('id')
         json_data = uids.to_json()
         json_load = json.loads(json_data)   
-        return json_load
+        return json_load    
 
+    @staticmethod
+    def states(state):
+        state = str(state).lower()
+        data = {
+            'allowed':{
+                'name' : 'allowed',
+                'descripcion' : 'no blocking at all'     
+            },
+            'late':{
+                'name' : 'late',
+                'descripcion' : 'client has lite payments'     
+            },
+            'penalized':{
+                'name' : 'penalized',
+                'descripcion' : 'client is penalized'     
+            },
+            'paid':{
+                'name' : 'paid',
+                'descripcion' : 'paid and disabled by product rules, product does not allow capital'     
+            },
+            'rejected':{
+                'name' : 'rejected',
+                'descripcion' : 'the credit line was rejected'     
+            },
+        }
+        return (data[state]['name'] if state in data.keys() else None)
 
 class CreditLinesHistoricalModel(DynamicDocument):
     @staticmethod

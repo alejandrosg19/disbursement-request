@@ -46,12 +46,12 @@ class CreditLines(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def all_uids(query,fields_to_get):
+    def filter_records(query,fields_to_get):
         session = Session()
         uids = session.query(CreditLines) \
             .options(load_only(*fields_to_get)) \
             .filter_by(**query) \
-            .all()
+            .limit(5) #all()
         return [as_dict(uid,fields_to_get) for uid in uids]     
 
 class CreditLineHistories(Base):
