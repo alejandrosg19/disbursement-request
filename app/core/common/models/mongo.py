@@ -10,6 +10,7 @@ from mongoengine import (
     DictField,
 )
 from ..base_classes import BaseDocument
+from mongoengine.queryset.visitor import Q
 import json
 
 class ProductsModel(DynamicDocument):
@@ -83,7 +84,6 @@ class CreditLinesModel(BaseDocument, Document):
     is_active = BooleanField()
     is_blocked = BooleanField()
     state = StringField()
-    blocked_reason = StringField()
     payment_day = StringField()
     base = FloatField()
     amount_allowed = FloatField()
@@ -101,11 +101,10 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def check_if_exist(query):
+        query['__raw__'] = {'state': {'$exists': True, '$nin': ['paid','rejected']}}
         creditLine = CreditLinesModel.objects(**query)
-        if creditLine:
-            if creditLine[0].state!= 'paid' and creditLine[0].state!= 'rejected':
-                return creditLine
-        return []
+        return creditLine[0] if creditLine else []
+        
 
     @staticmethod
     def filter_records(query,fields_to_get):

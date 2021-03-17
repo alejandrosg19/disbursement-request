@@ -40,7 +40,6 @@ class CreditLineHandler:
             'is_active': True,
             'is_blocked': False,
             'state' : 'allowed',
-            'blocked_reason': 'None',
             'payment_day': 'comes from products',
             'base': data.get('amount'),
             'amount_allowed': data.get('amount'),
