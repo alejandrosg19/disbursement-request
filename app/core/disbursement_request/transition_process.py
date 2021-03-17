@@ -53,7 +53,7 @@ class TransitionProcess:
         if disbursement_current_state not in self.transitions:
             raise IncorrectState(
                 f"the current state {disbursement_current_state} "
-                "for the disbursement {disbursement_id} can "
+                f"for the disbursement {disbursement_id} can "
                 "not be found in the 'from' state")
 
         disbursement_next_state = self.params['state']
@@ -61,4 +61,4 @@ class TransitionProcess:
         if disbursement_next_state not in transition_to:
             raise IncorrectState(
                 f"Disbursement {disbursement_id} "
-                "has no transition to {disbursement_next_state}")
+                f"has no transition to {disbursement_next_state}")

@@ -10,10 +10,10 @@ routes = {
     '/health': HealthViews(),
 
     # Contacts
-    '/api/contacts/{contactId}/applications'
-    '/{disbursedId}/change-state/{state}': ApplicationTransitionView(),
+    '/api/contacts/{contact_id}/applications'
+    '/{disbursed_id}/change-state/{state}': ApplicationTransitionView(),
 
-    '/api/contacts/{contactId}/product/{productId}/'
+    '/api/contacts/{contact_id}/product/{product_id}/'
     'application': ApplicationView(),
 
     # Credit line
