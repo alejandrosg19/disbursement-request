@@ -74,7 +74,6 @@ class ProductsQuerySet:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
-
 class ContactQuerySet:
     @staticmethod
     def find(query):
@@ -97,39 +96,6 @@ class DisbursementQuerySet:
     @staticmethod
     def find(query):
         result = DisbursementsModel.find(query)
-        return result
-
-    @staticmethod
-    def find_before_current(**kwargs):
-        """Find first :obj:`Disbursements` by given params
-        Args:
-            kwargs
-        Returns:
-            Disbursements
-        """
-        _ = ["disbursement-request-completed",
-             "disbursement-request-paid"
-             ]  # TODO change by constants status
-
-        result = DisbursementsModel.objects(
-            **kwargs,
-            flow_state__in=_
-        ).order_by('-created_at').first()
-
-        return result
-
-    @staticmethod
-    def find_all(**kwargs):
-        """Find first :obj:`Disbursements` by given params
-        Args:
-            kwargs
-        Returns:
-            Disbursements
-        """
-        result = DisbursementsModel.objects(
-            **kwargs,
-        ).order_by('created_at').all()
-
         return result
 
     @staticmethod
@@ -165,11 +131,20 @@ class CreditLinesQuerySet:
         return response
 
     @staticmethod
-    def filter_records(query, fields_to_get={}):
-        return CreditLinesModel.all_uids(query, fields_to_get)
+    def check_if_exist(query):
+        return CreditLinesModel.check_if_exist(query)
+
+    @staticmethod
+    def filter_records(query,fields_to_get={}):
+        return CreditLinesModel.filter_records(query,fields_to_get)
+
+    @staticmethod
+    def states(state):
+        return CreditLinesModel.states(state)
 
 
 class CreditLineSqlQuerySet:
     @staticmethod
-    def filter_records(query, fields_to_get={}):
-        return CreditLines.all_uids(query, fields_to_get)
+    def filter_records(query,fields_to_get={}):
+        return CreditLines.filter_records(query,fields_to_get)
+
