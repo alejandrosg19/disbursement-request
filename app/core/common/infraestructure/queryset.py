@@ -131,12 +131,20 @@ class CreditLinesQuerySet:
         return response
 
     @staticmethod
+    def check_if_exist(query):
+        return CreditLinesModel.check_if_exist(query)
+
+    @staticmethod
     def filter_records(query,fields_to_get={}):
-        return CreditLinesModel.all_uids(query,fields_to_get)
+        return CreditLinesModel.filter_records(query,fields_to_get)
+
+    @staticmethod
+    def states(state):
+        return CreditLinesModel.states(state)
 
 
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query,fields_to_get={}):
-        return CreditLines.all_uids(query,fields_to_get)
+        return CreditLines.filter_records(query,fields_to_get)
 
