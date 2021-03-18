@@ -112,6 +112,19 @@ class CreditLinesModel(BaseDocument, Document):
         json_data = uids.to_json()
         json_load = json.loads(json_data)   
         return json_load    
+    
+    @staticmethod
+    def get_by_contact_and_line(query):
+        query['__raw__'] = {'state': {'$exists': True, '$nin': ['paid','rejected']}}
+        creditLine = CreditLinesModel.objects(**query)
+        return creditLine[0] if creditLine else []
+
+    @staticmethod
+    def get_by_contact(query):
+        query['__raw__'] = {'state': {'$exists': True, '$nin': ['paid','rejected']}}
+        creditLine = CreditLinesModel.objects(**query)
+        return creditLine
+
 
     @staticmethod
     def states(state):

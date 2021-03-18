@@ -1,19 +1,70 @@
 import uuid
+from first import first
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
-from app.core.common.infraestructure.utils import number_luhn
+from app.core.common.infraestructure.utils import (
+    number_luhn,
+    credit_line_utils
+)
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
-    CreditLineSqlQuerySet
+    CreditLineSqlQuerySet,
+    ProductsQuerySet
 )
 from app.core.common.exceptions import (
+    ContactNotFound,
+    ProductNotFound,
     CreditLineExist,
     InvalidAmount,
-    InvalidQuotas
+    InvalidQuotas,
+    CreditLineNotFound,
+    UidIncorrect
 )
 
-#Max_quotas validation commented, waiting for field assignment in products_model
 class CreditLineHandler:
+    @staticmethod
+    def get_line(params, data):
+        contact, _, _ = get_base_records(params)
+        product_uuid = data.get('product')
+        credit_line_uid = data.get('credit_line')
+        if not contact:
+            raise ContactNotFound
+        if product_uuid:
+            product = ProductsQuerySet.find({'uuid':product_uuid})
+            if not product:
+                raise ProductNotFound
+            credit_line = CreditLinesQuerySet.check_if_exist(
+                {'contact_id':contact['id'],
+                'product_id':product['uuid'],
+                'deleted_at':None
+                })
+            if not credit_line:
+                raise CreditLineNotFound    
+            data = credit_line_utils.to_api(product['uuid'],credit_line)
+        elif credit_line_uid:
+            if not credit_line_utils.uid_validation(credit_line_uid):
+                raise UidIncorrect
+            credit_line = CreditLinesQuerySet.get_by_contact_and_line({
+                'uid': credit_line_uid,
+                'contact_id': contact['id']
+            })
+            if not credit_line:
+                raise CreditLineNotFound
+            data = credit_line_utils.to_api(credit_line.product_id,credit_line)
+        else:
+            credit_lines = CreditLinesQuerySet.get_by_contact({'contact_id': contact['id']})
+            if not credit_lines:
+                raise CreditLineNotFound
+            all_credit_line = {}
+            for credit in credit_lines:
+                line = credit_line_utils.to_api(credit.product_id,credit)
+                key_line = first(line.keys())
+                value_line = first(line.values())
+                all_credit_line[key_line] = value_line
+            data = all_credit_line
+        return data
+
+#Max_quotas validation commented, waiting for field assignment in products_model
     @staticmethod
     def create(params, data):
         contact, product, _ = get_base_records(params)

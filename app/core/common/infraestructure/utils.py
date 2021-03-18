@@ -1,5 +1,34 @@
 import random
 
+class credit_line_utils:
+    @staticmethod
+    def to_api(product, credit_line):
+        info_credit_line = {
+        f"{product}": {
+                'amounts': [
+                {
+                    'amountAllowed': credit_line.amount_allowed,
+                    'amountEnabled': credit_line.amount_enabled,
+                    'base': credit_line.base,
+                    #balance: balance
+                }
+                ],
+                'credit_line': int(credit_line.uid),
+                'is_active': credit_line.is_active,
+                'is_blocked': credit_line.is_blocked,
+                'line_state': credit_line.state,
+                'max_quotas_allowed': credit_line.max_quotas_allowed
+            }
+        }
+        return info_credit_line
+
+    @staticmethod
+    def uid_validation(uid):
+        incoming_uid = list(uid)
+        incoming_verification_digit = str(incoming_uid[-1])
+        verification_digit = number_luhn.get_validation_digit(incoming_uid)
+        return int(incoming_verification_digit) == verification_digit 
+        
 class number_luhn:
 
     @staticmethod
