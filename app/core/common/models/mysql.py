@@ -51,7 +51,7 @@ class CreditLines(Base):
         uids = session.query(CreditLines) \
             .options(load_only(*fields_to_get)) \
             .filter_by(**query) \
-            .all()
+            .limit(5) #all()
         return [as_dict(uid,fields_to_get) for uid in uids]     
 
 class CreditLineHistories(Base):

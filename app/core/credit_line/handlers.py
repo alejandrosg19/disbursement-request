@@ -27,8 +27,6 @@ class CreditLineHandler:
         contact, _, _ = get_base_records(params)
         product_uuid = data.get('product')
         credit_line_uid = data.get('credit_line')
-        if not contact:
-            raise ContactNotFound
         if product_uuid:
             product = ProductsQuerySet.find({'uuid':product_uuid})
             if not product:
@@ -46,7 +44,8 @@ class CreditLineHandler:
                 raise UidIncorrect
             credit_line = CreditLinesQuerySet.get_by_contact_and_line({
                 'uid': credit_line_uid,
-                'contact_id': contact['id']
+                'contact_id': contact['id'],
+                'deleted_at':None
             })
             if not credit_line:
                 raise CreditLineNotFound
