@@ -141,6 +141,14 @@ class CreditLinesQuerySet:
     @staticmethod
     def states(state):
         return CreditLinesModel.states(state)
+    
+    @staticmethod
+    def get_by_contact_and_line(query):
+        return CreditLinesModel.get_by_contact_and_line(query)
+    
+    @staticmethod
+    def get_by_contact(query):
+        return CreditLinesModel.get_by_contact(query)
 
 
 class CreditLineSqlQuerySet:
