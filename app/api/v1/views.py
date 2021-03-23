@@ -128,6 +128,19 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    def on_put(self, request, response, contact_id, product_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = CreditLineHandler.update_line_productClient(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(

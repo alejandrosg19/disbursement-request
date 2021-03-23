@@ -18,7 +18,7 @@ routes = {
 
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),
-    
+
     '/api/credit_line/client/{contact_id}'
     '/product/{product_id}': CreditLineView(),
 

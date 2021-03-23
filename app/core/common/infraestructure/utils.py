@@ -1,17 +1,18 @@
 import random
 
+
 class credit_line_utils:
     @staticmethod
     def to_api(product, credit_line):
         info_credit_line = {
-        f"{product}": {
+            f"{product}": {
                 'amounts': [
-                {
-                    'amountAllowed': credit_line.amount_allowed,
-                    'amountEnabled': credit_line.amount_enabled,
-                    'base': credit_line.base,
-                    #balance: balance
-                }
+                    {
+                        'amountAllowed': credit_line.amount_allowed,
+                        'amountEnabled': credit_line.amount_enabled,
+                        'base': credit_line.base
+                        # balance: balance
+                    }
                 ],
                 'credit_line': int(credit_line.uid),
                 'is_active': credit_line.is_active,
@@ -27,26 +28,63 @@ class credit_line_utils:
         incoming_uid = list(uid)
         incoming_verification_digit = str(incoming_uid[-1])
         verification_digit = number_luhn.get_validation_digit(incoming_uid)
-        return int(incoming_verification_digit) == verification_digit 
-        
+        return int(incoming_verification_digit) == verification_digit
+
+    @staticmethod
+    def valid_base(amount, object):
+        num_amount = int(amount)
+        if not (num_amount >= object['min_loan_value']
+                and num_amount <= object['max_loan_value']):
+            num_amount = None
+        return num_amount
+
+    @staticmethod
+    def valid_quotas(quotas, max_quotas):
+        num_quotas = int(quotas)
+        if not (num_quotas in range(1, int(max_quotas))):
+            num_quotas = None
+        return num_quotas
+
+    @staticmethod
+    def valid_days(days):
+        pay_day = int(days)
+        if not (pay_day in range(1, 28)):
+            pay_day = None
+        return pay_day
+
+    @staticmethod
+    def valid_amount_allowed(amount, product, credit_line):
+        allowed_new = int(amount)
+        if not (allowed_new >= product['min_loan_value']
+                and allowed_new <= product['max_loan_value']):
+            return None
+
+        new_enabled = allowed_new - credit_line['balance']
+
+        return {
+            'allowed': allowed_new,
+            'enabled': 0 if new_enabled < 0 else new_enabled
+        }
+
+
 class number_luhn:
 
     @staticmethod
-    def get_number(prefix,uids):
+    def get_number(prefix, uids):
         is_unique = False
-        uid_candidate = None   
+        uid_candidate = None
         uids_list = number_luhn.uids_list(uids)
         while(not is_unique):
             uid_candidate = number_luhn.number_candidate(prefix)
             is_unique = uid_candidate not in uids_list
-        return uid_candidate    
+        return uid_candidate
 
     @staticmethod
     def uids_list(uids):
         uids_list = []
         for uid in uids:
             uids_list.append(uid['uid'])
-        return uids_list    
+        return uids_list
 
     @staticmethod
     def number_candidate(prefix):
@@ -54,37 +92,36 @@ class number_luhn:
         uid_candidate = number_luhn.get_broad_random_num(prefix)
         validation_digit = number_luhn.get_validation_digit(uid_candidate)
         uid_candidate = list(uid_candidate)
-        uid_candidate[-1]=validation_digit
+        uid_candidate[-1] = validation_digit
         uid_candidate = "".join(map(str, uid_candidate))
-        return uid_candidate    
+        return uid_candidate
 
     @staticmethod
     def get_broad_random_num(prefix):
         low_limit = 999
         mid_limit = 999999
-        high_limit = 999999999 
-        num = random.randint(1,9)
-        if num>= 1 and num <=3:
-            num=random.randint(1,low_limit)
-        elif num>=4 and num <=6:
-            num=random.randint(1000,mid_limit)
+        high_limit = 999999999
+        num = random.randint(1, 9)
+        if num >= 1 and num <= 3:
+            num = random.randint(1, low_limit)
+        elif num >= 4 and num <= 6:
+            num = random.randint(1000, mid_limit)
         else:
-            num=random.randint(1000000,high_limit)
-        num = str(prefix)+str(num).rjust(len(str(high_limit)),'0')
-        return num  
+            num = random.randint(1000000, high_limit)
+        num = str(prefix)+str(num).rjust(len(str(high_limit)), '0')
+        return num
 
     @staticmethod
     def get_validation_digit(uid):
         sum = 0
-        i=sum
+        i = sum
         uid = list(uid)
-        uid[-1]=0
+        uid[-1] = 0
         numbers_uid = uid[::-1]
         for number in numbers_uid:
             i += 1
             number = int(number)
-            modulo = divmod(((number*2) if (i%2==0) else number),10)
+            modulo = divmod(((number*2) if (i % 2 == 0) else number), 10)
             for posicion in modulo:
-                sum+=posicion 
+                sum += posicion
         return (10 - (sum % 10)) % 10
-

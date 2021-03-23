@@ -12,76 +12,100 @@ from app.core.common.infraestructure.queryset import (
     ProductsQuerySet
 )
 from app.core.common.exceptions import (
-    ContactNotFound,
     ProductNotFound,
     CreditLineExist,
     InvalidAmount,
-    InvalidQuotas,
+    # InvalidQuotas,
     CreditLineNotFound,
-    UidIncorrect
+    UidIncorrect,
+    CreditLineBlocked,
+    PaymentDayInvalid,
+    InvalidAmountAllowed,
+    InvalidBase
 )
 
+
 class CreditLineHandler:
+    @staticmethod
+    def get_credit_line(contact, product):
+        credit_line = CreditLinesQuerySet.check_if_exist(
+            {
+                'contact_id': contact,
+                'product_id': product,
+                'deleted_at': None
+                })
+        return credit_line
+
+    # Params
+    # core_uuid
+    # product <-optional
+    # credit_line <-optional
+
     @staticmethod
     def get_line(params, data):
         contact, _, _ = get_base_records(params)
         product_uuid = data.get('product')
         credit_line_uid = data.get('credit_line')
+
         if product_uuid:
-            product = ProductsQuerySet.find({'uuid':product_uuid})
+            product = ProductsQuerySet.find({'uuid': product_uuid})
             if not product:
                 raise ProductNotFound
-            credit_line = CreditLinesQuerySet.check_if_exist(
-                {'contact_id':contact['id'],
-                'product_id':product['uuid'],
-                'deleted_at':None
-                })
+            credit_line = CreditLineHandler \
+                .get_credit_line(contact['id'], product['uuid'])
             if not credit_line:
-                raise CreditLineNotFound    
-            data = credit_line_utils.to_api(product['uuid'],credit_line)
+                raise CreditLineNotFound
+            data = credit_line_utils.to_api(product['uuid'], credit_line)
         elif credit_line_uid:
             if not credit_line_utils.uid_validation(credit_line_uid):
                 raise UidIncorrect
             credit_line = CreditLinesQuerySet.get_by_contact_and_line({
                 'uid': credit_line_uid,
                 'contact_id': contact['id'],
-                'deleted_at':None
+                'deleted_at': None
             })
             if not credit_line:
                 raise CreditLineNotFound
-            data = credit_line_utils.to_api(credit_line.product_id,credit_line)
+            data = credit_line_utils \
+                .to_api(credit_line.product_id, credit_line)
         else:
-            credit_lines = CreditLinesQuerySet.get_by_contact({'contact_id': contact['id']})
+            credit_lines = CreditLinesQuerySet \
+                .get_by_contact({'contact_id': contact['id']})
             if not credit_lines:
                 raise CreditLineNotFound
             all_credit_line = {}
             for credit in credit_lines:
-                line = credit_line_utils.to_api(credit.product_id,credit)
+                line = credit_line_utils.to_api(credit.product_id, credit)
                 key_line = first(line.keys())
                 value_line = first(line.values())
                 all_credit_line[key_line] = value_line
             data = all_credit_line
         return data
 
-#Max_quotas validation commented, waiting for field assignment in products_model
+    # Params
+    # core_uuid
+    # product_uuid
+    # amount
+    # max_quotas_allowed
+
     @staticmethod
     def create(params, data):
         contact, product, _ = get_base_records(params)
-        credit_line = CreditLinesQuerySet.check_if_exist(
-            {'contact_id':contact['id'],
-            'product_id':product['uuid'],
-            'deleted_at':None
-            })
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact['id'], product['uuid'])
         if credit_line:
             raise CreditLineExist
-        if not (int(data.get('amount')) >= product['min_loan_value'] and int(data.get('amount')) <= product['max_loan_value']):
+        if not credit_line_utils.valid_base(data.get('amount'), product):
             raise InvalidAmount
-        '''if not int(data.get('max_quotas_allowed')) in range(1,product['max_quotas']):
+        '''if not credit_line_utils.valid_quotas(
+                data.get('max_quotas_allowed'), product['max_quotas']):
             raise InvalidQuotas'''
-        uids_sql = CreditLineSqlQuerySet.filter_records({'is_active':1},{'uid'})
-        uids_mongo = CreditLinesQuerySet.filter_records({'is_active':True},{'uid'})
+        uids_sql = CreditLineSqlQuerySet \
+            .filter_records({'is_active': 1}, {'uid'})
+        uids_mongo = CreditLinesQuerySet \
+            .filter_records({'is_active': True}, {'uid'})
         uids = uids_sql+uids_mongo
-        uid=number_luhn.get_number(101,uids)
+        uid = number_luhn.get_number(101, uids)
         disbursement_data = {
             'uuid': str(uuid.uuid4()),
             'uid': uid,
@@ -89,11 +113,12 @@ class CreditLineHandler:
             'product_id': product['uuid'],
             'is_active': True,
             'is_blocked': False,
-            'state' : 'allowed',
+            'state': 'allowed',
             'payment_day': 'comes from products',
             'base': data.get('amount'),
             'amount_allowed': data.get('amount'),
             'amount_enabled': data.get('amount'),
+            'balance': 0,
             'max_quotas_allowed': data.get('max_quotas_allowed'),
             'created_at': get_now(),
             'updated_at': get_now(),
@@ -101,3 +126,84 @@ class CreditLineHandler:
         }
         record = CreditLinesQuerySet.save_record(disbursement_data)
         return record
+
+    # Params
+    # core_uuid
+    # product_uuid
+    # payment_day
+    # max_quotas_allowed
+    # is_active
+    # amount_allowed
+    # base
+
+    @staticmethod
+    def update_line_productClient(params, data):
+        contact, product, _ = get_base_records(params)
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact['id'], product['uuid'])
+        if not credit_line:
+            raise CreditLineNotFound
+        elif credit_line.is_blocked:
+            raise CreditLineBlocked
+        data_to_update = {}
+        rule_update = CreditLineHandler.rule_validation(data, credit_line)
+        data_to_update.update(rule_update)
+        amount_to_update = CreditLineHandler \
+            .amount_validation(data, credit_line)
+        data_to_update.update(amount_to_update)
+
+        if not data_to_update:
+            return None
+
+        data_to_update['updated_at'] = get_now()
+        CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
+        return {'uid': credit_line.uuid}
+
+# Max_quotas validation commented,
+# waiting for field assignment in products_model
+    @staticmethod
+    def rule_validation(data, credit_line):
+        data_to_update = {}
+        payment_day = data.get('payment_day')
+        # max_quotas_allowed = data.get('max_quotas_allowed')
+        is_active = data.get('is_active')
+
+        if payment_day:
+            if not credit_line_utils.valid_days(payment_day):
+                raise PaymentDayInvalid
+            data_to_update['payment_day'] = str(credit_line_utils
+                                                .valid_days(payment_day))
+        '''if max_quotas_allowed:
+            product = ProductsQuerySet.find({'uuid': credit_line.product_id})
+            if not (credit_line_utils
+                    .valid_quotas(max_quotas_allowed, product.max_quotas)):
+                raise InvalidQuotas
+            data_to_update['max_quotas_allowed'] = credit_line_utils \
+                .valid_quotas(max_quotas_allowed, product.max_quotas)'''
+        if is_active:
+            is_active = True if str(is_active).lower() == 'true' else False
+            data_to_update['is_active'] = is_active
+        return data_to_update
+
+    @staticmethod
+    def amount_validation(data, credit_line):
+        data_to_update = {}
+        amount_allowed = data.get('amount_allowed')
+        base = data.get('base')
+        product = ProductsQuerySet.find({'uuid': credit_line.product_id})
+
+        if amount_allowed:
+            if not credit_line_utils \
+                   .valid_amount_allowed(amount_allowed, product, credit_line):
+                raise InvalidAmountAllowed
+            result = credit_line_utils \
+                .valid_amount_allowed(amount_allowed, product, credit_line)
+            data_to_update['amount_allowed'] = result['allowed']
+            data_to_update['amount_enabled'] = result['enabled']
+
+        if base:
+            if not credit_line_utils.valid_base(base, product):
+                raise InvalidBase
+            data_to_update['base'] = credit_line_utils \
+                .valid_base(base, product)
+        return data_to_update
