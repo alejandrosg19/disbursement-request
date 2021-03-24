@@ -1,6 +1,0 @@
-projectKey=disbursements
-serverUrl=http://0.0.0.0:9001
-serverVersion=8.7.0.41497
-dashboardUrl=http://0.0.0.0:9001/dashboard?id=disbursements
-ceTaskId=AXhmNwISY0VPQfCpwqP3
-ceTaskUrl=http://0.0.0.0:9001/api/ce/task?id=AXhmNwISY0VPQfCpwqP3
