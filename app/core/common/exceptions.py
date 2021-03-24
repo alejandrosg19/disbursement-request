@@ -68,3 +68,9 @@ class InvalidBase(Exception):
     def __init__(self):
         self.code = 408
         self.message = 'base amount is invalid'
+
+
+class BalanceNotZero(Exception):
+    def __init__(self):
+        self.code = 408
+        self.message = 'there is still a balance on the credit line'

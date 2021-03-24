@@ -21,7 +21,8 @@ from app.core.common.exceptions import (
     CreditLineBlocked,
     PaymentDayInvalid,
     InvalidAmountAllowed,
-    InvalidBase
+    InvalidBase,
+    BalanceNotZero
 )
 
 
@@ -137,7 +138,7 @@ class CreditLineHandler:
     # base
 
     @staticmethod
-    def update_line_productClient(params, data):
+    def update_credit_line(params, data):
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
@@ -157,6 +158,62 @@ class CreditLineHandler:
 
         data_to_update['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
+        return {'uid': credit_line.uuid}
+
+    # Params
+    # credit_line
+    # payment_day
+    # max_quotas_allowed
+    # amount_allowed
+    # base
+
+    @staticmethod
+    def update_line(params, data):
+        credit_line_uid = params['creditLine']
+        if not credit_line_utils.uid_validation(credit_line_uid):
+            raise UidIncorrect
+        credit_line = CreditLinesQuerySet \
+            .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
+        if not credit_line:
+            raise CreditLineNotFound
+        elif credit_line.is_blocked:
+            raise CreditLineBlocked
+        data_to_update = {}
+        rule_update = CreditLineHandler.rule_validation(data, credit_line)
+        data_to_update.update(rule_update)
+        amount_to_update = CreditLineHandler \
+            .amount_validation(data, credit_line)
+        data_to_update.update(amount_to_update)
+
+        if not data_to_update:
+            return None
+
+        data_to_update['updated_at'] = get_now()
+        CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
+        return {'uid': credit_line.uuid}
+
+    # Params
+    # credit_line
+    # contact_id
+
+    @staticmethod
+    def delete_credit_line(params, data):
+        contact, _, _ = get_base_records(params)
+        credit_line_uid = params.get('creditLine')
+
+        credit_line = CreditLinesQuerySet.get_by_contact_and_line({
+                'uid': credit_line_uid,
+                'contact_id': contact['id'],
+                'deleted_at': None
+            })
+        if not credit_line:
+            raise CreditLineNotFound
+        if int(credit_line.balance) != 0:
+            raise BalanceNotZero
+        data = {
+            'deleted_at': get_now()
+        }
+        CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
         return {'uid': credit_line.uuid}
 
 # Max_quotas validation commented,

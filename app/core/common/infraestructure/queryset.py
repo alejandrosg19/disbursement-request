@@ -136,6 +136,10 @@ class CreditLinesQuerySet:
         return CreditLinesModel.check_if_exist(query)
 
     @staticmethod
+    def get_by_line(query):
+        return CreditLinesModel.get_by_line(query)
+
+    @staticmethod
     def filter_records(query, fields_to_get={}):
         return CreditLinesModel.filter_records(query, fields_to_get)
 

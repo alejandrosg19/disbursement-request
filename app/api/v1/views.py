@@ -135,7 +135,32 @@ class CreditLineView:
             'productId': product_id
         }
         try:
-            result = CreditLineHandler.update_line_productClient(params, data)
+            result = CreditLineHandler.update_credit_line(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put_line(self, request, response, credit_line):
+        data = request.media
+        params = {
+            'creditLine': credit_line
+        }
+        try:
+            result = CreditLineHandler.update_line(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_delete(self, request, response, credit_line, contact_id):
+        data = request.media
+        params = {
+            'creditLine': credit_line,
+            'contactId': contact_id
+        }
+        try:
+            result = CreditLineHandler.delete_credit_line(params, data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

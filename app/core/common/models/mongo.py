@@ -108,6 +108,11 @@ class CreditLinesModel(BaseDocument, Document):
         return creditLine[0] if creditLine else []
 
     @staticmethod
+    def get_by_line(query):
+        line = CreditLinesModel.objects(**query)
+        return line[0] if line else []
+
+    @staticmethod
     def filter_records(query, fields_to_get):
         uids = CreditLinesModel.objects(**query) \
                 .only(*fields_to_get).exclude('id')
