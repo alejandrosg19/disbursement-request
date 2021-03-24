@@ -104,8 +104,8 @@ class CreditLinesModel(BaseDocument, Document):
     def check_if_exist(query):
         query['__raw__'] = {
             'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        creditLine = CreditLinesModel.objects(**query)
-        return creditLine[0] if creditLine else []
+        credit_line = CreditLinesModel.objects(**query)
+        return credit_line[0] if credit_line else []
 
     @staticmethod
     def get_by_line(query):
@@ -124,15 +124,15 @@ class CreditLinesModel(BaseDocument, Document):
     def get_by_contact_and_line(query):
         query['__raw__'] = {
             'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        creditLine = CreditLinesModel.objects(**query)
-        return creditLine[0] if creditLine else []
+        credit_line = CreditLinesModel.objects(**query)
+        return credit_line[0] if credit_line else []
 
     @staticmethod
     def get_by_contact(query):
         query['__raw__'] = {
             'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        creditLine = CreditLinesModel.objects(**query)
-        return creditLine
+        credit_line = CreditLinesModel.objects(**query)
+        return credit_line
 
     @staticmethod
     def update(record, data):
