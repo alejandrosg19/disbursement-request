@@ -197,7 +197,7 @@ class CreditLineHandler:
     # contact_id
 
     @staticmethod
-    def delete_credit_line(params, data):
+    def delete_credit_line(params):
         contact, _, _ = get_base_records(params)
         credit_line_uid = params.get('creditLine')
 
