@@ -74,6 +74,7 @@ class ProductsQuerySet:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
+
 class ContactQuerySet:
     @staticmethod
     def find(query):
@@ -135,24 +136,31 @@ class CreditLinesQuerySet:
         return CreditLinesModel.check_if_exist(query)
 
     @staticmethod
-    def filter_records(query,fields_to_get={}):
-        return CreditLinesModel.filter_records(query,fields_to_get)
+    def get_by_line(query):
+        return CreditLinesModel.get_by_line(query)
+
+    @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return CreditLinesModel.filter_records(query, fields_to_get)
 
     @staticmethod
     def states(state):
         return CreditLinesModel.states(state)
-    
+
     @staticmethod
     def get_by_contact_and_line(query):
         return CreditLinesModel.get_by_contact_and_line(query)
-    
+
     @staticmethod
     def get_by_contact(query):
         return CreditLinesModel.get_by_contact(query)
 
+    @staticmethod
+    def update(record, data):
+        return CreditLinesModel.update(record, data)
+
 
 class CreditLineSqlQuerySet:
     @staticmethod
-    def filter_records(query,fields_to_get={}):
-        return CreditLines.filter_records(query,fields_to_get)
-
+    def filter_records(query, fields_to_get={}):
+        return CreditLines.filter_records(query, fields_to_get)

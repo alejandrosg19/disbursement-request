@@ -18,4 +18,4 @@ venv
 sonnar.sh
 .sonar_lock
 report-task.txt
-.vscode
+.vscode/*

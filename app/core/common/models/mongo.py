@@ -10,8 +10,8 @@ from mongoengine import (
     DictField,
 )
 from ..base_classes import BaseDocument
-from mongoengine.queryset.visitor import Q
 import json
+
 
 class ProductsModel(DynamicDocument):
 
@@ -88,6 +88,7 @@ class CreditLinesModel(BaseDocument, Document):
     base = FloatField()
     amount_allowed = FloatField()
     amount_enabled = FloatField()
+    balance = FloatField()
     max_quotas_allowed = IntField()
     created_at = StringField()
     updated_at = StringField()
@@ -101,57 +102,71 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def check_if_exist(query):
-        query['__raw__'] = {'state': {'$exists': True, '$nin': ['paid','rejected']}}
+        query['__raw__'] = {
+            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
         creditLine = CreditLinesModel.objects(**query)
         return creditLine[0] if creditLine else []
-        
 
     @staticmethod
-    def filter_records(query,fields_to_get):
-        uids = CreditLinesModel.objects(**query).only(*fields_to_get).exclude('id')
+    def get_by_line(query):
+        line = CreditLinesModel.objects(**query)
+        return line[0] if line else []
+
+    @staticmethod
+    def filter_records(query, fields_to_get):
+        uids = CreditLinesModel.objects(**query) \
+                .only(*fields_to_get).exclude('id')
         json_data = uids.to_json()
-        json_load = json.loads(json_data)   
-        return json_load    
-    
+        json_load = json.loads(json_data)
+        return json_load
+
     @staticmethod
     def get_by_contact_and_line(query):
-        query['__raw__'] = {'state': {'$exists': True, '$nin': ['paid','rejected']}}
+        query['__raw__'] = {
+            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
         creditLine = CreditLinesModel.objects(**query)
         return creditLine[0] if creditLine else []
 
     @staticmethod
     def get_by_contact(query):
-        query['__raw__'] = {'state': {'$exists': True, '$nin': ['paid','rejected']}}
+        query['__raw__'] = {
+            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
         creditLine = CreditLinesModel.objects(**query)
         return creditLine
 
+    @staticmethod
+    def update(record, data):
+        record = CreditLinesModel.objects(**record).modify(**data)
+        return record.reload()
 
     @staticmethod
     def states(state):
         state = str(state).lower()
         data = {
-            'allowed':{
-                'name' : 'allowed',
-                'descripcion' : 'no blocking at all'     
+            'allowed': {
+                'name': 'allowed',
+                'descripcion': 'no blocking at all'
             },
-            'late':{
-                'name' : 'late',
-                'descripcion' : 'client has lite payments'     
+            'late': {
+                'name': 'late',
+                'descripcion': 'client has lite payments'
             },
-            'penalized':{
-                'name' : 'penalized',
-                'descripcion' : 'client is penalized'     
+            'penalized': {
+                'name': 'penalized',
+                'descripcion': 'client is penalized'
             },
-            'paid':{
-                'name' : 'paid',
-                'descripcion' : 'paid and disabled by product rules, product does not allow capital'     
+            'paid': {
+                'name': 'paid',
+                'descripcion': 'paid and disabled by product rules,'
+                'product does not allow capital'
             },
-            'rejected':{
-                'name' : 'rejected',
-                'descripcion' : 'the credit line was rejected'     
+            'rejected': {
+                'name': 'rejected',
+                'descripcion': 'the credit line was rejected'
             },
         }
         return (data[state]['name'] if state in data.keys() else None)
+
 
 class CreditLinesHistoricalModel(DynamicDocument):
     @staticmethod
