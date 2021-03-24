@@ -210,11 +210,10 @@ class CreditLineHandler:
             raise CreditLineNotFound
         if int(credit_line.balance) != 0:
             raise BalanceNotZero
-        data_copy = data
-        data_copy = {
+        data = {
             'deleted_at': get_now()
         }
-        CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_copy)
+        CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
         return {'uid': credit_line.uuid}
 
 # Max_quotas validation commented,
