@@ -1,13 +1,14 @@
+import datetime
 from sqlalchemy import Column, Integer
 from sqlalchemy.orm import load_only
+from app.core.common.utils import (
+    as_dict,
+    validate_date,
+    get_date_from_str,
+    get_now,
+)
+from sqlalchemy_paginator import Paginator
 from config import Session, Base, engine
-
-
-def as_dict(model_instance, array_fields={}):
-    if model_instance is None:
-        return
-    return {c: str(getattr(
-        model_instance, c)) for c in (model_instance.__table__.columns.keys() if array_fields=={} else array_fields)}  
 
 
 class Contacts(Base):
@@ -46,13 +47,14 @@ class CreditLines(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def filter_records(query,fields_to_get):
+    def filter_records(query, fields_to_get):
         session = Session()
         uids = session.query(CreditLines) \
             .options(load_only(*fields_to_get)) \
             .filter_by(**query) \
             .all()
-        return [as_dict(uid,fields_to_get) for uid in uids]     
+        return [as_dict(uid, fields_to_get) for uid in uids]
+
 
 class CreditLineHistories(Base):
     __tablename__ = 'credit_line_histories'
@@ -85,6 +87,89 @@ class Payments(Base):
 
         return [as_dict(pay) for pay in payments]
 
+    @staticmethod
+    def find_payments_by_app_ids(params) -> dict:
+        # Get default params -------------------------------------------------
+        page_number = int(params.get("params", {}).get("pageNumber", 1))
+        paid_at = get_date_from_str(
+            params.get("params", {}).get("paid_at", [])
+        )
+        per_page = int(params.get("params", {}).get("perPage", 15))
+        app_ids = params.get("apps_ids", [])
+
+        # format and validete date --------------------------------------------
+        date_from = paid_at[0] if validate_date(paid_at[0]) else None
+        date_to = (
+            paid_at[1] if len(paid_at) > 1 and
+            validate_date(paid_at[1]) else get_now()
+        )
+
+        # Build query ---------------------------------------------------------
+        session = Session()
+        # TODO Optimize these queries
+        if date_from:
+            query = session.query(Payments).filter(
+                Payments.application_id.in_(app_ids),
+                Payments.date_at >= date_from,
+                Payments.date_at <= date_to,
+            )
+        else:
+            query = session.query(Payments).filter(
+                Payments.application_id.in_(app_ids)
+            )
+
+        payments = []
+        total_record = 0
+        total_pages = 1
+
+        try:
+            paginator_info = Paginator(query_set=query,
+                                       per_page_limit=per_page
+                                       ).page(page_number)
+
+            payments = paginator_info.object_list
+            total_record = paginator_info.paginator.count
+            total_pages = paginator_info.paginator.total_pages
+        except:
+            pass
+
+        return {
+            "payments": [as_dict(pay) for pay in payments],
+            "total_record": total_record,
+            "total_pages": total_pages,
+            "per_page": per_page,
+            "page_number": page_number,
+        }
+
+
+class PaymentRequest(Base):
+    __tablename__ = 'payment_requests'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query):
+        session = Session()
+        payment_request = session.query(
+            PaymentRequest).filter_by(**query).first()
+
+        return as_dict(payment_request)
+
+
+class PaymentMethods(Base):
+    __tablename__ = 'payment_methods'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query):
+        session = Session()
+        payment_methods = session.query(
+            PaymentMethods).filter_by(**query).first()
+
+        return as_dict(payment_methods)
 
 # This line is mandatory, it is to avoid writing the columns names for
 # each table

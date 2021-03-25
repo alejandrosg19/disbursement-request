@@ -117,6 +117,29 @@ class CreditLineView:
             format_error(e, response)
 
 
+class ApplicationPaymentView:
+    def on_get(self, request, response, contact_id):
+        params = {
+            'params': request.params,
+            'contactId': contact_id
+        }
+        try:
+            disbursement_updated = DisbursementHandler.get_payments_by_client(
+                params
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": disbursement_updated,
+                #TODO validate if this data is necessary
+                "success": "true",
+                "code": 0,
+                "locale": "en",
+                "message": "OK",
+            }
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(

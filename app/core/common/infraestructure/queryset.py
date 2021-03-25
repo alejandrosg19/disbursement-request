@@ -11,7 +11,9 @@ from app.core.common.models.mongo import (
 from app.core.common.models.mysql import (
     Contacts,
     Payments,
-    CreditLines
+    CreditLines,
+    PaymentRequest,
+    PaymentMethods
 )
 from app.core.common.utils import get_now
 
@@ -74,6 +76,7 @@ class ProductsQuerySet:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
+
 class ContactQuerySet:
     @staticmethod
     def find(query):
@@ -98,6 +101,10 @@ class DisbursementQuerySet:
         result = DisbursementsModel.find(query)
         return result
 
+    def find_all(query):
+        result = DisbursementsModel.objects.filter(**query)
+        return result
+
     @staticmethod
     def update(record, data):
         data['updated_at'] = get_now()
@@ -117,6 +124,31 @@ class PaymentsQuerySet:
         result = Payments.find(date, data)
         return result
 
+    @staticmethod
+    def find_payments_by_app_ids(request) -> dict:
+        """
+            Args:
+            request:
+                'params': {'perPage': '2', 'pageNumber': '1', 
+                    paid_at=[2019-10-11, 2020-9-12]
+                    },
+                    'contactId': '111', Optional
+                    'apps_ids': [604]
+            }
+            Returns:
+                dict:
+                {
+                    "payments": [{}],
+                    "total_record": 15,
+                    "total_pages": 1,
+                    "per_page": 15,
+                    "page_number": 1
+                }
+        """
+
+        payments = Payments.find_payments_by_app_ids(request)
+        return payments
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -135,8 +167,8 @@ class CreditLinesQuerySet:
         return CreditLinesModel.check_if_exist(query)
 
     @staticmethod
-    def filter_records(query,fields_to_get={}):
-        return CreditLinesModel.filter_records(query,fields_to_get)
+    def filter_records(query, fields_to_get={}):
+        return CreditLinesModel.filter_records(query, fields_to_get)
 
     @staticmethod
     def states(state):
@@ -145,6 +177,20 @@ class CreditLinesQuerySet:
 
 class CreditLineSqlQuerySet:
     @staticmethod
-    def filter_records(query,fields_to_get={}):
-        return CreditLines.filter_records(query,fields_to_get)
+    def filter_records(query, fields_to_get={}):
+        return CreditLines.filter_records(query, fields_to_get)
 
+
+class PaymentRequestQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentRequest.find(query)
+        return result
+
+
+class PaymentMethodsQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentMethods.find(query)
+        return result
+    
