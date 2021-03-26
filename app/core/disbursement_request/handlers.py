@@ -1,6 +1,6 @@
 import uuid
 import json
-
+from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
@@ -176,7 +176,7 @@ class DisbursementHandler:
         dusbursements_ids = [str(
             dusbursement.id) for dusbursement in dusbursements]
 
-        # 3 - BUILD response --------------------------------------------------
+        # 3 - Build response --------------------------------------------------
         params["apps_ids"] = dusbursements_ids
         info_payments = PaymentsQuerySet.find_payments_by_app_ids(params)
         list_paymests = []
@@ -198,7 +198,11 @@ class DisbursementHandler:
                 'capital': payment["capital"],
                 'totalCharges': payment["total_charges"],
                 'chargesDetail': payment["meta_charges"],
-                'balance': payment["meta_calculate"],
+                'balance': recursive_get(
+                    json.loads(payment["meta_calculate"]),
+                    "todayToPay.total",
+                    default=0
+                ),
                 'paymentGateway': payment_methods.get("name", "")
             }
             list_paymests.append(data_payment)
