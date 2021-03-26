@@ -16,6 +16,7 @@ test/api/v1/routes/__pycache__
 test/__pycache__
 venv
 sonnar.sh
+.sonnar.sh.swp
 .sonar_lock
-report-task.txt
-.vscode
+.scannerwork
+.vscode/*

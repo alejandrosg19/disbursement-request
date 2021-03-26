@@ -167,6 +167,10 @@ class CreditLinesQuerySet:
         return CreditLinesModel.check_if_exist(query)
 
     @staticmethod
+    def get_by_line(query):
+        return CreditLinesModel.get_by_line(query)
+
+    @staticmethod
     def filter_records(query, fields_to_get={}):
         return CreditLinesModel.filter_records(query, fields_to_get)
 
@@ -174,8 +178,10 @@ class CreditLinesQuerySet:
     def states(state):
         return CreditLinesModel.states(state)
 
+    @staticmethod
+    def get_by_contact_and_line(query):
+        return CreditLinesModel.get_by_contact_and_line(query)
 
-class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
         return CreditLines.filter_records(query, fields_to_get)
@@ -194,3 +200,15 @@ class PaymentMethodsQuerySet:
         result = PaymentMethods.find(query)
         return result
     
+    def get_by_contact(query):
+        return CreditLinesModel.get_by_contact(query)
+
+    @staticmethod
+    def update(record, data):
+        return CreditLinesModel.update(record, data)
+
+
+class CreditLineSqlQuerySet:
+    @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return CreditLines.filter_records(query, fields_to_get)

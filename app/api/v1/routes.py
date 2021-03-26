@@ -21,8 +21,18 @@ routes = {
     'payments': ApplicationPaymentView(),
 
     # Credit line
+    '/api/credit_line/client/{contact_id}': CreditLineView(),
+
     '/api/credit_line/client/{contact_id}'
     '/product/{product_id}': CreditLineView(),
+
+    '/api/credit_line/{credit_line}': {
+        'view': CreditLineView(),
+        'suffix': 'line'
+        },
+
+    '/api/credit_line/{credit_line}'
+    '/client/{contact_id}': CreditLineView(),
 
     # Product
     '/api/product/{productId}/'

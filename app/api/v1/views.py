@@ -116,6 +116,55 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    def on_get(self, request, response, contact_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+        }
+        try:
+            result = CreditLineHandler.get_line(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put(self, request, response, contact_id, product_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = CreditLineHandler.update_credit_line(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put_line(self, request, response, credit_line):
+        data = request.media
+        params = {
+            'creditLine': credit_line
+        }
+        try:
+            result = CreditLineHandler.update_line(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_delete(self, request, response, credit_line, contact_id):
+        params = {
+            'creditLine': credit_line,
+            'contactId': contact_id
+        }
+        try:
+            result = CreditLineHandler.delete_credit_line(params)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class ApplicationPaymentView:
     def on_get(self, request, response, contact_id):

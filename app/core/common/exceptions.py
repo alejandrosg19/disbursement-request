@@ -15,17 +15,62 @@ class DisbursementNotFound(Exception):
         self.code = 300
         self.message = 'disbursement not found'
 
+
 class CreditLineExist(Exception):
     def __init__(self):
-        self.code = 500
+        self.code = 400
         self.message = "credit line already exist"
+
 
 class InvalidAmount(Exception):
     def __init__(self):
-        self.code = 600
+        self.code = 401
         self.message = "invalid amount, check product configuration"
+
 
 class InvalidQuotas(Exception):
     def __init__(self):
-        self.code = 700
+        self.code = 402
         self.message = "invalid number of quotas, check product configuration"
+
+
+class CreditLineNotFound(Exception):
+    def __init__(self):
+        self.code = 403
+        self.message = "credit line not found"
+
+
+class UidIncorrect(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "incorrect uid number"
+
+
+class CreditLineBlocked(Exception):
+    def __init__(self):
+        self.code = 405
+        self.message = "credit line is blocked"
+
+
+class PaymentDayInvalid(Exception):
+    def __init__(self):
+        self.code = 406
+        self.message = "payment day is invalid"
+
+
+class InvalidAmountAllowed(Exception):
+    def __init__(self):
+        self.code = 407
+        self.message = "invalid amount, check product configuration"
+
+
+class InvalidBase(Exception):
+    def __init__(self):
+        self.code = 408
+        self.message = 'base amount is invalid'
+
+
+class BalanceNotZero(Exception):
+    def __init__(self):
+        self.code = 408
+        self.message = 'there is still a balance on the credit line'
