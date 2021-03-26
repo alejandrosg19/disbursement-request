@@ -173,12 +173,12 @@ class ApplicationPaymentView:
             'contactId': contact_id
         }
         try:
-            disbursement_updated = DisbursementHandler.get_payments_by_client(
+            payments = DisbursementHandler.get_payments_by_client(
                 params
             )
             response.status = falcon.HTTP_200
             response.media = {
-                "data": disbursement_updated,
+                "data": payments,
                 #TODO validate if this data is necessary
                 "success": "true",
                 "code": 0,
