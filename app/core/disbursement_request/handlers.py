@@ -162,23 +162,24 @@ class DisbursementHandler:
         )
 
         # 2 - Find applications (disbursement) by contact_id  -----------------
-        query_dusbursements = {
+        query_disbursements = {
             "contact_id": contact.get("id")
         }
 
         credit_line_uid = params.get("params", {}).get("credit_line_id", None)
         if credit_line_uid:
-            query_dusbursements["credit_line_id"] = credit_line_uid
+            query_disbursements["credit_line_id"] = credit_line_uid
 
-        dusbursements = DisbursementQuerySet.find_all(
-            query_dusbursements
+        disbursements = DisbursementQuerySet.find_all(
+            query_disbursements
         )
-        dusbursements_ids = [str(
-            dusbursement.id) for dusbursement in dusbursements]
+        disbursements_ids = [str(
+            dusbursement.id) for dusbursement in disbursements]
 
         # 3 - Build response --------------------------------------------------
-        params["apps_ids"] = dusbursements_ids
-        info_payments = PaymentsQuerySet.find_payments_by_app_ids(params)
+        params["disbursements_ids"] = disbursements_ids
+        info_payments = PaymentsQuerySet.find_payments_by_disbursements_ids(
+            params)
         list_paymests = []
 
         for payment in info_payments.get("payments", []):

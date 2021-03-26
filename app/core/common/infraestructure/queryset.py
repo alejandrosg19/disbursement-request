@@ -125,7 +125,7 @@ class PaymentsQuerySet:
         return result
 
     @staticmethod
-    def find_payments_by_app_ids(request) -> dict:
+    def find_payments_by_disbursements_ids(request) -> dict:
         """
             Args:
             request:
@@ -133,7 +133,7 @@ class PaymentsQuerySet:
                     paid_at=[2019-10-11, 2020-9-12]
                     },
                     'contactId': '111', Optional
-                    'apps_ids': [604]
+                    'disbursements_ids': [604]
             }
             Returns:
                 dict:
@@ -146,7 +146,7 @@ class PaymentsQuerySet:
                 }
         """
 
-        payments = Payments.find_payments_by_app_ids(request)
+        payments = Payments.find_payments_by_disbursements_ids(request)
         return payments
 
 

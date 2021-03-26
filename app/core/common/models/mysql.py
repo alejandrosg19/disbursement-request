@@ -88,14 +88,14 @@ class Payments(Base):
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
-    def find_payments_by_app_ids(params) -> dict:
+    def find_payments_by_disbursements_ids(params) -> dict:
         # Get default params -------------------------------------------------
         page_number = int(params.get("params", {}).get("pageNumber", 1))
         paid_at = get_date_from_str(
             params.get("params", {}).get("paid_at", [])
         )
         per_page = int(params.get("params", {}).get("perPage", 15))
-        app_ids = params.get("apps_ids", [])
+        disbursements_ids = params.get("disbursements_ids", [])
 
         # format and validete date --------------------------------------------
         date_from = (
@@ -109,16 +109,15 @@ class Payments(Base):
 
         # Build query ---------------------------------------------------------
         session = Session()
-        # TODO Optimize these queries
         if date_from:
             query = session.query(Payments).filter(
-                Payments.application_id.in_(app_ids),
+                Payments.application_id.in_(disbursements_ids),
                 Payments.date_at >= date_from,
                 Payments.date_at <= date_to,
             )
         else:
             query = session.query(Payments).filter(
-                Payments.application_id.in_(app_ids)
+                Payments.application_id.in_(disbursements_ids)
             )
 
         payments = []

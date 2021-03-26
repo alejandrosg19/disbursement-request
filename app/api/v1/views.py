@@ -166,7 +166,7 @@ class CreditLineView:
             format_error(e, response)
 
 
-class ApplicationPaymentView:
+class DisbursementPaymentView:
     def on_get(self, request, response, contact_id):
         params = {
             'params': request.params,
@@ -179,11 +179,6 @@ class ApplicationPaymentView:
             response.status = falcon.HTTP_200
             response.media = {
                 "data": payments,
-                #TODO validate if this data is necessary
-                "success": "true",
-                "code": 0,
-                "locale": "en",
-                "message": "OK",
             }
         except Exception as e:
             format_error(e, response)

@@ -3,7 +3,7 @@ from .views import ApplicationView
 from .views import ApplicationPaymentPlanView
 from .views import ApplicationTransitionView
 from .views import CreditLineView
-from .views import ApplicationPaymentView
+from .views import DisbursementPaymentView
 
 
 routes = {
@@ -17,8 +17,8 @@ routes = {
     '/api/contacts/{contact_id}/product/{product_id}/'
     'application': ApplicationView(),
 
-    '/api/contacts/{contact_id}/applications/'
-    'payments': ApplicationPaymentView(),
+    '/api/contacts/{contact_id}/disbursements/'
+    'payments': DisbursementPaymentView(),
 
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),
