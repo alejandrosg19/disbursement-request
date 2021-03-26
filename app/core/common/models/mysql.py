@@ -98,7 +98,10 @@ class Payments(Base):
         app_ids = params.get("apps_ids", [])
 
         # format and validete date --------------------------------------------
-        date_from = paid_at[0] if validate_date(paid_at[0]) else None
+        date_from = (
+            paid_at[0] if len(paid_at) > 0 and
+            validate_date(paid_at[0]) else None
+        )
         date_to = (
             paid_at[1] if len(paid_at) > 1 and
             validate_date(paid_at[1]) else get_now()
@@ -170,6 +173,7 @@ class PaymentMethods(Base):
             PaymentMethods).filter_by(**query).first()
 
         return as_dict(payment_methods)
+
 
 # This line is mandatory, it is to avoid writing the columns names for
 # each table
