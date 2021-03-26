@@ -11,7 +11,9 @@ from app.core.common.models.mongo import (
 from app.core.common.models.mysql import (
     Contacts,
     Payments,
-    CreditLines
+    CreditLines,
+    PaymentRequest,
+    PaymentMethods
 )
 from app.core.common.utils import get_now
 
@@ -99,6 +101,10 @@ class DisbursementQuerySet:
         result = DisbursementsModel.find(query)
         return result
 
+    def find_all(query):
+        result = DisbursementsModel.objects.filter(**query)
+        return result
+
     @staticmethod
     def update(record, data):
         data['updated_at'] = get_now()
@@ -117,6 +123,31 @@ class PaymentsQuerySet:
     def find(date, data):
         result = Payments.find(date, data)
         return result
+
+    @staticmethod
+    def find_payments_by_disbursements_ids(request) -> dict:
+        """
+            Args:
+            request:
+                'params': {'perPage': '2', 'pageNumber': '1', 
+                    paid_at=[2019-10-11, 2020-9-12]
+                    },
+                    'contactId': '111', Optional
+                    'disbursements_ids': [604]
+            }
+            Returns:
+                dict:
+                {
+                    "payments": [{}],
+                    "total_record": 15,
+                    "total_pages": 1,
+                    "per_page": 15,
+                    "page_number": 1
+                }
+        """
+
+        payments = Payments.find_payments_by_disbursements_ids(request)
+        return payments
 
 
 class CreditLinesQuerySet:
@@ -152,6 +183,23 @@ class CreditLinesQuerySet:
         return CreditLinesModel.get_by_contact_and_line(query)
 
     @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return CreditLines.filter_records(query, fields_to_get)
+
+
+class PaymentRequestQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentRequest.find(query)
+        return result
+
+
+class PaymentMethodsQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentMethods.find(query)
+        return result
+    
     def get_by_contact(query):
         return CreditLinesModel.get_by_contact(query)
 

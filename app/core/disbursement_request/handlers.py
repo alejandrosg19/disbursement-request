@@ -1,9 +1,13 @@
 import uuid
 import json
-
+from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
+    PaymentsQuerySet,
+    PaymentRequestQuerySet,
+    CreditLineSqlQuerySet,
+    PaymentMethodsQuerySet,
 )
 from app.core.common.utils import get_now
 from app.core.common.utils import parse_date
@@ -132,3 +136,84 @@ class DisbursementHandler:
         result = transition_processor.run()
 
         return result
+
+    @staticmethod
+    def get_payments_by_client(params: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId': '111',
+                        'params' (dict) Optional: {
+                           perPage (int): Maximum records per page
+                           pageNumber (int): page required,
+                           paid_at (list): 0 and 1 on the list.
+                        }
+                    }
+            Returns:
+                Dict with response or error
+        """
+        # 1 - Find contact ----------------------------------------------------
+        contact, _, _ = get_base_records(
+            {
+                'contactId': params.get("contactId", "")
+            }
+        )
+
+        # 2 - Find applications (disbursement) by contact_id  -----------------
+        query_disbursements = {
+            "contact_id": contact.get("id")
+        }
+
+        credit_line_uid = params.get("params", {}).get("credit_line_id", None)
+        if credit_line_uid:
+            query_disbursements["credit_line_id"] = credit_line_uid
+
+        disbursements = DisbursementQuerySet.find_all(
+            query_disbursements
+        )
+        disbursements_ids = [str(
+            dusbursement.id) for dusbursement in disbursements]
+
+        # 3 - Build response --------------------------------------------------
+        params["disbursements_ids"] = disbursements_ids
+        info_payments = PaymentsQuerySet.find_payments_by_disbursements_ids(
+            params)
+        list_paymests = []
+
+        for payment in info_payments.get("payments", []):
+
+            payment_request = PaymentRequestQuerySet.find({
+                "id": payment["payment_request_id"]
+            })
+
+            payment_methods = PaymentMethodsQuerySet.find({
+                "id": payment_request.get("payment_method_id", 0)
+            })
+            data_payment = {
+                "id": payment["id"],
+                "application": payment["application_id"],
+                'pay_at': payment["date_at"],
+                'amount': payment["original_amount"],
+                'capital': payment["capital"],
+                'totalCharges': payment["total_charges"],
+                'chargesDetail': payment["meta_charges"],
+                'balance': recursive_get(
+                    json.loads(payment["meta_calculate"]),
+                    "todayToPay.total",
+                    default=0
+                ),
+                'paymentGateway': payment_methods.get("name", "")
+            }
+            list_paymests.append(data_payment)
+
+        return {
+            'payments': list_paymests,
+            'pagination': {
+                'totalRecords': info_payments.get("total_record", 0),
+                'totalPages': info_payments.get("total_pages", 0),
+                'perPage': info_payments.get("per_page", 0),
+                'pageNumber': info_payments.get("page_number", 0)
+            },
+        }

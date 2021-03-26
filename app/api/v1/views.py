@@ -166,6 +166,24 @@ class CreditLineView:
             format_error(e, response)
 
 
+class DisbursementPaymentView:
+    def on_get(self, request, response, contact_id):
+        params = {
+            'params': request.params,
+            'contactId': contact_id
+        }
+        try:
+            payments = DisbursementHandler.get_payments_by_client(
+                params
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": payments,
+            }
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(
