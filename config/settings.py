@@ -57,3 +57,9 @@ FILE_RULES = "{}{}".format(
     os.getcwd(),
     '/app/core/common/infraestructure/rules.json'
 )
+
+PERIODICITY = {
+    'month': {
+        'days': 30
+    }
+}

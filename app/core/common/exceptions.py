@@ -15,6 +15,10 @@ class DisbursementNotFound(Exception):
         self.code = 300
         self.message = 'disbursement not found'
 
+class DisbursementNotBelong(Exception):
+    def __init__(self):
+        self.code = 300
+        self.message = 'disbursement does not belong to this contact'
 
 class CreditLineExist(Exception):
     def __init__(self):

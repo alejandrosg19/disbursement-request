@@ -3,9 +3,11 @@ import datetime
 import uuid
 
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.utils import dictionary_nearest_date
 
 from config import settings
 from app.core.common.utils import parse_date
+from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet, DisbursementQuerySet
 )
@@ -300,4 +302,52 @@ class CalculateProcess:
             key=lambda key: key['quota_number'])[-1]
 
         dates['exceptionDate'] = quota.get("payment_date")
+        return dates
+
+
+class CalculateExceptionDate:
+    def calculate(self,
+                  dusbursement_before_current: object,
+                  disbursement: object):
+
+        dates = {
+            "exceptionDate": dusbursement_before_current.plan_finish_date
+        }
+        dusbursement_before_current_quotas = dusbursement_before_current.quotas
+
+        if not dusbursement_before_current_quotas:
+            return dates
+
+        start_date = disbursement.plan_start_date
+        payments = PaymentsQuerySet.find_all({
+            "application_id": str(dusbursement_before_current.id)
+        })
+
+        if payments:
+            last_payment = payments[0]
+            date_payment = last_payment.get("date_at")
+
+            # GET quota nearest to  payment_date
+            nearest_date_quota = dictionary_nearest_date(
+                dusbursement_before_current_quotas,
+                date_payment, "payment_date")
+            if dusbursement_before_current\
+                    .flow_state == DisbursementStatus.PAID.value:
+                dates["exceptionDate"] = nearest_date_quota.get("payment_date")
+
+            finish_date = disbursement.plan_finish_date
+
+            if not finish_date:
+                key = f"{disbursement.period_type}.days"
+                periods_to_days = disbursement.periods * recursive_get(
+                    settings.PERIODICITY, key)
+
+                finish_date = parse_date(
+                    disbursement.plan_start_date,
+                    True) + datetime.timedelta(
+                        days=periods_to_days)
+
+            if dates['exceptionDate'] > str(finish_date):
+                dates['exceptionDate'] = str(finish_date)
+
         return dates

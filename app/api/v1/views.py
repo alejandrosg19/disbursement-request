@@ -184,6 +184,27 @@ class DisbursementPaymentView:
             format_error(e, response)
 
 
+class DisbursementAmountToPayView:
+    def on_post(self, request, response, contact_id, disbursed_id):
+        data = request.media.get("data", {})
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursed_id,
+            "request": request
+        }
+        try:
+            payments = DisbursementHandler.get_amount_to_pay(
+                params,
+                data
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": payments,
+            }
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(

@@ -4,6 +4,7 @@ from .views import ApplicationPaymentPlanView
 from .views import ApplicationTransitionView
 from .views import CreditLineView
 from .views import DisbursementPaymentView
+from .views import DisbursementAmountToPayView
 
 
 routes = {
@@ -19,6 +20,9 @@ routes = {
 
     '/api/contacts/{contact_id}/disbursements/'
     'payments': DisbursementPaymentView(),
+
+    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    'amount-to-pay': DisbursementAmountToPayView(),
 
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),
