@@ -280,15 +280,15 @@ class CreditAmortizationCalculate:
         self.contact = contact
         self.data = []
         self.user_payments = []
-        self.date = specific_date if specific_date else "2020-01-10"  # TODO date now
+        self.date = specific_date if \
+            specific_date else str(get_now(no_time=True))
 
-        query = {"application_id": 1}  # TODO str(disbursement.id)
+        query = {"application_id": str(disbursement.id)}
         freezed_record = ApplicationFreezesSqlQuerySet.check_if_exist(
             query, self.date)
 
         self.data = {
-            # TODO date now
-            "specificDate": freezed_record.get("frozen_at", "2020-01-22")
+            "specificDate": freezed_record.get("frozen_at", self.date)
         }
 
         self.get_payments()
@@ -300,7 +300,7 @@ class CreditAmortizationCalculate:
         }
         payments_created_at = get_end_current_day()
         payments = PaymentsQuerySet.find(
-            str(payments_created_at), query)  # TODO order by
+            str(payments_created_at), query)
 
         for payment in payments:
             payment_request = PaymentRequestQuerySet.find({
@@ -340,9 +340,9 @@ class CreditAmortizationCalculate:
         )
         exception_date = dates.get("exceptionDate", None)
         if exception_date and exception_date > self\
-            .disbursement.plan_start_date:
+                .disbursement.plan_start_date:
             self.data["exceptionDate"] = exception_date
-            #TODO 
+            #TODO
             # calculatorVersion
             # calculatorVersion inputDataSetUp
             # RETURN  calculatorVersion

@@ -12,7 +12,7 @@ routes = {
     '/health': HealthViews(),
 
     # Contacts
-    '/api/contacts/{contact_id}/applications'
+    '/api/contacts/{contact_id}/disbursement'
     '/{disbursed_id}/change-state/{state}': ApplicationTransitionView(),
 
     '/api/contacts/{contact_id}/product/{product_id}/'

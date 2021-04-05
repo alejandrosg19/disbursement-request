@@ -286,22 +286,11 @@ class CalculateProcess:
         if not application_before_current:
             return dates
 
-        # 2- If the credit is active, I bring the date on which the credit ends
-        dates["exceptionDate"] = application_before_current.plan_finish_date
-        cond_1 = not application_before_current.quotas
-        cond_2 = application_before_current.\
-            flow_state == "disbursement-request-completed"  # TODO get from cons
-
-        if cond_1 or cond_2:
-            return dates
-
-        # 3 If the credit is paid, I bring the date of the last payment made
-        #TODO VALIDATE THIS SORTED
-        quota = sorted(
-            application_before_current.quotas,
-            key=lambda key: key['quota_number'])[-1]
-
-        dates['exceptionDate'] = quota.get("payment_date")
+        use_case_exception_date = CalculateExceptionDate()
+        dates = use_case_exception_date.calculate(
+            application_before_current,
+            self.disbursement,
+        )
         return dates
 
 
@@ -309,6 +298,17 @@ class CalculateExceptionDate:
     def calculate(self,
                   dusbursement_before_current: object,
                   disbursement: object):
+        """[summary]
+
+        Args:
+            dusbursement_before_current (object): [description]
+            disbursement (object): [description]
+
+        Returns:
+            [Dict]: {
+                exceptionDate: "YYY-MM-DD"
+                }
+        """
 
         dates = {
             "exceptionDate": dusbursement_before_current.plan_finish_date
