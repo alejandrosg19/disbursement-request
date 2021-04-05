@@ -1,5 +1,6 @@
 import datetime
 from sqlalchemy import Column, Integer
+from sqlalchemy import desc
 from sqlalchemy.orm import load_only
 from app.core.common.utils import (
     as_dict,
@@ -143,6 +144,13 @@ class Payments(Base):
             "page_number": page_number,
         }
 
+    @staticmethod
+    def find_all(query):
+        session = Session()
+        payments =  session.query(Payments).filter_by(
+            **query).order_by(desc(Payments.date_at)).all()
+
+        return [as_dict(pay) for pay in payments]
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
@@ -156,7 +164,7 @@ class PaymentRequest(Base):
         payment_request = session.query(
             PaymentRequest).filter_by(**query).first()
 
-        return as_dict(payment_request)
+        return as_dict(payment_request) if payment_request else {}
 
 
 class PaymentMethods(Base):
@@ -172,6 +180,22 @@ class PaymentMethods(Base):
             PaymentMethods).filter_by(**query).first()
 
         return as_dict(payment_methods)
+
+
+class ApplicationFreezes(Base):
+    __tablename__ = 'application_freezes'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def validate_exists(query, date) -> dict:
+        session = Session()
+        application_freezes = session.query(
+            ApplicationFreezes).filter_by(**query)\
+            .filter(ApplicationFreezes.frozen_until >= date).first()
+
+        return as_dict(application_freezes) if application_freezes else {}
 
 
 # This line is mandatory, it is to avoid writing the columns names for

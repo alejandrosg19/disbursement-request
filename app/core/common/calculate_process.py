@@ -3,9 +3,11 @@ import datetime
 import uuid
 
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.utils import dictionary_nearest_date
 
 from config import settings
 from app.core.common.utils import parse_date
+from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet, DisbursementQuerySet
 )
@@ -284,20 +286,68 @@ class CalculateProcess:
         if not application_before_current:
             return dates
 
-        # 2- If the credit is active, I bring the date on which the credit ends
-        dates["exceptionDate"] = application_before_current.plan_finish_date
-        cond_1 = not application_before_current.quotas
-        cond_2 = application_before_current.\
-            flow_state == "disbursement-request-completed"  # TODO get from cons
+        use_case_exception_date = CalculateExceptionDate()
+        dates = use_case_exception_date.calculate(
+            application_before_current,
+            self.disbursement,
+        )
+        return dates
 
-        if cond_1 or cond_2:
+
+class CalculateExceptionDate:
+    def calculate(self,
+                  dusbursement_before_current: object,
+                  disbursement: object):
+        """[summary]
+
+        Args:
+            dusbursement_before_current (object): [description]
+            disbursement (object): [description]
+
+        Returns:
+            [Dict]: {
+                exceptionDate: "YYY-MM-DD"
+                }
+        """
+
+        dates = {
+            "exceptionDate": dusbursement_before_current.plan_finish_date
+        }
+        dusbursement_before_current_quotas = dusbursement_before_current.quotas
+
+        if not dusbursement_before_current_quotas:
             return dates
 
-        # 3 If the credit is paid, I bring the date of the last payment made
-        #TODO VALIDATE THIS SORTED
-        quota = sorted(
-            application_before_current.quotas,
-            key=lambda key: key['quota_number'])[-1]
+        start_date = disbursement.plan_start_date
+        payments = PaymentsQuerySet.find_all({
+            "application_id": str(dusbursement_before_current.id)
+        })
 
-        dates['exceptionDate'] = quota.get("payment_date")
+        if payments:
+            last_payment = payments[0]
+            date_payment = last_payment.get("date_at")
+
+            # GET quota nearest to  payment_date
+            nearest_date_quota = dictionary_nearest_date(
+                dusbursement_before_current_quotas,
+                date_payment, "payment_date")
+            if dusbursement_before_current\
+                    .flow_state == DisbursementStatus.PAID.value:
+                dates["exceptionDate"] = nearest_date_quota.get("payment_date")
+
+            finish_date = disbursement.plan_finish_date
+
+            if not finish_date:
+                key = f"{disbursement.period_type}.days"
+                periods_to_days = disbursement.periods * recursive_get(
+                    settings.PERIODICITY, key)
+
+                finish_date = parse_date(
+                    disbursement.plan_start_date,
+                    True) + datetime.timedelta(
+                        days=periods_to_days)
+
+            if dates['exceptionDate'] > str(finish_date):
+                dates['exceptionDate'] = str(finish_date)
+
         return dates

@@ -13,9 +13,11 @@ from app.core.common.models.mysql import (
     Payments,
     CreditLines,
     PaymentRequest,
-    PaymentMethods
+    PaymentMethods,
+    ApplicationFreezes
 )
 from app.core.common.utils import get_now
+from app.core.common.enums import DisbursementStatus
 
 
 # This collection is not meant to be used for updating
@@ -101,8 +103,38 @@ class DisbursementQuerySet:
         result = DisbursementsModel.find(query)
         return result
 
-    def find_all(query):
-        result = DisbursementsModel.objects.filter(**query)
+    @staticmethod
+    def find_before_current(**kwargs):
+        """Find first :obj:`Disbursements` by given params
+        Args:
+            kwargs
+        Returns:
+            Disbursements
+        """
+
+        _ = [DisbursementStatus.COMPLETED.value,
+             DisbursementStatus.PAID.value
+             ]
+
+        result = DisbursementsModel.objects(
+            **kwargs,
+            flow_state__in=_
+        ).order_by('-created_at').first()
+
+        return result
+
+    @staticmethod
+    def find_all(**kwargs):
+        """Find first :obj:`Disbursements` by given params
+        Args:
+            kwargs
+        Returns:
+            Disbursements
+        """
+        result = DisbursementsModel.objects(
+            **kwargs,
+        ).order_by('created_at').all()
+
         return result
 
     @staticmethod
@@ -148,6 +180,11 @@ class PaymentsQuerySet:
 
         payments = Payments.find_payments_by_disbursements_ids(request)
         return payments
+
+    @staticmethod
+    def find_all(query):
+        result = Payments.find_all(query)
+        return result
 
 
 class CreditLinesQuerySet:
@@ -199,7 +236,7 @@ class PaymentMethodsQuerySet:
     def find(query):
         result = PaymentMethods.find(query)
         return result
-    
+
     def get_by_contact(query):
         return CreditLinesModel.get_by_contact(query)
 
@@ -212,3 +249,9 @@ class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
         return CreditLines.filter_records(query, fields_to_get)
+
+
+class ApplicationFreezesSqlQuerySet:
+    @staticmethod
+    def check_if_exist(query, date):
+        return ApplicationFreezes.validate_exists(query, date)

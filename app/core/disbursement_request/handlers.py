@@ -1,5 +1,6 @@
 import uuid
 import json
+import datetime
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -8,10 +9,20 @@ from app.core.common.infraestructure.queryset import (
     PaymentRequestQuerySet,
     CreditLineSqlQuerySet,
     PaymentMethodsQuerySet,
+    ApplicationFreezesSqlQuerySet,
 )
-from app.core.common.utils import get_now
+from app.core.common.utils import (
+    get_now,
+    get_end_current_day
+)
 from app.core.common.utils import parse_date
-from app.core.common.calculate_process import CalculateProcess
+from app.core.common.exceptions import (
+    DisbursementNotBelong,
+)
+from app.core.common.calculate_process import (
+    CalculateProcess,
+    CalculateExceptionDate,
+)
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records
 
@@ -217,3 +228,125 @@ class DisbursementHandler:
                 'pageNumber': info_payments.get("page_number", 0)
             },
         }
+
+    @staticmethod
+    def get_amount_to_pay(params: dict, data: dict = {}) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId' str: '111',
+                        'disbursedId' str: '111',
+                        'request dict:{} not required
+                    }
+                data: {
+                    "specificDate: "2020-12-01"
+                }
+            Returns:
+                Dict with response or error
+        """
+        contact, _, disbursement = get_base_records(params)
+        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+            raise DisbursementNotBelong
+
+        specific_date = recursive_get(data, "specificDate", default="")
+
+        use_case_credit_amortization = CreditAmortizationCalculate()
+        result = use_case_credit_amortization.handle(
+            disbursement, contact, specific_date)
+        
+        #TODO update response when you have the product version
+        return {
+            'application': "$app",
+            'result': {
+                'credit': [],
+                'to_pay': [],
+                'still_owed': []
+            }
+        }
+
+
+class CreditAmortizationCalculate:
+
+    def handle(self,
+               disbursement: object,
+               contact: dict,
+               specific_date: str = None,
+               allow_number_of_payments: int = None):
+
+        self.product_version = "1"  # TODO Not exits in mongo
+        self.allow_number_of_payments = allow_number_of_payments
+        self.disbursement = disbursement
+        self.contact = contact
+        self.data = []
+        self.user_payments = []
+        self.date = specific_date if \
+            specific_date else str(get_now(no_time=True))
+
+        query = {"application_id": str(disbursement.id)}
+        freezed_record = ApplicationFreezesSqlQuerySet.check_if_exist(
+            query, self.date)
+
+        self.data = {
+            "specificDate": freezed_record.get("frozen_at", self.date)
+        }
+
+        self.get_payments()
+        self.payment_simulation_calculator()
+
+    def get_payments(self):
+        query = {
+            'application_id': str(self.disbursement.id)
+        }
+        payments_created_at = get_end_current_day()
+        payments = PaymentsQuerySet.find(
+            str(payments_created_at), query)
+
+        for payment in payments:
+            payment_request = PaymentRequestQuerySet.find({
+                "id": payment.get("payment_request_id", "")
+            })
+            date_to_calculate = payment_request.get("freezed_on", None)
+            if not date_to_calculate:
+                date_to_calculate = payment.get("date_at")
+
+            self.user_payments.append({
+                "paymentId": payment.get("uuid"),
+                "PaymentDate": date_to_calculate,
+                "PaymentAmount": payment.get("original_amount")
+            })
+
+        if self.user_payments:
+            self.data["userPayments"] = self.user_payments
+
+            if self.allow_number_of_payments:
+                self.data["userPayments"] = self.user_payments[:int(
+                    self.allow_number_of_payments)]
+
+    def payment_simulation_calculator(self):
+        dusbursement_before_current = DisbursementQuerySet.find_before_current(
+            contact_id=str(self.contact.get("id")),
+            created_at__lt=str(self.disbursement.created_at)
+        )
+        if not dusbursement_before_current:
+            return {
+                "exceptionDate": None
+            }
+
+        use_case_exception_date = CalculateExceptionDate()
+        dates = use_case_exception_date.calculate(
+            dusbursement_before_current,
+            self.disbursement,
+        )
+        exception_date = dates.get("exceptionDate", None)
+        if exception_date and exception_date > self\
+                .disbursement.plan_start_date:
+            self.data["exceptionDate"] = exception_date
+            #TODO
+            # calculatorVersion
+            # calculatorVersion inputDataSetUp
+            # RETURN  calculatorVersion
+            return "calculatorVersion"
+
+        return exception_date

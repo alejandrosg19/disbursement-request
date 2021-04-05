@@ -21,6 +21,11 @@ def parse_date(date, no_time=None):
     return datetime.datetime.strptime(date, time_format)
 
 
+def get_end_current_day():
+   return datetime.datetime.combine(
+       datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
+
+
 def as_dict(model_instance, array_fields={}):
     if model_instance is None:
         return
@@ -32,7 +37,7 @@ def as_dict(model_instance, array_fields={}):
 def get_date_from_str(date):
     try:
         return date.replace("[", "").replace(
-            "]", "").replace(" ","").split(",")
+            "]", "").replace(" ", "").split(",")
     except:
         return []
 
@@ -42,3 +47,19 @@ def validate_date(date):
         return datetime.datetime.strptime(date, '%Y-%m-%d')
     except:
         return None
+
+
+def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
+    """[summary]
+    Args:
+        items (list): [list of dict]
+        pivot (str): [date to compare]
+        key_to_compare (str): [key to get from items]
+
+    Returns:
+        [type]: [Dict of key nearest to pivot]
+    """
+    pivot = datetime.datetime.strptime(pivot, "%Y-%m-%d")
+    date = min(items, key=lambda x: abs(
+        datetime.datetime.strptime(x[key_to_compare], "%Y-%m-%d") - pivot))
+    return date
