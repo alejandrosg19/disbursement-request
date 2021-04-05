@@ -21,7 +21,7 @@ from app.core.common.exceptions import (
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
-    CalculateExceptionDate
+    CalculateExceptionDate,
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records
@@ -324,17 +324,28 @@ class CreditAmortizationCalculate:
                     self.allow_number_of_payments)]
 
     def payment_simulation_calculator(self):
-        dates = {"exceptionDate": None}
         dusbursement_before_current = DisbursementQuerySet.find_before_current(
             contact_id=str(self.contact.get("id")),
             created_at__lt=str(self.disbursement.created_at)
         )
         if not dusbursement_before_current:
-            return dates
+            return {
+                "exceptionDate": None
+            }
 
         use_case_exception_date = CalculateExceptionDate()
-        exception_date = use_case_exception_date.calculate(
+        dates = use_case_exception_date.calculate(
             dusbursement_before_current,
             self.disbursement,
         )
+        exception_date = dates.get("exceptionDate", None)
+        if exception_date and exception_date > self\
+            .disbursement.plan_start_date:
+            self.data["exceptionDate"] = exception_date
+            #TODO 
+            # calculatorVersion
+            # calculatorVersion inputDataSetUp
+            # RETURN  calculatorVersion
+            return "calculatorVersion"
+
         return exception_date
