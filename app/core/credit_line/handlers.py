@@ -144,7 +144,7 @@ class CreditLineHandler:
             .get_credit_line(contact['id'], product['uuid'])
         if not credit_line:
             raise CreditLineNotFound
-        elif credit_line.is_blocked:
+        elif credit_line_utils.valid_is_blocked(credit_line):
             raise CreditLineBlocked
         data_to_update = {}
         rule_update = CreditLineHandler.rule_validation(data, credit_line)
@@ -176,7 +176,7 @@ class CreditLineHandler:
             .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
         if not credit_line:
             raise CreditLineNotFound
-        elif credit_line.is_blocked:
+        elif credit_line_utils.valid_is_blocked(credit_line):
             raise CreditLineBlocked
         data_to_update = {}
         rule_update = CreditLineHandler.rule_validation(data, credit_line)
@@ -208,7 +208,7 @@ class CreditLineHandler:
             })
         if not credit_line:
             raise CreditLineNotFound
-        if int(credit_line.balance) != 0:
+        if not credit_line_utils.valid_balance(credit_line):
             raise BalanceNotZero
         data = {
             'deleted_at': get_now()
@@ -216,8 +216,8 @@ class CreditLineHandler:
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
         return {'uid': credit_line.uuid}
 
-# Max_quotas validation commented,
-# waiting for field assignment in products_model
+    # Max_quotas validation commented,
+    # waiting for field assignment in products_model
     @staticmethod
     def rule_validation(data, credit_line):
         data_to_update = {}

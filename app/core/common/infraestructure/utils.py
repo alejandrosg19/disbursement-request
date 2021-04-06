@@ -10,8 +10,8 @@ class credit_line_utils:
                     {
                         'amountAllowed': credit_line.amount_allowed,
                         'amountEnabled': credit_line.amount_enabled,
-                        'base': credit_line.base
-                        # balance: balance
+                        'base': credit_line.base,
+                        'balance': credit_line.balance
                     }
                 ],
                 'credit_line': int(credit_line.uid),
@@ -65,6 +65,82 @@ class credit_line_utils:
             'allowed': allowed_new,
             'enabled': 0 if new_enabled < 0 else new_enabled
         }
+
+    @staticmethod
+    def valid_is_active(credit_line):
+        is_active = True
+        if not credit_line.is_active:
+            is_active = False
+        return is_active
+
+    @staticmethod
+    def valid_is_blocked(credit_line):
+        is_blocked = False
+        if credit_line.is_blocked:
+            is_blocked = True
+        return is_blocked
+
+    @staticmethod
+    def valid_state(credit_line):
+        state = credit_line.state
+        if state != "allowed":
+            state = None
+        return state
+
+    @staticmethod
+    def valid_balance(credit_line):
+        balance = int(credit_line.balance)
+        if balance != 0:
+            balance = None
+        return balance
+
+    @staticmethod
+    def valid_max_qoutas_allowed(credit_line, quotas):
+        valid_quotas = quotas - credit_line.max_quotas_allowed
+        if valid_quotas < 0:
+            valid_quotas = None
+        return valid_quotas
+
+
+class disbursement_utils:
+    @staticmethod
+    def query_update_calculator_config(query_set, data):
+        query = {}
+        for key, value in data.items():
+            new_key = f'{query_set}__{key}__'
+            query[new_key] = value
+        return query
+
+    def json_disbursements(disbursements):
+        data_disbursements = {}
+        for app in disbursements:
+            data_app = {
+                'uuid': app.uuid,
+                'contact_id': app.contact_id,
+                'product_id': app.product_id,
+                'credit_line_id': app.credit_line_id,
+                'policies': app.policies,
+                'flow_state': app.flow_state,
+                'flow_state_reason': app.flow_state_reason,
+                'request_date': app.request_date,
+                'plan_start_date': app.plan_start_date,
+                'plan_finish_date': app.plan_finish_date,
+                'quotas': app.quotas,
+                "calculator_config": app.calculator_config,
+                'contact_bank': app.contact_bank,
+                'contact_forms': app.contact_forms,
+                'principal': app.principal,
+                'periods': app.periods,
+                'period_type': app.period_type,
+                'days_late': app.days_late,
+                'is_active': app.is_active,
+                'created_at': (app.created_at.strftime('%Y/%m/%d: %H:%M:%S')),
+                'updated_at': (app.updated_at.strftime('%Y/%m/%d: %H:%M:%S')),
+                'deleted_at': ((app.deleted_at.strftime('%Y/%m/%d: %H:%M:%S'))
+                               if app.deleted_at else None)
+            }
+            data_disbursements[app.uuid] = data_app
+        return data_disbursements
 
 
 class number_luhn:

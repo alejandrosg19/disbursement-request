@@ -78,6 +78,26 @@ class ProductsQuerySet:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
+    @staticmethod
+    def get_is_open_state(product: dict) -> dict:
+        """
+            Args:
+                product (dict)
+            Returns:
+                dict disbursement_transitions or None
+        """
+
+        # TODO testing code
+        ''' testing code, in the future the transitions will
+        come on the product configuration'''
+        product_uuid = product['uuid']
+        disbursement_transitions = None
+        with open(settings.FILE_RULES) as rules:
+            data = json.load(rules)
+        if product_uuid in data:
+            disbursement_transitions = data[product_uuid]['is_open_state']
+        return disbursement_transitions
+
 
 class ContactQuerySet:
     @staticmethod
@@ -138,6 +158,10 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
+    def find_order(query, order):
+        return DisbursementsModel.find_order(query, order)
+
+    @staticmethod
     def update(record, data):
         data['updated_at'] = get_now()
         result = DisbursementsModel.update(record, data)
@@ -161,7 +185,7 @@ class PaymentsQuerySet:
         """
             Args:
             request:
-                'params': {'perPage': '2', 'pageNumber': '1', 
+                'params': {'perPage': '2', 'pageNumber': '1',
                     paid_at=[2019-10-11, 2020-9-12]
                     },
                     'contactId': '111', Optional
@@ -220,8 +244,12 @@ class CreditLinesQuerySet:
         return CreditLinesModel.get_by_contact_and_line(query)
 
     @staticmethod
-    def filter_records(query, fields_to_get={}):
-        return CreditLines.filter_records(query, fields_to_get)
+    def get_by_contact(query):
+        return CreditLinesModel.get_by_contact(query)
+
+    @staticmethod
+    def update(record, data):
+        return CreditLinesModel.update(record, data)
 
 
 class PaymentRequestQuerySet:

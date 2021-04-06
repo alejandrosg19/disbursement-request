@@ -1,4 +1,3 @@
-import datetime
 from sqlalchemy import Column, Integer
 from sqlalchemy import desc
 from sqlalchemy.orm import load_only
@@ -147,10 +146,11 @@ class Payments(Base):
     @staticmethod
     def find_all(query):
         session = Session()
-        payments =  session.query(Payments).filter_by(
+        payments = session.query(Payments).filter_by(
             **query).order_by(desc(Payments.date_at)).all()
 
         return [as_dict(pay) for pay in payments]
+
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
