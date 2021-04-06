@@ -67,6 +67,11 @@ class DisbursementsModel(BaseDocument, Document):
         record = DisbursementsModel.objects(**record).modify(**data)
         return record.reload()
 
+    @staticmethod
+    def find_order(query, order):
+        disbursement = DisbursementsModel.objects(**query).order_by(order)
+        return disbursement
+
 
 class DisbursementHistoricalModel(DynamicDocument):
     @staticmethod

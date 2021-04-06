@@ -29,7 +29,7 @@ def _handle_exception(error, back_trace):
     return (message, server_error)
 
 
-class ApplicationView:
+class DisbursementView:
     @api.validate(
         json=CreateDisbursementSerializer,
         resp=Response(
@@ -45,6 +45,60 @@ class ApplicationView:
         }
         try:
             result = DisbursementHandler.create_disbursement(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_is_active(self, request, response, contact_id, product_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = DisbursementHandler.is_active(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_is_open(self, request, response, contact_id, product_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = DisbursementHandler.is_open(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_update_constans(self, request, response, contact_id, disbursement_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler \
+                .update_calculator_configuration(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get(self, request, response, contact_id, disbursement_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler \
+                .get_calculator_configuration(params, data)
             response.status = falcon.HTTP_200
             response.context['response'] = result
         except Exception as e:

@@ -6,14 +6,31 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet,
     PaymentRequestQuerySet,
-    CreditLineSqlQuerySet,
     PaymentMethodsQuerySet,
+)
+from app.core.common.exceptions import (
+    DisbursementNotContact,
+    DisbursementPaid,
+    KeysNotMatch,
+    CreditLineNotFound,
+    CreditLineNotActive,
+    CreditLineBlocked,
+    BlockingState,
+    IncorrectAmount,
+    InsufficientFunds,
+    IncorrectNumberPeriods,
+    IncorrectRequestPeriods
 )
 from app.core.common.utils import get_now
 from app.core.common.utils import parse_date
 from app.core.common.calculate_process import CalculateProcess
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records
+from app.core.common.infraestructure.utils import (
+    disbursement_utils,
+    credit_line_utils
+    )
+from app.core.credit_line.handlers import CreditLineHandler
 
 
 class DisbursementHandler:
@@ -61,9 +78,45 @@ class DisbursementHandler:
         return payment_plan
 
     @staticmethod
+    def is_open(params, data):
+        contact, product, _ = get_base_records(params)
+        disbursements = DisbursementHandler \
+            .hasOpenApplications(product, contact)
+        return {'open_disbursements': disbursements}
+
+    @staticmethod
+    def is_active(params, data):
+        contact, product, _ = get_base_records(params)
+        query_active_disbursements = {
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'is_active': True
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_active_disbursements, order_by)
+
+        if not disbursements:
+            return {'active_disbursements': None}
+
+        active_disbursements = disbursement_utils \
+            .json_disbursements(disbursements)
+        return {'active_disbursements': active_disbursements}
+
+    @staticmethod
     def create_disbursement(params, data):
         contact, product, _ = get_base_records(params)
+        principal_Amount = data.get('principalAmount')
+        number_periods = data.get('numberOfPeriods')
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact['id'], product['uuid'])
+        DisbursementHandler \
+            .check_product_rules(credit_line, principal_Amount, number_periods)
+        disbursements = DisbursementHandler \
+            .hasOpenApplications(product, contact)
 
+        if disbursements:
+            return disbursements
         # TODO cretiline is associated by product_id but productsAPI
         # doesnt have product id so we need that the service gives
         # an id in order to compare creditline rules.
@@ -81,10 +134,31 @@ class DisbursementHandler:
             'plan_start_date': str(parse_date(data.get('startDate'), True)),
             'plan_finish_date': None,
             'quotas': {},
-            'calculator_config': {
-                'constants': json.loads(product['constants']),
-                'period': json.loads(product['period']),
-                'output': json.loads(product['output']),
+            # 'calculator_config': {
+            #    'constants': json.loads(product['constants']),
+            #    'period': json.loads(product['period']),
+            #    'output': json.loads(product['output']),
+            # },
+            "calculator_config": {
+                "constants": {
+                    "administracion_constant": 16000,
+                    "tecnologia_constant": 800,
+                    "seguro_constant": 44.9,
+                    "interes_constant": 0.25,
+                    "iva_constant": 0.19
+                },
+                "period": {
+                    "type": "month",
+                    "holidays": "holidays"
+                },
+                "output": {
+                    "constants": True,
+                    "formulas": True,
+                    "filters": [
+                        "quota",
+                        "total"
+                    ]
+                }
             },
             'contact_bank': {},
             'contact_forms': {},
@@ -100,6 +174,52 @@ class DisbursementHandler:
 
         record = DisbursementQuerySet.save_record(disbursement_data)
         return record
+
+    @staticmethod
+    def check_product_rules(credit_line, principal_amount, number_of_periods):
+        principal_amount = int(principal_amount)
+        number_of_periods = int(number_of_periods)
+        if not credit_line:
+            raise CreditLineNotFound
+        if not credit_line_utils.valid_is_active(credit_line):
+            raise CreditLineNotActive
+        if not credit_line_utils.valid_state(credit_line):
+            raise BlockingState(credit_line.state)
+        if credit_line_utils.valid_is_blocked(credit_line):
+            raise CreditLineBlocked
+        if principal_amount <= 0:
+            raise IncorrectAmount(principal_amount)
+        amount_enabled = int(credit_line.amount_allowed)
+        remaining_funds = amount_enabled - principal_amount
+        if remaining_funds < 0:
+            raise InsufficientFunds
+        if number_of_periods <= 0:
+            raise IncorrectNumberPeriods(number_of_periods)
+        if not credit_line_utils \
+                .valid_max_qoutas_allowed(credit_line, number_of_periods):
+            raise IncorrectRequestPeriods
+
+    @staticmethod
+    def hasOpenApplications(product, contact):
+        # product_transitions=ProductsQuerySet.get_transitions_config(product)
+        # Here must go the method or query that returns the
+        # states of the product considered open
+
+        product_transitions = ProductsQuerySet.get_is_open_state(product)
+        query_disbursements = {
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'is_active': True,
+            'flow_state__in': product_transitions
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_disbursements, order_by)
+
+        if not disbursements:
+            return None
+
+        return disbursement_utils.json_disbursements(disbursements)
 
     @staticmethod
     def change_state(params: dict, data: dict) -> object:
@@ -217,3 +337,52 @@ class DisbursementHandler:
                 'pageNumber': info_payments.get("page_number", 0)
             },
         }
+
+    @staticmethod
+    def update_calculator_configuration(params, data):
+        contact, _, disbursement = get_base_records(params)
+        if disbursement.contact_id != contact["id"]:
+            raise DisbursementNotContact
+        if disbursement.flow_state == "disbursement-paid":
+            raise DisbursementPaid
+
+        data_update = []
+        for key, values in data.items():
+            if key == "constants":
+                data_constants = data["constants"]
+                product_constants = disbursement.calculator_config["constants"]
+                constants = data_constants.keys() & product_constants.keys()
+                if not constants:
+                    continue
+                constants.add('fng_type')
+                info_update = dict((constant_key, constant_value)
+                                   for constant_key, constant_value
+                                   in (data_constants.items())
+                                   if constant_key in constants
+                                   and not isinstance(constant_value, str))
+
+                field_query = "set__calculator_config__constants"
+                query_update = disbursement_utils \
+                    .query_update_calculator_config(field_query, info_update)
+                disbursement_update = DisbursementQuerySet \
+                    .update({'uuid': disbursement.uuid}, query_update)
+                data_update = disbursement_update \
+                    .calculator_config["constants"]
+
+        if not data_update:
+            raise KeysNotMatch
+
+        return data_update
+
+    @staticmethod
+    def get_calculator_configuration(params, data):
+        contact, _, disbursement = get_base_records(params)
+        if disbursement.contact_id != contact["id"]:
+            raise DisbursementNotContact
+
+        resultingData = {}
+        for key, value in disbursement.calculator_config.items():
+            if key == "constants":
+                resultingData[key] = value
+
+        return resultingData
