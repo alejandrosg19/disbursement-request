@@ -78,3 +78,8 @@ class BalanceNotZero(Exception):
     def __init__(self):
         self.code = 408
         self.message = 'there is still a balance on the credit line'
+
+class DataRequredBank(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "requires all the information to create an account"

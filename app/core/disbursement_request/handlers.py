@@ -18,13 +18,14 @@ from app.core.common.utils import (
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
     DisbursementNotBelong,
+    DataRequredBank
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
     CalculateExceptionDate,
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
-from app.core.common.helpers import get_base_records
+from app.core.common.helpers import get_base_records, validate_keys_in_dict
 
 
 class DisbursementHandler:
@@ -255,7 +256,7 @@ class DisbursementHandler:
         use_case_credit_amortization = CreditAmortizationCalculate()
         result = use_case_credit_amortization.handle(
             disbursement, contact, specific_date)
-        
+
         #TODO update response when you have the product version
         return {
             'application': "$app",
@@ -264,6 +265,47 @@ class DisbursementHandler:
                 'to_pay': [],
                 'still_owed': []
             }
+        }
+
+    @staticmethod
+    def update_bank_info(params: dict, data: dict = {}) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId' str: '111',
+                        'disbursedId' str: '111',
+                    }
+                data dict: {
+                    "bank_name: "",
+                    "account_type: "",
+                    "account_num: "",
+                }
+            Returns:
+                Dict with response or error
+        """
+        contact, _, disbursement = get_base_records(params)
+        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+            raise DisbursementNotBelong
+
+        list_keys = ["bank_name", "account_type", "account_num"]
+        erros, info_bank = validate_keys_in_dict(data, list_keys, True)
+
+        if erros:
+            raise DataRequredBank
+
+        record = {
+            'id': str(disbursement.id)
+        }
+        data_to_update = {
+            'contact_bank': info_bank,
+        }
+
+        DisbursementQuerySet.update(record, data_to_update)
+
+        return {
+            'message': "data saved successfully",
         }
 
 
