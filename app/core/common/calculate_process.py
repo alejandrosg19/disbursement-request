@@ -296,12 +296,12 @@ class CalculateProcess:
 
 class CalculateExceptionDate:
     def calculate(self,
-                  dusbursement_before_current: object,
+                  disbursement_before_current: object,
                   disbursement: object):
         """[summary]
 
         Args:
-            dusbursement_before_current (object): [description]
+            disbursement_before_current (object): [description]
             disbursement (object): [description]
 
         Returns:
@@ -311,16 +311,16 @@ class CalculateExceptionDate:
         """
 
         dates = {
-            "exceptionDate": dusbursement_before_current.plan_finish_date
+            "exceptionDate": disbursement_before_current.plan_finish_date
         }
-        dusbursement_before_current_quotas = dusbursement_before_current.quotas
+        disbursement_before_current_quotas = disbursement_before_current.quotas
 
-        if not dusbursement_before_current_quotas:
+        if not disbursement_before_current_quotas:
             return dates
 
         start_date = disbursement.plan_start_date
         payments = PaymentsQuerySet.find_all({
-            "application_id": str(dusbursement_before_current.id)
+            "application_id": str(disbursement_before_current.id)
         })
 
         if payments:
@@ -329,9 +329,9 @@ class CalculateExceptionDate:
 
             # GET quota nearest to  payment_date
             nearest_date_quota = dictionary_nearest_date(
-                dusbursement_before_current_quotas,
+                disbursement_before_current_quotas,
                 date_payment, "payment_date")
-            if dusbursement_before_current\
+            if disbursement_before_current\
                     .flow_state == DisbursementStatus.PAID.value:
                 dates["exceptionDate"] = nearest_date_quota.get("payment_date")
 

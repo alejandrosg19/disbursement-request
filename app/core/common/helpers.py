@@ -67,3 +67,17 @@ def validate_uuid4(uuid_string):
     except ValueError:
         return False
     return True
+
+
+def validate_keys_in_dict(dictionary, list_keys, format_data=False):
+    erros = []
+    data = {}
+
+    for key in list_keys:
+        if key not in dictionary:
+            erros.append(key)
+
+        elif format_data:
+            data[key] = dictionary[key]
+
+    return erros, data
