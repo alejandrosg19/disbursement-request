@@ -1,6 +1,8 @@
 import requests
 import datetime
 import uuid
+import json
+import ast
 
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date
@@ -9,8 +11,9 @@ from config import settings
 from app.core.common.utils import parse_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
-    PaymentsQuerySet, DisbursementQuerySet
+    PaymentsQuerySet, DisbursementQuerySet, PrepaidSqlQuerySet
 )
+from app.core.common.exceptions import ScopeNotFound
 
 
 class CalculateProcess:
@@ -351,3 +354,73 @@ class CalculateExceptionDate:
                 dates['exceptionDate'] = str(finish_date)
 
         return dates
+
+
+class CreateOrUpdatePrepaidItem:
+    def run(self,
+            disbursement: object,
+            data: dict,
+            scope: str,
+            prepaid_by_date: str = '',
+            ) -> dict:
+        """[summary]
+
+        Args:
+            disbursement (object): [description]
+            data (dict): {
+                    "scope": "prepaid",
+                    "name": "name",
+                    "value": 1,
+                    "description": "description",
+                    "binded_to": "YYYY-MM-DD",
+                    "code": 1,
+                    "meta_info": "meta_info"
+                }
+            scope (str): scope
+
+        Returns:
+            Object Prepaid
+        """
+
+        if scope not in settings.SCOPES_ALLOWED:
+            raise ScopeNotFound
+
+        query = {
+            "application_id": str(disbursement.id)
+        }
+
+        existing_prepaid = PrepaidSqlQuerySet.find(
+            query, prepaid_by_date
+        )
+        if not existing_prepaid:
+            items = {
+                scope: [data]
+            }
+            record = {
+                "uuid": str(uuid.uuid4()),
+                "application_id": str(disbursement.id),
+                "items": items
+            }
+            existing_prepaid = PrepaidSqlQuerySet.save(record)
+
+        else:
+            items = ast.literal_eval(existing_prepaid.get("items"))
+            existing_item = recursive_get(items, scope, [])
+
+            item_exist = next((
+                item for item in existing_item if item[
+                    "name"] == data["name"]), None)
+
+            if not item_exist:
+                existing_item.append(data)
+
+            items[scope] = existing_item
+
+            query = {
+                "id": str(disbursement.id)
+            }
+            data_update = {
+                "items": items
+            }
+
+            return PrepaidSqlQuerySet.update(query, data_update)

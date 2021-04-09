@@ -14,7 +14,8 @@ from app.core.common.models.mysql import (
     CreditLines,
     PaymentRequest,
     PaymentMethods,
-    ApplicationFreezes
+    ApplicationFreezes,
+    Prepaids,
 )
 from app.core.common.utils import get_now
 from app.core.common.enums import DisbursementStatus
@@ -255,3 +256,15 @@ class ApplicationFreezesSqlQuerySet:
     @staticmethod
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
+
+class PrepaidSqlQuerySet:
+    @staticmethod
+    def find(query, date=None):
+        return Prepaids.find(query, date)
+
+    def save(data):
+        return Prepaids.save(data)
+
+    def update(query, data):
+        return Prepaids.update(query, data)
+        

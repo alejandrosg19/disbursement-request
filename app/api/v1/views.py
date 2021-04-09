@@ -225,6 +225,26 @@ class DisbursementBankInfoView:
             format_error(e, response)
 
 
+class DisbursementPrepaidView:
+    def on_post(self, request, response, contact_id, disbursed_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursed_id,
+        }
+        try:
+            payments = DisbursementHandler.create_or_update_prepaid(
+                params,
+                data
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": payments,
+            }
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(

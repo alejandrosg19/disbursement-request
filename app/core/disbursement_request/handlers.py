@@ -18,11 +18,14 @@ from app.core.common.utils import (
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
     DisbursementNotBelong,
-    DataRequredBank
+    DataRequiredBank,
+    ScopeNotFound,
+    DataRequredPrepaid
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
     CalculateExceptionDate,
+    CreateOrUpdatePrepaidItem
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
@@ -293,7 +296,7 @@ class DisbursementHandler:
         erros, info_bank = validate_keys_in_dict(data, list_keys, True)
 
         if erros:
-            raise DataRequredBank
+            raise DataRequiredBank
 
         record = {
             'id': str(disbursement.id)
@@ -304,6 +307,56 @@ class DisbursementHandler:
 
         DisbursementQuerySet.update(record, data_to_update)
 
+        return {
+            'message': "data saved successfully",
+        }
+
+    @staticmethod
+    def create_or_update_prepaid(params: dict, data: dict = {}) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId' str: '111',
+                        'disbursedId' str: '111',
+                    }
+                data dict: {
+                    "name: "",
+                    "value: "",
+                    "description: "",
+                    "code: "",
+                    "binded_to: "",
+                    "meta_info: "",
+                    "scope: "",
+                }
+            Returns:
+                Dict with response or error
+        """
+
+        contact, _, disbursement = get_base_records(params)
+        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+            raise DisbursementNotBelong
+
+        scope = data.get("scope", None)
+        if not scope:
+            raise ScopeNotFound
+
+        list_keys = ["name", "value",
+                     "description", "code",
+                     "binded_to", "meta_info"]
+
+        erros, info_prepaid = validate_keys_in_dict(data, list_keys, True)
+
+        if erros:
+            raise DataRequredPrepaid
+
+        use_case_prepaid_item = CreateOrUpdatePrepaidItem()
+        use_case_prepaid_item.run(
+            disbursement,
+            info_prepaid,
+            scope
+        )
         return {
             'message': "data saved successfully",
         }
