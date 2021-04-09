@@ -7,6 +7,7 @@ from app.core.common.models.mongo import (
     DisbursementHistoricalModel,
     CreditLinesModel,
     CreditLinesHistoricalModel,
+    PrepaidsModel,
 )
 from app.core.common.models.mysql import (
     Contacts,
@@ -14,7 +15,7 @@ from app.core.common.models.mysql import (
     CreditLines,
     PaymentRequest,
     PaymentMethods,
-    ApplicationFreezes
+    ApplicationFreezes,
 )
 from app.core.common.utils import get_now
 from app.core.common.enums import DisbursementStatus
@@ -243,6 +244,20 @@ class PaymentMethodsQuerySet:
     @staticmethod
     def update(record, data):
         return CreditLinesModel.update(record, data)
+
+
+class PrepaidQuerySet:
+    @staticmethod
+    def find(query, date=None):
+        return PrepaidsModel.find(query, date)
+
+    def save_record(data):
+        return PrepaidsModel.save_record(data)
+
+    def update(query, data):
+        return PrepaidsModel.update(query, data)
+
+# Query Set Sql --------------------------------
 
 
 class CreditLineSqlQuerySet:

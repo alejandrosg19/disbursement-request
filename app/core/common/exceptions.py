@@ -79,7 +79,17 @@ class BalanceNotZero(Exception):
         self.code = 408
         self.message = 'there is still a balance on the credit line'
 
-class DataRequredBank(Exception):
+class DataRequiredBank(Exception):
     def __init__(self):
         self.code = 404
-        self.message = "requires all the information to create an account"
+        self.message = "require all the information to create an account"
+
+class ScopeNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = 'No scope were sent or not allowed'
+
+class DataRequredPrepaid(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "require all the information to store data prepaid"
