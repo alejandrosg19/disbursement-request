@@ -115,7 +115,7 @@ class CreditLinesModel(BaseDocument, Document):
     @staticmethod
     def filter_records(query, fields_to_get):
         uids = CreditLinesModel.objects(**query) \
-                .only(*fields_to_get).exclude('id')
+            .only(*fields_to_get).exclude('id')
         json_data = uids.to_json()
         json_load = json.loads(json_data)
         return json_load
@@ -174,6 +174,28 @@ class CreditLinesHistoricalModel(DynamicDocument):
         record = CreditLinesHistoricalModel(**data)
         record.save()
         return record
+
+
+class PrepaidsModel(BaseDocument, Document):
+    uuid = StringField()
+    disbursement_id = StringField()
+    items = DictField(required=False)
+
+    @staticmethod
+    def save_record(data):
+        record = PrepaidsModel(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query, date=None):
+        prepaid = PrepaidsModel.objects(**query).first()
+        return json.loads(prepaid.to_json()) if prepaid else {}
+
+    @staticmethod
+    def update(query, data):
+        record = PrepaidsModel.objects(**query).modify(**data)
+        return record.reload()
 
 
 class ContactsModel(Document):

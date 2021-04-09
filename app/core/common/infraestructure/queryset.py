@@ -7,6 +7,7 @@ from app.core.common.models.mongo import (
     DisbursementHistoricalModel,
     CreditLinesModel,
     CreditLinesHistoricalModel,
+    PrepaidsModel,
 )
 from app.core.common.models.mysql import (
     Contacts,
@@ -15,7 +16,6 @@ from app.core.common.models.mysql import (
     PaymentRequest,
     PaymentMethods,
     ApplicationFreezes,
-    Prepaids,
 )
 from app.core.common.utils import get_now
 from app.core.common.enums import DisbursementStatus
@@ -246,6 +246,20 @@ class PaymentMethodsQuerySet:
         return CreditLinesModel.update(record, data)
 
 
+class PrepaidQuerySet:
+    @staticmethod
+    def find(query, date=None):
+        return PrepaidsModel.find(query, date)
+
+    def save_record(data):
+        return PrepaidsModel.save_record(data)
+
+    def update(query, data):
+        return PrepaidsModel.update(query, data)
+
+# Query Set Sql --------------------------------
+
+
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
@@ -256,15 +270,3 @@ class ApplicationFreezesSqlQuerySet:
     @staticmethod
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
-
-class PrepaidSqlQuerySet:
-    @staticmethod
-    def find(query, date=None):
-        return Prepaids.find(query, date)
-
-    def save(data):
-        return Prepaids.save(data)
-
-    def update(query, data):
-        return Prepaids.update(query, data)
-        

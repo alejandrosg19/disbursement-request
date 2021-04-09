@@ -11,7 +11,7 @@ from config import settings
 from app.core.common.utils import parse_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
-    PaymentsQuerySet, DisbursementQuerySet, PrepaidSqlQuerySet
+    PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet
 )
 from app.core.common.exceptions import ScopeNotFound
 
@@ -386,10 +386,10 @@ class CreateOrUpdatePrepaidItem:
             raise ScopeNotFound
 
         query = {
-            "application_id": str(disbursement.id)
+            "disbursement_id": str(disbursement.id)
         }
 
-        existing_prepaid = PrepaidSqlQuerySet.find(
+        existing_prepaid = PrepaidQuerySet.find(
             query, prepaid_by_date
         )
         if not existing_prepaid:
@@ -398,13 +398,13 @@ class CreateOrUpdatePrepaidItem:
             }
             record = {
                 "uuid": str(uuid.uuid4()),
-                "application_id": str(disbursement.id),
+                "disbursement_id": str(disbursement.id),
                 "items": items
             }
-            existing_prepaid = PrepaidSqlQuerySet.save(record)
+            existing_prepaid = PrepaidQuerySet.save_record(record)
 
         else:
-            items = ast.literal_eval(existing_prepaid.get("items"))
+            items = ast.literal_eval(str(existing_prepaid.get("items")))
             existing_item = recursive_get(items, scope, [])
 
             item_exist = next((
@@ -415,12 +415,11 @@ class CreateOrUpdatePrepaidItem:
                 existing_item.append(data)
 
             items[scope] = existing_item
-
             query = {
-                "id": str(disbursement.id)
+                "disbursement_id": str(disbursement.id)
             }
             data_update = {
                 "items": items
             }
 
-            return PrepaidSqlQuerySet.update(query, data_update)
+            return PrepaidQuerySet.update(query, data_update)
