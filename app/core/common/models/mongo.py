@@ -1,3 +1,4 @@
+import math
 from mongoengine import (
     # Models type
     Document,
@@ -24,6 +25,11 @@ class ProductsModel(DynamicDocument):
     def find(query):
         record = ProductsModel.objects.filter(**query)
         return record[0] if record else []
+
+    @staticmethod
+    def find_all():
+        records = ProductsModel.objects.all()
+        return json.loads(records.to_json()) if records else {}
 
     @staticmethod
     def drop_collection():
@@ -61,6 +67,30 @@ class DisbursementsModel(BaseDocument, Document):
     def find(query):
         record = DisbursementsModel.objects(**query).first()
         return record
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query) -> dict:
+        # Get default params -------------------------------------------------
+        per_page = int(params_paginator.get("perPage", 15))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        disbursements = DisbursementsModel.objects(
+            **query).skip(offset).limit(per_page)
+
+        count = DisbursementsModel.objects(**query).count()
+        records = json.loads(disbursements.to_json())
+
+        return {
+            "disbursements": records,
+            "pagination": {
+                "count": len(records),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
 
     @staticmethod
     def update(record, data):
@@ -195,6 +225,29 @@ class PrepaidsModel(BaseDocument, Document):
     @staticmethod
     def update(query, data):
         record = PrepaidsModel.objects(**query).modify(**data)
+        return record.reload()
+
+
+class CompaniesModel(BaseDocument, Document):
+    uuid = StringField()
+    name = StringField()
+    slug = StringField()
+    description = StringField()
+
+    @staticmethod
+    def save_record(data):
+        record = CompaniesModel(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query, date=None):
+        companie = CompaniesModel.objects(**query).first()
+        return json.loads(companie.to_json()) if companie else {}
+
+    @staticmethod
+    def update(query, data):
+        record = CompaniesModel.objects(**query).modify(**data)
         return record.reload()
 
 

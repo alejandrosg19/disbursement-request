@@ -245,6 +245,22 @@ class DisbursementPrepaidView:
             format_error(e, response)
 
 
+class CompaniesDisbuersementsView:
+    def on_get(self, request, response, companie_uuid):
+        data = request.params
+        params = {
+            'companie_uuid': companie_uuid,
+            'params': data,
+        }
+        try:
+            payments = DisbursementHandler.get_companies_disbursements(
+                params
+            )
+            response.status = falcon.HTTP_200
+            response.media = payments
+        except Exception as e:
+            format_error(e, response)
+
 class HealthViews:
     @api.validate(
         resp=Response(

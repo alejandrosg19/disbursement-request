@@ -8,6 +8,7 @@ from app.core.common.models.mongo import (
     CreditLinesModel,
     CreditLinesHistoricalModel,
     PrepaidsModel,
+    CompaniesModel
 )
 from app.core.common.models.mysql import (
     Contacts,
@@ -31,6 +32,10 @@ class ProductsQuerySet:
     @staticmethod
     def find(query):
         return ProductsModel.find(query)
+
+    @staticmethod
+    def find_all():
+        return ProductsModel.find_all()
 
     @staticmethod
     def drop_collection():
@@ -138,6 +143,13 @@ class DisbursementQuerySet:
 
         return result
 
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query):
+        return DisbursementsModel.find_and_return_paginator(
+            params_paginator,
+            query
+        )
+    
     @staticmethod
     def update(record, data):
         data['updated_at'] = get_now()
@@ -257,9 +269,20 @@ class PrepaidQuerySet:
     def update(query, data):
         return PrepaidsModel.update(query, data)
 
-# Query Set Sql --------------------------------
+
+class CompaniesQuerySet:
+    @staticmethod
+    def find(query, date=None):
+        return CompaniesModel.find(query, date)
+
+    def save_record(data):
+        return CompaniesModel.save_record(data)
+
+    def update(query, data):
+        return CompaniesModel.update(query, data)
 
 
+# QuerySet Sql --------------------------------
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):

@@ -93,3 +93,8 @@ class DataRequredPrepaid(Exception):
     def __init__(self):
         self.code = 404
         self.message = "require all the information to store data prepaid"
+
+class CompanyNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "company not found"
