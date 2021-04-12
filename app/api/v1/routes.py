@@ -7,6 +7,7 @@ from .views import DisbursementPaymentView
 from .views import DisbursementAmountToPayView
 from .views import DisbursementBankInfoView
 from .views import DisbursementPrepaidView
+from .views import CompaniesDisbuersementsView
 
 
 routes = {
@@ -48,6 +49,9 @@ routes = {
 
     # Product
     '/api/product/{productId}/'
-    'contact_calculate': ApplicationPaymentPlanView()
+    'contact_calculate': ApplicationPaymentPlanView(),
 
+    # Companie
+    '/api/companies/{companie_uuid}/'
+    'disbursements': CompaniesDisbuersementsView()
 }

@@ -1,6 +1,8 @@
 import uuid
 import json
 import datetime
+from operator import itemgetter
+
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -10,6 +12,7 @@ from app.core.common.infraestructure.queryset import (
     CreditLineSqlQuerySet,
     PaymentMethodsQuerySet,
     ApplicationFreezesSqlQuerySet,
+    CompaniesQuerySet,
 )
 from app.core.common.utils import (
     get_now,
@@ -20,7 +23,9 @@ from app.core.common.exceptions import (
     DisbursementNotBelong,
     DataRequiredBank,
     ScopeNotFound,
-    DataRequredPrepaid
+    DataRequredPrepaid,
+    CompanyNotFound,
+    ProductNotFound,
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -359,6 +364,104 @@ class DisbursementHandler:
         )
         return {
             'message': "data saved successfully",
+        }
+
+    @staticmethod
+    def get_companies_disbursements(request: dict) -> dict:
+        """[Get disbursements, by companie_uuid-> product_id->disbursement]
+        Args:
+            request (dict): {
+            'companie_uuid': companie_uuid,
+            'params': dict of params: {
+                "Perpage": 1,
+                "page" 1
+                },
+        }
+        Returns:
+            {
+                "data": [
+                    {
+                        "id": "b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
+                        "uid": "1",
+                        "contact_id": "111",
+                        "product_id": "disbursement-request-contract-sign",
+                        "version": 13,
+                        "value": "null",
+                        "periods": 2,
+                        "principal": 1000000.0,
+                        "plan_finish_date": "",
+                        "plan_start_date": "2021-03-16",
+                        "is_active": 1,
+                        "contact_bank": {
+                            "bank_name": "Bancolombia",
+                            "account_type": 1,
+                            "account_num": 123
+                        },
+                        "contact_form": null
+                    }
+                ],
+                "pagination": {
+                    "count": "",
+                    "lastPage": "",
+                    "perPage": "",
+                    "currentPage": "",
+                    "total": ""
+                }
+            }
+        """
+        companie_uuid = request.get("companie_uuid", "")
+
+        company = CompaniesQuerySet.find({
+            "uuid": request.get("companie_uuid", "")
+        })
+        if not company:
+            raise CompanyNotFound
+
+        products = ProductsQuerySet.find_all()
+        list_uuid_products = list(map(itemgetter('uuid'), filter(
+            lambda product: product[
+                "company"]["uuid"] == company["uuid"], products)))
+
+        # Info pagination
+        params_paginator = request.get("params", {})
+        query = {
+            "product_id__in": list_uuid_products
+        }
+
+        info_disbursements = DisbursementQuerySet.find_and_return_paginator(
+            params_paginator,
+            query
+        )
+        disbursements = info_disbursements.get("disbursements", None)
+        if not disbursements:
+            return info_disbursements
+
+        # Data return --------------------------------------------------------
+        list_disbursement = []
+        for disbursement in disbursements:
+
+            product_id = disbursement.get("product_id", {})
+            info_product = ProductsQuerySet.find({"uuid": product_id})
+
+            list_disbursement.append({
+                "id": disbursement.get("uuid"),
+                "contact_id": disbursement.get("contact_id"),
+                "product_id": disbursement.get("product_id"),
+                "flow_state": disbursement.get("flow_state"),
+                "version": (info_product.version if info_product else None),
+                "value": disbursement.get("value"),
+                "period_type": disbursement.get("period_type"),
+                "periods": disbursement.get("periods"),
+                "principal": disbursement.get("principal"),
+                "plan_finish_date": disbursement.get("plan_finish_date"),
+                "plan_start_date": disbursement.get("plan_start_date"),
+                "is_active": int(disbursement.get("is_active")),
+                "contact_bank": disbursement.get("contact_bank", None),
+                "contact_form": disbursement.get("contact_form", None),
+            })
+        return {
+            "data": list_disbursement,
+            "pagination": info_disbursements["pagination"],
         }
 
 
