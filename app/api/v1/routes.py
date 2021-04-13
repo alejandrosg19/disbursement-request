@@ -8,6 +8,7 @@ from .views import DisbursementAmountToPayView
 from .views import DisbursementBankInfoView
 from .views import DisbursementPrepaidView
 from .views import CompaniesDisbuersementsView
+from .views import CompaniesDisbuersementsByStateView
 
 
 routes = {
@@ -53,5 +54,8 @@ routes = {
 
     # Companie
     '/api/companies/{companie_uuid}/'
-    'disbursements': CompaniesDisbuersementsView()
+    'disbursements': CompaniesDisbuersementsView(),
+
+    '/api/companies/{companie_uuid}/'
+    'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView()
 }

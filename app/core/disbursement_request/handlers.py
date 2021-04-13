@@ -1,7 +1,6 @@
 import uuid
 import json
 import datetime
-from operator import itemgetter
 
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
@@ -16,7 +15,9 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.utils import (
     get_now,
-    get_end_current_day
+    get_end_current_day,
+    get_date_from_str,
+    validate_date
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
@@ -410,18 +411,9 @@ class DisbursementHandler:
             }
         """
         companie_uuid = request.get("companie_uuid", "")
-
-        company = CompaniesQuerySet.find({
-            "uuid": request.get("companie_uuid", "")
-        })
-        if not company:
-            raise CompanyNotFound
-
-        products = ProductsQuerySet.find_all()
-        list_uuid_products = list(map(itemgetter('uuid'), filter(
-            lambda product: product[
-                "company"]["uuid"] == company["uuid"], products)))
-
+        list_uuid_products = ProductsQuerySet.find_product_by_companie(
+            companie_uuid
+        )
         # Info pagination
         params_paginator = request.get("params", {})
         query = {
@@ -445,6 +437,7 @@ class DisbursementHandler:
 
             list_disbursement.append({
                 "id": disbursement.get("uuid"),
+                "uid": disbursement.get("_id").get("$oid", ""),
                 "contact_id": disbursement.get("contact_id"),
                 "product_id": disbursement.get("product_id"),
                 "flow_state": disbursement.get("flow_state"),
@@ -462,6 +455,99 @@ class DisbursementHandler:
         return {
             "data": list_disbursement,
             "pagination": info_disbursements["pagination"],
+        }
+
+    @staticmethod
+    def get_companie_disbursements_by_state(request: dict) -> dict:
+        """[Get disbursements, by companie_uuid-> product_id->disbursement]
+        Args:
+            request (dict): {
+            'companie_uuid': companie_uuid,
+            'flow_state': flow_state (slug),
+            'params': dict of params: {
+                "Perpage": 1,
+                "page" 1
+                },
+        }
+        Returns:
+            {
+                "data": {
+                    "microcredito": [
+                        {
+                            "uid": "2",
+                            "state": "disbursement-request-paid",
+                            "plan_start_date": "2021-02-15"
+                        }
+                    ]
+                },
+                "pagination": {
+                    "count": 1,
+                    "lastPage": 1,
+                    "perPage": 15,
+                    "currentPage": 1,
+                    "total": 1
+                }
+        """
+        companie_uuid = request.get("companie_uuid", "")
+        flow_state = request.get("flow_state", "")
+
+        list_uuid_products = ProductsQuerySet.find_product_by_companie(
+            companie_uuid
+        )
+        params_paginator = request.get("params", {})
+        query = {
+            "product_id__in": list_uuid_products,
+            "flow_state": flow_state,
+        }
+        date_to = None
+        date_from = None
+
+        # format and validete date ----------------------------------------
+        get_created_at = request.get("params", {}).get("created_at", None)
+
+        if get_created_at:
+            created_at = get_date_from_str(get_created_at)
+
+            date_from = (
+                created_at[0] if len(created_at) > 0 and
+                validate_date(created_at[0]) else None
+            )
+            date_to = (
+                created_at[1] if len(created_at) > 1 and validate_date(
+                    created_at[1]) else None)
+
+        if date_from:
+            query["created_at__gte"] = date_from
+        if date_to:
+            query["created_at__lte"] = date_to
+
+        info_disbursements = DisbursementQuerySet.find_and_return_paginator(
+            params_paginator,
+            query
+        )
+        disbursements = info_disbursements.get("disbursements", [])
+
+        data_response = {}
+        for disbursement in disbursements:
+            product_id = disbursement.get("product_id", "")
+            product_info = ProductsQuerySet.find({"uuid": product_id})
+
+            slug = ""
+            if product_info:
+                slug = product_info.slug
+
+            info_disbursement = {
+                "uid": disbursement.get("_id").get("$oid", ""),
+                "state": disbursement.get("flow_state", ""),
+                "plan_start_date": disbursement.get("plan_start_date", ""),
+            }
+
+            data_response[slug] = data_response.get(
+                slug, []) + [info_disbursement]
+
+        return {
+            "data": data_response,
+            "pagination": info_disbursements.get("pagination", ""),
         }
 
 
