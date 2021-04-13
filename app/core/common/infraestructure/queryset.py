@@ -80,23 +80,13 @@ class ProductsQuerySet:
 
     @staticmethod
     def get_is_open_state(product: dict) -> dict:
-        """
-            Args:
-                product (dict)
-            Returns:
-                dict disbursement_transitions or None
-        """
-
-        # TODO testing code
-        ''' testing code, in the future the transitions will
-        come on the product configuration'''
         product_uuid = product['uuid']
-        disbursement_transitions = None
+        open_states = None
         with open(settings.FILE_RULES) as rules:
             data = json.load(rules)
         if product_uuid in data:
-            disbursement_transitions = data[product_uuid]['is_open_state']
-        return disbursement_transitions
+            open_states = data[product_uuid]['is_open_state']
+        return open_states
 
 
 class ContactQuerySet:
@@ -124,7 +114,7 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
-    def find_before_current(**kwargs):
+    def find_before_current(kwargs):
         """Find first :obj:`Disbursements` by given params
         Args:
             kwargs
@@ -144,7 +134,7 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
-    def find_all(**kwargs):
+    def find_all(kwargs):
         """Find first :obj:`Disbursements` by given params
         Args:
             kwargs
@@ -224,8 +214,8 @@ class CreditLinesQuerySet:
         return response
 
     @staticmethod
-    def check_if_exist(query):
-        return CreditLinesModel.check_if_exist(query)
+    def check_if_exist(query, states):
+        return CreditLinesModel.check_if_exist(query, states)
 
     @staticmethod
     def get_by_line(query):

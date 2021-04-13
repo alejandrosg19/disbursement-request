@@ -1,5 +1,6 @@
 import uuid
 import json
+import math
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -15,8 +16,7 @@ from app.core.common.utils import (
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
-    DisbursementNotContact,
-    DisbursementPaid,
+    DisbursementState,
     KeysNotMatch,
     CreditLineNotFound,
     CreditLineNotActive,
@@ -39,7 +39,9 @@ from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
     )
+from app.core.common.enums import DisbursementStatus
 from app.core.credit_line.handlers import CreditLineHandler
+from datetime import datetime
 
 
 class DisbursementHandler:
@@ -143,31 +145,10 @@ class DisbursementHandler:
             'plan_start_date': str(parse_date(data.get('startDate'), True)),
             'plan_finish_date': None,
             'quotas': {},
-            # 'calculator_config': {
-            #    'constants': json.loads(product['constants']),
-            #    'period': json.loads(product['period']),
-            #    'output': json.loads(product['output']),
-            # },
-            "calculator_config": {
-                "constants": {
-                    "administracion_constant": 16000,
-                    "tecnologia_constant": 800,
-                    "seguro_constant": 44.9,
-                    "interes_constant": 0.25,
-                    "iva_constant": 0.19
-                },
-                "period": {
-                    "type": "month",
-                    "holidays": "holidays"
-                },
-                "output": {
-                    "constants": True,
-                    "formulas": True,
-                    "filters": [
-                        "quota",
-                        "total"
-                    ]
-                }
+            'calculator_config': {
+                'constants': json.loads(product['constants']),
+                'period': json.loads(product['period']),
+                'output': json.loads(product['output']),
             },
             'contact_bank': {},
             'contact_forms': {},
@@ -183,6 +164,58 @@ class DisbursementHandler:
 
         record = DisbursementQuerySet.save_record(disbursement_data)
         return record
+
+    @staticmethod
+    def get_disbursement(params):
+        contact, product, _ = get_base_records(params)
+        defaultPerPage = 15
+        defaultPage = 5
+
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact['id'], product['uuid'])
+        if not credit_line:
+            raise CreditLineNotFound
+
+        str_state = params.get('params').get('states')
+        disbursed = params.get('params').get('disbursed')
+        perPage = int(params.get('params').get('perPage', defaultPage))
+        perPage = perPage if perPage > 0 else defaultPerPage
+        pageNumber = int(params.get('params').get('pageNumber', defaultPage))
+        pageNumber = pageNumber if pageNumber > 0 else defaultPage
+
+        withCalculations = params.get('params').get('withCalculations', True)
+        if(withCalculations and
+           params.get('params').get('withCalculations').lower() == "false"):
+            withCalculations = False
+
+        disbursed_query = {
+                'contact_id': contact['id'],
+                'product_id': product['uuid']
+                }
+
+        if disbursed:
+            array_dates = json.loads(disbursed)
+            init_date = array_dates[0]
+            init_date = init_date = datetime.strptime(init_date, "%Y-%m-%d")
+            end_date = (datetime.strptime(array_dates[1], "%Y-%m-%d")
+                        if len(array_dates) > 1
+                        else datetime.now())
+            disbursed_query['plan_start_date__gte'] = init_date
+            disbursed_query['plan_start_date__lte'] = end_date
+
+        if str_state:
+            array_states = json.loads(str_state)
+            disbursed_query['flow_state__in'] = array_states
+        else:
+            disbursed_query['is_active'] = True
+
+        #disbursements = DisbursementQuerySet.find_all(disbursed_query)
+
+        offset = (page_number - 1) * per_page
+        disbursements = DisbursementQuerySet.find_pagination()
+
+        import pdb; pdb.set_trace()
+        return disbursement_utils.json_disbursements(disbursements)
 
     @staticmethod
     def check_product_rules(credit_line, principal_amount, number_of_periods):
@@ -205,8 +238,8 @@ class DisbursementHandler:
         if number_of_periods <= 0:
             raise IncorrectNumberPeriods(number_of_periods)
         if not credit_line_utils \
-                .valid_max_qoutas_allowed(credit_line, number_of_periods):
-            raise IncorrectRequestPeriods
+                .valid_max_quotas_allowed(credit_line, number_of_periods):
+            raise IncorrectRequestPeriods(number_of_periods)
 
     @staticmethod
     def hasOpenApplications(product, contact):
@@ -351,9 +384,9 @@ class DisbursementHandler:
     def update_calculator_configuration(params, data):
         contact, _, disbursement = get_base_records(params)
         if disbursement.contact_id != contact["id"]:
-            raise DisbursementNotContact
-        if disbursement.flow_state == "disbursement-paid":
-            raise DisbursementPaid
+            raise DisbursementNotBelong
+        if disbursement.flow_state == DisbursementStatus.PAID.value:
+            raise DisbursementState(DisbursementStatus.PAID.name)
 
         data_update = []
         for key, values in data.items():
@@ -387,7 +420,7 @@ class DisbursementHandler:
     def get_calculator_configuration(params, data):
         contact, _, disbursement = get_base_records(params)
         if disbursement.contact_id != contact["id"]:
-            raise DisbursementNotContact
+            raise DisbursementNotBelong
 
         resultingData = {}
         for key, value in disbursement.calculator_config.items():
@@ -470,6 +503,32 @@ class DisbursementHandler:
 
         DisbursementQuerySet.update(record, data_to_update)
 
+        return {
+            'message': "data saved successfully",
+        }
+
+    @staticmethod
+    def forms(params, data):
+        contact, _, disbursement = get_base_records(params)
+        forms = data['forms']
+        if not disbursement_utils.valid_contact(contact['id'], disbursement):
+            raise DisbursementNotBelong
+        states = [
+            DisbursementStatus.PAID,
+            DisbursementStatus.COMPLETED
+            ]
+        valid_state = disbursement_utils.valid_state(states, disbursement)
+        if valid_state:
+            raise DisbursementState(valid_state)
+
+        record = {
+            'id': str(disbursement.id)
+        }
+        data_to_update = {
+            'contact_forms': forms,
+        }
+
+        DisbursementQuerySet.update(record, data_to_update)
         return {
             'message': "data saved successfully",
         }

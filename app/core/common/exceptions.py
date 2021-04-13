@@ -100,17 +100,10 @@ class DataRequredBank(Exception):
         self.message = "requires all the information to create an account"
 
 
-class DisbursementNotContact(Exception):
-    def __init__(self):
-        self.code = 411
-        self.message = 'the disbursement does not belong to this contact'
-
-
-class DisbursementPaid(Exception):
-    def __init__(self):
+class DisbursementState(Exception):
+    def __init__(self, state):
         self.code = 412
-        self.message = 'Application is already paid,'
-        'configuration can not change'
+        self.message = f'The disbursement is in status {state}'
 
 
 class KeysNotMatch(Exception):

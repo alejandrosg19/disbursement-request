@@ -90,7 +90,33 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get(self, request, response, contact_id, disbursement_id):
+    def on_post_forms(self, request, response, contact_id, disbursement_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler.forms(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get(self, request, response, contact_id, product_id):
+        params = {
+            'params': request.params,
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = DisbursementHandler.get_disbursement(params)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get_calculator(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
             'contactId': contact_id,

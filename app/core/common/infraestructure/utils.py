@@ -1,4 +1,5 @@
 import random
+from app.core.common.enums import CreditLineStatus
 
 
 class credit_line_utils:
@@ -83,7 +84,7 @@ class credit_line_utils:
     @staticmethod
     def valid_state(credit_line):
         state = credit_line.state
-        if state != "allowed":
+        if state != CreditLineStatus.ALLOWED.value:
             state = None
         return state
 
@@ -95,11 +96,11 @@ class credit_line_utils:
         return balance
 
     @staticmethod
-    def valid_max_qoutas_allowed(credit_line, quotas):
-        valid_quotas = quotas - credit_line.max_quotas_allowed
+    def valid_max_quotas_allowed(credit_line, quotas):
+        valid_quotas = credit_line.max_quotas_allowed - quotas
         if valid_quotas < 0:
             valid_quotas = None
-        return valid_quotas
+        return True if valid_quotas == 0 else valid_quotas
 
 
 class disbursement_utils:
@@ -111,6 +112,7 @@ class disbursement_utils:
             query[new_key] = value
         return query
 
+    @staticmethod
     def json_disbursements(disbursements):
         data_disbursements = {}
         for app in disbursements:
@@ -141,6 +143,21 @@ class disbursement_utils:
             }
             data_disbursements[app.uuid] = data_app
         return data_disbursements
+
+    @staticmethod
+    def valid_contact(contact, disbursement):
+        belongs = True
+        if disbursement.contact_id != contact:
+            belongs = False
+        return belongs
+
+    @staticmethod
+    def valid_state(states, disbursement):
+        in_state = None
+        for state in states:
+            if disbursement.flow_state == state.value:
+                in_state = state.name
+        return in_state
 
 
 class number_luhn:

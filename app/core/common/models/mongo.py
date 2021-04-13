@@ -10,6 +10,7 @@ from mongoengine import (
     DictField,
 )
 from ..base_classes import BaseDocument
+from app.core.common.enums import CreditLineStatus
 import json
 
 
@@ -63,6 +64,11 @@ class DisbursementsModel(BaseDocument, Document):
         return record
 
     @staticmethod
+    def find_all(query):
+        record = DisbursementsModel.objects(**query)
+        return record
+
+    @staticmethod
     def update(record, data):
         record = DisbursementsModel.objects(**record).modify(**data)
         return record.reload()
@@ -106,10 +112,11 @@ class CreditLinesModel(BaseDocument, Document):
         return record
 
     @staticmethod
-    def check_if_exist(query):
-        query['__raw__'] = {
-            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        credit_line = CreditLinesModel.objects(**query)
+    def check_if_exist(query, states):
+        credit_line = CreditLinesModel.objects(
+            state__nin=states,
+            **query
+        )
         return credit_line[0] if credit_line else []
 
     @staticmethod
@@ -127,16 +134,20 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def get_by_contact_and_line(query):
-        query['__raw__'] = {
-            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        credit_line = CreditLinesModel.objects(**query)
+        states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
+        credit_line = CreditLinesModel.objects(
+            state__nin=states,
+            **query
+        )
         return credit_line[0] if credit_line else []
 
     @staticmethod
     def get_by_contact(query):
-        query['__raw__'] = {
-            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        credit_line = CreditLinesModel.objects(**query)
+        states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
+        credit_line = CreditLinesModel.objects(
+            state__nin=states,
+            **query
+        )
         return credit_line
 
     @staticmethod

@@ -2,6 +2,7 @@ import uuid
 from first import first
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
+from app.core.common.enums import CreditLineStatus
 from app.core.common.infraestructure.utils import (
     number_luhn,
     credit_line_utils
@@ -29,12 +30,13 @@ from app.core.common.exceptions import (
 class CreditLineHandler:
     @staticmethod
     def get_credit_line(contact, product):
+        states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
         credit_line = CreditLinesQuerySet.check_if_exist(
             {
                 'contact_id': contact,
                 'product_id': product,
                 'deleted_at': None
-                })
+                }, states)
         return credit_line
 
     # Params
