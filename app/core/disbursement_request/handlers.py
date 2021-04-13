@@ -437,6 +437,7 @@ class DisbursementHandler:
 
             list_disbursement.append({
                 "id": disbursement.get("uuid"),
+                "uid": disbursement.get("_id").get("$oid", ""),
                 "contact_id": disbursement.get("contact_id"),
                 "product_id": disbursement.get("product_id"),
                 "flow_state": disbursement.get("flow_state"),
@@ -470,19 +471,22 @@ class DisbursementHandler:
         }
         Returns:
             {
-                "data": [
-                    {
-
-                    }
-                ],
+                "data": {
+                    "microcredito": [
+                        {
+                            "uid": "2",
+                            "state": "disbursement-request-paid",
+                            "plan_start_date": "2021-02-15"
+                        }
+                    ]
+                },
                 "pagination": {
-                    "count": "",
-                    "lastPage": "",
-                    "perPage": "",
-                    "currentPage": "",
-                    "total": ""
+                    "count": 1,
+                    "lastPage": 1,
+                    "perPage": 15,
+                    "currentPage": 1,
+                    "total": 1
                 }
-            }
         """
         companie_uuid = request.get("companie_uuid", "")
         flow_state = request.get("flow_state", "")
@@ -521,11 +525,29 @@ class DisbursementHandler:
             params_paginator,
             query
         )
-        disbursements = info_disbursements.get("disbursements", None)
+        disbursements = info_disbursements.get("disbursements", [])
+
+        data_response = {}
+        for disbursement in disbursements:
+            product_id = disbursement.get("product_id", "")
+            product_info = ProductsQuerySet.find({"uuid": product_id})
+
+            slug = ""
+            if product_info:
+                slug = product_info.slug
+
+            info_disbursement = {
+                "uid": disbursement.get("_id").get("$oid", ""),
+                "state": disbursement.get("flow_state", ""),
+                "plan_start_date": disbursement.get("plan_start_date", ""),
+            }
+
+            data_response[slug] = data_response.get(
+                slug, []) + [info_disbursement]
 
         return {
-            "data": disbursements,
-            "pagination": info_disbursements["pagination"],
+            "data": data_response,
+            "pagination": info_disbursements.get("pagination", ""),
         }
 
 
