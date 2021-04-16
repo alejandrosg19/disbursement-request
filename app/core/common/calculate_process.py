@@ -5,7 +5,8 @@ import json
 import ast
 
 from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.utils import dictionary_nearest_date
+from app.core.common.utils import dictionary_nearest_date, get_now
+from app.core.common.helpers import get_base_records
 
 from config import settings
 from app.core.common.utils import parse_date
@@ -13,7 +14,11 @@ from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet
 )
-from app.core.common.exceptions import ScopeNotFound
+from app.core.common.exceptions import (
+    ScopeNotFound,
+    CalculatorError,
+    ContactNotFound
+)
 
 
 class CalculateProcess:
@@ -29,7 +34,12 @@ class CalculateProcess:
         self.charges_detail = None
         self.accumulated_charges = None
 
+        if not self.specific_date:
+            date_now = str(get_now(no_time=True))
+            self.specific_date = date_now
+
     # Main method-------------------------------------------------------------
+
     def process(self):
         self._initialization()
         calculations_step = self.calculations_config['calculation_steps']
@@ -109,8 +119,13 @@ class CalculateProcess:
                 json=self.calculator_object,
                 headers=headers
             )
+
+            if response.status_code == 500:
+                raise CalculatorError
+
             self.result = response.json()
             response.raise_for_status()
+
         except requests.exceptions.RequestException as e:
             error = 'calculator error: {}, message: {}'.format(
                 e,
@@ -294,6 +309,9 @@ class CalculateProcess:
             application_before_current,
             self.disbursement,
         )
+
+        self.calculator_object["exceptionDate"] = dates.get(
+            "exceptionDate")
         return dates
 
 
@@ -423,3 +441,42 @@ class CreateOrUpdatePrepaidItem:
             }
 
             return PrepaidQuerySet.update(query, data_update)
+
+
+class HandlePaymentsToReleaseCapital:
+    def run(self,
+            contact_id: str,
+            apps: list = None
+            ):
+        # Default values
+        self.contact_id = contact_id
+        self.apps = apps
+        self.contact = None
+
+        # Make steps
+        self.__valide_contact()
+        if not self.contact:
+            raise ContactNotFound
+
+        self.__close_disbursement__if_any()
+        self.__read_payments_and_update_balance()
+        self.__active_products_if_balance_is_correct()
+        self.__block_or_unblock_product_if_late()
+
+    def __valide_contact(self):
+        self.contact, _, _ = get_base_records({'contactId': self.contact_id})
+
+    def __close_disbursement__if_any(self):
+        if not self.apps:
+            pass
+            # 1 productsAllowed = get credict lines by contact_id
+            # 1 iterar productsAllowed  y trar
+
+    def __read_payments_and_update_balance(self):
+        print("__read_payments_and_update_balance")
+
+    def __active_products_if_balance_is_correct(self):
+        print("__active_products_if_balance_is_correct")
+
+    def __block_or_unblock_product_if_late(self):
+        print("__block_or_unblock_product_if_late")

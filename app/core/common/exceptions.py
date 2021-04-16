@@ -15,10 +15,12 @@ class DisbursementNotFound(Exception):
         self.code = 300
         self.message = 'disbursement not found'
 
+
 class DisbursementNotBelong(Exception):
     def __init__(self):
         self.code = 300
         self.message = 'disbursement does not belong to this contact'
+
 
 class CreditLineExist(Exception):
     def __init__(self):
@@ -79,22 +81,56 @@ class BalanceNotZero(Exception):
         self.code = 408
         self.message = 'there is still a balance on the credit line'
 
+
 class DataRequiredBank(Exception):
     def __init__(self):
         self.code = 404
         self.message = "require all the information to create an account"
+
 
 class ScopeNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = 'No scope were sent or not allowed'
 
+
 class DataRequredPrepaid(Exception):
     def __init__(self):
         self.code = 404
         self.message = "require all the information to store data prepaid"
 
+
 class CompanyNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = "company not found"
+
+
+class UserIdRequired(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "set an user id"
+
+
+class ProductConfigNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'product config not found'
+
+
+class CalculatorError(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'Error in Calculator'
+
+
+class DisbursementNotAllowForgiven(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'The disbursement state is not allowed to be forgiven'
+
+
+class ExceedsAllowedForgiven(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'The value exceeds the max allowed'
