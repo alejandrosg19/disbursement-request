@@ -611,21 +611,31 @@ class DisbursementHandler:
             'loanForgiveTolerance',
             default=0
         )
-        print(total_to_pay)
         if total_to_pay > maxAmount_allowed_to_forgive:
             raise ExceedsAllowedForgiven
 
-        record = {
-            'id': str(disbursement.id)
-        }
-        data_to_update = {
-            'flow_state': DisbursementStatus.PAID.value,
+        params = {
+            'state': DisbursementStatus.PAID.value,
         }
 
-        #DisbursementQuerySet.update(record, data_to_update)
-        
-        #TODO SET handlePaymentsToReleaseCapital
+        product_transitions = ProductsQuerySet.get_transitions_config(product)
+        transition_processor = TransitionProcess(
+            data={},
+            params=params,
+            disbursement=disbursement,
+            transitions=product_transitions,
+            product=product
+        )
+
+        # Update status disbursements
+        transition_processor.run()
+
+        # Update quotas, credict line and disbirsements
         handle_case = HandlePaymentsToReleaseCapital()
-        handle_case.run(contact_id=contact.get("uuid", None))
-        #'states.credit-request-disbursement-completed
-        d = d
+        handle_case.run(
+            contact_id=contact.get("uuid", None)
+        )
+        #TODO save in model FORGIVEN LOAD
+        return {
+            "forgivenAmount": total_to_pay
+        }

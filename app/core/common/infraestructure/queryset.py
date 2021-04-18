@@ -160,7 +160,7 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
-    def find_all(**kwargs):
+    def find_all(kwargs):
         """Find first :obj:`Disbursements` by given params
         Args:
             kwargs
@@ -229,6 +229,11 @@ class PaymentsQuerySet:
         result = Payments.find_all(query)
         return result
 
+    @staticmethod
+    def payments_capital_sum(query):
+        payments = Payments.find_all(query)
+        return sum(float(item['capital']) for item in payments)
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -263,8 +268,16 @@ class CreditLinesQuerySet:
         return CreditLinesModel.get_by_contact_and_line(query)
 
     @staticmethod
-    def filter_records(query, fields_to_get={}):
-        return CreditLines.filter_records(query, fields_to_get)
+    def update(record, data):
+        return CreditLinesModel.update(record, data)
+
+    @staticmethod
+    def update_multiples_by_uuid(list_uuid, data):
+        for uuid in list_uuid:
+            record = {
+                "uuid": uuid
+            }
+            CreditLinesModel.update(record, data)
 
 
 class PaymentRequestQuerySet:
