@@ -294,7 +294,11 @@ class CalculateProcess:
         first_app = DisbursementQuerySet.find_all({
             "contact_id": self.contact.get("id")
         }).first()
-        return first_app.plan_start_date
+
+        if first_app:
+            self.calculator_object["grace_period_start_date"] = str(
+                first_app.plan_start_date)
+        return
 
     def disbursement_get_exception_date(self):
         dates = {
