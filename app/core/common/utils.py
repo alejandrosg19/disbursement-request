@@ -86,9 +86,9 @@ def format_mongo_object(object_mongo: object) -> dict:
     created_at = dictionary.get("created_at", {}).get("$date", None)
 
     if updated_at:
-        dictionary["updated_at"] = 1
+        dictionary["updated_at"] = str(object_mongo.updated_at)
 
     if created_at:
-        dictionary["created_at"] = 1
+        dictionary["created_at"] = str(object_mongo.created_at)
 
     return dictionary

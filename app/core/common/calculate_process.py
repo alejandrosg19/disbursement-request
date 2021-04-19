@@ -184,7 +184,7 @@ class CalculateProcess:
         return result
 
     def payment_cascade(self, formatted=True):
-        print("payment_cascade")
+
         result = self.result
         payments = []
         if 'payment' not in result['data']:
