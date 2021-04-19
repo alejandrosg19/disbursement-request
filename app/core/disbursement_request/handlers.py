@@ -1,6 +1,7 @@
 import uuid
 import json
 import datetime
+from config import settings
 
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
@@ -17,7 +18,8 @@ from app.core.common.utils import (
     get_now,
     get_end_current_day,
     get_date_from_str,
-    validate_date
+    validate_date,
+    format_mongo_object
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
@@ -27,12 +29,18 @@ from app.core.common.exceptions import (
     DataRequredPrepaid,
     CompanyNotFound,
     ProductNotFound,
+    UserIdRequired,
+    ProductConfigNotFound,
+    DisbursementNotAllowForgiven,
+    ExceedsAllowedForgiven
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
     CalculateExceptionDate,
-    CreateOrUpdatePrepaidItem
+    CreateOrUpdatePrepaidItem,
+    HandlePaymentsToReleaseCapital
 )
+from app.core.common.enums import DisbursementStatus
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 
@@ -260,19 +268,42 @@ class DisbursementHandler:
         if str(disbursement.contact_id) != str(params.get("contactId", {})):
             raise DisbursementNotBelong
 
-        specific_date = recursive_get(data, "specificDate", default="")
+        _, product, _ = get_base_records({
+            "productId": disbursement.product_id
+        })
 
-        use_case_credit_amortization = CreditAmortizationCalculate()
-        result = use_case_credit_amortization.handle(
-            disbursement, contact, specific_date)
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
 
-        #TODO update response when you have the product version
+        if not calculations_config:
+            raise ProductConfigNotFound
+
+        specific_date = recursive_get(
+            data, "specificDate", default="")
+
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement,
+            specific_date=specific_date,
+        )
+
+        calculate_instance.process()
+        payment_plan = calculate_instance.payment_plan()
+        to_pay_at_date = calculate_instance.to_pay_at_date()
+        still_owed = calculate_instance.payment_cascade(
+            True)
+
+        charges_details = {
+            "chargesDetails": still_owed.get("charges_detail", [])
+        }
+
         return {
-            'application': "$app",
+            'application': format_mongo_object(disbursement),
             'result': {
-                'credit': [],
-                'to_pay': [],
-                'still_owed': []
+                'credit': payment_plan,
+                'to_pay': to_pay_at_date,
+                'still_owed': charges_details
             }
         }
 
@@ -550,87 +581,84 @@ class DisbursementHandler:
             "pagination": info_disbursements.get("pagination", ""),
         }
 
+    @staticmethod
+    def forgive_disbursement(request: dict) -> dict:
+        """[summary]
 
-class CreditAmortizationCalculate:
-
-    def handle(self,
-               disbursement: object,
-               contact: dict,
-               specific_date: str = None,
-               allow_number_of_payments: int = None):
-
-        self.product_version = "1"  # TODO Not exits in mongo
-        self.allow_number_of_payments = allow_number_of_payments
-        self.disbursement = disbursement
-        self.contact = contact
-        self.data = []
-        self.user_payments = []
-        self.date = specific_date if \
-            specific_date else str(get_now(no_time=True))
-
-        query = {"application_id": str(disbursement.id)}
-        freezed_record = ApplicationFreezesSqlQuerySet.check_if_exist(
-            query, self.date)
-
-        self.data = {
-            "specificDate": freezed_record.get("frozen_at", self.date)
-        }
-
-        self.get_payments()
-        self.payment_simulation_calculator()
-
-    def get_payments(self):
-        query = {
-            'application_id': str(self.disbursement.id)
-        }
-        payments_created_at = get_end_current_day()
-        payments = PaymentsQuerySet.find(
-            str(payments_created_at), query)
-
-        for payment in payments:
-            payment_request = PaymentRequestQuerySet.find({
-                "id": payment.get("payment_request_id", "")
-            })
-            date_to_calculate = payment_request.get("freezed_on", None)
-            if not date_to_calculate:
-                date_to_calculate = payment.get("date_at")
-
-            self.user_payments.append({
-                "paymentId": payment.get("uuid"),
-                "PaymentDate": date_to_calculate,
-                "PaymentAmount": payment.get("original_amount")
-            })
-
-        if self.user_payments:
-            self.data["userPayments"] = self.user_payments
-
-            if self.allow_number_of_payments:
-                self.data["userPayments"] = self.user_payments[:int(
-                    self.allow_number_of_payments)]
-
-    def payment_simulation_calculator(self):
-        dusbursement_before_current = DisbursementQuerySet.find_before_current(
-            contact_id=str(self.contact.get("id")),
-            created_at__lt=str(self.disbursement.created_at)
-        )
-        if not dusbursement_before_current:
-            return {
-                "exceptionDate": None
+        Args:
+            request (dict): {
+                'contactId': '',
+                'disbursedId': '',
+                'params': {
+                    "userId": 1
+                }
             }
 
-        use_case_exception_date = CalculateExceptionDate()
-        dates = use_case_exception_date.calculate(
-            dusbursement_before_current,
-            self.disbursement,
-        )
-        exception_date = dates.get("exceptionDate", None)
-        if exception_date and exception_date > self\
-                .disbursement.plan_start_date:
-            self.data["exceptionDate"] = exception_date
-            #TODO
-            # calculatorVersion
-            # calculatorVersion inputDataSetUp
-            # RETURN  calculatorVersion
-            return "calculatorVersion"
+        Returns:
+            dict
+        """
+        user_id = request.get("params", {}).get("userId")
+        if not user_id:
+            raise UserIdRequired
 
-        return exception_date
+        contact, _, disbursement = get_base_records(request)
+
+        if str(disbursement.contact_id) != str(request.get("contactId", {})):
+            raise DisbursementNotBelong
+
+        _, product, _ = get_base_records({
+            "productId": disbursement.product_id
+        })
+
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
+
+        if not calculations_config:
+            raise ProductConfigNotFound
+
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement
+        )
+        calculate_instance.process()
+
+        to_pay_at_date = calculate_instance.to_pay_at_date()
+        total_to_pay = recursive_get(to_pay_at_date, "total", default=0)
+
+        if disbursement.flow_state != DisbursementStatus.COMPLETED.value:
+            raise DisbursementNotAllowForgiven
+
+        maxAmount_allowed_to_forgive = recursive_get(
+            settings.TOLERANCE_VALUES,
+            'loanForgiveTolerance',
+            default=0
+        )
+        if total_to_pay > maxAmount_allowed_to_forgive:
+            raise ExceedsAllowedForgiven
+
+        params = {
+            'state': DisbursementStatus.PAID.value,
+        }
+
+        product_transitions = ProductsQuerySet.get_transitions_config(product)
+        transition_processor = TransitionProcess(
+            data={},
+            params=params,
+            disbursement=disbursement,
+            transitions=product_transitions,
+            product=product
+        )
+
+        # Update status disbursements
+        transition_processor.run()
+
+        # Update quotas, credict line and disbirsements
+        handle_case = HandlePaymentsToReleaseCapital()
+        handle_case.run(
+            contact_id=contact.get("uuid", None)
+        )
+        #TODO save in model FORGIVEN LOAD
+        return {
+            "forgivenAmount": total_to_pay
+        }

@@ -9,6 +9,7 @@ from .views import DisbursementBankInfoView
 from .views import DisbursementPrepaidView
 from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
+from .views import DisbursementForgiveView
 
 
 routes = {
@@ -33,6 +34,9 @@ routes = {
 
     '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
     'prepaid': DisbursementPrepaidView(),
+
+    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    'forgive': DisbursementForgiveView(),
 
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),
