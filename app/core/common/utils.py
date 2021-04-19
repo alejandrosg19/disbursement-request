@@ -1,5 +1,6 @@
 import time
 import datetime
+import json
 from os import environ
 
 environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
@@ -63,3 +64,31 @@ def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     date = min(items, key=lambda x: abs(
         datetime.datetime.strptime(x[key_to_compare], "%Y-%m-%d") - pivot))
     return date
+
+
+def format_mongo_object(object_mongo: object) -> dict:
+    """[summary]
+
+    Args:
+        object_mongo (object): [description]
+
+    Returns:
+        dict: [description]
+    """
+
+    dictionary = json.loads(object_mongo.to_json())
+
+    if "_id" in dictionary:
+        dictionary["id"] = dictionary["_id"]["$oid"]
+        dictionary.pop("_id")
+
+    updated_at = dictionary.get("updated_at", {}).get("$date", None)
+    created_at = dictionary.get("created_at", {}).get("$date", None)
+
+    if updated_at:
+        dictionary["updated_at"] = 1
+
+    if created_at:
+        dictionary["created_at"] = 1
+
+    return dictionary

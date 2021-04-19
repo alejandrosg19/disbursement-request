@@ -183,7 +183,8 @@ class CalculateProcess:
 
         return result
 
-    def payment_cascade(self, formatted=False):
+    def payment_cascade(self, formatted=True):
+        print("payment_cascade")
         result = self.result
         payments = []
         if 'payment' not in result['data']:
@@ -291,7 +292,7 @@ class CalculateProcess:
 
     def disbursement_get_grace_period(self):
         first_app = DisbursementQuerySet.find_all({
-            "contact_id": self.contact.get("id")}
+            "contact_id": "111"}
         ).first()
         return first_app.plan_start_date
 

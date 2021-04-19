@@ -252,4 +252,17 @@ class CompaniesModel(BaseDocument, Document):
 
 
 class ContactsModel(Document):
-    pass
+    @staticmethod
+    def save_record(data):
+        record = ContactsModel(**data)
+        record.save()
+
+    @staticmethod
+    def find(query):
+        record = ContactsModel.objects.filter(**query).first()
+        return record
+
+    @staticmethod
+    def find_all():
+        records = ContactsModel.objects.all()
+        return records

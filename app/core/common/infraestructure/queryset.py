@@ -9,7 +9,8 @@ from app.core.common.models.mongo import (
     CreditLinesModel,
     CreditLinesHistoricalModel,
     PrepaidsModel,
-    CompaniesModel
+    CompaniesModel,
+    ContactsModel
 )
 from app.core.common.models.mysql import (
     Contacts,

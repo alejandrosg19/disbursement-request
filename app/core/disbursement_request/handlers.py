@@ -18,7 +18,8 @@ from app.core.common.utils import (
     get_now,
     get_end_current_day,
     get_date_from_str,
-    validate_date
+    validate_date,
+    format_mongo_object
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
@@ -267,19 +268,42 @@ class DisbursementHandler:
         if str(disbursement.contact_id) != str(params.get("contactId", {})):
             raise DisbursementNotBelong
 
-        specific_date = recursive_get(data, "specificDate", default="")
+        _, product, _ = get_base_records({
+            "productId": disbursement.product_id
+        })
 
-        #use_case_credit_amortization = CreditAmortizationCalculate()
-        #result = use_case_credit_amortization.handle(
-        #    disbursement, contact, specific_date)
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
 
-        #TODO update response when you have the product version
+        if not calculations_config:
+            raise ProductConfigNotFound
+
+        specific_date = recursive_get(
+            data, "specificDate", default="")
+
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement,
+            specific_date=specific_date,
+        )
+
+        calculate_instance.process()
+        payment_plan = calculate_instance.payment_plan()
+        to_pay_at_date = calculate_instance.to_pay_at_date()
+        still_owed = calculate_instance.payment_cascade(
+            True)
+
+        charges_details = {
+            "chargesDetails": still_owed.get("charges_detail", [])
+        }
+
         return {
-            'application': "$app",
+            'application': format_mongo_object(disbursement),
             'result': {
-                'credit': [],
-                'to_pay': [],
-                'still_owed': []
+                'credit': payment_plan,
+                'to_pay': to_pay_at_date,
+                'still_owed': charges_details
             }
         }
 
@@ -580,8 +604,7 @@ class DisbursementHandler:
         contact, _, disbursement = get_base_records(request)
 
         if str(disbursement.contact_id) != str(request.get("contactId", {})):
-            #raise DisbursementNotBelong TODO
-            pass
+            raise DisbursementNotBelong
 
         _, product, _ = get_base_records({
             "productId": disbursement.product_id
