@@ -152,10 +152,40 @@ class ScopeNotFound(Exception):
 class DataRequredPrepaid(Exception):
     def __init__(self):
         self.code = 404
-        self.message ="require all the information to store data prepaid"
+        self.message = "require all the information to store data prepaid"
 
 
 class CompanyNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = "company not found"
+
+
+class UserIdRequired(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "set an user id"
+
+
+class ProductConfigNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'product config not found'
+
+
+class CalculatorError(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'Error in Calculator'
+
+
+class DisbursementNotAllowForgiven(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'The disbursement state is not allowed to be forgiven'
+
+
+class ExceedsAllowedForgiven(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'The value exceeds the max allowed'

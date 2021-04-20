@@ -65,3 +65,13 @@ PERIODICITY = {
 }
 
 SCOPES_ALLOWED = ['prepaid', 'configuration']
+
+TOLERANCE_VALUES = {
+    'applicationTolerance': environ.get(
+        'APPLICATION_TOLERANCE_VALUE', 100),
+
+    'balanceTolerance': environ.get('BALANCE_TOLERANCE_VALUE', 100),
+
+    'loanForgiveTolerance': environ.get(
+        'LOAN_FORGIVE_TOLERANCE_VALUE', 3000)
+}

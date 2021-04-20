@@ -47,8 +47,8 @@ class CreditLineHandler:
     @staticmethod
     def get_line(params, data):
         contact, _, _ = get_base_records(params)
-        product_uuid = data.get('product')
-        credit_line_uid = data.get('credit_line')
+        product_uuid = data.get('product', None)
+        credit_line_uid = data.get('credit_line', None)
 
         if product_uuid:
             product = ProductsQuerySet.find({'uuid': product_uuid})

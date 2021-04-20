@@ -328,6 +328,26 @@ class DisbursementPrepaidView:
             format_error(e, response)
 
 
+class DisbursementForgiveView:
+    def on_post(self, request, response, contact_id, disbursed_id):
+        data = request.params
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursed_id,
+            'params': data,
+        }
+        try:
+            payments = DisbursementHandler.forgive_disbursement(
+                params,
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": payments,
+            }
+        except Exception as e:
+            format_error(e, response)
+
+
 class CompaniesDisbuersementsView:
     def on_get(self, request, response, companie_uuid):
         data = request.params
@@ -337,6 +357,24 @@ class CompaniesDisbuersementsView:
         }
         try:
             payments = DisbursementHandler.get_companies_disbursements(
+                params
+            )
+            response.status = falcon.HTTP_200
+            response.media = payments
+        except Exception as e:
+            format_error(e, response)
+
+
+class CompaniesDisbuersementsByStateView:
+    def on_get(self, request, response, companie_uuid, flow_state):
+        data = request.params
+        params = {
+            'companie_uuid': companie_uuid,
+            'flow_state': flow_state,
+            'params': data,
+        }
+        try:
+            payments = DisbursementHandler.get_companie_disbursements_by_state(
                 params
             )
             response.status = falcon.HTTP_200

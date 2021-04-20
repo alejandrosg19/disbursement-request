@@ -8,6 +8,8 @@ from .views import DisbursementAmountToPayView
 from .views import DisbursementBankInfoView
 from .views import DisbursementPrepaidView
 from .views import CompaniesDisbuersementsView
+from .views import CompaniesDisbuersementsByStateView
+from .views import DisbursementForgiveView
 
 
 routes = {
@@ -63,6 +65,9 @@ routes = {
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'prepaid': DisbursementPrepaidView(),
 
+    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    'forgive': DisbursementForgiveView(),
+
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),
 
@@ -83,5 +88,8 @@ routes = {
 
     # Companie
     '/api/companies/{companie_uuid}/'
-    'disbursements': CompaniesDisbuersementsView()
+    'disbursements': CompaniesDisbuersementsView(),
+
+    '/api/companies/{companie_uuid}/'
+    'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView()
 }

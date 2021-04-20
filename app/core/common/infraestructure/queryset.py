@@ -1,4 +1,5 @@
 import json
+from operator import itemgetter
 from config import settings
 
 from app.core.common.models.mongo import (
@@ -8,7 +9,8 @@ from app.core.common.models.mongo import (
     CreditLinesModel,
     CreditLinesHistoricalModel,
     PrepaidsModel,
-    CompaniesModel
+    CompaniesModel,
+    ContactsModel
 )
 from app.core.common.models.mysql import (
     Contacts,
@@ -18,7 +20,9 @@ from app.core.common.models.mysql import (
     PaymentMethods,
     ApplicationFreezes,
 )
+
 from app.core.common.utils import get_now
+from app.core.common.exceptions import CompanyNotFound
 from app.core.common.enums import DisbursementStatus
 
 
@@ -36,6 +40,33 @@ class ProductsQuerySet:
     @staticmethod
     def find_all():
         return ProductsModel.find_all()
+
+    @staticmethod
+    def find_product_by_companie(companie_uuid: str) -> list:
+        """[summary]
+
+        Args:
+            companie_uuid (str): companie_uuid
+
+        Raises:
+            CompanyNotFound
+
+        Returns:
+            list: [list_ uid products]
+        """
+
+        company = CompaniesQuerySet.find({
+            "uuid": companie_uuid
+        })
+        if not company:
+            raise CompanyNotFound
+
+        products = ProductsQuerySet.find_all()
+        list_uuid_products = list(map(itemgetter('uuid'), filter(
+            lambda product: product[
+                "company"]["uuid"] == company["uuid"], products)))
+
+        return list_uuid_products
 
     @staticmethod
     def drop_collection():
@@ -213,6 +244,11 @@ class PaymentsQuerySet:
         result = Payments.find_all(query)
         return result
 
+    @staticmethod
+    def payments_capital_sum(query):
+        payments = Payments.find_all(query)
+        return sum(float(item['capital']) for item in payments)
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -253,6 +289,14 @@ class CreditLinesQuerySet:
     @staticmethod
     def update(record, data):
         return CreditLinesModel.update(record, data)
+
+    @staticmethod
+    def update_multiples_by_uuid(list_uuid, data):
+        for uuid in list_uuid:
+            record = {
+                "uuid": uuid
+            }
+            CreditLinesModel.update(record, data)
 
 
 class PaymentRequestQuerySet:

@@ -2,17 +2,25 @@ import requests
 import datetime
 import uuid
 import ast
+from operator import itemgetter
 
 from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.utils import dictionary_nearest_date
+from app.core.common.utils import dictionary_nearest_date, get_now
+from app.core.common.helpers import get_base_records
 
 from config import settings
 from app.core.common.utils import parse_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
-    PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet
+    PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet,
+    CreditLinesQuerySet,
+    ProductsQuerySet,
 )
-from app.core.common.exceptions import ScopeNotFound
+from app.core.common.exceptions import (
+    ScopeNotFound,
+    CalculatorError,
+    ContactNotFound
+)
 
 
 class CalculateProcess:
@@ -28,7 +36,12 @@ class CalculateProcess:
         self.charges_detail = None
         self.accumulated_charges = None
 
+        if not self.specific_date:
+            date_now = str(get_now(no_time=True))
+            self.specific_date = date_now
+
     # Main method-------------------------------------------------------------
+
     def process(self):
         self._initialization()
         calculations_step = self.calculations_config['calculation_steps']
@@ -110,8 +123,13 @@ class CalculateProcess:
                 json=self.calculator_object,
                 headers=headers
             )
+
+            if response.status_code == 500:
+                raise CalculatorError
+
             self.result = response.json()
             response.raise_for_status()
+
         except requests.exceptions.RequestException as e:
             error = 'calculator error: {}, message: {}'.format(
                 e,
@@ -166,7 +184,8 @@ class CalculateProcess:
 
         return result
 
-    def payment_cascade(self, formatted=False):
+    def payment_cascade(self, formatted=True):
+
         result = self.result
         payments = []
         if 'payment' not in result['data']:
@@ -273,10 +292,14 @@ class CalculateProcess:
     # Custom methods defined by product----------------------------------------
 
     def disbursement_get_grace_period(self):
-        first_app = DisbursementQuerySet.find_all(
-            {'contact_id': self.contact.get("id")}
-        ).first()
-        return first_app.plan_start_date
+        first_app = DisbursementQuerySet.find_all({
+            "contact_id": self.contact.get("id")
+        }).first()
+
+        if first_app:
+            self.calculator_object["grace_period_start_date"] = str(
+                first_app.plan_start_date)
+        return
 
     def disbursement_get_exception_date(self):
         dates = {
@@ -295,6 +318,9 @@ class CalculateProcess:
             application_before_current,
             self.disbursement,
         )
+
+        self.calculator_object["exceptionDate"] = dates.get(
+            "exceptionDate")
         return dates
 
 
@@ -424,3 +450,179 @@ class CreateOrUpdatePrepaidItem:
             }
 
             return PrepaidQuerySet.update(query, data_update)
+
+
+class HandlePaymentsToReleaseCapital:
+    def run(self,
+            contact_id: str,
+            disbursements: list = None
+            ):
+        # Default values
+        self.contact_id = contact_id
+        self.disbursements = disbursements
+        self.contact = None
+
+        # Make steps
+        self.__valide_contact()
+        if not self.contact:
+            raise ContactNotFound
+
+        self.credict_lines = CreditLinesQuerySet.filter_records({
+            "contact_id": self.contact_id
+        })
+
+        self.__close_disbursement_if_any()
+        self.__read_payments_and_update_balance()
+        self.__active_products_if_balance_is_correct()
+        self.__block_or_unblock_product_if_late()
+
+    def __valide_contact(self):
+        self.contact, _, _ = get_base_records({'contactId': self.contact_id})
+
+    def __close_disbursement_if_any(self):
+        #TODO Is it necessary to iterate on credit lines?
+        query = {
+            "uuid__in": self.disbursements
+        }
+        if not self.disbursements:
+            query = {
+                "contact_id": self.contact_id,
+                "is_active": True,
+                "flow_state__in": [DisbursementStatus.COMPLETED.value]
+            }
+
+        query_disbursements = DisbursementQuerySet.find_all(query)
+        for disbursement in query_disbursements:
+            self.__close_disbursement_if_payment_is_completed(disbursement)
+            #TODO
+            # $this->markQuotaPaidIfAny();
+            # $this->updateDaysLate($today);
+            # $this->notifyQuotaPaid();
+
+    def __close_disbursement_if_payment_is_completed(self,
+                                                     disbursement: object):
+        capital_sum = PaymentsQuerySet.payments_capital_sum({
+            "application_id": str(disbursement.id)
+        })
+
+        debit = disbursement["principal"] - capital_sum
+        application_tolerance = recursive_get(
+            settings.TOLERANCE_VALUES,
+            'applicationTolerance'
+        )
+        if debit >= application_tolerance:
+            record = {
+                'id': str(disbursement.id)
+            }
+            data_to_update = {
+                'flow_state': DisbursementStatus.PAID.value,
+            }
+            DisbursementQuerySet.update(record, data_to_update)
+
+    def __read_payments_and_update_balance(self):
+
+        for credict_line in self.credict_lines:
+            product_id = credict_line.get("product_id", None)
+            query = {
+                "contact_id": self.contact_id,
+                "is_active": True,
+                "product_id": product_id,
+                #TODO ADD state OPEN ¿?
+                "flow_state__in": [DisbursementStatus.COMPLETED.value]
+            }
+            principal_amount_sum = 0
+            capital_item_payment_sum = 0
+
+            active_open_disbursement = DisbursementQuerySet.find_all(query)
+
+            for disbursement in active_open_disbursement:
+
+                payment_to_capital = PaymentsQuerySet.payments_capital_sum({
+                    "application_id": str(disbursement.id)
+                })
+
+                principal_amount_sum += float(disbursement.principal)
+
+                capital_item_payment_sum += payment_to_capital
+
+            amount_allowed = credict_line["amount_allowed"]
+            balance = principal_amount_sum - capital_item_payment_sum
+            enabled = (
+                amount_allowed - principal_amount_sum) + \
+                capital_item_payment_sum
+
+            product = ProductsQuerySet.find({"uuid": product_id})
+            #TODO vidate release_capital
+            if enabled < 0:
+                enabled = 0
+
+            balance_tolerance = recursive_get(
+                settings.TOLERANCE_VALUES,
+                'balanceTolerance'
+            )
+            if balance < balance_tolerance:
+                balance = amount_allowed
+
+            new_contact_amount_data = {
+                "balance": balance,
+                "amount_enabled": round(enabled / 100) * 100
+            }
+            query_credict = {
+                "uuid": credict_line["uuid"]
+            }
+
+            CreditLinesQuerySet.update(
+                query_credict,
+                new_contact_amount_data
+            )
+
+    def __active_products_if_balance_is_correct(self):
+        number_products_allowed = len(self.credict_lines)
+        number_products_with_correct_balance = 0
+        uuid_credicts = []
+
+        for credict_line in self.credict_lines:
+            uuid_credicts.append(credict_line["uuid"])
+            if credict_line["balance"] == 0:
+                number_products_with_correct_balance += 1
+
+        if number_products_with_correct_balance == number_products_allowed:
+
+            new_contact_amount_data = {
+                "is_active": True,
+            }
+            CreditLinesQuerySet.update_multiples_by_uuid(
+                uuid_credicts,
+                new_contact_amount_data
+            )
+
+    def __block_or_unblock_product_if_late(self):
+        for credict_line in self.credict_lines:
+            product_id = credict_line.get("product_id", None)
+            query = {
+                "contact_id": self.contact_id,
+                "is_active": True,
+                "product_id": product_id,
+                "flow_state__in": [DisbursementStatus.COMPLETED.value]
+            }
+
+            late_disbursements = []
+            disbursements = DisbursementQuerySet.find_all(query)
+
+            for disbursement in disbursements:
+                quotas = disbursement.quotas
+                if quotas:
+                    late_disbursements = list(map(itemgetter('uuid'), filter(
+                        lambda quota: quota["is_late"] == True, quotas)))
+
+            data_to_update = {
+                "is_blocked": len(late_disbursements) > 0
+            }
+            query_credict = {
+                "uuid": credict_line["uuid"]
+            }
+
+            CreditLinesQuerySet.update(
+                query_credict,
+                data_to_update
+            )
