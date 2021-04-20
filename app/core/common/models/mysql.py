@@ -1,4 +1,6 @@
 import datetime
+import json
+from config.settings import AWS
 from sqlalchemy import Column, Integer
 from sqlalchemy import desc
 from sqlalchemy.orm import load_only
@@ -7,9 +9,11 @@ from app.core.common.utils import (
     validate_date,
     get_date_from_str,
     get_now,
+    meta_date
 )
 from sqlalchemy_paginator import Paginator
 from config import Session, Base, engine
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 
 
 class Contacts(Base):
@@ -166,6 +170,31 @@ class PaymentRequest(Base):
             PaymentRequest).filter_by(**query).first()
 
         return as_dict(payment_request) if payment_request else {}
+    
+    @staticmethod
+    def save_meta(query, column, data):
+        query['deleted_at'] = None
+        session = Session()
+        record = session.query(PaymentRequest).filter_by(**query).first()
+        file_path = f'payment_request/{column}/{meta_date()}/{record.sign}.json'
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put(data, file_path, bucket)
+        data = {}
+        data["updated_at"] = get_now()
+        data[column] = file_path
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        return record
+
+    @staticmethod
+    def get_meta(query, column):
+        session = Session()
+        record = session.query(PaymentRequest).filter_by(**query).first()
+        file_path = getattr(record, column)
+        bucket = AWS['payment_bucket']
+        data = S3ServiceProvider.get(file_path, bucket)
+        return data
 
 
 class PaymentMethods(Base):
