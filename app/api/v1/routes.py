@@ -65,7 +65,7 @@ routes = {
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'prepaid': DisbursementPrepaidView(),
 
-    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'forgive': DisbursementForgiveView(),
 
     # Credit line

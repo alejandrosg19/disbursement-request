@@ -81,7 +81,6 @@ class CalculateProcess:
         if self.specific_date:
             self.calculator_object['specific_date'] = self.specific_date
             current_payments = self.load_payments()
-            print(current_payments)
             if current_payments:
                 self.calculator_object['payments'] = current_payments
                 self.calculator_object['output']['filters'].append('payment')
@@ -123,7 +122,6 @@ class CalculateProcess:
                 json=self.calculator_object,
                 headers=headers
             )
-
             if response.status_code == 500:
                 raise CalculatorError
 
@@ -296,9 +294,9 @@ class CalculateProcess:
             "contact_id": self.contact.get("id")
         }).first()
 
-        if first_app:
-            self.calculator_object["grace_period_start_date"] = str(
-                first_app.plan_start_date)
+        # if first_app:
+        #    self.calculator_object["grace_period_start_date"] = str(
+        #       first_app.plan_start_date)
         return
 
     def disbursement_get_exception_date(self):
@@ -480,7 +478,7 @@ class HandlePaymentsToReleaseCapital:
         self.contact, _, _ = get_base_records({'contactId': self.contact_id})
 
     def __close_disbursement_if_any(self):
-        #TODO Is it necessary to iterate on credit lines?
+        # TODO Is it necessary to iterate on credit lines?
         query = {
             "uuid__in": self.disbursements
         }
@@ -494,7 +492,7 @@ class HandlePaymentsToReleaseCapital:
         query_disbursements = DisbursementQuerySet.find_all(query)
         for disbursement in query_disbursements:
             self.__close_disbursement_if_payment_is_completed(disbursement)
-            #TODO
+            # TODO
             # $this->markQuotaPaidIfAny();
             # $this->updateDaysLate($today);
             # $this->notifyQuotaPaid();
@@ -527,7 +525,7 @@ class HandlePaymentsToReleaseCapital:
                 "contact_id": self.contact_id,
                 "is_active": True,
                 "product_id": product_id,
-                #TODO ADD state OPEN ¿?
+                # TODO ADD state OPEN ¿?
                 "flow_state__in": [DisbursementStatus.COMPLETED.value]
             }
             principal_amount_sum = 0
@@ -552,7 +550,7 @@ class HandlePaymentsToReleaseCapital:
                 capital_item_payment_sum
 
             product = ProductsQuerySet.find({"uuid": product_id})
-            #TODO vidate release_capital
+            # TODO vidate release_capital
             if enabled < 0:
                 enabled = 0
 

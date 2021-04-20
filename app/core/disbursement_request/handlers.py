@@ -1,7 +1,6 @@
 import uuid
 import json
 from operator import itemgetter
-import datetime
 from config import settings
 
 from constants_and_utils.utils.helpers import recursive_get
@@ -178,6 +177,59 @@ class DisbursementHandler:
 
     @staticmethod
     def get_disbursement(params: dict) -> dict:
+        """
+        Method GET -> params by URL
+        Args:
+            GET
+            'params': dict of params: {
+                "contactId": b0acbf4d-7b19-484c-a04f-ef04f37916f4,
+                "productId": b3f5c7ac-3482-41f6-a997-e89f3e1a9726,
+                "states": ["disbursement-request-init"],
+                "disbursed":  ["2019-06-10"] or  ["2019-06-10","2019-10-06"],
+                "perPage": 15,
+                "pageNumber": 1,
+                "Method GET -> params for URL": True
+                },
+        }
+        Returns:
+            {
+                "applicatios": [
+                    {
+                        "aplication": {info of application}
+                        "paymentsOnDb": {payments of application},
+                        "extra_charges": {prepaids of application},
+                        "paymentPlan": {info payment plan},
+                        "paymentsDone": {info payments done},
+                        "todayToPay": {info of the day to pay},
+                        "chargesBeingCharged": {info chargesBeingcharged},
+                    }
+                ],
+                "resume": {
+                        "last_quota": "",
+                        "total": "",
+                        "value": "",
+                        "meta": {},
+                }
+                "product": {
+                        "id": "",
+                },
+                "credit_line": {
+                        "uid": "",
+                },
+                "pagination": {
+                        "count": 2,
+                        "lastPage": 1,
+                        "perPage": 15,
+                        "currentPage": 1,
+                        "total": 2
+                    },
+                "allstates": [
+                        "credit-request-disbursement-completed",
+                        "credit-request-paid",
+                        "disbursement-request-init"
+                ]
+            }
+        """
         contact, product, _ = get_base_records(params)
 
         credit_line = CreditLineHandler \
@@ -246,8 +298,8 @@ class DisbursementHandler:
                 # hardcode in application payments query because the payments
                 # table in MySQL does not have the id of mongo's disbursement
 
-                singleApplication['application'] = disbursement_utils \
-                    .json_disbursements(disbursement)
+                singleApplication['application'] = (format_mongo_object
+                                                    (disbursement))
                 payments = PaymentsQuerySet.find_all({'application_id': 6})
                 singleApplication['paymentsOnDb'] = DisbursementHandler \
                     .getFormattedPayments(payments)
