@@ -63,3 +63,5 @@ PERIODICITY = {
         'days': 30
     }
 }
+
+SCOPES_ALLOWED = ['prepaid', 'configuration']

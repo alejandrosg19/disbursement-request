@@ -1,3 +1,4 @@
+import math
 from mongoengine import (
     # Models type
     Document,
@@ -8,6 +9,7 @@ from mongoengine import (
     BooleanField,
     FloatField,
     DictField,
+    DateTimeField
 )
 from ..base_classes import BaseDocument
 from app.core.common.enums import CreditLineStatus
@@ -27,6 +29,11 @@ class ProductsModel(DynamicDocument):
         return record[0] if record else []
 
     @staticmethod
+    def find_all():
+        records = ProductsModel.objects.all()
+        return json.loads(records.to_json()) if records else {}
+
+    @staticmethod
     def drop_collection():
         ProductsModel.objects().delete()
 
@@ -40,8 +47,8 @@ class DisbursementsModel(BaseDocument, Document):
     flow_state = StringField()
     flow_state_reason = StringField()
     request_date = StringField()
-    plan_start_date = StringField()
-    plan_finish_date = StringField(required=False)
+    plan_start_date = DateTimeField(required=False)
+    plan_finish_date = DateTimeField(required=False)
     quotas = DictField(required=False)
     calculator_config = DictField(required=False)
     contact_bank = DictField(required=False)
@@ -67,6 +74,29 @@ class DisbursementsModel(BaseDocument, Document):
     def find_all(query):
         record = DisbursementsModel.objects(**query)
         return record
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query) -> dict:
+        # Get default params -------------------------------------------------
+        per_page = int(params_paginator.get("perPage", 15))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        disbursements = DisbursementsModel.objects(
+            **query).skip(offset).limit(per_page)
+
+        count = DisbursementsModel.objects(**query).count()
+
+        return {
+            "disbursements": disbursements,
+            "pagination": {
+                "count": len(disbursements),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
 
     @staticmethod
     def update(record, data):
@@ -127,7 +157,7 @@ class CreditLinesModel(BaseDocument, Document):
     @staticmethod
     def filter_records(query, fields_to_get):
         uids = CreditLinesModel.objects(**query) \
-                .only(*fields_to_get).exclude('id')
+            .only(*fields_to_get).exclude('id')
         json_data = uids.to_json()
         json_load = json.loads(json_data)
         return json_load
@@ -190,6 +220,51 @@ class CreditLinesHistoricalModel(DynamicDocument):
         record = CreditLinesHistoricalModel(**data)
         record.save()
         return record
+
+
+class PrepaidsModel(BaseDocument, Document):
+    uuid = StringField()
+    disbursement_id = StringField()
+    items = DictField(required=False)
+
+    @staticmethod
+    def save_record(data):
+        record = PrepaidsModel(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query, date=None):
+        prepaid = PrepaidsModel.objects(**query).first()
+        return json.loads(prepaid.to_json()) if prepaid else {}
+
+    @staticmethod
+    def update(query, data):
+        record = PrepaidsModel.objects(**query).modify(**data)
+        return record.reload()
+
+
+class CompaniesModel(BaseDocument, Document):
+    uuid = StringField()
+    name = StringField()
+    slug = StringField()
+    description = StringField()
+
+    @staticmethod
+    def save_record(data):
+        record = CompaniesModel(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query, date=None):
+        companie = CompaniesModel.objects(**query).first()
+        return json.loads(companie.to_json()) if companie else {}
+
+    @staticmethod
+    def update(query, data):
+        record = CompaniesModel.objects(**query).modify(**data)
+        return record.reload()
 
 
 class ContactsModel(Document):

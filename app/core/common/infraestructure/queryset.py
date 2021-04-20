@@ -7,6 +7,8 @@ from app.core.common.models.mongo import (
     DisbursementHistoricalModel,
     CreditLinesModel,
     CreditLinesHistoricalModel,
+    PrepaidsModel,
+    CompaniesModel
 )
 from app.core.common.models.mysql import (
     Contacts,
@@ -14,7 +16,7 @@ from app.core.common.models.mysql import (
     CreditLines,
     PaymentRequest,
     PaymentMethods,
-    ApplicationFreezes
+    ApplicationFreezes,
 )
 from app.core.common.utils import get_now
 from app.core.common.enums import DisbursementStatus
@@ -30,6 +32,10 @@ class ProductsQuerySet:
     @staticmethod
     def find(query):
         return ProductsModel.find(query)
+
+    @staticmethod
+    def find_all():
+        return ProductsModel.find_all()
 
     @staticmethod
     def drop_collection():
@@ -152,6 +158,13 @@ class DisbursementQuerySet:
         return DisbursementsModel.find_order(query, order)
 
     @staticmethod
+    def find_and_return_paginator(params_paginator, query):
+        return DisbursementsModel.find_and_return_paginator(
+            params_paginator,
+            query
+        )
+
+    @staticmethod
     def update(record, data):
         data['updated_at'] = get_now()
         result = DisbursementsModel.update(record, data)
@@ -263,6 +276,31 @@ class PaymentMethodsQuerySet:
         return CreditLinesModel.update(record, data)
 
 
+class PrepaidQuerySet:
+    @staticmethod
+    def find(query, date=None):
+        return PrepaidsModel.find(query, date)
+
+    def save_record(data):
+        return PrepaidsModel.save_record(data)
+
+    def update(query, data):
+        return PrepaidsModel.update(query, data)
+
+
+class CompaniesQuerySet:
+    @staticmethod
+    def find(query, date=None):
+        return CompaniesModel.find(query, date)
+
+    def save_record(data):
+        return CompaniesModel.save_record(data)
+
+    def update(query, data):
+        return CompaniesModel.update(query, data)
+
+
+# QuerySet Sql --------------------------------
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):

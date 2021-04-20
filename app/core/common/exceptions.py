@@ -135,3 +135,27 @@ class IncorrectRequestPeriods(Exception):
     def __init__(self, value):
         self.code = 416
         self.message = "Unable to request that number of periods"
+
+
+class DataRequiredBank(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "require all the information to create an account"
+
+
+class ScopeNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = 'No scope were sent or not allowed'
+
+
+class DataRequredPrepaid(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message ="require all the information to store data prepaid"
+
+
+class CompanyNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "company not found"

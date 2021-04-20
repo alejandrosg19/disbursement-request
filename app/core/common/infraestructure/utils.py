@@ -113,36 +113,42 @@ class disbursement_utils:
         return query
 
     @staticmethod
-    def json_disbursements(disbursements):
-        data_disbursements = {}
+    def get_json_disbursements(disbursements):
+        data_disbursements = []
         for app in disbursements:
-            data_app = {
-                'uuid': app.uuid,
-                'contact_id': app.contact_id,
-                'product_id': app.product_id,
-                'credit_line_id': app.credit_line_id,
-                'policies': app.policies,
-                'flow_state': app.flow_state,
-                'flow_state_reason': app.flow_state_reason,
-                'request_date': app.request_date,
-                'plan_start_date': app.plan_start_date,
-                'plan_finish_date': app.plan_finish_date,
-                'quotas': app.quotas,
-                "calculator_config": app.calculator_config,
-                'contact_bank': app.contact_bank,
-                'contact_forms': app.contact_forms,
-                'principal': app.principal,
-                'periods': app.periods,
-                'period_type': app.period_type,
-                'days_late': app.days_late,
-                'is_active': app.is_active,
-                'created_at': (app.created_at.strftime('%Y/%m/%d: %H:%M:%S')),
-                'updated_at': (app.updated_at.strftime('%Y/%m/%d: %H:%M:%S')),
-                'deleted_at': ((app.deleted_at.strftime('%Y/%m/%d: %H:%M:%S'))
-                               if app.deleted_at else None)
-            }
-            data_disbursements[app.uuid] = data_app
+            data_disbursements.append(disbursement_utils
+                                      .json_disbursements(app))
         return data_disbursements
+
+    @staticmethod
+    def json_disbursements(app):
+        data_app = {
+            'uuid': app.uuid,
+            'contact_id': app.contact_id,
+            'product_id': app.product_id,
+            'credit_line_id': app.credit_line_id,
+            'policies': app.policies,
+            'flow_state': app.flow_state,
+            'flow_state_reason': app.flow_state_reason,
+            'request_date': app.request_date,
+            'plan_start_date': (app.plan_start_date
+                                .strftime('%Y/%m/%d: %H:%M:%S')),
+            'plan_finish_date': app.plan_finish_date,
+            'quotas': app.quotas,
+            "calculator_config": app.calculator_config,
+            'contact_bank': app.contact_bank,
+            'contact_forms': app.contact_forms,
+            'principal': app.principal,
+            'periods': app.periods,
+            'period_type': app.period_type,
+            'days_late': app.days_late,
+            'is_active': app.is_active,
+            'created_at': (app.created_at.strftime('%Y/%m/%d: %H:%M:%S')),
+            'updated_at': (app.updated_at.strftime('%Y/%m/%d: %H:%M:%S')),
+            'deleted_at': ((app.deleted_at.strftime('%Y/%m/%d: %H:%M:%S'))
+                            if app.deleted_at else None)
+        }
+        return data_app
 
     @staticmethod
     def valid_contact(contact, disbursement):

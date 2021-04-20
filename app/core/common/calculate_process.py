@@ -1,6 +1,7 @@
 import requests
 import datetime
 import uuid
+import ast
 
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date
@@ -9,8 +10,9 @@ from config import settings
 from app.core.common.utils import parse_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
-    PaymentsQuerySet, DisbursementQuerySet
+    PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet
 )
+from app.core.common.exceptions import ScopeNotFound
 
 
 class CalculateProcess:
@@ -58,13 +60,15 @@ class CalculateProcess:
                     'item': 0,
                     'id': self.disbursement['uuid'],
                     'capital': self.disbursement['principal'],
-                    'date': self.disbursement['plan_start_date']
+                    'date': (str(self.disbursement['plan_start_date'])
+                             .split(" ")[0])
                 }
             ]
         }
         if self.specific_date:
             self.calculator_object['specific_date'] = self.specific_date
             current_payments = self.load_payments()
+            print(current_payments)
             if current_payments:
                 self.calculator_object['payments'] = current_payments
                 self.calculator_object['output']['filters'].append('payment')
@@ -270,7 +274,7 @@ class CalculateProcess:
 
     def disbursement_get_grace_period(self):
         first_app = DisbursementQuerySet.find_all(
-            contact_id=self.contact.get("id"),
+            {'contact_id': self.contact.get("id")}
         ).first()
         return first_app.plan_start_date
 
@@ -280,8 +284,8 @@ class CalculateProcess:
         }
         # 1-If there is no app, the date is the realization of the current app
         application_before_current = DisbursementQuerySet.find_before_current(
-            contact_id=self.contact.get("id"),
-            created_at__lt=self.disbursement.created_at
+            {'contact_id': self.contact.get("id"),
+             'created_at__lt': self.disbursement['created_at']}
         )
         if not application_before_current:
             return dates
@@ -351,3 +355,72 @@ class CalculateExceptionDate:
                 dates['exceptionDate'] = str(finish_date)
 
         return dates
+
+
+class CreateOrUpdatePrepaidItem:
+    def run(self,
+            disbursement: object,
+            data: dict,
+            scope: str,
+            prepaid_by_date: str = '',
+            ) -> dict:
+        """[summary]
+
+        Args:
+            disbursement (object): [description]
+            data (dict): {
+                    "scope": "prepaid",
+                    "name": "name",
+                    "value": 1,
+                    "description": "description",
+                    "binded_to": "YYYY-MM-DD",
+                    "code": 1,
+                    "meta_info": "meta_info"
+                }
+            scope (str): scope
+
+        Returns:
+            Object Prepaid
+        """
+
+        if scope not in settings.SCOPES_ALLOWED:
+            raise ScopeNotFound
+
+        query = {
+            "disbursement_id": str(disbursement.id)
+        }
+
+        existing_prepaid = PrepaidQuerySet.find(
+            query, prepaid_by_date
+        )
+        if not existing_prepaid:
+            items = {
+                scope: [data]
+            }
+            record = {
+                "uuid": str(uuid.uuid4()),
+                "disbursement_id": str(disbursement.id),
+                "items": items
+            }
+            existing_prepaid = PrepaidQuerySet.save_record(record)
+
+        else:
+            items = ast.literal_eval(str(existing_prepaid.get("items")))
+            existing_item = recursive_get(items, scope, [])
+
+            item_exist = next((
+                item for item in existing_item if item[
+                    "name"] == data["name"]), None)
+
+            if not item_exist:
+                existing_item.append(data)
+
+            items[scope] = existing_item
+            query = {
+                "disbursement_id": str(disbursement.id)
+            }
+            data_update = {
+                "items": items
+            }
+
+            return PrepaidQuerySet.update(query, data_update)

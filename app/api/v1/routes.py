@@ -6,6 +6,8 @@ from .views import CreditLineView
 from .views import DisbursementPaymentView
 from .views import DisbursementAmountToPayView
 from .views import DisbursementBankInfoView
+from .views import DisbursementPrepaidView
+from .views import CompaniesDisbuersementsView
 
 
 routes = {
@@ -58,6 +60,9 @@ routes = {
         'suffix': 'calculator'
     },
 
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
+    'prepaid': DisbursementPrepaidView(),
+
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),
 
@@ -73,7 +78,10 @@ routes = {
     '/client/{contact_id}': CreditLineView(),
 
     # Product
-    '/api/product/{productId}/'
-    'contact_calculate': ApplicationPaymentPlanView()
+    '/api/contacts/{contact_id}/product/{product_id}/'
+    'contact_calculate': ApplicationPaymentPlanView(),
 
+    # Companie
+    '/api/companies/{companie_uuid}/'
+    'disbursements': CompaniesDisbuersementsView()
 }

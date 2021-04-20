@@ -198,6 +198,51 @@ class ApplicationFreezes(Base):
         return as_dict(application_freezes) if application_freezes else {}
 
 
+class Prepaids(Base):
+    __tablename__ = 'prepaids'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query, date=None) -> dict:
+        date = date if date else ''
+
+        session = Session()
+        prepaid = session.query(Prepaids).filter_by(
+            **query).filter(Prepaids.created_at >= date).first()
+
+        return as_dict(prepaid) if prepaid else {}
+
+    def save(data) -> dict:
+        if "items" in data:
+            data["items"] = str(data["items"])
+
+        data["created_at"] = get_now()
+        prepaid = Prepaids(**data)
+
+        session = Session()
+        session.add(prepaid)
+        session.commit()
+
+        return prepaid
+
+    def update(query, data) -> dict:
+        if "items" in data:
+            data["items"] = str(data["items"])
+
+        data["updated_at"] = get_now()
+
+        session = Session()
+        user_query = session.query(Prepaids).filter_by(**query).first()
+
+        for key, value in data.items():
+            setattr(user_query, key, value)
+
+        session.commit()
+        return user_query
+
+
 # This line is mandatory, it is to avoid writing the columns names for
 # each table
 # Google it sqlalchemy automap
