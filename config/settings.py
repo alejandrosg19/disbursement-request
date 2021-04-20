@@ -75,3 +75,4 @@ TOLERANCE_VALUES = {
     'loanForgiveTolerance': environ.get(
         'LOAN_FORGIVE_TOLERANCE_VALUE', 3000)
 }
+ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
