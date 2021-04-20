@@ -9,8 +9,10 @@ from mongoengine import (
     BooleanField,
     FloatField,
     DictField,
+    DateTimeField
 )
 from ..base_classes import BaseDocument
+from app.core.common.enums import CreditLineStatus
 import json
 
 
@@ -45,8 +47,8 @@ class DisbursementsModel(BaseDocument, Document):
     flow_state = StringField()
     flow_state_reason = StringField()
     request_date = StringField()
-    plan_start_date = StringField()
-    plan_finish_date = StringField(required=False)
+    plan_start_date = DateTimeField(required=False)
+    plan_finish_date = DateTimeField(required=False)
     quotas = DictField(required=False)
     calculator_config = DictField(required=False)
     contact_bank = DictField(required=False)
@@ -69,6 +71,11 @@ class DisbursementsModel(BaseDocument, Document):
         return record
 
     @staticmethod
+    def find_all(query):
+        record = DisbursementsModel.objects(**query)
+        return record
+
+    @staticmethod
     def find_and_return_paginator(params_paginator, query) -> dict:
         # Get default params -------------------------------------------------
         per_page = int(params_paginator.get("perPage", 15))
@@ -79,12 +86,11 @@ class DisbursementsModel(BaseDocument, Document):
             **query).skip(offset).limit(per_page)
 
         count = DisbursementsModel.objects(**query).count()
-        records = json.loads(disbursements.to_json())
 
         return {
-            "disbursements": records,
+            "disbursements": disbursements,
             "pagination": {
-                "count": len(records),
+                "count": len(disbursements),
                 "lastPage": math.ceil(count / per_page),
                 "perPage": per_page,
                 "currentPage": page_number,
@@ -96,6 +102,11 @@ class DisbursementsModel(BaseDocument, Document):
     def update(record, data):
         record = DisbursementsModel.objects(**record).modify(**data)
         return record.reload()
+
+    @staticmethod
+    def find_order(query, order):
+        disbursement = DisbursementsModel.objects(**query).order_by(order)
+        return disbursement
 
 
 class DisbursementHistoricalModel(DynamicDocument):
@@ -131,10 +142,11 @@ class CreditLinesModel(BaseDocument, Document):
         return record
 
     @staticmethod
-    def check_if_exist(query):
-        query['__raw__'] = {
-            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        credit_line = CreditLinesModel.objects(**query)
+    def check_if_exist(query, states):
+        credit_line = CreditLinesModel.objects(
+            state__nin=states,
+            **query
+        )
         return credit_line[0] if credit_line else []
 
     @staticmethod
@@ -152,16 +164,20 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def get_by_contact_and_line(query):
-        query['__raw__'] = {
-            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        credit_line = CreditLinesModel.objects(**query)
+        states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
+        credit_line = CreditLinesModel.objects(
+            state__nin=states,
+            **query
+        )
         return credit_line[0] if credit_line else []
 
     @staticmethod
     def get_by_contact(query):
-        query['__raw__'] = {
-            'state': {'$exists': True, '$nin': ['paid', 'rejected']}}
-        credit_line = CreditLinesModel.objects(**query)
+        states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
+        credit_line = CreditLinesModel.objects(
+            state__nin=states,
+            **query
+        )
         return credit_line
 
     @staticmethod

@@ -24,6 +24,13 @@ REDIS = {
     'password': environ.get("REDIS_PASS")
 }
 
+AWS = {
+    'aws_access_key_id': environ.get('AWS_ACCESS_KEY_ID'),
+    'aws_secret_access_key': environ.get('AWS_SECRET_ACCESS_KEY'),
+    'region_name': environ.get('AWS_REGION'),
+    'payment_bucket': environ.get('AWS_PAYMENT_BUCKET')
+}
+
 
 def mysql_connection():
     user = environ.get('MYSQL_DATABASE_USER')

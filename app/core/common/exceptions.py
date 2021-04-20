@@ -58,28 +58,83 @@ class CreditLineBlocked(Exception):
         self.message = "credit line is blocked"
 
 
-class PaymentDayInvalid(Exception):
+class CreditLineNotActive(Exception):
     def __init__(self):
         self.code = 406
+        self.message = "credit line is not active"
+
+
+class BlockingState(Exception):
+    def __init__(self, concept):
+        self.code = 406
+        self.message = f"Contact has the product {concept}"
+
+
+class PaymentDayInvalid(Exception):
+    def __init__(self):
+        self.code = 407
         self.message = "payment day is invalid"
 
 
 class InvalidAmountAllowed(Exception):
     def __init__(self):
-        self.code = 407
+        self.code = 408
         self.message = "invalid amount, check product configuration"
 
 
 class InvalidBase(Exception):
     def __init__(self):
-        self.code = 408
+        self.code = 409
         self.message = 'base amount is invalid'
 
 
 class BalanceNotZero(Exception):
     def __init__(self):
-        self.code = 408
+        self.code = 410
         self.message = 'there is still a balance on the credit line'
+
+
+class DataRequredBank(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "requires all the information to create an account"
+
+
+class DisbursementState(Exception):
+    def __init__(self, state):
+        self.code = 412
+        self.message = f'The disbursement is in status {state}'
+
+
+class KeysNotMatch(Exception):
+    def __init__(self):
+        self.code = 413
+        self.message = 'The data keys does not match with any key'
+        'of the application product version'
+
+
+class IncorrectAmount(Exception):
+    def __init__(self, value):
+        self.code = 414
+        self.message = f'Can not create an application with value {value}'
+
+
+class InsufficientFunds(Exception):
+    def __init__(self):
+        self.code = 415
+        self.message = "User does not have enough funds for this transaction"
+
+
+class IncorrectNumberPeriods(Exception):
+    def __init__(self, value):
+        self.code = 416
+        self.message = f"Number of periods can not be {value}"
+
+
+class IncorrectRequestPeriods(Exception):
+    def __init__(self, value):
+        self.code = 416
+        self.message = "Unable to request that number of periods"
 
 
 class DataRequiredBank(Exception):

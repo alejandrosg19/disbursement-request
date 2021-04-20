@@ -83,7 +83,11 @@
                     "disbursement-request-bank-rejected": {}
                 }
             }
-        }
+        },
+        "is_open_state": [
+            "disbursement-request-init",
+            "disbursement-request-fulfilled"
+        ]
     }
 }
 

@@ -1,7 +1,6 @@
 import requests
 import datetime
 import uuid
-import json
 import ast
 from operator import itemgetter
 
@@ -74,7 +73,8 @@ class CalculateProcess:
                     'item': 0,
                     'id': self.disbursement['uuid'],
                     'capital': self.disbursement['principal'],
-                    'date': self.disbursement['plan_start_date']
+                    'date': (str(self.disbursement['plan_start_date'])
+                             .split(" ")[0])
                 }
             ]
         }
@@ -122,7 +122,6 @@ class CalculateProcess:
                 json=self.calculator_object,
                 headers=headers
             )
-
             if response.status_code == 500:
                 raise CalculatorError
 
@@ -295,9 +294,9 @@ class CalculateProcess:
             "contact_id": self.contact.get("id")
         }).first()
 
-        if first_app:
-            self.calculator_object["grace_period_start_date"] = str(
-                first_app.plan_start_date)
+        # if first_app:
+        #    self.calculator_object["grace_period_start_date"] = str(
+        #       first_app.plan_start_date)
         return
 
     def disbursement_get_exception_date(self):
@@ -306,8 +305,8 @@ class CalculateProcess:
         }
         # 1-If there is no app, the date is the realization of the current app
         application_before_current = DisbursementQuerySet.find_before_current(
-            contact_id=self.contact.get("id"),
-            created_at__lt=self.disbursement.created_at
+            {'contact_id': self.contact.get("id"),
+             'created_at__lt': self.disbursement['created_at']}
         )
         if not application_before_current:
             return dates
@@ -479,7 +478,7 @@ class HandlePaymentsToReleaseCapital:
         self.contact, _, _ = get_base_records({'contactId': self.contact_id})
 
     def __close_disbursement_if_any(self):
-        #TODO Is it necessary to iterate on credit lines?
+        # TODO Is it necessary to iterate on credit lines?
         query = {
             "uuid__in": self.disbursements
         }
@@ -493,7 +492,7 @@ class HandlePaymentsToReleaseCapital:
         query_disbursements = DisbursementQuerySet.find_all(query)
         for disbursement in query_disbursements:
             self.__close_disbursement_if_payment_is_completed(disbursement)
-            #TODO
+            # TODO
             # $this->markQuotaPaidIfAny();
             # $this->updateDaysLate($today);
             # $this->notifyQuotaPaid();
@@ -526,7 +525,7 @@ class HandlePaymentsToReleaseCapital:
                 "contact_id": self.contact_id,
                 "is_active": True,
                 "product_id": product_id,
-                #TODO ADD state OPEN ¿?
+                # TODO ADD state OPEN ¿?
                 "flow_state__in": [DisbursementStatus.COMPLETED.value]
             }
             principal_amount_sum = 0
@@ -551,7 +550,7 @@ class HandlePaymentsToReleaseCapital:
                 capital_item_payment_sum
 
             product = ProductsQuerySet.find({"uuid": product_id})
-            #TODO vidate release_capital
+            # TODO vidate release_capital
             if enabled < 0:
                 enabled = 0
 
