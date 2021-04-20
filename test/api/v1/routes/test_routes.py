@@ -16,7 +16,7 @@ class ApplicationTransitionCase(testing.TestCase):
         # TODO Create this data automatically, or mock response
         # TODO Change to run Without Vpn on
         self.contact_id = "123"
-        self.disbursed_id = ""
+        self.disbursement_id = ""
         self.new_state = ""
 
 class TestApplicationTransition(ApplicationTransitionCase):
@@ -25,7 +25,7 @@ class TestApplicationTransition(ApplicationTransitionCase):
 
         result = self.simulate_get(self.url.format(
             self.contact_id,
-            self.disbursed_id,
+            self.disbursement_id,
             self.new_state
         )
         )

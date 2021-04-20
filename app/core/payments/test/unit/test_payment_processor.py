@@ -1,18 +1,13 @@
 from unittest import TestCase
 from unittest.mock import patch
-from app.core.payments.store_payment import StorePayment
-
-
-def resolve_patch(patch: str):
-    return f'app.core.payments.store_payment'
+from app.core.payments.payment_processor import StorePayment
 
 
 class TestAmortization(TestCase):
+    def setUp(self):
+        super(TestAmortization, self).setUp()
 
-    #@patch(resolve_patch('store_payment.StorePayment'))
-    def test_amortization(self):
-        amortization = StorePayment()
-        to_pay_for_line = {
+        self.to_pay_for_line = {
             "app_id_1": {
                 "value": 70000,
                 "total": 150000,
@@ -26,17 +21,21 @@ class TestAmortization(TestCase):
                 "last_quota": 100000
             }
         }
-        amount_paid = 200000
+        self.amount_paid = 200000
 
-        result = amortization.amortization_calculate(
-            to_pay_for_line,
-            amount_paid
-        )
-        expected_result = {
+        self.expected_result = {
             'remain': 0,
             'amount_by_app': {
                 'app_id_1': 70000,
                 'app_id_2': 130000
             }
         }
-        self.assertDictEqual(result, expected_result)
+
+    def test_amortization(self):
+        use_case_amortization = StorePayment()
+
+        result = use_case_amortization.amortization_calculate(
+            self.to_pay_for_line,
+            self.amount_paid
+        )
+        self.assertDictEqual(result, self.expected_result)

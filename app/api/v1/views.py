@@ -157,11 +157,11 @@ class ApplicationPaymentPlanView:
 
 class ApplicationTransitionView:
 
-    def on_get(self, request, response, contact_id, disbursed_id, state):
+    def on_get(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             'state': state,
         }
         try:
