@@ -1,4 +1,3 @@
-import datetime
 from sqlalchemy import Column, Integer
 from sqlalchemy import desc
 from sqlalchemy.orm import load_only

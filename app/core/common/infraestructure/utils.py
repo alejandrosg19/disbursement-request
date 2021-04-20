@@ -1,4 +1,6 @@
 import random
+from app.core.common.enums import CreditLineStatus
+from app.core.common import utils
 
 
 class credit_line_utils:
@@ -10,8 +12,8 @@ class credit_line_utils:
                     {
                         'amountAllowed': credit_line.amount_allowed,
                         'amountEnabled': credit_line.amount_enabled,
-                        'base': credit_line.base
-                        # balance: balance
+                        'base': credit_line.base,
+                        'balance': credit_line.balance
                     }
                 ],
                 'credit_line': int(credit_line.uid),
@@ -65,6 +67,73 @@ class credit_line_utils:
             'allowed': allowed_new,
             'enabled': 0 if new_enabled < 0 else new_enabled
         }
+
+    @staticmethod
+    def valid_is_active(credit_line):
+        is_active = True
+        if not credit_line.is_active:
+            is_active = False
+        return is_active
+
+    @staticmethod
+    def valid_is_blocked(credit_line):
+        is_blocked = False
+        if credit_line.is_blocked:
+            is_blocked = True
+        return is_blocked
+
+    @staticmethod
+    def valid_state(credit_line):
+        state = credit_line.state
+        if state != CreditLineStatus.ALLOWED.value:
+            state = None
+        return state
+
+    @staticmethod
+    def valid_balance(credit_line):
+        balance = int(credit_line.balance)
+        if balance != 0:
+            balance = None
+        return balance
+
+    @staticmethod
+    def valid_max_quotas_allowed(credit_line, quotas):
+        valid_quotas = credit_line.max_quotas_allowed - quotas
+        if valid_quotas < 0:
+            valid_quotas = None
+        return True if valid_quotas == 0 else valid_quotas
+
+
+class disbursement_utils:
+    @staticmethod
+    def query_update_calculator_config(query_set, data):
+        query = {}
+        for key, value in data.items():
+            new_key = f'{query_set}__{key}__'
+            query[new_key] = value
+        return query
+
+    @staticmethod
+    def get_json_disbursements(disbursements):
+        data_disbursements = []
+        for app in disbursements:
+            data_disbursements.append(utils.format_mongo_object(app))
+        return data_disbursements
+
+    @staticmethod
+    def valid_contact(contact, disbursement):
+        belongs = True
+        if disbursement.contact_id != contact:
+            belongs = False
+        return belongs
+
+    @staticmethod
+    def valid_state(states, disbursement):
+        in_state = None
+        for state in states:
+            if disbursement.flow_state == state.value:
+                in_state = state.name
+        return in_state
 
 
 class number_luhn:
