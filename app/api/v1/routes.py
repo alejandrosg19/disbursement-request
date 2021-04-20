@@ -1,5 +1,5 @@
 from .views import HealthViews
-from .views import ApplicationView
+from .views import DisbursementView
 from .views import ApplicationPaymentPlanView
 from .views import ApplicationTransitionView
 from .views import CreditLineView
@@ -18,24 +18,54 @@ routes = {
 
     # Contacts
     '/api/contacts/{contact_id}/disbursement'
-    '/{disbursed_id}/change-state/{state}': ApplicationTransitionView(),
+    '/{disbursement_id}/change-state/{state}': ApplicationTransitionView(),
 
     '/api/contacts/{contact_id}/product/{product_id}/'
-    'application': ApplicationView(),
+    'disbursement': DisbursementView(),
 
-    '/api/contacts/{contact_id}/disbursements/'
+    '/api/contacts/{contact_id}/product/{product_id}/'
+    'disbursement/is_active': {
+            'view': DisbursementView(),
+            'suffix': 'is_active'
+        },
+
+    '/api/contacts/{contact_id}/product/{product_id}/'
+    'disbursement/is_open': {
+            'view': DisbursementView(),
+            'suffix': 'is_open'
+        },
+
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}'
+    '/forms': {
+        'view': DisbursementView(),
+        'suffix': 'forms'
+    },
+
+    '/api/contacts/{contact_id}/disbursement/'
     'payments': DisbursementPaymentView(),
 
-    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'amount-to-pay': DisbursementAmountToPayView(),
 
-    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'bank-info': DisbursementBankInfoView(),
 
-    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
+    'calc-config': {
+        'view': DisbursementView(),
+        'suffix': 'update_constans'
+        },
+
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
+    'get-calc-config': {
+        'view': DisbursementView(),
+        'suffix': 'calculator'
+    },
+
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'prepaid': DisbursementPrepaidView(),
 
-    '/api/contacts/{contact_id}/disbursement/{disbursed_id}/'
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'forgive': DisbursementForgiveView(),
 
     # Credit line
@@ -53,7 +83,7 @@ routes = {
     '/client/{contact_id}': CreditLineView(),
 
     # Product
-    '/api/product/{productId}/'
+    '/api/contacts/{contact_id}/product/{product_id}/'
     'contact_calculate': ApplicationPaymentPlanView(),
 
     # Companie

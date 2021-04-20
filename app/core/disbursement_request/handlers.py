@@ -1,6 +1,6 @@
 import uuid
 import json
-import datetime
+from operator import itemgetter
 from config import settings
 
 from constants_and_utils.utils.helpers import recursive_get
@@ -9,10 +9,10 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet,
     PaymentRequestQuerySet,
-    CreditLineSqlQuerySet,
     PaymentMethodsQuerySet,
     ApplicationFreezesSqlQuerySet,
     CompaniesQuerySet,
+    PrepaidQuerySet
 )
 from app.core.common.utils import (
     get_now,
@@ -23,6 +23,16 @@ from app.core.common.utils import (
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
+    DisbursementState,
+    KeysNotMatch,
+    CreditLineNotFound,
+    CreditLineNotActive,
+    CreditLineBlocked,
+    BlockingState,
+    IncorrectAmount,
+    InsufficientFunds,
+    IncorrectNumberPeriods,
+    IncorrectRequestPeriods,
     DisbursementNotBelong,
     DataRequiredBank,
     ScopeNotFound,
@@ -43,22 +53,19 @@ from app.core.common.calculate_process import (
 from app.core.common.enums import DisbursementStatus
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
+from app.core.common.infraestructure.utils import (
+    disbursement_utils,
+    credit_line_utils
+    )
+from app.core.common.enums import DisbursementStatus
+from app.core.credit_line.handlers import CreditLineHandler
 
 
 class DisbursementHandler:
     @staticmethod
     def payment_plan(params, data):
-        _, product, _ = get_base_records(params)
+        contact, product, _ = get_base_records(params)
         calculations_config = ProductsQuerySet.get_calculation_config(product)
-        contact_id = data.get('contactId')
-        contact = {}
-        if contact_id is not None:
-            contact, _, _ = get_base_records({'contactId': contact_id})
-        else:
-            contact = {
-                'uuid': 0,
-                'name': 'payment-plan'
-            }
 
         # Because at this point the disbursement does not exist in database
         # we need to simulate a disbursement
@@ -67,21 +74,23 @@ class DisbursementHandler:
             "item": 0,
             "id": 6,
             "uuid": str(uuid.uuid4()),
-            "principal": data.get('principalAmount'),
+            "principal": int(data.get('principalAmount')),
             "plan_start_date": start_date,
-            "periods": data.get('numberOfPeriods'),
+            "periods": int(data.get('numberOfPeriods')),
             'calculator_config': {
                 'constants': json.loads(product['constants']),
                 'period': json.loads(product['period']),
                 'output': json.loads(product['output']),
             },
+            'created_at': start_date
         }
 
         calculate_instance = CalculateProcess(
             contact=contact,
             product=product,
             calculations_config=calculations_config,
-            disbursement=disbursement
+            disbursement=disbursement,
+            specific_date=get_now()
         )
 
         calculate_instance.process()
@@ -90,9 +99,45 @@ class DisbursementHandler:
         return payment_plan
 
     @staticmethod
+    def is_open(params, data):
+        contact, product, _ = get_base_records(params)
+        disbursements = DisbursementHandler \
+            .hasOpenApplications(product, contact)
+        return {'open_disbursements': disbursements}
+
+    @staticmethod
+    def is_active(params, data):
+        contact, product, _ = get_base_records(params)
+        query_active_disbursements = {
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'is_active': True
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_active_disbursements, order_by)
+
+        if not disbursements:
+            return {'active_disbursements': None}
+
+        active_disbursements = disbursement_utils \
+            .get_json_disbursements(disbursements)
+        return {'active_disbursements': active_disbursements}
+
+    @staticmethod
     def create_disbursement(params, data):
         contact, product, _ = get_base_records(params)
+        principal_Amount = data.get('principalAmount')
+        number_periods = data.get('numberOfPeriods')
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact['id'], product['uuid'])
+        DisbursementHandler \
+            .check_product_rules(credit_line, principal_Amount, number_periods)
+        disbursements = DisbursementHandler \
+            .hasOpenApplications(product, contact)
 
+        if disbursements:
+            return disbursements
         # TODO cretiline is associated by product_id but productsAPI
         # doesnt have product id so we need that the service gives
         # an id in order to compare creditline rules.
@@ -107,7 +152,7 @@ class DisbursementHandler:
             'flow_state': "disbursement-request-init",
             'flow_state_reason': "disbursement request creation",
             'request_date': str(parse_date(data.get('startDate'), True)),
-            'plan_start_date': str(parse_date(data.get('startDate'), True)),
+            'plan_start_date': data.get('startDate'),
             'plan_finish_date': None,
             'quotas': {},
             'calculator_config': {
@@ -129,6 +174,280 @@ class DisbursementHandler:
 
         record = DisbursementQuerySet.save_record(disbursement_data)
         return record
+
+    @staticmethod
+    def get_disbursement(params: dict) -> dict:
+        """
+        Method GET -> params by URL
+        Args:
+            GET
+            'params': dict of params: {
+                "contactId": b0acbf4d-7b19-484c-a04f-ef04f37916f4,
+                "productId": b3f5c7ac-3482-41f6-a997-e89f3e1a9726,
+                "states": ["disbursement-request-init"],
+                "disbursed":  ["2019-06-10"] or  ["2019-06-10","2019-10-06"],
+                "perPage": 15,
+                "pageNumber": 1,
+                "Method GET -> params for URL": True
+                },
+        }
+        Returns:
+            {
+                "applicatios": [
+                    {
+                        "aplication": {info of application}
+                        "paymentsOnDb": {payments of application},
+                        "extra_charges": {prepaids of application},
+                        "paymentPlan": {info payment plan},
+                        "paymentsDone": {info payments done},
+                        "todayToPay": {info of the day to pay},
+                        "chargesBeingCharged": {info chargesBeingcharged},
+                    }
+                ],
+                "resume": {
+                        "last_quota": "",
+                        "total": "",
+                        "value": "",
+                        "meta": {},
+                }
+                "product": {
+                        "id": "",
+                },
+                "credit_line": {
+                        "uid": "",
+                },
+                "pagination": {
+                        "count": 2,
+                        "lastPage": 1,
+                        "perPage": 15,
+                        "currentPage": 1,
+                        "total": 2
+                    },
+                "allstates": [
+                        "credit-request-disbursement-completed",
+                        "credit-request-paid",
+                        "disbursement-request-init"
+                ]
+            }
+        """
+        contact, product, _ = get_base_records(params)
+
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact['id'], product['uuid'])
+        if not credit_line:
+            raise CreditLineNotFound
+
+        str_state = params.get('params').get('states')
+        disbursed = params.get('params').get('disbursed')
+
+        withCalculations = params.get('params').get('withCalculations', True)
+        if(withCalculations and
+           str(params.get('params').get('withCalculations')).lower() == "false"):
+            withCalculations = False
+
+        disbursed_query = {
+                'contact_id': contact['id'],
+                'product_id': product['uuid']
+                }
+
+        if disbursed:
+            array_dates = json.loads(disbursed)
+            init_date = array_dates[0]
+            end_date = (array_dates[1] if len(array_dates) > 1
+                        else get_now())
+            disbursed_query['plan_start_date__gte'] = init_date
+            disbursed_query['plan_start_date__lte'] = end_date
+
+        array_states = {}
+        if str_state:
+            array_states = json.loads(str_state)
+            disbursed_query['flow_state__in'] = array_states
+        else:
+            disbursed_query['is_active'] = True
+
+        params_paginator = params.get("params", {})
+        info_disbursements = DisbursementQuerySet.find_and_return_paginator(
+            params_paginator,
+            disbursed_query
+        )
+
+        applicationsPayments = []
+        itemizedCharges = {}
+        resume = {
+            'last_quota': 0,
+            'total': 0,
+            'value': 0,
+            'meta': {}
+        }
+        singleApplication = {}
+        prepaids = None
+        if info_disbursements['disbursements']:
+            calculations_config = ProductsQuerySet \
+                .get_calculation_config(product)
+            for disbursement in info_disbursements['disbursements']:
+                calculate_instance = None
+                if withCalculations:
+                    calculate_instance = CalculateProcess(
+                        contact=contact,
+                        product=product,
+                        calculations_config=calculations_config,
+                        disbursement=disbursement,
+                        specific_date=get_now()
+                    )
+                    calculate_instance.process()
+                # hardcode in application payments query because the payments
+                # table in MySQL does not have the id of mongo's disbursement
+
+                singleApplication['application'] = (format_mongo_object
+                                                    (disbursement))
+                payments = PaymentsQuerySet.find_all({'application_id': 6})
+                singleApplication['paymentsOnDb'] = DisbursementHandler \
+                    .getFormattedPayments(payments)
+                prepaids = PrepaidQuerySet.find({'disbursement_id':
+                                                str(disbursement['id'])})
+                singleApplication['extra_charges'] = (prepaids['items']
+                                                      ['prepaid']
+                                                      if prepaids else {})
+                singleApplication['paymentPlan'] = calculate_instance \
+                    .payment_plan() if calculate_instance else {}
+                singleApplication['paymentsDone'] = calculate_instance \
+                    .payments() if calculate_instance else {}
+                singleApplication['todayToPay'] = calculate_instance \
+                    .to_pay_at_date() if calculate_instance else {}
+                singleApplication['chargesBeingCharged'] = calculate_instance \
+                    .accumulated() if calculate_instance else {}
+
+                if singleApplication['chargesBeingCharged']:
+                    for key, value in singleApplication['chargesBeingCharged']\
+                            .items():
+                        if not isinstance(value, dict):
+                            if key in itemizedCharges:
+                                itemizedCharges[key] += value
+                            else:
+                                itemizedCharges[key] = value
+                            continue
+
+                        if key not in itemizedCharges:
+                            itemizedCharges[key] = {}
+
+                        for charge, amount in value.items():
+                            if charge not in itemizedCharges[key]:
+                                itemizedCharges[key][charge] = amount
+                            else:
+                                itemizedCharges[key][charge] += amount
+
+                today_to_pay = (singleApplication['todayToPay']
+                                if singleApplication['todayToPay'] else {})
+
+                resume['last_quota'] += (0 if 'last_quota' not in today_to_pay
+                                         else today_to_pay['last_quota'])
+                resume['total'] += (0 if 'total' not in today_to_pay
+                                    else today_to_pay['total'])
+                resume['value'] += (0 if 'value' not in today_to_pay
+                                    else today_to_pay['value'])
+
+                applicationsPayments.append(singleApplication)
+
+            resume['meta'] = itemizedCharges
+
+        response = {
+            'applications': applicationsPayments,
+            'resume': resume,
+            'product': {
+                'id': product['uuid']
+            },
+            'credit_line': {
+                'uid': credit_line['uid']
+            },
+            'pagination': info_disbursements['pagination'],
+            'allstates': array_states
+        }
+
+        return response
+
+    @staticmethod
+    def getFormattedPayments(payments):
+        json_payments = []
+        for pay in payments:
+            meta_calculate = pay['meta_calculate']
+            meta_charges = pay['meta_charges']
+
+            # It must read the json that comes from meta_calculate and load
+            # from the key 'todayToPay' the value of 'total' and store it in
+            # the field 'balance' of data
+
+            # with open(meta_calculate) as rules:
+            #    data_meta_calculate = json.load(rules)
+
+            payment_gateway = None
+            if pay['payment_request_id'] != 'None':
+                payment_request = PaymentRequestQuerySet \
+                    .find({'id': pay['payment_request_id']})
+                payment_method = PaymentMethodsQuerySet \
+                    .find({'id': payment_request['payment_method_id']})
+                payment_gateway = payment_method['name']
+
+            data = {
+                'id': pay['id'],
+                'pay_at': str(pay['date_at']),
+                'amount': pay['original_amount'],
+                'capital': pay['capital'],
+                'total_charges': pay['total_charges'],
+                'charges_detail': meta_charges,
+                'balance': None,
+                # 'balance': (data_meta_calculate['todayToPay']['total']
+                #            if data_meta_calculate['todayToPay']['total']
+                #            else 0),
+                'paymentGateway': payment_gateway
+            }
+            json_payments.append(data)
+        return json_payments
+
+    @staticmethod
+    def check_product_rules(credit_line, principal_amount, number_of_periods):
+        principal_amount = int(principal_amount)
+        number_of_periods = int(number_of_periods)
+        if not credit_line:
+            raise CreditLineNotFound
+        if not credit_line_utils.valid_is_active(credit_line):
+            raise CreditLineNotActive
+        if not credit_line_utils.valid_state(credit_line):
+            raise BlockingState(credit_line.state)
+        if credit_line_utils.valid_is_blocked(credit_line):
+            raise CreditLineBlocked
+        if principal_amount <= 0:
+            raise IncorrectAmount(principal_amount)
+        amount_enabled = int(credit_line.amount_allowed)
+        remaining_funds = amount_enabled - principal_amount
+        if remaining_funds < 0:
+            raise InsufficientFunds
+        if number_of_periods <= 0:
+            raise IncorrectNumberPeriods(number_of_periods)
+        if not credit_line_utils \
+                .valid_max_quotas_allowed(credit_line, number_of_periods):
+            raise IncorrectRequestPeriods(number_of_periods)
+
+    @staticmethod
+    def hasOpenApplications(product, contact):
+        # product_transitions=ProductsQuerySet.get_transitions_config(product)
+        # Here must go the method or query that returns the
+        # states of the product considered open
+
+        product_transitions = ProductsQuerySet.get_is_open_state(product)
+        query_disbursements = {
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'is_active': True,
+            'flow_state__in': product_transitions
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_disbursements, order_by)
+
+        if not disbursements:
+            return None
+
+        return disbursement_utils.get_json_disbursements(disbursements)
 
     @staticmethod
     def change_state(params: dict, data: dict) -> object:
@@ -248,6 +567,55 @@ class DisbursementHandler:
         }
 
     @staticmethod
+    def update_calculator_configuration(params, data):
+        contact, _, disbursement = get_base_records(params)
+        if disbursement.contact_id != contact["id"]:
+            raise DisbursementNotBelong
+        if disbursement.flow_state == DisbursementStatus.PAID.value:
+            raise DisbursementState(DisbursementStatus.PAID.name)
+
+        data_update = []
+        for key, values in data.items():
+            if key == "constants":
+                data_constants = data["constants"]
+                product_constants = disbursement.calculator_config["constants"]
+                constants = data_constants.keys() & product_constants.keys()
+                if not constants:
+                    continue
+                constants.add('fng_type')
+                info_update = dict((constant_key, constant_value)
+                                   for constant_key, constant_value
+                                   in (data_constants.items())
+                                   if constant_key in constants
+                                   and not isinstance(constant_value, str))
+
+                field_query = "set__calculator_config__constants"
+                query_update = disbursement_utils \
+                    .query_update_calculator_config(field_query, info_update)
+                disbursement_update = DisbursementQuerySet \
+                    .update({'uuid': disbursement.uuid}, query_update)
+                data_update = disbursement_update \
+                    .calculator_config["constants"]
+
+        if not data_update:
+            raise KeysNotMatch
+
+        return data_update
+
+    @staticmethod
+    def get_calculator_configuration(params, data):
+        contact, _, disbursement = get_base_records(params)
+        if disbursement.contact_id != contact["id"]:
+            raise DisbursementNotBelong
+
+        resultingData = {}
+        for key, value in disbursement.calculator_config.items():
+            if key == "constants":
+                resultingData[key] = value
+
+        return resultingData
+
+    @staticmethod
     def get_amount_to_pay(params: dict, data: dict = {}) -> object:
         """
             Args:
@@ -349,6 +717,32 @@ class DisbursementHandler:
         }
 
     @staticmethod
+    def forms(params, data):
+        contact, _, disbursement = get_base_records(params)
+        forms = data['forms']
+        if not disbursement_utils.valid_contact(contact['id'], disbursement):
+            raise DisbursementNotBelong
+        states = [
+            DisbursementStatus.PAID,
+            DisbursementStatus.COMPLETED
+            ]
+        valid_state = disbursement_utils.valid_state(states, disbursement)
+        if valid_state:
+            raise DisbursementState(valid_state)
+
+        record = {
+            'id': str(disbursement.id)
+        }
+        data_to_update = {
+            'contact_forms': forms,
+        }
+
+        DisbursementQuerySet.update(record, data_to_update)
+        return {
+            'message': "data saved successfully",
+        }
+
+    @staticmethod
     def create_or_update_prepaid(params: dict, data: dict = {}) -> object:
         """
             Args:
@@ -372,7 +766,7 @@ class DisbursementHandler:
         """
 
         contact, _, disbursement = get_base_records(params)
-        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact['id']):
             raise DisbursementNotBelong
 
         scope = data.get("scope", None)
@@ -658,7 +1052,7 @@ class DisbursementHandler:
         handle_case.run(
             contact_id=contact.get("uuid", None)
         )
-        #TODO save in model FORGIVEN LOAD
+        # TODO save in model FORGIVEN LOAD
         return {
             "forgivenAmount": total_to_pay
         }

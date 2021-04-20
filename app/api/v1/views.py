@@ -29,7 +29,7 @@ def _handle_exception(error, back_trace):
     return (message, server_error)
 
 
-class ApplicationView:
+class DisbursementView:
     @api.validate(
         json=CreateDisbursementSerializer,
         resp=Response(
@@ -50,6 +50,88 @@ class ApplicationView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_is_active(self, request, response, contact_id, product_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = DisbursementHandler.is_active(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_is_open(self, request, response, contact_id, product_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = DisbursementHandler.is_open(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_update_constans(self, request, response, contact_id,
+                                disbursement_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler \
+                .update_calculator_configuration(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_forms(self, request, response, contact_id, disbursement_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler.forms(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get(self, request, response, contact_id, product_id):
+        params = {
+            'params': request.params,
+            'contactId': contact_id,
+            'productId': product_id
+        }
+        try:
+            result = DisbursementHandler.get_disbursement(params)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get_calculator(self, request, response, contact_id,
+                          disbursement_id):
+        data = request.media
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler \
+                .get_calculator_configuration(params, data)
+            response.status = falcon.HTTP_200
+            response.context['response'] = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class ApplicationPaymentPlanView:
     @api.validate(
@@ -59,9 +141,10 @@ class ApplicationPaymentPlanView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_post(self, request, response, product_id):
+    def on_post(self, request, response, contact_id, product_id):
         data = request.media
         params = {
+            'contactId': contact_id,
             'productId': product_id
         }
         try:
@@ -226,11 +309,11 @@ class DisbursementBankInfoView:
 
 
 class DisbursementPrepaidView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
         }
         try:
             payments = DisbursementHandler.create_or_update_prepaid(

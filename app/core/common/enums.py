@@ -21,3 +21,18 @@ class DisbursementStatus(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, DisbursementStatus))
+
+
+@unique
+class CreditLineStatus(Enum):
+    """Class for enums of credit line status"""
+
+    ALLOWED = "allowed"
+    LATE = "late"
+    PENALIZED = "penalized"
+    PAID = "paid"
+    REJECTED = "rejected"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, CreditLineStatus))

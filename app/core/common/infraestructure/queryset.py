@@ -115,6 +115,16 @@ class ProductsQuerySet:
             disbursement_transitions = data[product_uuid]['transitions']
         return disbursement_transitions
 
+    @staticmethod
+    def get_is_open_state(product: dict) -> dict:
+        product_uuid = product['uuid']
+        open_states = None
+        with open(settings.FILE_RULES) as rules:
+            data = json.load(rules)
+        if product_uuid in data:
+            open_states = data[product_uuid]['is_open_state']
+        return open_states
+
 
 class ContactQuerySet:
     @staticmethod
@@ -141,7 +151,7 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
-    def find_before_current(**kwargs):
+    def find_before_current(kwargs):
         """Find first :obj:`Disbursements` by given params
         Args:
             kwargs
@@ -175,6 +185,10 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
+    def find_order(query, order):
+        return DisbursementsModel.find_order(query, order)
+
+    @staticmethod
     def find_and_return_paginator(params_paginator, query):
         return DisbursementsModel.find_and_return_paginator(
             params_paginator,
@@ -205,7 +219,7 @@ class PaymentsQuerySet:
         """
             Args:
             request:
-                'params': {'perPage': '2', 'pageNumber': '1', 
+                'params': {'perPage': '2', 'pageNumber': '1',
                     paid_at=[2019-10-11, 2020-9-12]
                     },
                     'contactId': '111', Optional
@@ -249,8 +263,8 @@ class CreditLinesQuerySet:
         return response
 
     @staticmethod
-    def check_if_exist(query):
-        return CreditLinesModel.check_if_exist(query)
+    def check_if_exist(query, states):
+        return CreditLinesModel.check_if_exist(query, states)
 
     @staticmethod
     def get_by_line(query):
@@ -267,6 +281,10 @@ class CreditLinesQuerySet:
     @staticmethod
     def get_by_contact_and_line(query):
         return CreditLinesModel.get_by_contact_and_line(query)
+
+    @staticmethod
+    def get_by_contact(query):
+        return CreditLinesModel.get_by_contact(query)
 
     @staticmethod
     def update(record, data):
