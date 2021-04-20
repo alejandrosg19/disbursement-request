@@ -20,3 +20,7 @@ sonnar.sh
 .sonar_lock
 .scannerwork
 .vscode/*
+app/core/payments/__pycache__/__init__.cpython-36.pyc
+app/core/payments/__pycache__/store_payment.cpython-36.pyc
+app/core/payments/test/unit/__pycache__/__init__.cpython-36.pyc
+app/core/payments/test/unit/__pycache__/test_store_payment.cpython-36-pytest-6.2.2.pyc

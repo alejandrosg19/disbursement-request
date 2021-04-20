@@ -11,14 +11,13 @@ class ApplicationTransitionCase(testing.TestCase):
     def setUp(self):
         super(ApplicationTransitionCase, self).setUp()
         self.app = myapp
-        self.url = '/api/contacts/{}/applications/{}/change-state/{}'
+        self.url = '/api/contacts/{}/disbursement/{}/change-state/{}'
 
         # TODO Create this data automatically, or mock response
         # TODO Change to run Without Vpn on
         self.contact_id = "123"
         self.disbursed_id = ""
         self.new_state = ""
-
 
 class TestApplicationTransition(ApplicationTransitionCase):
     def test_get_error_contact(self):
