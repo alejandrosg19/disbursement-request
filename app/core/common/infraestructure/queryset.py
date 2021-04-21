@@ -304,7 +304,16 @@ class PaymentRequestQuerySet:
     def find(query):
         result = PaymentRequest.find(query)
         return result
-
+    
+    @staticmethod
+    def save_meta(query, column, data):
+        result = PaymentRequest.save_meta(query, column, json.dumps(data))
+        return result
+    
+    @staticmethod
+    def get_meta(query, column):
+        result = PaymentRequest.get_meta(query, column)
+        return json.loads(result)
 
 class PaymentMethodsQuerySet:
     @staticmethod
