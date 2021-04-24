@@ -189,3 +189,13 @@ class ExceedsAllowedForgiven(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'The value exceeds the max allowed'
+
+class PaymentRequestNotFound(Exception):
+    def __init__(self):
+        self.code = 407
+        self.message = "payment requests not found"
+
+class DisbursementIdInvalid(Exception):
+    def __init__(self):
+        self.code = 300
+        self.message = 'invalid disbursements id'

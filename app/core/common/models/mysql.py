@@ -164,13 +164,16 @@ class PaymentRequest(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(query):
+    def find(query, get_obj=None):
         session = Session()
         payment_request = session.query(
             PaymentRequest).filter_by(**query).first()
 
+        if get_obj:
+            return payment_request
+
         return as_dict(payment_request) if payment_request else {}
-    
+
     @staticmethod
     def save_meta(query, column, data):
         query['deleted_at'] = None
