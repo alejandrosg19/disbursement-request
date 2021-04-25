@@ -268,11 +268,11 @@ class DisbursementPaymentView:
 
 
 class DisbursementAmountToPayView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media.get("data", {})
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             "request": request
         }
         try:
@@ -289,11 +289,11 @@ class DisbursementAmountToPayView:
 
 
 class DisbursementBankInfoView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
         }
         try:
             payments = DisbursementHandler.update_bank_info(
@@ -329,11 +329,11 @@ class DisbursementPrepaidView:
 
 
 class DisbursementForgiveView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.params
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             'params': data,
         }
         try:

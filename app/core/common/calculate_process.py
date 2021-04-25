@@ -19,7 +19,8 @@ from app.core.common.infraestructure.queryset import (
 from app.core.common.exceptions import (
     ScopeNotFound,
     CalculatorError,
-    ContactNotFound
+    ContactNotFound,
+    ProductConfigNotFound
 )
 
 
@@ -44,6 +45,9 @@ class CalculateProcess:
 
     def process(self):
         self._initialization()
+        if not self.calculations_config:
+            raise ProductConfigNotFound
+
         calculations_step = self.calculations_config['calculation_steps']
         if calculations_step:
             for step in calculations_step:

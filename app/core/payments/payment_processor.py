@@ -1,16 +1,18 @@
 import uuid
 from bson import ObjectId
-from config import settings, Session, redis
+
 from constants_and_utils.utils.helpers import recursive_get
+from sqlalchemy import desc
+
+from config import settings, Session, redis
 from .handling_exceptions import handle_exceptions_payments
+
 from app.core.common.utils import get_now
 from app.core.common.models.mysql import (
-    PaymentRequest,
     Payments,
-    PaymentReturns,
-    PaymentMethods
+    PaymentRequest,
+    PaymentReturns
 )
-from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
     DisbursementNotFound,
@@ -21,9 +23,12 @@ from app.core.common.calculate_process import (
     CalculateProcess
 )
 from app.core.common.infraestructure.queryset import (
-    ProductsQuerySet
+    ProductsQuerySet,
+    PaymentsQuerySet,
+    PaymentRequestQuerySet,
+    PaymentMethodsQuerySet,
+    DisbursementQuerySet
 )
-from sqlalchemy import desc
 
 
 class StorePayment:
@@ -113,7 +118,7 @@ class StorePayment:
         self.payment_request_query = {
             "id": self.payment_id
         }
-        self.payment_request = PaymentRequest.find(
+        self.payment_request = PaymentRequestQuerySet.find(
             self.payment_request_query, True)
 
     def get_disbursements(self):
@@ -134,7 +139,7 @@ class StorePayment:
                 "id": self.payment_request.application_id
             }
 
-        self.disbursements = DisbursementsModel.find_all(query_disbursements)
+        self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
 
     def get_values_to_pay(self,
                           disbursements: list,
@@ -247,6 +252,8 @@ class StorePayment:
         return payment
 
     def update_payment(self, disbursement):
+        # TODO validate
+
         calculator_info_obj = self.get_info_from_calculator(
             disbursement,
             self.payment_date
@@ -283,8 +290,22 @@ class StorePayment:
         charges_detail['chargesTotal'] = payment_cascade["charges_total"]
         payment.capital = info_paymet['capital']["cascade"]
 
-        # Payment.save_meta(payment, all_calculations, 'meta_calculate', payment.date_at)
-        # Payment.save_meta(payment, charges_detail['chargesDetails'], 'meta_charges', payment.date_at)
+        # Store in AWS --------------------------------------------------------
+        query_payment = {
+            "id": payment.id
+        }
+
+        PaymentsQuerySet.save_meta(
+            query_payment,
+            'meta_calculate',
+            all_result
+        )
+
+        PaymentsQuerySet.save_meta(
+            query_payment,
+            'meta_charges',
+            payment_cascade['charges_detail']
+        )
 
         payment.total_charges = charges_detail['chargesTotal']
         payment.applied_amount = charges_detail['chargesTotal'] + \
@@ -297,7 +318,7 @@ class StorePayment:
             "APPLICATION_TOLERANCE_VALUE",
             default=100
         )
-        # TODO validate
+
         if payment.applied_amount > (payment.original_amount + margin_to_pay):
             self.error = "Amount applied greater than the original"
             raise ValueError
@@ -306,8 +327,15 @@ class StorePayment:
         payment_request = self.session.query(PaymentRequest).filter_by(
             **self.payment_request_query).first()
 
-        #TODO PaymentRequest.save_meta(
-        # payment_request, to_pay_for_line, 'meta_calculator', date)
+        query_payment_request = {
+            "id": payment_request.id
+        }
+
+        PaymentRequestQuerySet.save_meta(
+            query_payment_request,
+            'meta_calculator',
+            self.values_to_pay,
+        )
 
         amount_applied = sum(
             [value for value in self.amortization["amount_by_app"].values()])
@@ -333,9 +361,9 @@ class StorePayment:
         payment_return = PaymentReturns()
 
         bank_id = None
-        payment_methods = PaymentMethods.find(
-            {"id": self.payment_request.payment_method_id}
-        )
+        payment_methods = PaymentMethodsQuerySet.find({
+            "id": self.payment_request.payment_method_id
+        })
 
         if payment_methods:
             bank_id = payment_methods.get("bank_id", None)

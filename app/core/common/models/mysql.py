@@ -156,6 +156,22 @@ class Payments(Base):
 
         return [as_dict(pay) for pay in payments]
 
+    @staticmethod
+    def save_meta(query, column, data):
+        query['deleted_at'] = None
+        session = Session()
+        record = session.query(Payments).filter_by(**query).first()
+        file_path = f'payments/{column}/{meta_date()}/{record.uuid}.json'
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put(data, file_path, bucket)
+        data = {}
+        data["updated_at"] = get_now()
+        data[column] = file_path
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        return record
+
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
