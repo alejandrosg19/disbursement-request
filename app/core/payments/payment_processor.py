@@ -1,10 +1,15 @@
 import uuid
 from bson import ObjectId
-from functools import wraps
-from config import settings, Session
+from config import settings, Session, redis
 from constants_and_utils.utils.helpers import recursive_get
+from .handling_exceptions import handle_exceptions_payments
 from app.core.common.utils import get_now
-from app.core.common.models.mysql import PaymentRequest, Payments
+from app.core.common.models.mysql import (
+    PaymentRequest,
+    Payments,
+    PaymentReturns,
+    PaymentMethods
+)
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
@@ -21,32 +26,31 @@ from app.core.common.infraestructure.queryset import (
 from sqlalchemy import desc
 
 
-def handle_exceptions_payments(function):
-    @wraps(function)
-    def wrapper(self, *args, **kw):
-        try:
-            return function(self, *args, **kw)
-        except Exception as e:
-            print(e)
-            if self.session:
-                self.session.rollback()
-            handle_exceptions_payments(self.log)
-    return wrapper
-
-
 class StorePayment:
 
     def run(self, payment_id):
         # 1* Default values ---------------------------------------------------
         self.payment_id = payment_id
         self.payment_request = None
-        self.session = None
         self.values_to_pay = {}
+
+        self.session = None
+        self.make_return = True
+        self.error = None
 
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
 
-        # TODO validate in redis
+        key_process = "payment_requests_{}".format(self.payment_id)
+
+        procces_payment_id = redis.get(key_process)
+        if procces_payment_id:
+            return
+
+        #redis.set(
+        #    key_process,
+        #    str(self.payment_id)
+        #)
 
         self.get_disbursements()
         if not self.payment_request:
@@ -68,6 +72,8 @@ class StorePayment:
             float(self.payment_request.amount)
         )
 
+        # Create or update base payment --------------------------------------
+        list_disbursement_processed = []
         for disbursement in self.disbursements:
 
             single_amortization = self.amortization.get(
@@ -78,8 +84,16 @@ class StorePayment:
                 single_amortization
             )
 
+            list_disbursement_processed.append(str(disbursement.id))
+
         # 4* Validate and store  ----------------------------------------------
         self.validate_and_save_disbursements_and_paymets()
+
+        # 5* Send envent
+
+        return {
+            "disbursement_processed": list_disbursement_processed
+        }
 
     @handle_exceptions_payments
     def validate_and_save_disbursements_and_paymets(self):
@@ -89,10 +103,10 @@ class StorePayment:
             self.update_payment(disbursement)
 
         self.update_payment_request(self.amortization)
-        #TODO -----------------------------------------------------------------
-        #Make return if exists
-        #self.session.commit()
-        # Send envent
+
+        if self.make_return:
+            self.make_return_if_exists()
+
         self.session.commit()
 
     def find_payment_request(self):
@@ -215,6 +229,7 @@ class StorePayment:
             "original_amount": single_amortization,
             "created_at": get_now(),
             "applied_amount": single_amortization,
+            "meta_charges": '/tmp',
             "capital": 0,
             "total_charges": 0
         }
@@ -247,34 +262,33 @@ class StorePayment:
             **query_payment).order_by(desc(Payments.created_at)).first()
 
         if not payment:
-            raise "Payment not fund"
+            self.error = "Payment not found"
+            raise ValueError
 
         disbursement_uuid = str(disbursement.uuid)
         payment_uuid = payment.uuid
 
+        # GET INFO specific payment from calculate ---------------------------
         all_result = calculator_info_obj.result
         info_paymet = recursive_get(
-            all_result,
-            f"data.payment.{disbursement_uuid}.{payment_uuid}")
+            all_result, f"data.payment.{disbursement_uuid}.{payment_uuid}")
 
         if not info_paymet:
-            raise "Not info last payment"
+            self.error = "Payment not found in payment calculate"
+            raise ValueError
 
+        # GET calculate and compare values ------------------------------------
         payment_cascade = calculator_info_obj.accumulated(True)
         charges_detail = {}
         charges_detail['chargesTotal'] = payment_cascade["charges_total"]
-        charges_detail['lastPaidToCapital'] = payment_cascade[
-            "last_quota_capital"]  # TODO validate
-        
-        date = payment.date_at
-        # Payment.save_meta(payment, all_calculations, 'meta_calculate', date)
-        # Payment.save_meta(payment, charges_detail['chargesDetails'], 'meta_charges', date)
+        payment.capital = info_paymet['capital']["cascade"]
 
-        payment.capital = charges_detail['lastPaidToCapital']
+        # Payment.save_meta(payment, all_calculations, 'meta_calculate', payment.date_at)
+        # Payment.save_meta(payment, charges_detail['chargesDetails'], 'meta_charges', payment.date_at)
+
         payment.total_charges = charges_detail['chargesTotal']
-        
         payment.applied_amount = charges_detail['chargesTotal'] + \
-            charges_detail['lastPaidToCapital']
+            payment.capital
 
         payment.updated_at = get_now(True)
 
@@ -285,24 +299,58 @@ class StorePayment:
         )
         # TODO validate
         if payment.applied_amount > (payment.original_amount + margin_to_pay):
-            d = d
+            self.error = "Amount applied greater than the original"
+            raise ValueError
 
     def update_payment_request(self, algorithm_result):
-        record = self.session.query(PaymentRequest).filter_by(
+        payment_request = self.session.query(PaymentRequest).filter_by(
             **self.payment_request_query).first()
 
         #TODO PaymentRequest.save_meta(
         # payment_request, to_pay_for_line, 'meta_calculator', date)
 
+        amount_applied = sum(
+            [value for value in self.amortization["amount_by_app"].values()])
+
         obj_to_update = {
-            "amount_applied": self.payment_request.amount - algorithm_result[
-                "remain"],
+            "amount_applied": amount_applied,
             "application_amount": str(algorithm_result["amount_by_app"]),
             "updated_at": get_now(),
             "is_calculated": True
         }
         for key, value in obj_to_update.items():
-            setattr(record, key, value)
+            setattr(payment_request, key, value)
+
+        min_value_return = recursive_get(
+            settings.TOLERANCE_VALUES,
+            'minValueReturn',
+            default=3000
+        )
+        if self.amortization["remain"] > float(min_value_return):
+            self.make_return = True
+
+    def make_return_if_exists(self):
+        payment_return = PaymentReturns()
+
+        bank_id = None
+        payment_methods = PaymentMethods.find(
+            {"id": self.payment_request.payment_method_id}
+        )
+
+        if payment_methods:
+            bank_id = payment_methods.get("bank_id", None)
+
+        data_payment_return = {
+            "amount": self.amortization["remain"],
+            "description": settings.DESCRIPTION_PAYMENT_RETURN,
+            "incoming_bank_id": bank_id,
+            "payment_request_id": self.payment_id,
+            "created_at": get_now(),
+        }
+        for key, value in data_payment_return.items():
+            setattr(payment_return, key, value)
+
+        self.session.add(payment_return)
 
     @staticmethod
     def amortization_calculate(to_pay_for_line: dict,

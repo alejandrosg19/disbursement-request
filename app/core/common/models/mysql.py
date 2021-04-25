@@ -215,6 +215,21 @@ class PaymentMethods(Base):
         return as_dict(payment_methods)
 
 
+class PaymentReturns(Base):
+    __tablename__ = 'payment_returns'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query):
+        session = Session()
+        payment_returns = session.query(
+            PaymentReturns).filter_by(**query).first()
+
+        return as_dict(payment_returns)
+
+
 class ApplicationFreezes(Base):
     __tablename__ = 'application_freezes'
     __table_args__ = {'extend_existing': True}
