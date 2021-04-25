@@ -87,6 +87,7 @@ class DisbursementsModel(BaseDocument, Document):
 
         count = DisbursementsModel.objects(**query).count()
 
+        disbursements = disbursements if disbursements else []
         return {
             "disbursements": disbursements,
             "pagination": {

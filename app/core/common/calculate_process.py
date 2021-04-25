@@ -317,8 +317,9 @@ class CalculateProcess:
             self.disbursement,
         )
 
-        self.calculator_object["exceptionDate"] = dates.get(
-            "exceptionDate")
+        self.calculator_object["exceptionDate"] = str(dates.get(
+            "exceptionDate"))
+
         return dates
 
 
@@ -375,7 +376,7 @@ class CalculateExceptionDate:
                     True) + datetime.timedelta(
                         days=periods_to_days)
 
-            if dates['exceptionDate'] > str(finish_date):
+            if str(dates['exceptionDate']) > str(finish_date):
                 dates['exceptionDate'] = str(finish_date)
 
         return dates
