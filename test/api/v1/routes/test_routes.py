@@ -2,11 +2,6 @@
 from falcon import testing
 from config import app as myapp
 
-# Depending on your testing strategy and how your application
-# manages state, you may be able to broaden the fixture scope
-# beyond the default 'function' scope used in this example.
-
-
 class InitApplicationCase(testing.TestCase):
     def setUp(self):
         super(InitApplicationCase, self).setUp()
