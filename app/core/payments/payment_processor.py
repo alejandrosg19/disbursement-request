@@ -52,10 +52,10 @@ class StorePayment:
         if procces_payment_id:
             return
 
-        #redis.set(
-        #    key_process,
-        #    str(self.payment_id)
-        #)
+        redis.set(
+            key_process,
+            str(self.payment_id)
+        )
 
         self.get_disbursements()
         if not self.payment_request:
@@ -97,7 +97,7 @@ class StorePayment:
         # 5* Send envent
 
         return {
-            "disbursement_processed": list_disbursement_processed
+            "disbursements_processed": list_disbursement_processed
         }
 
     @handle_exceptions_payments

@@ -7,9 +7,15 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
-from .serializers import CreateDisbursementSerializer
-from .serializers import PaymentPlanSerializer
-from .serializers import CreateCreditLineSerializer
+from .serializers import (
+    CreateDisbursementSerializer,
+    PaymentPlanSerializer,
+    CreateCreditLineSerializer,
+    ApplicationTransitionSerializer,
+    DisbursementAmountToPaySerializer,
+    DisbursementBankInfoSerializer,
+    PrepaidSerializer
+)
 
 
 def _handle_exception(error, back_trace):
@@ -156,7 +162,13 @@ class ApplicationPaymentPlanView:
 
 
 class ApplicationTransitionView:
-
+    @api.validate(
+        json=ApplicationTransitionSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
         params = {
@@ -268,6 +280,13 @@ class DisbursementPaymentView:
 
 
 class DisbursementAmountToPayView:
+    @api.validate(
+        json=DisbursementAmountToPaySerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media.get("data", {})
         params = {
@@ -289,6 +308,13 @@ class DisbursementAmountToPayView:
 
 
 class DisbursementBankInfoView:
+    @api.validate(
+        json=DisbursementBankInfoSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
@@ -309,6 +335,13 @@ class DisbursementBankInfoView:
 
 
 class DisbursementPrepaidView:
+    @api.validate(
+        json=PrepaidSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
