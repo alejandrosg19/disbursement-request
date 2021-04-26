@@ -28,7 +28,9 @@ class TestApplicationRoutes(InitApplicationCase):
         result = self.simulate_get(url.format(
             self.contact_id,
             self.disbursement_id,
-            new_state)
+            new_state), json={
+            "startDate": "2020-07-19"
+        }
         )
         self.assertEqual(result.json, self.contact_not_found)
 
@@ -45,7 +47,12 @@ class TestApplicationRoutes(InitApplicationCase):
         result = self.simulate_post(url.format(
             self.contact_id,
             self.disbursement_id
-        ), json={}
+        ), json={
+            "bank_name": "a",
+            "account_type": "",
+            "account_num": "ac"
+        }
+
         )
         self.assertEqual(result.json, self.contact_not_found)
 
@@ -54,7 +61,9 @@ class TestApplicationRoutes(InitApplicationCase):
         result = self.simulate_post(url.format(
             self.contact_id,
             self.disbursement_id
-        ), json={}
+        ), json={
+            "startDate": "2020-07-19"
+        }
         )
         self.assertEqual(result.json, self.contact_not_found)
 
@@ -72,7 +81,16 @@ class TestApplicationRoutes(InitApplicationCase):
         result = self.simulate_post(url.format(
             self.contact_id,
             self.disbursement_id
-        ), json={}
+        ), json={
+            "scope": "prepaid",
+            "name": "name",
+            "value": 1,
+            "description": "description",
+            "binded_to": "binded_to",
+            "code": 1,
+            "meta_info": "meta_info"
+        }
+
         )
         self.assertEqual(result.json, self.contact_not_found)
 
