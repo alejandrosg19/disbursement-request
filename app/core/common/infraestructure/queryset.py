@@ -19,11 +19,13 @@ from app.core.common.models.mysql import (
     PaymentRequest,
     PaymentMethods,
     ApplicationFreezes,
+    ApplicationQuotas
 )
 
 from app.core.common.utils import get_now
 from app.core.common.exceptions import CompanyNotFound
 from app.core.common.enums import DisbursementStatus
+from app.core.common import utils
 
 
 # This collection is not meant to be used for updating
@@ -249,6 +251,14 @@ class PaymentsQuerySet:
         payments = Payments.find_all(query)
         return sum(float(item['capital']) for item in payments)
 
+    @staticmethod
+    def find_order(query, order):
+        return Payments.find_order(query, order)
+
+    @staticmethod
+    def get_meta(path):
+        return Payments.get_meta(path)
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -304,16 +314,17 @@ class PaymentRequestQuerySet:
     def find(query):
         result = PaymentRequest.find(query)
         return result
-    
+
     @staticmethod
     def save_meta(query, column, data):
         result = PaymentRequest.save_meta(query, column, json.dumps(data))
         return result
-    
+
     @staticmethod
     def get_meta(query, column):
         result = PaymentRequest.get_meta(query, column)
         return json.loads(result)
+
 
 class PaymentMethodsQuerySet:
     @staticmethod
@@ -364,3 +375,34 @@ class ApplicationFreezesSqlQuerySet:
     @staticmethod
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
+
+
+class ApplicationQuotasSqlQuerySet:
+    @staticmethod
+    def find(query):
+        return ApplicationQuotas.find(query)
+
+    @staticmethod
+    def find_and_order(query, order):
+        return ApplicationQuotas.find_and_order(query, order)
+
+    @staticmethod
+    def find_by_filter(query, filter):
+        return ApplicationQuotas.find_by_filter(query, filter)
+
+    @staticmethod
+    def set_late(quota, date, status=None):
+        date_formatted = utils.parse_date(date, True)
+
+        query = {
+            'id': quota['id']
+        }
+        update = {
+            'is_late': 1 if status else 0 if status == False else status,
+            'updated_at': get_now()
+        }
+        if status == False and int(quota['is_late']) == 1:
+            if date_formatted > utils.parse_date(quota['payment_date'], True):
+                update['late_till'] = date_formatted
+
+        ApplicationQuotas.updated(query, update)

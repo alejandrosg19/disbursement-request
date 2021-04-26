@@ -410,7 +410,8 @@ def format_error(error, response):
 class pruebasViews:
     def on_get(self, request, response, id_line):
         try:
-            result = release_capital.release(id_line)
+            obj = release_capital()
+            result = obj.execute(id_line)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

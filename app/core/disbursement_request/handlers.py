@@ -2,7 +2,7 @@ import uuid
 import json
 from operator import itemgetter
 from config import settings
-
+from app.core.common import utils
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -47,8 +47,7 @@ from app.core.common.exceptions import (
 from app.core.common.calculate_process import (
     CalculateProcess,
     CalculateExceptionDate,
-    CreateOrUpdatePrepaidItem,
-    HandlePaymentsToReleaseCapital
+    CreateOrUpdatePrepaidItem
 )
 from app.core.common.enums import DisbursementStatus
 from app.core.disbursement_request.transition_process import TransitionProcess
@@ -231,7 +230,6 @@ class DisbursementHandler:
             }
         """
         contact, product, _ = get_base_records(params)
-
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
         if not credit_line:
@@ -300,7 +298,8 @@ class DisbursementHandler:
 
                 singleApplication['application'] = (format_mongo_object
                                                     (disbursement))
-                payments = PaymentsQuerySet.find_all({'application_id': 6})
+                query_payments = {'application_id': str(disbursement.id)}
+                payments = PaymentsQuerySet.find_all(query_payments)
                 singleApplication['paymentsOnDb'] = DisbursementHandler \
                     .getFormattedPayments(payments)
                 prepaids = PrepaidQuerySet.find({'disbursement_id':
@@ -369,16 +368,10 @@ class DisbursementHandler:
     def getFormattedPayments(payments):
         json_payments = []
         for pay in payments:
-            meta_calculate = pay['meta_calculate']
-            meta_charges = pay['meta_charges']
-
-            # It must read the json that comes from meta_calculate and load
-            # from the key 'todayToPay' the value of 'total' and store it in
-            # the field 'balance' of data
-
-            # with open(meta_calculate) as rules:
-            #    data_meta_calculate = json.load(rules)
-
+            meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
+            meta_calculate = utils.bytes_to_json(meta_calculate)
+            meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
+            meta_charges = utils.bytes_to_json(meta_charges)
             payment_gateway = None
             if pay['payment_request_id'] != 'None':
                 payment_request = PaymentRequestQuerySet \
@@ -394,10 +387,8 @@ class DisbursementHandler:
                 'capital': pay['capital'],
                 'total_charges': pay['total_charges'],
                 'charges_detail': meta_charges,
-                'balance': None,
-                # 'balance': (data_meta_calculate['todayToPay']['total']
-                #            if data_meta_calculate['todayToPay']['total']
-                #            else 0),
+                'balance': (meta_calculate['todayToPay']['total']
+                            if 'total' in meta_calculate['todayToPay'] else 0),
                 'paymentGateway': payment_gateway
             }
             json_payments.append(data)
@@ -1048,10 +1039,11 @@ class DisbursementHandler:
         transition_processor.run()
 
         # Update quotas, credict line and disbirsements
-        handle_case = HandlePaymentsToReleaseCapital()
-        handle_case.run(
-            contact_id=contact.get("uuid", None)
-        )
+        # TODO adapt to RELEASE_CAPITAL class
+        # handle_case = HandlePaymentsToReleaseCapital()
+        # handle_case.run(
+        #    contact_id=contact.get("uuid", None)
+        # )
         # TODO save in model FORGIVEN LOAD
         return {
             "forgivenAmount": total_to_pay

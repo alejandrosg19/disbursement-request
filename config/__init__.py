@@ -14,7 +14,7 @@ from config.openapi import TITLE
 from config.openapi import VERSION
 
 Base = automap_base()
-engine = create_engine(settings.mysql_connection())
+engine = create_engine(settings.mysql_connection(), pool_size=20, max_overflow=0)
 Session = sessionmaker(bind=engine)
 
 """

@@ -98,3 +98,7 @@ def format_mongo_object(object_mongo: object) -> dict:
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
     return dictionary
+
+
+def bytes_to_json(object_bytes: object) -> dict:
+    return json.loads(object_bytes.decode("utf-8").replace("'", '"'))
