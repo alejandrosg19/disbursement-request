@@ -301,7 +301,7 @@ class DisbursementHandler:
                 query_payments = {'application_id': str(disbursement.id)}
                 payments = PaymentsQuerySet.find_all(query_payments)
                 singleApplication['paymentsOnDb'] = DisbursementHandler \
-                    .getFormattedPayments(payments)
+                    .get_formatted_payments(payments)
                 prepaids = PrepaidQuerySet.find({'disbursement_id':
                                                 str(disbursement['id'])})
                 singleApplication['extra_charges'] = (prepaids['items']
@@ -365,7 +365,7 @@ class DisbursementHandler:
         return response
 
     @staticmethod
-    def getFormattedPayments(payments):
+    def get_formatted_payments(payments):
         json_payments = []
         for pay in payments:
             meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])

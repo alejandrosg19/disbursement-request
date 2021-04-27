@@ -1,17 +1,20 @@
 import os
-import json
 import math
 from datetime import timedelta
-from config import settings
 from app.core.common.enums import CreditLineStatus
 from app.core.common.enums import DisbursementStatus
-from app.core.common.utils import get_now, parse_date, bytes_to_json
-from app.core.payments.event_notification import event_notification
+from app.core.common.utils import (
+    get_now, parse_date,
+    bytes_to_json,
+    format_mongo_object
+    )
+from app.core.payments.event_notification import EventNotification
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
-    ApplicationQuotasSqlQuerySet
+    ApplicationQuotasSqlQuerySet,
+    ProductsQuerySet
     )
 from app.core.common.exceptions import (
     CreditLineNotFound,
@@ -19,7 +22,7 @@ from app.core.common.exceptions import (
     )
 
 
-class release_capital:
+class ReleaseCapital:
     def execute(self, credit_line_id: object):
         self.credit_line = self.get_credit_line(credit_line_id)
 
@@ -45,11 +48,10 @@ class release_capital:
             self.close_disbursement_if_apply(disbursement, last_payments)
             self.update_disbursement_quotas(disbursement, last_payments)
             late_quota = self.update_late_days(disbursement)
-            event_notification.notify_quota_paid(disbursement)
+            EventNotification.notify_quota_paid(disbursement)
             at_least_one_is_late = True if late_quota else False
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)
-        return late_quota
 
     def get_credit_line(self, credit_line_id: object) -> object:
         query_credit_line = {
@@ -110,8 +112,7 @@ class release_capital:
         last_payment_date = last_payments['date_at']
         meta_calculate = PaymentsQuerySet \
             .get_meta(last_payments['meta_calculate'])
-        meta_calculate = json.loads(meta_calculate.decode("utf-8")
-                                    .replace("'", '"'))
+        meta_calculate = bytes_to_json(meta_calculate)
         pay_remain = meta_calculate['todayToPay']
 
         # Example pay_remain
@@ -194,10 +195,9 @@ class release_capital:
             'balance': math.ceil(balance)
         }
         # ordinary credit line validation according to the product
-        data = {}
-        with open(settings.FILE_RULES) as rules:
-            data = json.load(rules)
-        data = data['b3f5c7ac-3482-41f6-a997-e89f3e1a9726']
+        product = ProductsQuerySet.find({'uuid': self.credit_line.product_id})
+        product = format_mongo_object(product)
+        data = ProductsQuerySet.get_calculation_config(product)
         if data["ordinary_credit"]:
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.PAID.value

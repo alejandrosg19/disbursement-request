@@ -332,13 +332,6 @@ class PaymentMethodsQuerySet:
         result = PaymentMethods.find(query)
         return result
 
-    def get_by_contact(query):
-        return CreditLinesModel.get_by_contact(query)
-
-    @staticmethod
-    def update(record, data):
-        return CreditLinesModel.update(record, data)
-
 
 class PrepaidQuerySet:
     @staticmethod

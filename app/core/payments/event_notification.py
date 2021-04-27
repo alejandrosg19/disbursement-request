@@ -2,7 +2,7 @@
 from app.core.common.infraestructure.queryset import ApplicationQuotas
 
 
-class event_notification:
+class EventNotification:
 
     @staticmethod
     def notify_quota_paid(disbursement: object) -> dict:

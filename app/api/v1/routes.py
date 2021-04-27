@@ -10,14 +10,11 @@ from .views import DisbursementPrepaidView
 from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
-from .views import pruebasViews
 
 
 routes = {
     # health
     '/health': HealthViews(),
-
-    '/pruebas/{id_line}': pruebasViews(),
 
     # Contacts
     '/api/contacts/{contact_id}/disbursement'

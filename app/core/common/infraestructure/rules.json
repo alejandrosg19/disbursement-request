@@ -29,7 +29,8 @@
             },
             "taxes_types": [
                 "iva"
-            ]
+            ],
+            "ordinary_credit": true
         },
         "transitions": {
             "disbursement-request-init": {
@@ -87,8 +88,7 @@
         "is_open_state": [
             "disbursement-request-init",
             "disbursement-request-fulfilled"
-        ],
-        "ordinary_credit": true
+        ]
     }
 }
 
