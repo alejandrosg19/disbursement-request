@@ -1,0 +1,461 @@
+import uuid
+from bson import ObjectId
+
+from constants_and_utils.utils.helpers import recursive_get
+from sqlalchemy import desc
+
+from config import settings, Session, redis
+from .handling_exceptions import handle_exceptions_payments
+
+from app.core.common.utils import get_now
+from app.core.common.models.mysql import (
+    Payments,
+    PaymentRequest,
+    PaymentReturns
+)
+from app.core.common.exceptions import (
+    PaymentRequestNotFound,
+    DisbursementNotFound,
+    DisbursementIdInvalid
+)
+from app.core.common.helpers import get_base_records
+from app.core.common.calculate_process import (
+    CalculateProcess
+)
+from app.core.common.infraestructure.queryset import (
+    ProductsQuerySet,
+    PaymentsQuerySet,
+    PaymentRequestQuerySet,
+    PaymentMethodsQuerySet,
+    DisbursementQuerySet
+)
+
+
+class StorePayment:
+
+    def run(self, payment_id: str) -> str:
+        """[summary]
+
+        Args:
+            payment_id (str): [payment_id to process]
+
+        Raises:
+            PaymentRequestNotFound: [Payment request not found]
+            DisbursementNotFound: [Disbursements not found]
+
+        Returns:
+            str: [payment_id processed]
+        """
+
+        # 1* Default values ---------------------------------------------------
+        self.payment_id = payment_id
+        self.payment_request = None
+        self.values_to_pay = {}
+
+        self.session = None
+        self.make_return = True
+        self.error = None
+
+        # 2* get payment_request and disbursements  ---------------------------
+        self.find_payment_request()
+
+        key_process = "payment_requests_{}".format(self.payment_id)
+
+        procces_payment_id = redis.get(key_process)
+        if procces_payment_id:
+            return
+
+        redis.set(
+            key_process,
+            str(self.payment_id)
+        )
+
+        self.get_disbursements()
+        if not self.payment_request:
+            raise PaymentRequestNotFound
+
+        if not self.disbursements:
+            raise DisbursementNotFound
+
+        # 3* Calculate amortization and store base payment --------------------
+        self.payment_date = str(self.payment_request.date_to_calculate)
+
+        self.get_values_to_pay(self.disbursements,
+                               self.payment_date,
+                               self.payment_request
+                               )
+
+        self.amortization = self.amortization_calculate(
+            self.values_to_pay,
+            float(self.payment_request.amount)
+        )
+
+        # Create or update base payment --------------------------------------
+        list_disbursement_processed = []
+        for disbursement in self.disbursements:
+
+            single_amortization = self.amortization.get(
+                "amount_by_app", {}).get(str(disbursement.id))
+
+            self.create_or_update_base_payment(
+                disbursement,
+                single_amortization
+            )
+
+            list_disbursement_processed.append(str(disbursement.id))
+
+        # 4* Validate and store  ----------------------------------------------
+        self.validate_and_save_disbursements_and_paymets()
+
+        # 5*TODO Send EventNotifications
+
+        return self.payment_id
+
+    @handle_exceptions_payments
+    def validate_and_save_disbursements_and_paymets(self):
+        self.session = Session()
+
+        for disbursement in self.disbursements:
+            self.update_payment(disbursement)
+
+        self.update_payment_request(self.amortization)
+
+        if self.make_return:
+            self.make_return_if_exists()
+
+        self.session.commit()
+
+    def find_payment_request(self):
+        self.payment_request_query = {
+            "id": self.payment_id
+        }
+        self.payment_request = PaymentRequestQuerySet.find(
+            self.payment_request_query, True)
+
+    def get_disbursements(self):
+        """[Get get_disbursements by application_id or credit_line]
+        """
+
+        query_disbursements = {
+            "credit_line_id": str(self.payment_request.credit_line_id)
+        }
+
+        if self.payment_request.application_id and str(
+                self.payment_request.application_id) != "None":
+
+            if not ObjectId.is_valid(self.payment_request.application_id):
+                raise DisbursementIdInvalid
+
+            query_disbursements = {
+                "id": self.payment_request.application_id
+            }
+
+        self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
+
+    def get_values_to_pay(self,
+                          disbursements: list,
+                          payment_date: str,
+                          payment_request: object) -> dict:
+        """[summary]
+
+        Args:
+            disbursements (list)
+            self.payment_date (str): [2020-08-18]
+            payment_request (object)
+
+        Returns:
+            dict: 
+                {
+                "app_id_1": {
+                    "value": 70000,
+                    "total": 150000,
+                    "date": "2020-08-18",
+                    "last_quota": 30000
+                },
+                "app_id_2": {
+                    "value": 250000,
+                    "total": 200000,
+                    "date": "2020-08-18",
+                    "last_quota": 100000
+                }
+            }
+        """
+        for disbursement in disbursements:
+            info_cal = self.get_info_from_calculator(
+                disbursement,
+                self.payment_date
+            )
+            result = info_cal.result
+            value_to_pay = result['data']['total']['0']["daypay"]
+
+            self.values_to_pay.update({
+                str(disbursement.id): value_to_pay
+            })
+
+    def get_info_from_calculator(self,
+                                 disbursement: dict,
+                                 payment_date: str
+                                 ) -> object:
+        """[summary]
+
+        Args:
+            disbursement (dict)
+            payment_date (str): 2010-02-10
+
+        Returns:
+            Object calculator
+        """
+
+        params = {
+            "contactId": disbursement["contact_id"],
+            "productId": disbursement["product_id"],
+        }
+        contact, product, _ = get_base_records(params)
+        calculations_config = ProductsQuerySet.get_calculation_config(
+            product)
+
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement,
+            specific_date=self.payment_date
+        )
+        calculate_instance.process()
+
+        return calculate_instance
+
+    def create_or_update_base_payment(self, disbursement, single_amortization):
+        session_payment = Session()
+
+        query_payment = {
+            "payment_request_id": self.payment_request.id,
+            "application_id": str(disbursement.id),
+            "date_at": self.payment_request.date_to_calculate,
+            "capital": 0,
+            "total_charges": 0,
+        }
+
+        record = session_payment.query(Payments).filter_by(**query_payment)
+        data_to_save = {
+            "uuid": str(uuid.uuid4()),
+            "payment_request_id": self.payment_request.id,
+            "application_id": str(disbursement.id),
+            "date_at": self.payment_request.date_to_calculate,
+            "original_amount": single_amortization,
+            "created_at": get_now(),
+            "applied_amount": single_amortization,
+            "meta_charges": '/tmp',
+            "capital": 0,
+            "total_charges": 0
+        }
+        # Update or create
+        payment = Payments()
+        if record.count():
+            payment = record.first()
+
+        for key, value in data_to_save.items():
+            setattr(payment, key, value)
+
+        session_payment.add(payment)
+        session_payment.commit()
+
+        return payment
+
+    def update_payment(self, disbursement):
+        # TODO validate
+
+        calculator_info_obj = self.get_info_from_calculator(
+            disbursement,
+            self.payment_date
+        )
+
+        query_payment = {
+            "payment_request_id": self.payment_request.id,
+            "application_id": str(disbursement.id),
+        }
+
+        # GET last payment from app --------------------------------------------
+        payment = self.session.query(Payments).filter_by(
+            **query_payment).order_by(desc(Payments.created_at)).first()
+
+        if not payment:
+            self.error = "Payment not found"
+            raise ValueError
+
+        disbursement_uuid = str(disbursement.uuid)
+        payment_uuid = payment.uuid
+
+        # GET INFO specific payment from calculate ---------------------------
+        all_result = calculator_info_obj.result
+        info_paymet = recursive_get(
+            all_result, f"data.payment.{disbursement_uuid}.{payment_uuid}")
+
+        if not info_paymet:
+            self.error = "Payment not found in payment calculate"
+            raise ValueError
+
+        # GET calculate and compare values ------------------------------------
+        payment_cascade = calculator_info_obj.accumulated(True)
+        charges_detail = {}
+        charges_detail['chargesTotal'] = payment_cascade["charges_total"]
+        payment.capital = info_paymet['capital']["cascade"]
+
+        # Store in AWS --------------------------------------------------------
+        query_payment = {
+            "id": payment.id
+        }
+
+        PaymentsQuerySet.save_meta(
+            query_payment,
+            'meta_calculate',
+            all_result
+        )
+
+        PaymentsQuerySet.save_meta(
+            query_payment,
+            'meta_charges',
+            payment_cascade['charges_detail']
+        )
+
+        payment.total_charges = charges_detail['chargesTotal']
+        payment.applied_amount = charges_detail['chargesTotal'] + \
+            payment.capital
+
+        payment.updated_at = get_now(True)
+
+        margin_to_pay = recursive_get(
+            settings.TOLERANCE_VALUES,
+            "APPLICATION_TOLERANCE_VALUE",
+            default=100
+        )
+
+        if payment.applied_amount > (payment.original_amount + margin_to_pay):
+            self.error = "Amount applied greater than the original"
+            raise ValueError
+
+    def update_payment_request(self, algorithm_result):
+        payment_request = self.session.query(PaymentRequest).filter_by(
+            **self.payment_request_query).first()
+
+        query_payment_request = {
+            "id": payment_request.id
+        }
+
+        PaymentRequestQuerySet.save_meta(
+            query_payment_request,
+            'meta_calculator',
+            self.values_to_pay,
+        )
+
+        amount_applied = sum(
+            [value for value in self.amortization["amount_by_app"].values()])
+
+        obj_to_update = {
+            "amount_applied": amount_applied,
+            "application_amount": str(algorithm_result["amount_by_app"]),
+            "updated_at": get_now(),
+            "is_calculated": True
+        }
+        for key, value in obj_to_update.items():
+            setattr(payment_request, key, value)
+
+        min_value_return = recursive_get(
+            settings.TOLERANCE_VALUES,
+            'minValueReturn',
+            default=3000
+        )
+        if self.amortization["remain"] > float(min_value_return):
+            self.make_return = True
+
+    def make_return_if_exists(self):
+        payment_return = PaymentReturns()
+
+        bank_id = None
+        payment_methods = PaymentMethodsQuerySet.find({
+            "id": self.payment_request.payment_method_id
+        })
+
+        if payment_methods:
+            bank_id = payment_methods.get("bank_id", None)
+
+        data_payment_return = {
+            "amount": self.amortization["remain"],
+            "description": settings.DESCRIPTION_PAYMENT_RETURN,
+            "incoming_bank_id": bank_id,
+            "payment_request_id": self.payment_id,
+            "created_at": get_now(),
+        }
+        for key, value in data_payment_return.items():
+            setattr(payment_return, key, value)
+
+        self.session.add(payment_return)
+
+    @staticmethod
+    def amortization_calculate(to_pay_for_line: dict,
+                               amount_paid: float) -> dict:
+        """[summary]
+        Args:
+            to_pay_for_line (dict): 
+                {
+                "1222": {
+                    "date": "2020-08-18", # not required
+                    "total": 40,
+                    "value": 30,
+                    "last_quota": 50
+                },
+                "2222": {
+                    "date": "2020-08-18",  # not required
+                    "total": 20,
+                    "value": 10,
+                    "last_quota": 30
+                }
+                }
+            amount_paid (float): 100.0
+
+        Returns:
+            dict: 
+                {
+                "remain": 40,
+                    "amount_by_app": {
+                        "1222": 40,
+                        "2222": 20
+                    }
+                }
+        """
+
+        amount_remain = amount_paid
+        order_of_amortization = settings.ORDER_OF_AMORTIZATION
+        amort_pos = 0
+        amount_by_app = {}
+        should_process = True
+
+        while should_process == True:
+            for app_uid, to_pay in to_pay_for_line.items():
+                amount_remain += amount_by_app[app_uid] if amort_pos > 0 else 0
+
+                amortization_key = order_of_amortization[amort_pos]
+                item_to_pay_amount = to_pay[
+                    amortization_key] if amortization_key in to_pay else 0
+
+                is_amount_left = amount_remain - item_to_pay_amount
+                if is_amount_left > 0:
+                    amount_by_app[app_uid] = item_to_pay_amount
+                    amount_remain = is_amount_left
+                else:
+                    amount_by_app[app_uid] = amount_remain
+                    amount_remain = 0
+
+            should_process = False if amort_pos == len(
+                order_of_amortization) - 1 or amount_remain == 0 else True
+            amort_pos += 1
+
+        # To avoid the creation of payments with zero values
+        list_keys = [key for key, value in amount_by_app.items() if value == 0]
+        if list_keys:
+            map(amount_by_app.pop, list_keys)
+
+        return {
+            "remain": round(amount_remain, 2),
+            "amount_by_app": amount_by_app
+        }

@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import patch
-from app.core.payments.payment_processor import StorePayment
+from app.core.payments.store_payment import StorePayment
 
 
 class TestAmortization(TestCase):
