@@ -10,7 +10,7 @@ def handle_exceptions_payments(function):
         except Exception as e:
             if self.session:
                 self.session.rollback()
-            redis.delete(self.payment_id)
+            redis.delete(self.key_process)
             #TODO notify erros
             print(e)
             print(self.error)

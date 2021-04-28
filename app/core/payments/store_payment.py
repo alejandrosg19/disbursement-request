@@ -22,6 +22,7 @@ from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import (
     CalculateProcess
 )
+from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     PaymentsQuerySet,
@@ -33,22 +34,22 @@ from app.core.common.infraestructure.queryset import (
 
 class StorePayment:
 
-    def run(self, payment_id: str) -> str:
+    def run(self, payment_request_id: str) -> str:
         """[summary]
 
         Args:
-            payment_id (str): [payment_id to process]
+            payment_request_id (str): [payment_request_id to process]
 
         Raises:
             PaymentRequestNotFound: [Payment request not found]
             DisbursementNotFound: [Disbursements not found]
 
         Returns:
-            str: [payment_id processed]
+            str: [payment_request_id processed]
         """
 
         # 1* Default values ---------------------------------------------------
-        self.payment_id = payment_id
+        self.payment_request_id = payment_request_id
         self.payment_request = None
         self.values_to_pay = {}
 
@@ -59,15 +60,17 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
 
-        key_process = "payment_requests_{}".format(self.payment_id)
+        self.key_process = "payment_requests_{}".format(
+            self.payment_request_id
+        )
 
-        procces_payment_id = redis.get(key_process)
-        if procces_payment_id:
+        procces_payment_request_id = redis.get(self.key_process)
+        if procces_payment_request_id:
             return
 
         redis.set(
-            key_process,
-            str(self.payment_id)
+            self.key_process,
+            str(self.payment_request_id)
         )
 
         self.get_disbursements()
@@ -75,13 +78,14 @@ class StorePayment:
             raise PaymentRequestNotFound
 
         if not self.disbursements:
-            raise DisbursementNotFound
+            self.update_payment_request_and_make_return()
+            return
 
         # 3* Calculate amortization and store base payment --------------------
-        self.payment_date = str(self.payment_request.date_to_calculate)
+        self.payment_request_date = str(self.payment_request.date_to_calculate)
 
         self.get_values_to_pay(self.disbursements,
-                               self.payment_date,
+                               self.payment_request_date,
                                self.payment_request
                                )
 
@@ -109,7 +113,7 @@ class StorePayment:
 
         # 5*TODO Send EventNotifications
 
-        return self.payment_id
+        return self.payment_request_id
 
     @handle_exceptions_payments
     def validate_and_save_disbursements_and_paymets(self):
@@ -121,13 +125,16 @@ class StorePayment:
         self.update_payment_request(self.amortization)
 
         if self.make_return:
-            self.make_return_if_exists()
+            payment_return = self.make_return_if_exists(
+                self.amortization["remain"]
+            )
+            self.session.add(payment_return)
 
         self.session.commit()
 
     def find_payment_request(self):
         self.payment_request_query = {
-            "id": self.payment_id
+            "id": self.payment_request_id
         }
         self.payment_request = PaymentRequestQuerySet.find(
             self.payment_request_query, True)
@@ -150,6 +157,8 @@ class StorePayment:
                 "id": self.payment_request.application_id
             }
 
+        query_disbursements["flow_state"] = DisbursementStatus.COMPLETED.value
+        query_disbursements["deleted_at"] = False
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
 
     def get_values_to_pay(self,
@@ -160,7 +169,7 @@ class StorePayment:
 
         Args:
             disbursements (list)
-            self.payment_date (str): [2020-08-18]
+            self.payment_request_date (str): [2020-08-18]
             payment_request (object)
 
         Returns:
@@ -183,7 +192,7 @@ class StorePayment:
         for disbursement in disbursements:
             info_cal = self.get_info_from_calculator(
                 disbursement,
-                self.payment_date
+                self.payment_request_date
             )
             result = info_cal.result
             value_to_pay = result['data']['total']['0']["daypay"]
@@ -219,7 +228,7 @@ class StorePayment:
             product=product,
             calculations_config=calculations_config,
             disbursement=disbursement,
-            specific_date=self.payment_date
+            specific_date=self.payment_request_date
         )
         calculate_instance.process()
 
@@ -267,7 +276,7 @@ class StorePayment:
 
         calculator_info_obj = self.get_info_from_calculator(
             disbursement,
-            self.payment_date
+            self.payment_request_date
         )
 
         query_payment = {
@@ -368,7 +377,7 @@ class StorePayment:
         if self.amortization["remain"] > float(min_value_return):
             self.make_return = True
 
-    def make_return_if_exists(self):
+    def make_return_if_exists(self, amount):
         payment_return = PaymentReturns()
 
         bank_id = None
@@ -380,16 +389,44 @@ class StorePayment:
             bank_id = payment_methods.get("bank_id", None)
 
         data_payment_return = {
-            "amount": self.amortization["remain"],
+            "amount": amount,
             "description": settings.DESCRIPTION_PAYMENT_RETURN,
             "incoming_bank_id": bank_id,
-            "payment_request_id": self.payment_id,
+            "payment_request_id": self.payment_request_id,
             "created_at": get_now(),
         }
         for key, value in data_payment_return.items():
             setattr(payment_return, key, value)
 
-        self.session.add(payment_return)
+        return payment_return
+
+    def update_payment_request_and_make_return(self):
+        """[Update paymentrequest and payment return 
+        if not exists disbursements]
+        """
+        session = Session()
+        # Update Payment return ----------------------------------------------
+        payment_return = self.make_return_if_exists(
+            self.payment_request.amount
+        )
+        session.add(payment_return)
+
+        # Update Payment requests ---------------------------------------------
+        payment_request = session.query(PaymentRequest).filter_by(
+            **self.payment_request_query).first()
+
+        query_payment_request = {
+            "id": payment_request.id
+        }
+
+        obj_to_update = {
+            "amount_applied": amount_applied,
+            "updated_at": get_now(),
+            "is_calculated": True
+        }
+        for key, value in obj_to_update.items():
+            setattr(payment_request, key, value)
+        session = commit()
 
     @staticmethod
     def amortization_calculate(to_pay_for_line: dict,
