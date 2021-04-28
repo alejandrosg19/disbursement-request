@@ -54,7 +54,7 @@ class StorePayment:
         self.values_to_pay = {}
 
         self.session = None
-        self.make_return = True
+        self.make_return = False
         self.error = None
 
         # 2* get payment_request and disbursements  ---------------------------
@@ -66,6 +66,7 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
+            redis.delete(self.key_process)
             return
 
         redis.set(
@@ -420,13 +421,13 @@ class StorePayment:
         }
 
         obj_to_update = {
-            "amount_applied": amount_applied,
+            "amount_applied": self.payment_request.amount,
             "updated_at": get_now(),
             "is_calculated": True
         }
         for key, value in obj_to_update.items():
             setattr(payment_request, key, value)
-        session = commit()
+        session.commit()
 
     @staticmethod
     def amortization_calculate(to_pay_for_line: dict,
