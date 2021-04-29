@@ -13,10 +13,12 @@ def get_now(no_time=None):
         time_format = '%Y-%m-%d'
     return time.strftime(time_format)
 
+
 def meta_date(date=None):
     time_format = '%Y/%m/%d'
     return time.strftime(time_format)
-    
+
+
 def parse_date(date, no_time=None):
     time_format = '%Y-%m-%d %H:%M:%S'
     if no_time is not None:
@@ -85,9 +87,12 @@ def format_mongo_object(object_mongo: object) -> dict:
         dictionary["id"] = dictionary["_id"]["$oid"]
         dictionary.pop("_id")
 
+    # TODO refactor this
     updated_at = dictionary.get("updated_at", {}).get("$date", None)
     created_at = dictionary.get("created_at", {}).get("$date", None)
     plan_start_date = dictionary.get("plan_start_date", {}).get("$date", None)
+    plan_finish_date = dictionary.get(
+        "plan_finish_date", {}).get("$date", None)
 
     if updated_at:
         dictionary["updated_at"] = str(object_mongo.updated_at)
@@ -97,4 +102,8 @@ def format_mongo_object(object_mongo: object) -> dict:
 
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
+
+    if plan_finish_date:
+        dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
+
     return dictionary

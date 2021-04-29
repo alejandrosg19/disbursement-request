@@ -41,7 +41,7 @@ routes = {
         'suffix': 'forms'
     },
 
-    '/api/contacts/{contact_id}/disbursement/'
+    '/api/contacts/{contact_id}/disbursements/'
     'payments': DisbursementPaymentView(),
 
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'

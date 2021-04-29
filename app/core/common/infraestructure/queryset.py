@@ -249,6 +249,10 @@ class PaymentsQuerySet:
         payments = Payments.find_all(query)
         return sum(float(item['capital']) for item in payments)
 
+    @staticmethod
+    def save_meta(query, column, data):
+        result = Payments.save_meta(query, column, json.dumps(data))
+        return result
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -301,8 +305,8 @@ class CreditLinesQuerySet:
 
 class PaymentRequestQuerySet:
     @staticmethod
-    def find(query):
-        result = PaymentRequest.find(query)
+    def find(query, get_obj=None):
+        result = PaymentRequest.find(query, get_obj)
         return result
     
     @staticmethod

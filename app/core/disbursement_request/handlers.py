@@ -56,7 +56,7 @@ from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
-    )
+)
 from app.core.common.enums import DisbursementStatus
 from app.core.credit_line.handlers import CreditLineHandler
 
@@ -246,9 +246,9 @@ class DisbursementHandler:
             withCalculations = False
 
         disbursed_query = {
-                'contact_id': contact['id'],
-                'product_id': product['uuid']
-                }
+            'contact_id': contact['id'],
+            'product_id': product['uuid']
+        }
 
         if disbursed:
             array_dates = json.loads(disbursed)
@@ -304,7 +304,7 @@ class DisbursementHandler:
                 singleApplication['paymentsOnDb'] = DisbursementHandler \
                     .getFormattedPayments(payments)
                 prepaids = PrepaidQuerySet.find({'disbursement_id':
-                                                str(disbursement['id'])})
+                                                 str(disbursement['id'])})
                 singleApplication['extra_charges'] = (prepaids['items']
                                                       ['prepaid']
                                                       if prepaids else {})
@@ -539,6 +539,16 @@ class DisbursementHandler:
             payment_methods = PaymentMethodsQuerySet.find({
                 "id": payment_request.get("payment_method_id", 0)
             })
+
+            meta_calculate = payment.get("meta_calculate", None)
+            if meta_calculate and str(meta_calculate) != "None":
+
+                meta_calculate = recursive_get(
+                    json.loads(payment["meta_calculate"]),
+                    "todayToPay.total",
+                    default=0
+                )
+
             data_payment = {
                 "id": payment["id"],
                 "application": payment["application_id"],
@@ -547,11 +557,7 @@ class DisbursementHandler:
                 'capital': payment["capital"],
                 'totalCharges': payment["total_charges"],
                 'chargesDetail': payment["meta_charges"],
-                'balance': recursive_get(
-                    json.loads(payment["meta_calculate"]),
-                    "todayToPay.total",
-                    default=0
-                ),
+                'balance': meta_calculate,
                 'paymentGateway': payment_methods.get("name", "")
             }
             list_paymests.append(data_payment)
@@ -633,7 +639,7 @@ class DisbursementHandler:
                 Dict with response or error
         """
         contact, _, disbursement = get_base_records(params)
-        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact.get("id", {})):
             raise DisbursementNotBelong
 
         _, product, _ = get_base_records({
@@ -694,7 +700,7 @@ class DisbursementHandler:
                 Dict with response or error
         """
         contact, _, disbursement = get_base_records(params)
-        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact.get("id", {})):
             raise DisbursementNotBelong
 
         list_keys = ["bank_name", "account_type", "account_num"]
@@ -725,7 +731,7 @@ class DisbursementHandler:
         states = [
             DisbursementStatus.PAID,
             DisbursementStatus.COMPLETED
-            ]
+        ]
         valid_state = disbursement_utils.valid_state(states, disbursement)
         if valid_state:
             raise DisbursementState(valid_state)
@@ -856,13 +862,14 @@ class DisbursementHandler:
         # Data return --------------------------------------------------------
         list_disbursement = []
         for disbursement in disbursements:
+            disbursement = format_mongo_object(disbursement)
 
             product_id = disbursement.get("product_id", {})
             info_product = ProductsQuerySet.find({"uuid": product_id})
 
             list_disbursement.append({
                 "id": disbursement.get("uuid"),
-                "uid": disbursement.get("_id").get("$oid", ""),
+                "uid": disbursement.get("id"),
                 "contact_id": disbursement.get("contact_id"),
                 "product_id": disbursement.get("product_id"),
                 "flow_state": disbursement.get("flow_state"),
@@ -954,6 +961,8 @@ class DisbursementHandler:
 
         data_response = {}
         for disbursement in disbursements:
+            disbursement = format_mongo_object(disbursement)
+
             product_id = disbursement.get("product_id", "")
             product_info = ProductsQuerySet.find({"uuid": product_id})
 
@@ -962,7 +971,7 @@ class DisbursementHandler:
                 slug = product_info.slug
 
             info_disbursement = {
-                "uid": disbursement.get("_id").get("$oid", ""),
+                "uid": disbursement.get("id"),
                 "state": disbursement.get("flow_state", ""),
                 "plan_start_date": disbursement.get("plan_start_date", ""),
             }
@@ -991,13 +1000,9 @@ class DisbursementHandler:
         Returns:
             dict
         """
-        user_id = request.get("params", {}).get("userId")
-        if not user_id:
-            raise UserIdRequired
-
         contact, _, disbursement = get_base_records(request)
 
-        if str(disbursement.contact_id) != str(request.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact.get("id", {})):
             raise DisbursementNotBelong
 
         _, product, _ = get_base_records({
