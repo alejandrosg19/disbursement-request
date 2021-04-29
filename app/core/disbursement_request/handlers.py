@@ -12,7 +12,8 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     ApplicationFreezesSqlQuerySet,
     CompaniesQuerySet,
-    PrepaidQuerySet
+    PrepaidQuerySet,
+    CreditLinesQuerySet
 )
 from app.core.common.utils import (
     get_now,
@@ -101,7 +102,7 @@ class DisbursementHandler:
     def is_open(params, data):
         contact, product, _ = get_base_records(params)
         disbursements = DisbursementHandler \
-            .hasOpenApplications(product, contact)
+            .has_open_applications(product, contact)
         return {'open_disbursements': disbursements}
 
     @staticmethod
@@ -124,19 +125,22 @@ class DisbursementHandler:
         return {'active_disbursements': active_disbursements}
 
     @staticmethod
-    def create_disbursement(params, data):
+    def create_disbursement(params: dict, data: object) -> dict:
         contact, product, _ = get_base_records(params)
-        principal_Amount = data.get('principalAmount')
-        number_periods = data.get('numberOfPeriods')
+        principal_Amount = int(data.get('principalAmount'))
+        number_periods = int(data.get('numberOfPeriods'))
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
         DisbursementHandler \
             .check_product_rules(credit_line, principal_Amount, number_periods)
         disbursements = DisbursementHandler \
-            .hasOpenApplications(product, contact)
+            .has_open_applications(product, contact)
 
         if disbursements:
             return disbursements
+
+        DisbursementHandler.take_amount_from_enabled(credit_line,
+                                                     principal_Amount)
         # TODO cretiline is associated by product_id but productsAPI
         # doesnt have product id so we need that the service gives
         # an id in order to compare creditline rules.
@@ -146,7 +150,7 @@ class DisbursementHandler:
             'uuid': str(uuid.uuid4()),
             'contact_id': contact['id'],
             'product_id': product['uuid'],
-            'credit_line_id': "soon",
+            'credit_line_id': str(credit_line.uuid),
             'policies': "we need that products api give us this key",
             'flow_state': "disbursement-request-init",
             'flow_state_reason': "disbursement request creation",
@@ -173,6 +177,69 @@ class DisbursementHandler:
 
         record = DisbursementQuerySet.save_record(disbursement_data)
         return record
+
+    @staticmethod
+    def check_product_rules(credit_line: object, principal_amount: float,
+                            number_of_periods: int):
+        principal_amount = int(principal_amount)
+        number_of_periods = int(number_of_periods)
+        if not credit_line:
+            raise CreditLineNotFound
+        if not credit_line_utils.valid_is_active(credit_line):
+            raise CreditLineNotActive
+        if not credit_line_utils.valid_state(credit_line):
+            raise BlockingState(credit_line.state)
+        if credit_line_utils.valid_is_blocked(credit_line):
+            raise CreditLineBlocked
+        if principal_amount <= 0:
+            raise IncorrectAmount(principal_amount)
+        amount_enabled = int(credit_line.amount_allowed)
+        remaining_funds = amount_enabled - principal_amount
+        if remaining_funds < 0:
+            raise InsufficientFunds
+        if number_of_periods <= 0:
+            raise IncorrectNumberPeriods(number_of_periods)
+        if not credit_line_utils \
+                .valid_max_quotas_allowed(credit_line, number_of_periods):
+            raise IncorrectRequestPeriods(number_of_periods)
+
+    @staticmethod
+    def has_open_applications(product: dict, contact: dict) -> dict:
+        # product_transitions=ProductsQuerySet.get_transitions_config(product)
+        # Here must go the method or query that returns the
+        # states of the product considered open
+
+        product_transitions = ProductsQuerySet.get_is_open_state(product)
+        query_disbursements = {
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'is_active': True,
+            'flow_state__in': product_transitions
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_disbursements, order_by)
+        if not disbursements:
+            return None
+
+        return disbursement_utils.get_json_disbursements(disbursements)
+
+    @staticmethod
+    def take_amount_from_enabled(credit_line: object, amount_requested: float):
+        amount_enabled = int(credit_line.amount_enabled)
+        new_amount = amount_enabled - amount_requested
+
+        if new_amount < 0:
+            raise ExceedsAllowedForgiven
+
+        record = {
+            'id': credit_line.id
+        }
+        data = {
+            'amount_enabled': new_amount,
+            'balance': int(credit_line.balance) + amount_requested
+        }
+        CreditLinesQuerySet.update(record, data)
 
     @staticmethod
     def get_disbursement(params: dict) -> dict:
@@ -365,7 +432,7 @@ class DisbursementHandler:
         return response
 
     @staticmethod
-    def get_formatted_payments(payments):
+    def get_formatted_payments(payments: object):
         json_payments = []
         for pay in payments:
             meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
@@ -393,52 +460,6 @@ class DisbursementHandler:
             }
             json_payments.append(data)
         return json_payments
-
-    @staticmethod
-    def check_product_rules(credit_line, principal_amount, number_of_periods):
-        principal_amount = int(principal_amount)
-        number_of_periods = int(number_of_periods)
-        if not credit_line:
-            raise CreditLineNotFound
-        if not credit_line_utils.valid_is_active(credit_line):
-            raise CreditLineNotActive
-        if not credit_line_utils.valid_state(credit_line):
-            raise BlockingState(credit_line.state)
-        if credit_line_utils.valid_is_blocked(credit_line):
-            raise CreditLineBlocked
-        if principal_amount <= 0:
-            raise IncorrectAmount(principal_amount)
-        amount_enabled = int(credit_line.amount_allowed)
-        remaining_funds = amount_enabled - principal_amount
-        if remaining_funds < 0:
-            raise InsufficientFunds
-        if number_of_periods <= 0:
-            raise IncorrectNumberPeriods(number_of_periods)
-        if not credit_line_utils \
-                .valid_max_quotas_allowed(credit_line, number_of_periods):
-            raise IncorrectRequestPeriods(number_of_periods)
-
-    @staticmethod
-    def hasOpenApplications(product, contact):
-        # product_transitions=ProductsQuerySet.get_transitions_config(product)
-        # Here must go the method or query that returns the
-        # states of the product considered open
-
-        product_transitions = ProductsQuerySet.get_is_open_state(product)
-        query_disbursements = {
-            'contact_id': contact['id'],
-            'product_id': product['uuid'],
-            'is_active': True,
-            'flow_state__in': product_transitions
-        }
-        order_by = '-created_at'
-        disbursements = DisbursementQuerySet \
-            .find_order(query_disbursements, order_by)
-
-        if not disbursements:
-            return None
-
-        return disbursement_utils.get_json_disbursements(disbursements)
 
     @staticmethod
     def change_state(params: dict, data: dict) -> object:

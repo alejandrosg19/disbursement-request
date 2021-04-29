@@ -11,6 +11,7 @@ from .serializers import CreateDisbursementSerializer
 from .serializers import PaymentPlanSerializer
 from .serializers import CreateCreditLineSerializer
 
+from app.core.payments.release_capital import ReleaseCapital
 
 def _handle_exception(error, back_trace):
     server_error = None
@@ -157,11 +158,11 @@ class ApplicationPaymentPlanView:
 
 class ApplicationTransitionView:
 
-    def on_get(self, request, response, contact_id, disbursed_id, state):
+    def on_get(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             'state': state,
         }
         try:
@@ -403,3 +404,14 @@ def format_error(error, response):
         error, traceback.format_exc())
     response.status = falcon.HTTP_500 if server_error else falcon.HTTP_400
     response.media = message
+
+
+class pruebasViews:
+    def on_get(self, request, response, credit_line):
+        try:
+            obj = ReleaseCapital()
+            result = obj.execute(credit_line)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)

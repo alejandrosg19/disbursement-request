@@ -38,7 +38,7 @@ class Service:
 
     @staticmethod
     def _update_disbursement_start_date(data, disbursement_id):
-        plan_start_date = get_now(True)
+        plan_start_date = parse_date("2019-12-07 20:38:11") #get_now(True)
         if 'startDate' in data:
             plan_start_date = parse_date(data['startDate'], True).isoformat()
 

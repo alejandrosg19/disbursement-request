@@ -13,10 +13,16 @@ def get_now(no_time=None):
         time_format = '%Y-%m-%d'
     return time.strftime(time_format)
 
-def meta_date(date=None):
+
+def meta_date(date=None, date_format=None):
     time_format = '%Y/%m/%d'
-    return time.strftime(time_format)
-    
+    if not date:
+        date = time
+    if date_format:
+        time_format = '%Y-%m-%d'
+    return date.strftime(time_format)
+
+
 def parse_date(date, no_time=None):
     time_format = '%Y-%m-%d %H:%M:%S'
     if no_time is not None:

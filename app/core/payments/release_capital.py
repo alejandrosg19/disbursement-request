@@ -6,7 +6,8 @@ from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import (
     get_now, parse_date,
     bytes_to_json,
-    format_mongo_object
+    format_mongo_object,
+    meta_date
     )
 from app.core.payments.event_notification import EventNotification
 from app.core.common.infraestructure.queryset import (
@@ -91,6 +92,7 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
+        total_remain = 5000
         if total_remain > int(os.environ['CAPITAL_TOLERANCE_VALUE']):
             return
 
@@ -101,7 +103,7 @@ class ReleaseCapital:
             'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
             'days_late': 0,
-            # 'close_at': last_payments['date_at'],
+            'deleted_at': last_payments['date_at'],
         }
 
         DisbursementQuerySet.update(record, data_to_update)
@@ -123,16 +125,20 @@ class ReleaseCapital:
         #    "value": 11
         # }
 
-        query_quotas = {
-            'application_id': str(disbursement.id),
+        query_disbursement = {
+            'id': str(disbursement.id),
             'deleted_at': None
         }
-
-        filter = f"application_quotas.start_date <= '{last_payment_date}'"
-        quotas = ApplicationQuotasSqlQuerySet \
-            .find_by_filter(query_quotas, filter)
-
+        disbursement = DisbursementQuerySet() \
+            .find(query_disbursement)
+        for quota in disbursement.quotas:
+            import pdb; pdb.set_trace()
+        
+        quotas = [quota for quota in disbursement.quotas
+                  if meta_date(str(quota['start_date']), True) <= last_payment_date]
         quotas_number = len(quotas)
+
+        import pdb; pdb.set_trace()
         for index, quota in enumerate(quotas):
             if int(quota['is_late']) == 0:
                 continue
