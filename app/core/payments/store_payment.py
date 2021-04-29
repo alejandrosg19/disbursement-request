@@ -66,7 +66,6 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            redis.delete(self.key_process)
             return
 
         redis.set(
@@ -273,7 +272,6 @@ class StorePayment:
         return payment
 
     def update_payment(self, disbursement):
-        # TODO validate
 
         calculator_info_obj = self.get_info_from_calculator(
             disbursement,
@@ -361,12 +359,12 @@ class StorePayment:
         amount_applied = sum(
             [value for value in self.amortization["amount_by_app"].values()])
 
-        obj_to_update = {
-            "amount_applied": amount_applied,
-            "application_amount": str(algorithm_result["amount_by_app"]),
-            "updated_at": get_now(),
-            "is_calculated": True
-        }
+        obj_to_update = self.get_object_default_payment_request()
+        obj_to_update["amount_applied"] = amount_applied
+        obj_to_update["application_amount"] = str(
+            algorithm_result["amount_by_app"]
+        )
+
         for key, value in obj_to_update.items():
             setattr(payment_request, key, value)
 
@@ -420,14 +418,19 @@ class StorePayment:
             "id": payment_request.id
         }
 
-        obj_to_update = {
-            "amount_applied": self.payment_request.amount,
-            "updated_at": get_now(),
-            "is_calculated": True
-        }
+        obj_to_update = self.get_object_default_payment_request()
+        obj_to_update["amount_applied"] = self.payment_request.amount
+
         for key, value in obj_to_update.items():
             setattr(payment_request, key, value)
         session.commit()
+
+    def get_object_default_payment_request(self):
+        return {
+            "updated_at": get_now(),
+            "processed_at": get_now(),
+            "is_calculated": True
+        }
 
     @staticmethod
     def amortization_calculate(to_pay_for_line: dict,
