@@ -7,9 +7,15 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
-from .serializers import CreateDisbursementSerializer
-from .serializers import PaymentPlanSerializer
-from .serializers import CreateCreditLineSerializer
+from .serializers import (
+    CreateDisbursementSerializer,
+    PaymentPlanSerializer,
+    CreateCreditLineSerializer,
+    ApplicationTransitionSerializer,
+    DisbursementAmountToPaySerializer,
+    DisbursementBankInfoSerializer,
+    PrepaidSerializer
+)
 
 
 def _handle_exception(error, back_trace):
@@ -156,12 +162,18 @@ class ApplicationPaymentPlanView:
 
 
 class ApplicationTransitionView:
-
-    def on_get(self, request, response, contact_id, disbursed_id, state):
+    @api.validate(
+        json=ApplicationTransitionSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
+    def on_get(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             'state': state,
         }
         try:
@@ -268,11 +280,18 @@ class DisbursementPaymentView:
 
 
 class DisbursementAmountToPayView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    @api.validate(
+        json=DisbursementAmountToPaySerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media.get("data", {})
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             "request": request
         }
         try:
@@ -289,11 +308,18 @@ class DisbursementAmountToPayView:
 
 
 class DisbursementBankInfoView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    @api.validate(
+        json=DisbursementBankInfoSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
         }
         try:
             payments = DisbursementHandler.update_bank_info(
@@ -309,6 +335,13 @@ class DisbursementBankInfoView:
 
 
 class DisbursementPrepaidView:
+    @api.validate(
+        json=PrepaidSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
@@ -329,11 +362,11 @@ class DisbursementPrepaidView:
 
 
 class DisbursementForgiveView:
-    def on_post(self, request, response, contact_id, disbursed_id):
+    def on_post(self, request, response, contact_id, disbursement_id):
         data = request.params
         params = {
             'contactId': contact_id,
-            'disbursedId': disbursed_id,
+            'disbursedId': disbursement_id,
             'params': data,
         }
         try:

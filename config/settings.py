@@ -81,7 +81,10 @@ TOLERANCE_VALUES = {
     'balanceTolerance': environ.get('BALANCE_TOLERANCE_VALUE', 100),
 
     'loanForgiveTolerance': environ.get(
-        'LOAN_FORGIVE_TOLERANCE_VALUE', 3000)
+        'LOAN_FORGIVE_TOLERANCE_VALUE', 3000),
+    'minValueReturn': environ.get("MIN_VALUE_TO_RETURN", 3000)
 }
 
 PAYMENTS_INBOUND_QUEUE=environ.get('PAYMENTS_INBOUND_QUEUE')
+ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
+DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"

@@ -154,6 +154,22 @@ class Payments(Base):
 
         return [as_dict(pay) for pay in payments]
 
+    @staticmethod
+    def save_meta(query, column, data):
+        query['deleted_at'] = None
+        session = Session()
+        record = session.query(Payments).filter_by(**query).first()
+        file_path = f'payments/{column}/{meta_date()}/{record.uuid}.json'
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put(data, file_path, bucket)
+        data = {}
+        data["updated_at"] = get_now()
+        data[column] = file_path
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        return record
+
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
@@ -162,13 +178,16 @@ class PaymentRequest(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(query):
+    def find(query, get_obj=None):
         session = Session()
         payment_request = session.query(
             PaymentRequest).filter_by(**query).first()
 
+        if get_obj:
+            return payment_request
+
         return as_dict(payment_request) if payment_request else {}
-    
+
     @staticmethod
     def save_meta(query, column, data):
         query['deleted_at'] = None
@@ -231,6 +250,21 @@ class PaymentMethods(Base):
             PaymentMethods).filter_by(**query).first()
 
         return as_dict(payment_methods)
+
+
+class PaymentReturns(Base):
+    __tablename__ = 'payment_returns'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query):
+        session = Session()
+        payment_returns = session.query(
+            PaymentReturns).filter_by(**query).first()
+
+        return as_dict(payment_returns)
 
 
 class ApplicationFreezes(Base):
