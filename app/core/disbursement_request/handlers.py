@@ -8,7 +8,7 @@ from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
-    PaymentRequestQuerySet,
+    PaymentRequestSqlQuerySet,
     PaymentMethodsQuerySet,
     ApplicationFreezesSqlQuerySet,
     CompaniesQuerySet,
@@ -381,7 +381,7 @@ class DisbursementHandler:
 
             payment_gateway = None
             if pay['payment_request_id'] != 'None':
-                payment_request = PaymentRequestQuerySet \
+                payment_request = PaymentRequestSqlQuerySet \
                     .find({'id': pay['payment_request_id']})
                 payment_method = PaymentMethodsQuerySet \
                     .find({'id': payment_request['payment_method_id']})
@@ -532,7 +532,7 @@ class DisbursementHandler:
 
         for payment in info_payments.get("payments", []):
 
-            payment_request = PaymentRequestQuerySet.find({
+            payment_request = PaymentRequestSqlQuerySet.find({
                 "id": payment["payment_request_id"]
             })
 

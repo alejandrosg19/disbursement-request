@@ -58,6 +58,7 @@ SOURCES = {
 # Components
 DISBURSEMENTS_COMPONENTS = "app.core.disbursement_request.components"\
     ".{}.services"
+PAYMENT_DRIVER_LOCATION = "app.core.payments.payment_drivers"
 
 # Locals Files
 FILE_RULES = "{}{}".format(
@@ -83,5 +84,7 @@ TOLERANCE_VALUES = {
         'LOAN_FORGIVE_TOLERANCE_VALUE', 3000),
     'minValueReturn': environ.get("MIN_VALUE_TO_RETURN", 3000)
 }
+
+PAYMENTS_INBOUND_QUEUE=environ.get('PAYMENTS_INBOUND_QUEUE')
 ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"

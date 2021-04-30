@@ -214,6 +214,11 @@ class CreditLinesModel(BaseDocument, Document):
         }
         return (data[state]['name'] if state in data.keys() else None)
 
+    @staticmethod
+    def find(query):
+        record = CreditLinesModel.objects.filter(**query).first()
+        return record
+
 
 class CreditLinesHistoricalModel(DynamicDocument):
     @staticmethod

@@ -26,7 +26,7 @@ from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     PaymentsQuerySet,
-    PaymentRequestQuerySet,
+    PaymentRequestSqlQuerySet,
     PaymentMethodsQuerySet,
     DisbursementQuerySet
 )
@@ -136,7 +136,7 @@ class StorePayment:
         self.payment_request_query = {
             "id": self.payment_request_id
         }
-        self.payment_request = PaymentRequestQuerySet.find(
+        self.payment_request = PaymentRequestSqlQuerySet.find(
             self.payment_request_query, True)
 
     def get_disbursements(self):
@@ -350,7 +350,7 @@ class StorePayment:
             "id": payment_request.id
         }
 
-        PaymentRequestQuerySet.save_meta(
+        PaymentRequestSqlQuerySet.save_meta(
             query_payment_request,
             'meta_calculator',
             self.values_to_pay,

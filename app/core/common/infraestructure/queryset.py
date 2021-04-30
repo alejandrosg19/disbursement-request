@@ -302,36 +302,15 @@ class CreditLinesQuerySet:
             }
             CreditLinesModel.update(record, data)
 
-
-class PaymentRequestQuerySet:
     @staticmethod
-    def find(query, get_obj=None):
-        result = PaymentRequest.find(query, get_obj)
-        return result
-    
-    @staticmethod
-    def save_meta(query, column, data):
-        result = PaymentRequest.save_meta(query, column, json.dumps(data))
-        return result
-    
-    @staticmethod
-    def get_meta(query, column):
-        result = PaymentRequest.get_meta(query, column)
-        return json.loads(result)
+    def find(query):
+        return CreditLinesModel.find(query)
 
 class PaymentMethodsQuerySet:
     @staticmethod
     def find(query):
         result = PaymentMethods.find(query)
         return result
-
-    def get_by_contact(query):
-        return CreditLinesModel.get_by_contact(query)
-
-    @staticmethod
-    def update(record, data):
-        return CreditLinesModel.update(record, data)
-
 
 class PrepaidQuerySet:
     @staticmethod
@@ -368,3 +347,35 @@ class ApplicationFreezesSqlQuerySet:
     @staticmethod
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
+
+class PaymentMethodsSqlQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentMethods.find(query)
+        return result
+
+class PaymentRequestSqlQuerySet:
+    @staticmethod
+    def find(query, get_obj=None):
+        result = PaymentRequest.find(query, get_obj)
+        return result
+    
+    @staticmethod
+    def save_meta(query, column, data):
+        result = PaymentRequest.save_meta(query, column, json.dumps(data))
+        return result
+    
+    @staticmethod
+    def get_meta(query, column):
+        result = PaymentRequest.get_meta(query, column)
+        return json.loads(result)
+    
+    @staticmethod
+    def save_record(query):
+        result = PaymentRequest.save_record(query)
+        return result
+    
+    @staticmethod
+    def get_unprocessed_payments():
+        result = PaymentRequest.get_unprocessed_payments()
+        return result

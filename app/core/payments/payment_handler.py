@@ -1,0 +1,101 @@
+from app.core.common.utils import get_now
+import importlib
+import bson
+import uuid
+from config import redis, settings
+from app.core.payments.exceptions import (
+    InvalidSignature, 
+    PaymentMethodNotFound, 
+    PaymentNotApproved,
+    PaymentRequestProcessDuplication,
+    PaymentRequestReferenceNotFound
+)
+from app.core.common.infraestructure.queryset import CreditLinesQuerySet, DisbursementQuerySet, PaymentMethodsSqlQuerySet, PaymentRequestSqlQuerySet
+
+
+class PaymentHandler:
+    REDIS_PAY_REQ_KEY = 'payment_request_signature'
+
+    @staticmethod
+    def run(data):
+        query = {
+            'uuid': data['provider_id']
+        }
+        payment_method_model = PaymentMethodsSqlQuerySet.find(query)
+        if not payment_method_model:
+            raise PaymentMethodNotFound
+        
+        payment_driver = PaymentHandler.get_driver(payment_method_model['name'])
+        payment_driver = payment_driver(data)
+        PaymentHandler.driver_validation(payment_driver)
+        PaymentHandler.store_payment_request(payment_driver)
+
+    @staticmethod
+    def get_driver(driver_name):
+        driver_name = driver_name.replace(" ", "").replace("-", "")
+        service_location = settings.PAYMENT_DRIVER_LOCATION
+        module = importlib.import_module(service_location)
+        return getattr(module, driver_name)
+    
+    @staticmethod
+    def driver_validation(payment_driver):
+        if not payment_driver.valid_signature():
+            raise InvalidSignature 
+        
+        if not payment_driver.transaction_approved():
+            raise PaymentNotApproved
+        
+        payment_data_signature = payment_driver.get_data_signature()
+        signature_key = f"{PaymentHandler.REDIS_PAY_REQ_KEY}_{payment_data_signature}"
+        cache_key = redis.get(signature_key)
+        if cache_key:
+           raise PaymentRequestProcessDuplication
+        else:
+            redis.set(
+                signature_key,
+                payment_data_signature
+            )
+
+    @staticmethod
+    def store_payment_request(payment_driver):
+        payment_reference = payment_driver.get_reference()
+        application_id = None
+        credit_line_id = None
+        contact_id = None
+        if bson.objectid.ObjectId.is_valid(payment_reference):
+            disbursement = DisbursementQuerySet.find({'id': payment_reference})
+            application_id = disbursement['id']
+            credit_line_id = disbursement['credit_line_id']
+            contact_id = disbursement['contact_id']
+        else:
+            credit_line = CreditLinesQuerySet.find({'uid': payment_reference})
+            if not credit_line:
+                raise PaymentRequestReferenceNotFound
+            credit_line_id = credit_line['id']
+            contact_id = credit_line['contact_id']
+            # credit_line_id = 1212
+            # contact_id = 1
+        
+        data = {
+            'uuid': str(uuid.uuid4()),
+            'date_to_calculate': payment_driver.get_date(),
+            'amount': payment_driver.get_amount(),
+            'sign': payment_driver.get_data_signature(),
+            'payment_method_id': payment_driver.get_payment_method_id(),
+            'is_debit': payment_driver.is_debit(),
+            'user_id': payment_driver.get_how_send_payment(),
+            'application_id': application_id,
+            'credit_line_id': credit_line_id,
+            'contact_id': contact_id,
+            'amount_applied': 0,
+            'meta_request': '/tmp',
+            'created_at': get_now(),
+            'updated_at': get_now()
+        }
+        record = PaymentRequestSqlQuerySet.save_record(data)
+        PaymentRequestSqlQuerySet.save_meta(
+            {'id': record['id']}, 
+            'meta_request', 
+            payment_driver.get_full_message()
+        )
+
