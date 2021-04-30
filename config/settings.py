@@ -58,6 +58,7 @@ SOURCES = {
 # Components
 DISBURSEMENTS_COMPONENTS = "app.core.disbursement_request.components"\
     ".{}.services"
+PAYMENT_DRIVER_LOCATION = "app.core.payments.payment_drivers"
 
 # Locals Files
 FILE_RULES = "{}{}".format(
@@ -82,3 +83,5 @@ TOLERANCE_VALUES = {
     'loanForgiveTolerance': environ.get(
         'LOAN_FORGIVE_TOLERANCE_VALUE', 3000)
 }
+
+PAYMENTS_INBOUND_QUEUE=environ.get('PAYMENTS_INBOUND_QUEUE')

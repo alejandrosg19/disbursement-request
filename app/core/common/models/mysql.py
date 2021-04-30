@@ -1,9 +1,7 @@
-import datetime
-import json
 from config.settings import AWS
 from sqlalchemy import Column, Integer
 from sqlalchemy import desc
-from sqlalchemy.orm import load_only
+from sqlalchemy.orm import load_only, session
 from app.core.common.utils import (
     as_dict,
     validate_date,
@@ -195,6 +193,29 @@ class PaymentRequest(Base):
         bucket = AWS['payment_bucket']
         data = S3ServiceProvider.get(file_path, bucket)
         return data
+
+    def save_record(data) -> dict:
+        data["created_at"] = get_now()
+        payment_request = PaymentRequest(**data)
+
+        session = Session()
+        session.add(payment_request)
+        session.commit()
+
+        return as_dict(payment_request) if payment_request else {}
+    
+    def get_unprocessed_payments():
+        query = """
+        select * from (
+            select * from payment_requests as pay
+            where processed_at is null and deleted_at is null
+            and credit_line_id is not null
+            group by pay.credit_line_id, LOWER(pay.date_to_calculate)
+        ) pay_req GROUP by pay_req.credit_line_id;
+        """
+        session = Session()
+        result = session.execute(query)
+        return [dict(r.items()) for r in result] if result else []
 
 
 class PaymentMethods(Base):
