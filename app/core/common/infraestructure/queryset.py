@@ -369,33 +369,3 @@ class ApplicationFreezesSqlQuerySet:
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
 
-
-class ApplicationQuotasSqlQuerySet:
-    @staticmethod
-    def find(query):
-        return ApplicationQuotas.find(query)
-
-    @staticmethod
-    def find_and_order(query, order):
-        return ApplicationQuotas.find_and_order(query, order)
-
-    @staticmethod
-    def find_by_filter(query, filter):
-        return ApplicationQuotas.find_by_filter(query, filter)
-
-    @staticmethod
-    def set_late(quota, date, status=None):
-        date_formatted = utils.parse_date(date, True)
-
-        query = {
-            'id': quota['id']
-        }
-        update = {
-            'is_late': 1 if status else 0 if status == False else status,
-            'updated_at': get_now()
-        }
-        if status == False and int(quota['is_late']) == 1:
-            if date_formatted > utils.parse_date(quota['payment_date'], True):
-                update['late_till'] = date_formatted
-
-        ApplicationQuotas.updated(query, update)

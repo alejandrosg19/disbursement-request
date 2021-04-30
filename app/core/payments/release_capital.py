@@ -6,15 +6,13 @@ from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import (
     get_now, parse_date,
     bytes_to_json,
-    format_mongo_object,
-    meta_date
+    format_mongo_object
     )
 from app.core.payments.event_notification import EventNotification
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
-    ApplicationQuotasSqlQuerySet,
     ProductsQuerySet
     )
 from app.core.common.exceptions import (
@@ -38,7 +36,6 @@ class ReleaseCapital:
         paid_capital = 0
         at_least_one_is_late = False
         late_quota = None
-
         for disbursement in active_disbursements:
             total_capital += disbursement.principal
             payments = self.get_disbursement_payments(disbursement)
@@ -92,7 +89,6 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
-        total_remain = 5000
         if total_remain > int(os.environ['CAPITAL_TOLERANCE_VALUE']):
             return
 
@@ -122,44 +118,59 @@ class ReleaseCapital:
         #    "date": "2020-03-05",
         #    "last_quota": 11,
         #    "total": 0,
-        #    "value": 11
+        #    "value": 8
         # }
 
-        query_disbursement = {
-            'id': str(disbursement.id),
-            'deleted_at': None
-        }
-        disbursement = DisbursementQuerySet() \
-            .find(query_disbursement)
-        for quota in disbursement.quotas:
-            import pdb; pdb.set_trace()
-        
-        quotas = [quota for quota in disbursement.quotas
-                  if meta_date(str(quota['start_date']), True) <= last_payment_date]
-        quotas_number = len(quotas)
-
-        import pdb; pdb.set_trace()
-        for index, quota in enumerate(quotas):
-            if int(quota['is_late']) == 0:
+        quotas_number_start_date = len([quota for quota in disbursement.quotas
+                                        if quota['start_date']
+                                        <= last_payment_date])
+        update_quotas = []
+        for index, quota in enumerate(disbursement.quotas):
+            quota = dict(quota)
+            if not quota['start_date'] <= last_payment_date:
+                update_quotas.append(quota)
                 continue
-            if index == (quotas_number - 1):
+            if quota['is_late'] and int(quota['is_late']) == 0:
+                update_quotas.append(quota)
+                continue
+            if index == (quotas_number_start_date - 1):
                 if pay_remain['value'] <= value_to_consider_paid:
-                    ApplicationQuotasSqlQuerySet \
-                        .set_late(quota, last_payment_date, False)
+                    quota = self.set_late(quota, last_payment_date, False)
             elif ('last_quota' not in pay_remain
                   or pay_remain['last_quota'] <= value_to_consider_paid):
-                ApplicationQuotasSqlQuerySet \
-                    .set_late(quota, last_payment_date, False)
+                quota = self.set_late(quota, last_payment_date, False)
+            update_quotas.append(quota)
+
+        record = {
+            'id': disbursement.id
+        }
+        data = {
+            'quotas': update_quotas
+        }
+        DisbursementQuerySet.update(record, data)
+
+    def set_late(self, quota: dict, date: str, status=None) -> dict:
+        if status == False and quota['is_late'] and int(quota['is_late']) == 1:
+            if date > quota['payment_date']:
+                quota['late_till'] = date
+
+        quota['is_late'] = 1 if status else 0 if status == False else status
+        quota['updated_at'] = get_now()
+
+        return quota
 
     def update_late_days(self, disbursement: object) -> dict:
         today = parse_date(get_now(False), False)
         days = 0
-        query_quotas = {
-            'application_id': str(disbursement.id),
-            'deleted_at': None,
-            'is_late': 1
-        }
-        late_quota = ApplicationQuotasSqlQuerySet.find(query_quotas)
+
+        updated_disbursement = DisbursementQuerySet \
+            .find({'id': disbursement.id})
+
+        quotas = []
+        for quota in updated_disbursement.quotas:
+            if not quota['deleted_at'] and quota['is_late'] == 1:
+                quotas.append(quota)
+        late_quota = quotas[-1] if quotas else []
         if late_quota:
             days = (today - parse_date(late_quota['payment_date'], False))
             days = days/timedelta(days=1)
@@ -209,5 +220,5 @@ class ReleaseCapital:
                 update_credit_line['state'] = CreditLineStatus.PAID.value
                 update_credit_line['is_active'] = False
         else:
-            update_credit_line['amount_enabled'] = math.ceil(amount_allowed)
+            update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)

@@ -9,7 +9,7 @@ from app.core.common.utils import dictionary_nearest_date, get_now
 from app.core.common.helpers import get_base_records
 
 from config import settings
-from app.core.common.utils import parse_date
+from app.core.common.utils import parse_date, meta_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet,
@@ -148,7 +148,8 @@ class CalculateProcess:
             number = int(number)
             init_date = None
             if number == 0:
-                init_date = self.disbursement['plan_start_date']
+                init_date = meta_date(self.disbursement['plan_start_date'],
+                                      date_format=True)
             else:
                 quota_before_date = payment_plan[str(
                     number - 1)]['daypay']['date']
@@ -162,7 +163,8 @@ class CalculateProcess:
                 'start_date': init_date,
                 'payment_date': quota['daypay']['date'],
                 'is_late': None,
-                'late_till': None
+                'late_till': None,
+                'deleted_at': None
             }
             formatted_quotas.append(single_quota)
 

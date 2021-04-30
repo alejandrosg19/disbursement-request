@@ -1,28 +1,25 @@
 
-from app.core.common.infraestructure.queryset import ApplicationQuotas
+from app.core.common.infraestructure.queryset import DisbursementQuerySet
 
 
 class EventNotification:
 
     @staticmethod
     def notify_quota_paid(disbursement: object) -> dict:
-        # hardcode in application payments query because the payments
-        # table in MySQL does not have the id of mongo's disbursement
-        query_quotas = {
-            # 'application_id': disbursement.id,
-            'application_id': 96,
-            'deleted_at': None,
-            'is_late': 0,
-        }
-        order_by = "application_quotas.id  desc"
-        quotas = ApplicationQuotas.find_and_order(query_quotas, order_by)
+        updated_disbursement = DisbursementQuerySet \
+            .find({'id': disbursement.id})
+
+        quotas = []
+        for quota in updated_disbursement.quotas:
+            if not quota['deleted_at'] and quota['is_late'] == 0:
+                quotas.append(quota)
 
         if not quotas:
             return quotas
-        last_quota = quotas[0]
+        last_quota = quotas[-1]
 
         data = {
-            'application': disbursement.id,
+            'application': str(disbursement.id),
             'lastQuotaPaid': {
                 'quotaNumber': last_quota['quota_number'],
                 'lateTill': last_quota['late_till'],
