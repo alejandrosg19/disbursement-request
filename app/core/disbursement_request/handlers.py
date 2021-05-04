@@ -1075,6 +1075,33 @@ class DisbursementHandler:
 
     @staticmethod
     def find_or_create_contact(request: dict) -> dict:
+        """[summary]
+
+        Args:
+            request (dict):{
+            "general_doc_type_id": 1,
+            "doc_nro": 1,
+            "email": "test@.com",
+            "name": 1,
+            "genre": 1,
+            "company_id":"object_id", optional
+        }
+
+        Raises:
+            DataRequredContact:
+            InvalidEmail:
+            GeneralsDocsTypeNotFound:
+            CompanyIdInvalid:
+            CompanyNotFound:
+            EmailAlreadyRegistered:
+
+        Returns:
+            dict: {
+                    "data": {
+                        "id": "bf588a99-9528-4b48-843e-06ad3b9ca168"
+                    }
+                }
+        """
         keys_to_validate = general_info_contact()
         data_to_save = {}
 
