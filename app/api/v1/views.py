@@ -416,6 +416,19 @@ class CompaniesDisbuersementsByStateView:
             format_error(e, response)
 
 
+class FindOrCreateContactView:
+    def on_post(self, request, response):
+        data = request.media
+        try:
+            info_contact = DisbursementHandler.find_or_create_contact(
+                data
+            )
+            response.status = falcon.HTTP_200
+            response.media = info_contact
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(

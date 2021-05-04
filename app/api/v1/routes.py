@@ -10,6 +10,7 @@ from .views import DisbursementPrepaidView
 from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
+from .views import FindOrCreateContactView
 
 
 routes = {
@@ -25,15 +26,15 @@ routes = {
 
     '/api/contacts/{contact_id}/product/{product_id}/'
     'disbursement/is_active': {
-            'view': DisbursementView(),
-            'suffix': 'is_active'
-        },
+        'view': DisbursementView(),
+        'suffix': 'is_active'
+    },
 
     '/api/contacts/{contact_id}/product/{product_id}/'
     'disbursement/is_open': {
-            'view': DisbursementView(),
-            'suffix': 'is_open'
-        },
+        'view': DisbursementView(),
+        'suffix': 'is_open'
+    },
 
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}'
     '/forms': {
@@ -54,7 +55,7 @@ routes = {
     'calc-config': {
         'view': DisbursementView(),
         'suffix': 'update_constans'
-        },
+    },
 
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'get-calc-config': {
@@ -67,6 +68,8 @@ routes = {
 
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'forgive': DisbursementForgiveView(),
+
+    '/api/contacts/find_or_create/': FindOrCreateContactView(),
 
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),

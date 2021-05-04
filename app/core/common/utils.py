@@ -1,6 +1,7 @@
 import time
 import datetime
 import json
+import re
 from os import environ
 
 environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
@@ -107,3 +108,25 @@ def format_mongo_object(object_mongo: object) -> dict:
         dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
 
     return dictionary
+
+
+# Make a regular expression
+# for validating an Email
+regex = '^(\w|\.|\_|\-)+[@](\w|\_|\-|\.)+[.]\w{2,3}$'
+
+# Define a function for
+# for validating an Email
+
+
+def check_email(email):
+    return True if re.search(regex, email) else False
+
+
+def general_info_contact():
+    return [
+        'general_doc_type_id',
+        'doc_nro',
+        'email',
+        'name',
+        'genre'
+    ]
