@@ -110,15 +110,8 @@ def format_mongo_object(object_mongo: object) -> dict:
     return dictionary
 
 
-# Make a regular expression
-# for validating an Email
-regex = '^(\w|\.|\_|\-)+[@](\w|\_|\-|\.)+[.]\w{2,3}$'
-
-# Define a function for
-# for validating an Email
-
-
 def check_email(email):
+    regex = '^(\w|\.|\_|\-)+[@](\w|\_|\-|\.)+[.]\w{2,3}$'
     return True if re.search(regex, email) else False
 
 
