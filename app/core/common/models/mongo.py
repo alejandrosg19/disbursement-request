@@ -273,11 +273,12 @@ class CompaniesModel(BaseDocument, Document):
         return record.reload()
 
 
-class ContactsModel(Document):
+class ContactsModel(DynamicDocument):
     @staticmethod
     def save_record(data):
         record = ContactsModel(**data)
         record.save()
+        return record
 
     @staticmethod
     def find(query):

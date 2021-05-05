@@ -18,6 +18,9 @@ Base = automap_base()
 engine = create_engine(settings.mysql_connection())
 Session = sessionmaker(bind=engine)
 
+engine_general = create_engine(settings.mysql_connection_general())
+SessionGeneral = sessionmaker(bind=engine_general)
+
 """
 Initialize MongoDB
 """

@@ -1,7 +1,8 @@
 import uuid
 import json
 from operator import itemgetter
-from config import settings
+from bson import ObjectId
+from config import settings, SessionGeneral
 
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
@@ -12,14 +13,18 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     ApplicationFreezesSqlQuerySet,
     CompaniesQuerySet,
-    PrepaidQuerySet
+    PrepaidQuerySet,
+    GeneralsDocsTypeSqlQuerySet,
+    ContactsModelQuerySet
 )
 from app.core.common.utils import (
     get_now,
     get_end_current_day,
     get_date_from_str,
     validate_date,
-    format_mongo_object
+    format_mongo_object,
+    check_email,
+    general_info_contact
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
@@ -42,7 +47,13 @@ from app.core.common.exceptions import (
     UserIdRequired,
     ProductConfigNotFound,
     DisbursementNotAllowForgiven,
-    ExceedsAllowedForgiven
+    ExceedsAllowedForgiven,
+    DataRequredContact,
+    InvalidEmail,
+    GeneralsDocsTypeNotFound,
+    CompanyIdInvalid,
+    CompanyNotFound,
+    EmailAlreadyRegistered
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -1061,3 +1072,90 @@ class DisbursementHandler:
         return {
             "forgivenAmount": total_to_pay
         }
+
+    @staticmethod
+    def find_or_create_contact(request: dict) -> dict:
+        """[summary]
+
+        Args:
+            request (dict):{
+            "general_doc_type_id": 1,
+            "doc_nro": 1,
+            "email": "test@.com",
+            "name": 1,
+            "genre": 1,
+            "company_id":"object_id", optional
+        }
+
+        Raises:
+            DataRequredContact:
+            InvalidEmail:
+            GeneralsDocsTypeNotFound:
+            CompanyIdInvalid:
+            CompanyNotFound:
+            EmailAlreadyRegistered:
+
+        Returns:
+            dict: {
+                    "data": {
+                        "id": "bf588a99-9528-4b48-843e-06ad3b9ca168"
+                    }
+                }
+        """
+        keys_to_validate = general_info_contact()
+        data_to_save = {}
+
+        # GET data to store  --------------------------------------------------
+        for key in keys_to_validate:
+            if not key in request:
+                raise DataRequredContact
+
+            data_to_save.update({
+                key: request.get(key)
+            })
+
+        # Validate data -------------------------------------------------------
+        if not check_email(data_to_save["email"]):
+            raise InvalidEmail
+
+        data_to_save["uuid"] = str(uuid.uuid4())
+
+        doct_type = GeneralsDocsTypeSqlQuerySet.find({
+            "id": data_to_save.get("general_doc_type_id")
+        })
+        if not doct_type:
+            raise GeneralsDocsTypeNotFound
+
+        data_to_save["general_doc_type_id"] = doct_type.get("uuid")
+
+        company_id = request.get("company_id", None)
+        if company_id:
+            if not ObjectId.is_valid(company_id):
+                raise CompanyIdInvalid
+
+            info_company = CompaniesQuerySet.find({
+                "id": company_id
+            })
+            if not info_company:
+                raise CompanyNotFound
+            data_to_save["company_id"] = info_company.get("uuid")
+
+        contact_info = ContactsModelQuerySet.find({
+            "doc_nro": data_to_save.get("doc_nro")
+        })
+
+        data_response = {"data": {}}
+        if contact_info:
+            data_response["data"]["id"] = contact_info.uuid
+            return data_response
+
+        email_exists = ContactsModelQuerySet.find({
+            "email": data_to_save.get("email")
+        })
+        if email_exists:
+            raise EmailAlreadyRegistered
+
+        # Store and return data  ----------------------------------------------
+        save_record = ContactsModelQuerySet.save_record(data_to_save)
+        data_response["data"]["id"] = save_record.uuid
+        return data_response
