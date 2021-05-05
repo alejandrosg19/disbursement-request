@@ -42,7 +42,7 @@ class ReleaseCapital:
             if not payments:
                 continue
             paid_capital += self.get_capital_paid(payments)
-            last_payments = payments[0]
+            last_payments = payments[-1]
             self.close_disbursement_if_apply(disbursement, last_payments)
             self.update_disbursement_quotas(disbursement, last_payments)
             late_quota = self.update_late_days(disbursement)
@@ -53,7 +53,7 @@ class ReleaseCapital:
 
     def get_credit_line(self, credit_line_id: object) -> object:
         query_credit_line = {
-            'uuid': credit_line_id,
+            'id': credit_line_id,
             'deleted_at': None
         }
         credit_line = CreditLinesQuerySet.get_by_line(query_credit_line)
@@ -62,7 +62,7 @@ class ReleaseCapital:
 
     def get_active_disbursements(self) -> object:
         query_active_disbursements = {
-            'credit_line_id': self.credit_line.uuid,
+            'credit_line_id': str(self.credit_line.id),
             'is_active': True
         }
         order_by = '-created_at'
@@ -75,8 +75,7 @@ class ReleaseCapital:
         query_payments = {
             'application_id': str(disbursement.id)
         }
-        order_by = "Payments_created_at desc"
-        payments = PaymentsQuerySet.find_order(query_payments, order_by)
+        payments = PaymentsQuerySet.find_all(query_payments, not_order=True)
 
         return payments
 
@@ -99,7 +98,7 @@ class ReleaseCapital:
             'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
             'days_late': 0,
-            'deleted_at': last_payments['date_at'],
+            'updated_at': get_now()
         }
 
         DisbursementQuerySet.update(record, data_to_update)
@@ -118,22 +117,18 @@ class ReleaseCapital:
         #    "date": "2020-03-05",
         #    "last_quota": 11,
         #    "total": 0,
-        #    "value": 8
+        #    "value": 11
         # }
 
-        quotas_number_start_date = len([quota for quota in disbursement.quotas
-                                        if quota['start_date']
-                                        <= last_payment_date])
+        quotas = list(filter(lambda quota: quota['start_date']
+                             <= last_payment_date, disbursement.quotas))
         update_quotas = []
-        for index, quota in enumerate(disbursement.quotas):
+        for index, quota in enumerate(quotas):
             quota = dict(quota)
-            if not quota['start_date'] <= last_payment_date:
-                update_quotas.append(quota)
-                continue
             if quota['is_late'] and int(quota['is_late']) == 0:
                 update_quotas.append(quota)
                 continue
-            if index == (quotas_number_start_date - 1):
+            if index == (len(quotas) - 1):
                 if pay_remain['value'] <= value_to_consider_paid:
                     quota = self.set_late(quota, last_payment_date, False)
             elif ('last_quota' not in pay_remain
@@ -141,13 +136,25 @@ class ReleaseCapital:
                 quota = self.set_late(quota, last_payment_date, False)
             update_quotas.append(quota)
 
+        if update_quotas:
+            merge_quotas = self.merge_quotas(disbursement.quotas,
+                                             update_quotas)
+
         record = {
             'id': disbursement.id
         }
         data = {
-            'quotas': update_quotas
+            'quotas': quotas if not update_quotas else merge_quotas
         }
         DisbursementQuerySet.update(record, data)
+
+    def merge_quotas(self, quotas: list, quotas_updated: list) -> list:
+        for indice, quota in enumerate(quotas):
+            for quota_updated in quotas_updated:
+                if quota['uuid'] == quota_updated['uuid']:
+                    quotas[indice] = quota_updated
+                    break
+        return quotas
 
     def set_late(self, quota: dict, date: str, status=None) -> dict:
         if status == False and quota['is_late'] and int(quota['is_late']) == 1:
@@ -166,11 +173,11 @@ class ReleaseCapital:
         updated_disbursement = DisbursementQuerySet \
             .find({'id': disbursement.id})
 
-        quotas = []
-        for quota in updated_disbursement.quotas:
-            if not quota['deleted_at'] and quota['is_late'] == 1:
-                quotas.append(quota)
+        quotas = list(filter(lambda quota: not quota['deleted_at']
+                             and quota['is_late'] == 1,
+                             updated_disbursement.quotas))
         late_quota = quotas[-1] if quotas else []
+
         if late_quota:
             days = (today - parse_date(late_quota['payment_date'], False))
             days = days/timedelta(days=1)
@@ -180,7 +187,8 @@ class ReleaseCapital:
             'id': disbursement.id
         }
         data = {
-            'days_late': round(days)
+            'days_late': round(days),
+            'updated_at': get_now()
         }
         DisbursementQuerySet.update(record, data)
         return late_quota
@@ -192,7 +200,8 @@ class ReleaseCapital:
             'id': self.credit_line.id
         }
         update = {
-            'is_blocked': is_blocked
+            'is_blocked': is_blocked,
+            'updated_at': get_now()
         }
         CreditLinesQuerySet.update(record, update)
 

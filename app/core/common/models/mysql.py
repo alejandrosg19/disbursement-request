@@ -74,41 +74,6 @@ class ApplicationQuotas(Base):
 
     id = Column(Integer, primary_key=True)
 
-    @staticmethod
-    def find(query):
-        session = Session()
-        quota = session.query(ApplicationQuotas).filter_by(
-            **query).first()
-
-        return as_dict(quota) if quota else {}
-
-    @staticmethod
-    def find_and_order(query, order):
-        session = Session()
-        quotas = session.query(ApplicationQuotas) \
-            .filter_by(**query).order_by(text(order)).all()
-
-        return [as_dict(quota) for quota in quotas]
-
-    @staticmethod
-    def find_by_filter(query, filter):
-        session = Session()
-        quotas = session.query(ApplicationQuotas).filter_by(**query) \
-            .filter(text(filter)).all()
-        return [as_dict(quota) for quota in quotas]
-
-    @staticmethod
-    def updated(query, data):
-        session = Session()
-        quota_query = session.query(ApplicationQuotas) \
-            .filter_by(**query).first()
-
-        for key, value in data.items():
-            setattr(quota_query, key, value)
-
-        session.commit()
-        return quota_query
-
 
 class Payments(Base):
     __tablename__ = 'payments'
@@ -183,19 +148,13 @@ class Payments(Base):
         }
 
     @staticmethod
-    def find_all(query):
+    def find_all(query, not_order=None):
         session = Session()
         payments = session.query(Payments).filter_by(
             **query).order_by(desc(Payments.date_at)).all()
 
-        return [as_dict(pay) for pay in payments]
-
-    @staticmethod
-    def find_order(query, order):
-        session = Session()
-        payments = session.query(Payments).filter_by(
-            **query).order_by(text(order)).all()
-
+        if not_order:
+            payments = session.query(Payments).filter_by(**query).all()
         return [as_dict(pay) for pay in payments]
 
     @staticmethod

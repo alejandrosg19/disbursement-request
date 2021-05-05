@@ -150,7 +150,7 @@ class DisbursementHandler:
             'uuid': str(uuid.uuid4()),
             'contact_id': contact['id'],
             'product_id': product['uuid'],
-            'credit_line_id': str(credit_line.uuid),
+            'credit_line_id': str(credit_line.id),
             'policies': "we need that products api give us this key",
             'flow_state': "disbursement-request-init",
             'flow_state_reason': "disbursement request creation",

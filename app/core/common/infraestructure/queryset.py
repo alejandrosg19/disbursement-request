@@ -242,18 +242,14 @@ class PaymentsQuerySet:
         return payments
 
     @staticmethod
-    def find_all(query):
-        result = Payments.find_all(query)
+    def find_all(query, not_order=None):
+        result = Payments.find_all(query, not_order)
         return result
 
     @staticmethod
     def payments_capital_sum(query):
         payments = Payments.find_all(query)
         return sum(float(item['capital']) for item in payments)
-
-    @staticmethod
-    def find_order(query, order):
-        return Payments.find_order(query, order)
 
     @staticmethod
     def get_meta(path):
