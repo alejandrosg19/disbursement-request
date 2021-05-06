@@ -19,13 +19,12 @@ from app.core.common.models.mysql import (
     PaymentRequest,
     PaymentMethods,
     ApplicationFreezes,
-    ApplicationQuotas
+    GeneralsDocsTypes
 )
 
 from app.core.common.utils import get_now
 from app.core.common.exceptions import CompanyNotFound
 from app.core.common.enums import DisbursementStatus
-from app.core.common import utils
 
 
 # This collection is not meant to be used for updating
@@ -255,6 +254,11 @@ class PaymentsQuerySet:
     def get_meta(path):
         return Payments.get_meta(path)
 
+    @staticmethod
+    def save_meta(query, column, data):
+        result = Payments.save_meta(query, column, json.dumps(data))
+        return result
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -304,22 +308,9 @@ class CreditLinesQuerySet:
             }
             CreditLinesModel.update(record, data)
 
-
-class PaymentRequestQuerySet:
     @staticmethod
     def find(query):
-        result = PaymentRequest.find(query)
-        return result
-
-    @staticmethod
-    def save_meta(query, column, data):
-        result = PaymentRequest.save_meta(query, column, json.dumps(data))
-        return result
-
-    @staticmethod
-    def get_meta(query, column):
-        result = PaymentRequest.get_meta(query, column)
-        return json.loads(result)
+        return CreditLinesModel.find(query)
 
 
 class PaymentMethodsQuerySet:
@@ -353,7 +344,20 @@ class CompaniesQuerySet:
         return CompaniesModel.update(query, data)
 
 
+class ContactsModelQuerySet:
+    @staticmethod
+    def find(query):
+        return ContactsModel.find(query)
+
+    def save_record(data):
+        return ContactsModel.save_record(data)
+
+    def update(query, data):
+        return ContactsModel.find_all(query, data)
+
 # QuerySet Sql --------------------------------
+
+
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
@@ -365,3 +369,43 @@ class ApplicationFreezesSqlQuerySet:
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
 
+
+class PaymentMethodsSqlQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentMethods.find(query)
+        return result
+
+
+class PaymentRequestSqlQuerySet:
+    @staticmethod
+    def find(query, get_obj=None):
+        result = PaymentRequest.find(query, get_obj)
+        return result
+
+    @staticmethod
+    def save_meta(query, column, data):
+        result = PaymentRequest.save_meta(query, column, json.dumps(data))
+        return result
+
+    @staticmethod
+    def get_meta(query, column):
+        result = PaymentRequest.get_meta(query, column)
+        return json.loads(result)
+
+    @staticmethod
+    def save_record(query):
+        result = PaymentRequest.save_record(query)
+        return result
+
+    @staticmethod
+    def get_unprocessed_payments():
+        result = PaymentRequest.get_unprocessed_payments()
+        return result
+
+
+class GeneralsDocsTypeSqlQuerySet:
+    @staticmethod
+    def find(query):
+        result = GeneralsDocsTypes.find(query)
+        return result

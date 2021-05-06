@@ -42,6 +42,16 @@ def mysql_connection():
                                                    name)
 
 
+def mysql_connection_general():
+    user = environ.get('GENERAL_DB_USERNAME')
+    password = environ.get('GENERAL_DB_PASSWORD')
+    name = environ.get('GENERAL_DB_DATABASE')
+    host = environ.get('GENERAL_DB_HOST')
+    port = environ.get('GENERAL_DB_PORT')
+    return "mysql+pymysql://{}:{}@{}:{}/{}".format(user, password, host, port,
+                                                   name)
+
+
 # Sources externals services
 SOURCES = {
     "CALCULATOR": {
@@ -58,6 +68,7 @@ SOURCES = {
 # Components
 DISBURSEMENTS_COMPONENTS = "app.core.disbursement_request.components"\
     ".{}.services"
+PAYMENT_DRIVER_LOCATION = "app.core.payments.payment_drivers"
 
 # Locals Files
 FILE_RULES = "{}{}".format(
@@ -80,5 +91,10 @@ TOLERANCE_VALUES = {
     'balanceTolerance': environ.get('BALANCE_TOLERANCE_VALUE', 100),
 
     'loanForgiveTolerance': environ.get(
-        'LOAN_FORGIVE_TOLERANCE_VALUE', 3000)
+        'LOAN_FORGIVE_TOLERANCE_VALUE', 3000),
+    'minValueReturn': environ.get("MIN_VALUE_TO_RETURN", 3000)
 }
+
+PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
+ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
+DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"

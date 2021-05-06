@@ -1,8 +1,6 @@
-import datetime
-import json
 from config.settings import AWS
-from sqlalchemy import Column, Integer
-from sqlalchemy import desc, text
+from sqlalchemy import Column, Integer, String
+from sqlalchemy import desc
 from sqlalchemy.orm import load_only
 from app.core.common.utils import (
     as_dict,
@@ -12,7 +10,7 @@ from app.core.common.utils import (
     meta_date
 )
 from sqlalchemy_paginator import Paginator
-from config import Session, Base, engine
+from config import Session, Base, engine, SessionGeneral
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 
 
@@ -163,6 +161,22 @@ class Payments(Base):
         data = S3ServiceProvider.get(path, bucket)
         return data
 
+    @staticmethod
+    def save_meta(query, column, data):
+        query['deleted_at'] = None
+        session = Session()
+        record = session.query(Payments).filter_by(**query).first()
+        file_path = f'payments/{column}/{meta_date()}/{record.uuid}.json'
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put(data, file_path, bucket)
+        data = {}
+        data["updated_at"] = get_now()
+        data[column] = file_path
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        return record
+
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
@@ -171,10 +185,13 @@ class PaymentRequest(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(query):
+    def find(query, get_obj=None):
         session = Session()
         payment_request = session.query(
             PaymentRequest).filter_by(**query).first()
+
+        if get_obj:
+            return payment_request
 
         return as_dict(payment_request) if payment_request else {}
 
@@ -203,6 +220,29 @@ class PaymentRequest(Base):
         data = S3ServiceProvider.get(file_path, bucket)
         return data
 
+    def save_record(data) -> dict:
+        data["created_at"] = get_now()
+        payment_request = PaymentRequest(**data)
+
+        session = Session()
+        session.add(payment_request)
+        session.commit()
+
+        return as_dict(payment_request) if payment_request else {}
+
+    def get_unprocessed_payments():
+        query = """
+        select * from (
+            select * from payment_requests as pay
+            where processed_at is null and deleted_at is null
+            and credit_line_id is not null
+            group by pay.credit_line_id, LOWER(pay.date_to_calculate)
+        ) pay_req GROUP by pay_req.credit_line_id;
+        """
+        session = Session()
+        result = session.execute(query)
+        return [dict(r.items()) for r in result] if result else []
+
 
 class PaymentMethods(Base):
     __tablename__ = 'payment_methods'
@@ -217,6 +257,21 @@ class PaymentMethods(Base):
             PaymentMethods).filter_by(**query).first()
 
         return as_dict(payment_methods)
+
+
+class PaymentReturns(Base):
+    __tablename__ = 'payment_returns'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query):
+        session = Session()
+        payment_returns = session.query(
+            PaymentReturns).filter_by(**query).first()
+
+        return as_dict(payment_returns)
 
 
 class ApplicationFreezes(Base):
@@ -278,6 +333,21 @@ class Prepaids(Base):
 
         session.commit()
         return user_query
+
+
+class GeneralsDocsTypes(Base):
+    __tablename__ = 'generals_docs_types'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+    uuid = Column(String)
+
+    @staticmethod
+    def find(query={}):
+        session = SessionGeneral()
+        generals_docs_types = session.query(
+            GeneralsDocsTypes).filter_by(**query).first()
+        return as_dict(generals_docs_types)
 
 
 # This line is mandatory, it is to avoid writing the columns names for

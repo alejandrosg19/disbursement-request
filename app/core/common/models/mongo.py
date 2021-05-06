@@ -87,6 +87,7 @@ class DisbursementsModel(BaseDocument, Document):
 
         count = DisbursementsModel.objects(**query).count()
 
+        disbursements = disbursements if disbursements else []
         return {
             "disbursements": disbursements,
             "pagination": {
@@ -213,6 +214,11 @@ class CreditLinesModel(BaseDocument, Document):
         }
         return (data[state]['name'] if state in data.keys() else None)
 
+    @staticmethod
+    def find(query):
+        record = CreditLinesModel.objects.filter(**query).first()
+        return record
+
 
 class CreditLinesHistoricalModel(DynamicDocument):
     @staticmethod
@@ -267,11 +273,12 @@ class CompaniesModel(BaseDocument, Document):
         return record.reload()
 
 
-class ContactsModel(Document):
+class ContactsModel(DynamicDocument):
     @staticmethod
     def save_record(data):
         record = ContactsModel(**data)
         record.save()
+        return record
 
     @staticmethod
     def find(query):

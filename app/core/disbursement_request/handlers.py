@@ -1,26 +1,28 @@
 import uuid
 import json
-from operator import itemgetter
 from config import settings
 from app.core.common import utils
+from bson import ObjectId
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
-    PaymentRequestQuerySet,
+    PaymentRequestSqlQuerySet,
     PaymentMethodsQuerySet,
-    ApplicationFreezesSqlQuerySet,
     CompaniesQuerySet,
     PrepaidQuerySet,
-    CreditLinesQuerySet
+    CreditLinesQuerySet,
+    GeneralsDocsTypeSqlQuerySet,
+    ContactsModelQuerySet
 )
 from app.core.common.utils import (
     get_now,
-    get_end_current_day,
     get_date_from_str,
     validate_date,
-    format_mongo_object
+    format_mongo_object,
+    check_email,
+    general_info_contact
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
@@ -39,15 +41,17 @@ from app.core.common.exceptions import (
     ScopeNotFound,
     DataRequredPrepaid,
     CompanyNotFound,
-    ProductNotFound,
-    UserIdRequired,
     ProductConfigNotFound,
     DisbursementNotAllowForgiven,
-    ExceedsAllowedForgiven
+    ExceedsAllowedForgiven,
+    DataRequredContact,
+    InvalidEmail,
+    GeneralsDocsTypeNotFound,
+    CompanyIdInvalid,
+    EmailAlreadyRegistered
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
-    CalculateExceptionDate,
     CreateOrUpdatePrepaidItem
 )
 from app.core.common.enums import DisbursementStatus
@@ -56,8 +60,7 @@ from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
-    )
-from app.core.common.enums import DisbursementStatus
+)
 from app.core.credit_line.handlers import CreditLineHandler
 
 
@@ -311,9 +314,9 @@ class DisbursementHandler:
             withCalculations = False
 
         disbursed_query = {
-                'contact_id': contact['id'],
-                'product_id': product['uuid']
-                }
+            'contact_id': contact['id'],
+            'product_id': product['uuid']
+        }
 
         if disbursed:
             array_dates = json.loads(disbursed)
@@ -370,7 +373,7 @@ class DisbursementHandler:
                 singleApplication['paymentsOnDb'] = DisbursementHandler \
                     .get_formatted_payments(payments)
                 prepaids = PrepaidQuerySet.find({'disbursement_id':
-                                                str(disbursement['id'])})
+                                                 str(disbursement['id'])})
                 singleApplication['extra_charges'] = (prepaids['items']
                                                       ['prepaid']
                                                       if prepaids else {})
@@ -441,7 +444,7 @@ class DisbursementHandler:
             meta_charges = utils.bytes_to_json(meta_charges)
             payment_gateway = None
             if pay['payment_request_id'] != 'None':
-                payment_request = PaymentRequestQuerySet \
+                payment_request = PaymentRequestSqlQuerySet \
                     .find({'id': pay['payment_request_id']})
                 payment_method = PaymentMethodsQuerySet \
                     .find({'id': payment_request['payment_method_id']})
@@ -544,13 +547,23 @@ class DisbursementHandler:
 
         for payment in info_payments.get("payments", []):
 
-            payment_request = PaymentRequestQuerySet.find({
+            payment_request = PaymentRequestSqlQuerySet.find({
                 "id": payment["payment_request_id"]
             })
 
             payment_methods = PaymentMethodsQuerySet.find({
                 "id": payment_request.get("payment_method_id", 0)
             })
+
+            meta_calculate = payment.get("meta_calculate", None)
+            if meta_calculate and str(meta_calculate) != "None":
+
+                meta_calculate = recursive_get(
+                    json.loads(payment["meta_calculate"]),
+                    "todayToPay.total",
+                    default=0
+                )
+
             data_payment = {
                 "id": payment["id"],
                 "application": payment["application_id"],
@@ -559,11 +572,7 @@ class DisbursementHandler:
                 'capital': payment["capital"],
                 'totalCharges': payment["total_charges"],
                 'chargesDetail': payment["meta_charges"],
-                'balance': recursive_get(
-                    json.loads(payment["meta_calculate"]),
-                    "todayToPay.total",
-                    default=0
-                ),
+                'balance': meta_calculate,
                 'paymentGateway': payment_methods.get("name", "")
             }
             list_paymests.append(data_payment)
@@ -645,7 +654,7 @@ class DisbursementHandler:
                 Dict with response or error
         """
         contact, _, disbursement = get_base_records(params)
-        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact.get("id", {})):
             raise DisbursementNotBelong
 
         _, product, _ = get_base_records({
@@ -706,7 +715,7 @@ class DisbursementHandler:
                 Dict with response or error
         """
         contact, _, disbursement = get_base_records(params)
-        if str(disbursement.contact_id) != str(params.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact.get("id", {})):
             raise DisbursementNotBelong
 
         list_keys = ["bank_name", "account_type", "account_num"]
@@ -737,7 +746,7 @@ class DisbursementHandler:
         states = [
             DisbursementStatus.PAID,
             DisbursementStatus.COMPLETED
-            ]
+        ]
         valid_state = disbursement_utils.valid_state(states, disbursement)
         if valid_state:
             raise DisbursementState(valid_state)
@@ -868,13 +877,14 @@ class DisbursementHandler:
         # Data return --------------------------------------------------------
         list_disbursement = []
         for disbursement in disbursements:
+            disbursement = format_mongo_object(disbursement)
 
             product_id = disbursement.get("product_id", {})
             info_product = ProductsQuerySet.find({"uuid": product_id})
 
             list_disbursement.append({
                 "id": disbursement.get("uuid"),
-                "uid": disbursement.get("_id").get("$oid", ""),
+                "uid": disbursement.get("id"),
                 "contact_id": disbursement.get("contact_id"),
                 "product_id": disbursement.get("product_id"),
                 "flow_state": disbursement.get("flow_state"),
@@ -966,6 +976,8 @@ class DisbursementHandler:
 
         data_response = {}
         for disbursement in disbursements:
+            disbursement = format_mongo_object(disbursement)
+
             product_id = disbursement.get("product_id", "")
             product_info = ProductsQuerySet.find({"uuid": product_id})
 
@@ -974,7 +986,7 @@ class DisbursementHandler:
                 slug = product_info.slug
 
             info_disbursement = {
-                "uid": disbursement.get("_id").get("$oid", ""),
+                "uid": disbursement.get("id"),
                 "state": disbursement.get("flow_state", ""),
                 "plan_start_date": disbursement.get("plan_start_date", ""),
             }
@@ -1003,13 +1015,9 @@ class DisbursementHandler:
         Returns:
             dict
         """
-        user_id = request.get("params", {}).get("userId")
-        if not user_id:
-            raise UserIdRequired
-
         contact, _, disbursement = get_base_records(request)
 
-        if str(disbursement.contact_id) != str(request.get("contactId", {})):
+        if str(disbursement.contact_id) != str(contact.get("id", {})):
             raise DisbursementNotBelong
 
         _, product, _ = get_base_records({
@@ -1069,3 +1077,90 @@ class DisbursementHandler:
         return {
             "forgivenAmount": total_to_pay
         }
+
+    @staticmethod
+    def find_or_create_contact(request: dict) -> dict:
+        """[summary]
+
+        Args:
+            request (dict):{
+            "general_doc_type_id": 1,
+            "doc_nro": 1,
+            "email": "test@.com",
+            "name": 1,
+            "genre": 1,
+            "company_id":"object_id", optional
+        }
+
+        Raises:
+            DataRequredContact:
+            InvalidEmail:
+            GeneralsDocsTypeNotFound:
+            CompanyIdInvalid:
+            CompanyNotFound:
+            EmailAlreadyRegistered:
+
+        Returns:
+            dict: {
+                    "data": {
+                        "id": "bf588a99-9528-4b48-843e-06ad3b9ca168"
+                    }
+                }
+        """
+        keys_to_validate = general_info_contact()
+        data_to_save = {}
+
+        # GET data to store  --------------------------------------------------
+        for key in keys_to_validate:
+            if not key in request:
+                raise DataRequredContact
+
+            data_to_save.update({
+                key: request.get(key)
+            })
+
+        # Validate data -------------------------------------------------------
+        if not check_email(data_to_save["email"]):
+            raise InvalidEmail
+
+        data_to_save["uuid"] = str(uuid.uuid4())
+
+        doct_type = GeneralsDocsTypeSqlQuerySet.find({
+            "id": data_to_save.get("general_doc_type_id")
+        })
+        if not doct_type:
+            raise GeneralsDocsTypeNotFound
+
+        data_to_save["general_doc_type_id"] = doct_type.get("uuid")
+
+        company_id = request.get("company_id", None)
+        if company_id:
+            if not ObjectId.is_valid(company_id):
+                raise CompanyIdInvalid
+
+            info_company = CompaniesQuerySet.find({
+                "id": company_id
+            })
+            if not info_company:
+                raise CompanyNotFound
+            data_to_save["company_id"] = info_company.get("uuid")
+
+        contact_info = ContactsModelQuerySet.find({
+            "doc_nro": data_to_save.get("doc_nro")
+        })
+
+        data_response = {"data": {}}
+        if contact_info:
+            data_response["data"]["id"] = contact_info.uuid
+            return data_response
+
+        email_exists = ContactsModelQuerySet.find({
+            "email": data_to_save.get("email")
+        })
+        if email_exists:
+            raise EmailAlreadyRegistered
+
+        # Store and return data  ----------------------------------------------
+        save_record = ContactsModelQuerySet.save_record(data_to_save)
+        data_response["data"]["id"] = save_record.uuid
+        return data_response

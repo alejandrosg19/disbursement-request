@@ -1,6 +1,7 @@
 import time
 import datetime
 import json
+import re
 from os import environ
 
 environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
@@ -32,7 +33,7 @@ def parse_date(date, no_time=None):
 
 
 def get_end_current_day():
-   return datetime.datetime.combine(
+    return datetime.datetime.combine(
        datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
 
 
@@ -91,9 +92,12 @@ def format_mongo_object(object_mongo: object) -> dict:
         dictionary["id"] = dictionary["_id"]["$oid"]
         dictionary.pop("_id")
 
+    # TODO refactor this
     updated_at = dictionary.get("updated_at", {}).get("$date", None)
     created_at = dictionary.get("created_at", {}).get("$date", None)
     plan_start_date = dictionary.get("plan_start_date", {}).get("$date", None)
+    plan_finish_date = dictionary.get(
+        "plan_finish_date", {}).get("$date", None)
 
     if updated_at:
         dictionary["updated_at"] = str(object_mongo.updated_at)
@@ -103,8 +107,27 @@ def format_mongo_object(object_mongo: object) -> dict:
 
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
+
+    if plan_finish_date:
+        dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
+
     return dictionary
 
 
 def bytes_to_json(object_bytes: object) -> dict:
     return json.loads(object_bytes.decode("utf-8").replace("'", '"'))
+
+
+def check_email(email):
+    regex = '^(\w|\.|\_|\-)+[@](\w|\_|\-|\.)+[.]\w{2,3}$'
+    return True if re.search(regex, email) else False
+
+
+def general_info_contact():
+    return [
+        'general_doc_type_id',
+        'doc_nro',
+        'email',
+        'name',
+        'genre'
+    ]

@@ -19,7 +19,8 @@ from app.core.common.infraestructure.queryset import (
 from app.core.common.exceptions import (
     ScopeNotFound,
     CalculatorError,
-    ContactNotFound
+    ContactNotFound,
+    ProductConfigNotFound
 )
 
 
@@ -44,6 +45,9 @@ class CalculateProcess:
 
     def process(self):
         self._initialization()
+        if not self.calculations_config:
+            raise ProductConfigNotFound
+
         calculations_step = self.calculations_config['calculation_steps']
         if calculations_step:
             for step in calculations_step:
@@ -319,8 +323,9 @@ class CalculateProcess:
             self.disbursement,
         )
 
-        self.calculator_object["exceptionDate"] = dates.get(
-            "exceptionDate")
+        self.calculator_object["exceptionDate"] = str(dates.get(
+            "exceptionDate"))
+
         return dates
 
 
@@ -377,7 +382,7 @@ class CalculateExceptionDate:
                     True) + datetime.timedelta(
                         days=periods_to_days)
 
-            if dates['exceptionDate'] > str(finish_date):
+            if str(dates['exceptionDate']) > str(finish_date):
                 dates['exceptionDate'] = str(finish_date)
 
         return dates
