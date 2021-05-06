@@ -1,6 +1,7 @@
 import time
 import datetime
 import json
+import re
 from os import environ
 
 environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
@@ -14,9 +15,13 @@ def get_now(no_time=None):
     return time.strftime(time_format)
 
 
-def meta_date(date=None):
+def meta_date(date=None, date_format=None):
     time_format = '%Y/%m/%d'
-    return time.strftime(time_format)
+    if not date:
+        date = time
+    if date_format:
+        time_format = '%Y-%m-%d'
+    return date.strftime(time_format)
 
 
 def parse_date(date, no_time=None):
@@ -28,7 +33,7 @@ def parse_date(date, no_time=None):
 
 
 def get_end_current_day():
-   return datetime.datetime.combine(
+    return datetime.datetime.combine(
        datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
 
 
@@ -107,3 +112,22 @@ def format_mongo_object(object_mongo: object) -> dict:
         dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
 
     return dictionary
+
+
+def bytes_to_json(object_bytes: object) -> dict:
+    return json.loads(object_bytes.decode("utf-8").replace("'", '"'))
+
+
+def check_email(email):
+    regex = '^(\w|\.|\_|\-)+[@](\w|\_|\-|\.)+[.]\w{2,3}$'
+    return True if re.search(regex, email) else False
+
+
+def general_info_contact():
+    return [
+        'general_doc_type_id',
+        'doc_nro',
+        'email',
+        'name',
+        'genre'
+    ]

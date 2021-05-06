@@ -1,7 +1,7 @@
 from config.settings import AWS
-from sqlalchemy import Column, Integer
+from sqlalchemy import Column, Integer, String
 from sqlalchemy import desc
-from sqlalchemy.orm import load_only, session
+from sqlalchemy.orm import load_only
 from app.core.common.utils import (
     as_dict,
     validate_date,
@@ -10,7 +10,7 @@ from app.core.common.utils import (
     meta_date
 )
 from sqlalchemy_paginator import Paginator
-from config import Session, Base, engine
+from config import Session, Base, engine, SessionGeneral
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 
 
@@ -87,7 +87,6 @@ class Payments(Base):
             .filter_by(**query) \
             .filter(Payments.date_at <= date) \
             .all()
-
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
@@ -147,12 +146,20 @@ class Payments(Base):
         }
 
     @staticmethod
-    def find_all(query):
+    def find_all(query, not_order=None):
         session = Session()
         payments = session.query(Payments).filter_by(
             **query).order_by(desc(Payments.date_at)).all()
 
+        if not_order:
+            payments = session.query(Payments).filter_by(**query).all()
         return [as_dict(pay) for pay in payments]
+
+    @staticmethod
+    def get_meta(path):
+        bucket = AWS['payment_bucket']
+        data = S3ServiceProvider.get(path, bucket)
+        return data
 
     @staticmethod
     def save_meta(query, column, data):
@@ -222,7 +229,7 @@ class PaymentRequest(Base):
         session.commit()
 
         return as_dict(payment_request) if payment_request else {}
-    
+
     def get_unprocessed_payments():
         query = """
         select * from (
@@ -326,6 +333,21 @@ class Prepaids(Base):
 
         session.commit()
         return user_query
+
+
+class GeneralsDocsTypes(Base):
+    __tablename__ = 'generals_docs_types'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+    uuid = Column(String)
+
+    @staticmethod
+    def find(query={}):
+        session = SessionGeneral()
+        generals_docs_types = session.query(
+            GeneralsDocsTypes).filter_by(**query).first()
+        return as_dict(generals_docs_types)
 
 
 # This line is mandatory, it is to avoid writing the columns names for

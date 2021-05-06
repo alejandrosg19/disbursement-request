@@ -190,12 +190,44 @@ class ExceedsAllowedForgiven(Exception):
         self.code = 400
         self.message = 'The value exceeds the max allowed'
 
+
 class PaymentRequestNotFound(Exception):
     def __init__(self):
         self.code = 407
         self.message = "payment requests not found"
 
+
 class DisbursementIdInvalid(Exception):
     def __init__(self):
         self.code = 300
         self.message = 'invalid disbursements id'
+
+
+class DataRequredContact(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "requires all the information to create a contact"
+
+
+class InvalidEmail(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "email invalid"
+
+
+class GeneralsDocsTypeNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "generals docs type not found"
+
+
+class EmailAlreadyRegistered(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "email is already registered"
+
+
+class CompanyIdInvalid(Exception):
+    def __init__(self):
+        self.code = 300
+        self.message = 'invalid company id'

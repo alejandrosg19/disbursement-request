@@ -19,6 +19,7 @@ from app.core.common.models.mysql import (
     PaymentRequest,
     PaymentMethods,
     ApplicationFreezes,
+    GeneralsDocsTypes
 )
 
 from app.core.common.utils import get_now
@@ -240,8 +241,8 @@ class PaymentsQuerySet:
         return payments
 
     @staticmethod
-    def find_all(query):
-        result = Payments.find_all(query)
+    def find_all(query, not_order=None):
+        result = Payments.find_all(query, not_order)
         return result
 
     @staticmethod
@@ -250,9 +251,14 @@ class PaymentsQuerySet:
         return sum(float(item['capital']) for item in payments)
 
     @staticmethod
+    def get_meta(path):
+        return Payments.get_meta(path)
+
+    @staticmethod
     def save_meta(query, column, data):
         result = Payments.save_meta(query, column, json.dumps(data))
         return result
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -306,11 +312,13 @@ class CreditLinesQuerySet:
     def find(query):
         return CreditLinesModel.find(query)
 
+
 class PaymentMethodsQuerySet:
     @staticmethod
     def find(query):
         result = PaymentMethods.find(query)
         return result
+
 
 class PrepaidQuerySet:
     @staticmethod
@@ -336,7 +344,20 @@ class CompaniesQuerySet:
         return CompaniesModel.update(query, data)
 
 
+class ContactsModelQuerySet:
+    @staticmethod
+    def find(query):
+        return ContactsModel.find(query)
+
+    def save_record(data):
+        return ContactsModel.save_record(data)
+
+    def update(query, data):
+        return ContactsModel.find_all(query, data)
+
 # QuerySet Sql --------------------------------
+
+
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
@@ -348,34 +369,43 @@ class ApplicationFreezesSqlQuerySet:
     def check_if_exist(query, date):
         return ApplicationFreezes.validate_exists(query, date)
 
+
 class PaymentMethodsSqlQuerySet:
     @staticmethod
     def find(query):
         result = PaymentMethods.find(query)
         return result
 
+
 class PaymentRequestSqlQuerySet:
     @staticmethod
     def find(query, get_obj=None):
         result = PaymentRequest.find(query, get_obj)
         return result
-    
+
     @staticmethod
     def save_meta(query, column, data):
         result = PaymentRequest.save_meta(query, column, json.dumps(data))
         return result
-    
+
     @staticmethod
     def get_meta(query, column):
         result = PaymentRequest.get_meta(query, column)
         return json.loads(result)
-    
+
     @staticmethod
     def save_record(query):
         result = PaymentRequest.save_record(query)
         return result
-    
+
     @staticmethod
     def get_unprocessed_payments():
         result = PaymentRequest.get_unprocessed_payments()
+        return result
+
+
+class GeneralsDocsTypeSqlQuerySet:
+    @staticmethod
+    def find(query):
+        result = GeneralsDocsTypes.find(query)
         return result
