@@ -1,7 +1,7 @@
 from config.settings import AWS
 from sqlalchemy import Column, Integer, String
 from sqlalchemy import desc
-from sqlalchemy.orm import load_only, session
+from sqlalchemy.orm import load_only
 from app.core.common.utils import (
     as_dict,
     validate_date,
@@ -87,7 +87,6 @@ class Payments(Base):
             .filter_by(**query) \
             .filter(Payments.date_at <= date) \
             .all()
-
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
@@ -147,12 +146,20 @@ class Payments(Base):
         }
 
     @staticmethod
-    def find_all(query):
+    def find_all(query, not_order=None):
         session = Session()
         payments = session.query(Payments).filter_by(
             **query).order_by(desc(Payments.date_at)).all()
 
+        if not_order:
+            payments = session.query(Payments).filter_by(**query).all()
         return [as_dict(pay) for pay in payments]
+
+    @staticmethod
+    def get_meta(path):
+        bucket = AWS['payment_bucket']
+        data = S3ServiceProvider.get(path, bucket)
+        return data
 
     @staticmethod
     def save_meta(query, column, data):

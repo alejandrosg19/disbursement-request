@@ -12,7 +12,6 @@ from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
 
-
 routes = {
     # health
     '/health': HealthViews(),
