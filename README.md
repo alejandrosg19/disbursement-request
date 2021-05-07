@@ -9,3 +9,4 @@
 * pip install -r requirements.txt
 * to run the project: gunicorn config:app -b :8002 --reload --timeout 90
 * to run celery: celery -A config.celery worker --loglevel=INFO 
+* to run crontabs: celery -A config.celery beat 

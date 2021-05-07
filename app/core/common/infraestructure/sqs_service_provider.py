@@ -5,7 +5,7 @@ class SQSServiceProvider:
     client = None
 
     @staticmethod
-    def get_s3_client():
+    def get_sqs_client():
         if SQSServiceProvider.client:
             return SQSServiceProvider.client
 
@@ -19,13 +19,13 @@ class SQSServiceProvider:
         return SQSServiceProvider.client
 
     def send_message(queue_url, message):
-        SQSServiceProvider.get_s3_client().send_message(
+        SQSServiceProvider.get_sqs_client().send_message(
             QueueUrl=queue_url,
             MessageBody=message
         )
 
     def receive_message(queue_url, max_number_of_messages = 1, wait_time_seconds = 20):
-        response = SQSServiceProvider.get_s3_client().receive_message(
+        response = SQSServiceProvider.get_sqs_client().receive_message(
             QueueUrl=queue_url,
             MaxNumberOfMessages=max_number_of_messages,
             WaitTimeSeconds=wait_time_seconds
@@ -33,7 +33,7 @@ class SQSServiceProvider:
         return response
 
     def delete_message(queue_url, receipt_handle):
-        SQSServiceProvider.get_s3_client().delete_message(
+        SQSServiceProvider.get_sqs_client().delete_message(
             QueueUrl=queue_url,
             ReceiptHandle=receipt_handle
         )
