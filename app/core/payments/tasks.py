@@ -1,3 +1,5 @@
+from app.core.payments.release_capital import ReleaseCapital
+from app.core.payments.store_payment import StorePayment
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import SQSServiceProvider
 from config.settings import PAYMENTS_INBOUND_QUEUE
@@ -18,6 +20,8 @@ def check_unprocessed_payments():
 @shared_task
 def process_payments(payment_request_id, credit_line_id):
     print(f"{payment_request_id}: {credit_line_id}")
+    # StorePayment().run(payment_request_id)
+    # ReleaseCapital().execute(credit_line_id)
 
 @shared_task
 def testing():
@@ -32,7 +36,6 @@ def listen_incoming_payments():
     )
 
     if 'Messages' not in messages.keys():
-        # print('No incoming messages')
         testing.delay()
         return
 
