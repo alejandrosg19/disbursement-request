@@ -14,7 +14,23 @@ from .serializers import (
     ApplicationTransitionSerializer,
     DisbursementAmountToPaySerializer,
     DisbursementBankInfoSerializer,
-    PrepaidSerializer
+    PrepaidSerializer,
+    FindOrCreateContactSerializer,
+    #Responses
+    ApplicationTransitionResponseSerializer,
+    DisbursementPaymentResponseSerializer,
+    DisbursementBankInfoResponseSerializer,
+    DisbursementForgiveResponseSerializer,
+    DisbursementPrepaidResponseSerializer,
+    CompaniesDisbuersementsByStateResponseSerializer,
+    CompaniesDisbuersementsResponseSerializer,
+    CalculatorResponseSerializer,
+    CreateDisbursementResponseSerializer,
+    FormsResponseSerializer,
+    CreateCreditLineResponseSerializer,
+    GetCreditLineResponseSerializer,
+    PaymentPlanResponseSerializer,
+    FindOrCreateContactSerializerResponseSerializer
 )
 
 
@@ -39,7 +55,7 @@ class DisbursementView:
     @api.validate(
         json=CreateDisbursementSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=CreateDisbursementResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -82,6 +98,13 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=CreateDisbursementSerializer,
+        resp=Response(
+            HTTP_200=CalculatorResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post_update_constans(self, request, response, contact_id,
                                 disbursement_id):
         data = request.media
@@ -97,6 +120,12 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=FormsResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post_forms(self, request, response, contact_id, disbursement_id):
         data = request.media
         params = {
@@ -123,6 +152,13 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=CreateDisbursementSerializer,
+        resp=Response(
+            HTTP_200=CalculatorResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get_calculator(self, request, response, contact_id,
                           disbursement_id):
         data = request.media
@@ -143,7 +179,7 @@ class ApplicationPaymentPlanView:
     @api.validate(
         json=PaymentPlanSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=PaymentPlanResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -165,7 +201,7 @@ class ApplicationTransitionView:
     @api.validate(
         json=ApplicationTransitionSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=ApplicationTransitionResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -194,7 +230,7 @@ class CreditLineView:
     @api.validate(
         json=CreateCreditLineSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=CreateCreditLineResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -211,6 +247,13 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=GetCreditLineResponseSerializer,
+        resp=Response(
+            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, contact_id):
         data = request.media
         params = {
@@ -223,6 +266,12 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_put(self, request, response, contact_id, product_id):
         data = request.media
         params = {
@@ -248,6 +297,12 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_delete(self, request, response, credit_line, contact_id):
         params = {
             'creditLine': credit_line,
@@ -262,6 +317,12 @@ class CreditLineView:
 
 
 class DisbursementPaymentView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=DisbursementPaymentResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, contact_id):
         params = {
             'params': request.params,
@@ -311,7 +372,7 @@ class DisbursementBankInfoView:
     @api.validate(
         json=DisbursementBankInfoSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=DisbursementBankInfoResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -338,7 +399,7 @@ class DisbursementPrepaidView:
     @api.validate(
         json=PrepaidSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=DisbursementPrepaidResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -362,6 +423,12 @@ class DisbursementPrepaidView:
 
 
 class DisbursementForgiveView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=DisbursementForgiveResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.params
         params = {
@@ -382,6 +449,12 @@ class DisbursementForgiveView:
 
 
 class CompaniesDisbuersementsView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=CompaniesDisbuersementsResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, companie_uuid):
         data = request.params
         params = {
@@ -399,6 +472,12 @@ class CompaniesDisbuersementsView:
 
 
 class CompaniesDisbuersementsByStateView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=CompaniesDisbuersementsByStateResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, companie_uuid, flow_state):
         data = request.params
         params = {
@@ -417,6 +496,13 @@ class CompaniesDisbuersementsByStateView:
 
 
 class FindOrCreateContactView:
+    @api.validate(
+        json=FindOrCreateContactSerializer,
+        resp=Response(
+            HTTP_200=FindOrCreateContactSerializerResponseSerializer,
+            HTTP_403=None
+        ), tags=['Meta']
+    )
     def on_post(self, request, response):
         data = request.media
         try:
