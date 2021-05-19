@@ -22,8 +22,8 @@ from .serializers import (
     DisbursementBankInfoResponseSerializer,
     DisbursementForgiveResponseSerializer,
     DisbursementPrepaidResponseSerializer,
-    CompaniesDisbuersementsByStateResponseSerializer,
-    CompaniesDisbuersementsResponseSerializer,
+    CompaniesDisbursementsByStateResponseSerializer,
+    CompaniesDisbursementsResponseSerializer,
     CalculatorResponseSerializer,
     CreateDisbursementResponseSerializer,
     FormsResponseSerializer,
@@ -451,7 +451,7 @@ class DisbursementForgiveView:
 class CompaniesDisbuersementsView:
     @api.validate(
         resp=Response(
-            HTTP_200=CompaniesDisbuersementsResponseSerializer,
+            HTTP_200=CompaniesDisbursementsResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -474,7 +474,7 @@ class CompaniesDisbuersementsView:
 class CompaniesDisbuersementsByStateView:
     @api.validate(
         resp=Response(
-            HTTP_200=CompaniesDisbuersementsByStateResponseSerializer,
+            HTTP_200=CompaniesDisbursementsByStateResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
