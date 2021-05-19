@@ -30,7 +30,8 @@ from .serializers import (
     CreateCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
-    FindOrCreateContactSerializerResponseSerializer
+    FindOrCreateContactSerializerResponseSerializer,
+    DisbursementIsActiveResponseSerializer
 )
 
 
@@ -72,6 +73,13 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=CreateDisbursementSerializer,
+        resp=Response(
+            HTTP_200=DisbursementIsActiveResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post_is_active(self, request, response, contact_id, product_id):
         data = request.media
         params = {

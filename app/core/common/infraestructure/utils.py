@@ -92,7 +92,7 @@ class credit_line_utils:
     @staticmethod
     def valid_balance(credit_line):
         balance = int(credit_line.balance)
-        if balance != 0:
+        if balance == 0:
             balance = None
         return balance
 

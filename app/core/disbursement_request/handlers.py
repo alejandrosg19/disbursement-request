@@ -66,7 +66,7 @@ from app.core.credit_line.handlers import CreditLineHandler
 
 class DisbursementHandler:
     @staticmethod
-    def payment_plan(params, data):
+    def payment_plan(params: dict, data: dict) -> dict:
         contact, product, _ = get_base_records(params)
         calculations_config = ProductsQuerySet.get_calculation_config(product)
 
@@ -102,14 +102,42 @@ class DisbursementHandler:
         return payment_plan
 
     @staticmethod
-    def is_open(params, data):
+    def is_open(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'productId' str: '111'
+                }
+            data (dict): Example{
+            }
+        Returns:
+            dict
+        """
         contact, product, _ = get_base_records(params)
         disbursements = DisbursementHandler \
             .has_open_applications(product, contact)
         return {'open_disbursements': disbursements}
 
     @staticmethod
-    def is_active(params, data):
+    def is_active(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'productId' str: '111'
+                }
+            data (dict): Example{
+            }
+        Returns:
+            dict
+        """
         contact, product, _ = get_base_records(params)
         query_active_disbursements = {
             'contact_id': contact['id'],
@@ -129,6 +157,24 @@ class DisbursementHandler:
 
     @staticmethod
     def create_disbursement(params: dict, data: object) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'productId' str: '111'
+                }
+            data (dict): Example{
+                'startDate': '2021-03-26',
+                'principalAmount': '1000000',
+                'numberOfPeriods': '10'
+            }
+
+        Returns:
+            dict
+        """
         contact, product, _ = get_base_records(params)
         principal_Amount = int(data.get('principalAmount'))
         number_periods = int(data.get('numberOfPeriods'))
@@ -363,8 +409,6 @@ class DisbursementHandler:
                         specific_date=get_now()
                     )
                     calculate_instance.process()
-                # hardcode in application payments query because the payments
-                # table in MySQL does not have the id of mongo's disbursement
 
                 singleApplication['application'] = (format_mongo_object
                                                     (disbursement))
@@ -435,7 +479,7 @@ class DisbursementHandler:
         return response
 
     @staticmethod
-    def get_formatted_payments(payments: object):
+    def get_formatted_payments(payments: object) -> dict:
         json_payments = []
         for pay in payments:
             meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
@@ -588,7 +632,29 @@ class DisbursementHandler:
         }
 
     @staticmethod
-    def update_calculator_configuration(params, data):
+    def update_calculator_configuration(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'disbursementId' str: '111'
+                }
+            data (dict): Example{
+                "constants": {
+                    "administracion_constant": "",
+                    "tecnologia_constant": "",
+                    "seguro_constant": "",
+                    "interes_constant": "",
+                    "iva_constant": "",
+                    }
+            }
+
+        Returns:
+            dict
+        """
         contact, _, disbursement = get_base_records(params)
         if disbursement.contact_id != contact["id"]:
             raise DisbursementNotBelong
@@ -614,7 +680,7 @@ class DisbursementHandler:
                 query_update = disbursement_utils \
                     .query_update_calculator_config(field_query, info_update)
                 disbursement_update = DisbursementQuerySet \
-                    .update({'uuid': disbursement.uuid}, query_update)
+                    .update({'id': str(disbursement.id)}, query_update)
                 data_update = disbursement_update \
                     .calculator_config["constants"]
 
@@ -624,7 +690,19 @@ class DisbursementHandler:
         return data_update
 
     @staticmethod
-    def get_calculator_configuration(params, data):
+    def get_calculator_configuration(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'disbursementId' str: '111'
+                }
+        Returns:
+            dict
+        """
         contact, _, disbursement = get_base_records(params)
         if disbursement.contact_id != contact["id"]:
             raise DisbursementNotBelong
@@ -738,7 +816,28 @@ class DisbursementHandler:
         }
 
     @staticmethod
-    def forms(params, data):
+    def forms(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'disbursementId' str: '111'
+                }
+            data (dict): Example{
+                    "forms": {
+                        "contact": {},
+                        "contact_info": {},
+                        "contact_work": {,
+                        "extra": {}
+                    }
+            }
+
+        Returns:
+            dict
+        """
         contact, _, disbursement = get_base_records(params)
         forms = data['forms']
         if not disbursement_utils.valid_contact(contact['id'], disbursement):

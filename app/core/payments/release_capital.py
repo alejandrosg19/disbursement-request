@@ -88,6 +88,7 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
+        total_remain = 5000
         if total_remain > int(os.environ['CAPITAL_TOLERANCE_VALUE']):
             return
 
@@ -97,8 +98,8 @@ class ReleaseCapital:
         data_to_update = {
             'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
-            'days_late': 0,
-            'updated_at': get_now()
+            'updated_at': get_now(),
+            'deleted_at': get_now()
         }
 
         DisbursementQuerySet.update(record, data_to_update)
@@ -113,14 +114,14 @@ class ReleaseCapital:
         pay_remain = meta_calculate['todayToPay']
 
         # Example pay_remain
-        # pay_remain = {
-        #    "date": "2020-03-05",
-        #    "last_quota": 11,
-        #    "total": 0,
-        #    "value": 11
-        # }
+        pay_remain = {
+            "date": "2020-03-05",
+            "last_quota": 8,
+            "total": 0,
+            "value": 8
+        }
 
-        quotas = list(filter(lambda quota: quota['start_date']
+        quotas = list(filter(lambda quota: str(quota['start_date'])
                              <= last_payment_date, disbursement.quotas))
         update_quotas = []
         for index, quota in enumerate(quotas):
@@ -228,6 +229,7 @@ class ReleaseCapital:
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.PAID.value
                 update_credit_line['is_active'] = False
+                update_credit_line['deleted_at'] = get_now()
         else:
             update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)

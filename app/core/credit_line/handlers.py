@@ -29,7 +29,7 @@ from app.core.common.exceptions import (
 
 class CreditLineHandler:
     @staticmethod
-    def get_credit_line(contact, product):
+    def get_credit_line(contact: object, product: object) -> object:
         states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
         credit_line = CreditLinesQuerySet.check_if_exist(
             {
@@ -39,13 +39,24 @@ class CreditLineHandler:
                 }, states)
         return credit_line
 
-    # Params
-    # core_uuid
-    # product <-optional
-    # credit_line <-optional
-
     @staticmethod
-    def get_line(params, data):
+    def get_line(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                }
+            data (dict): {
+                'product': '', <- optinal
+                'credit_line': 'uid' <- optinal
+            }
+
+        Returns:
+            dict
+        """
         contact, _, _ = get_base_records(params)
         product_uuid = data.get('product', None)
         credit_line_uid = data.get('credit_line', None)
@@ -85,14 +96,25 @@ class CreditLineHandler:
             data = all_credit_line
         return data
 
-    # Params
-    # core_uuid
-    # product_uuid
-    # amount
-    # max_quotas_allowed
-
     @staticmethod
-    def create(params, data):
+    def create(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111',
+                    'productId' str: '111'
+                }
+            data (dict): {
+                'amount': '',
+                'max_quotas_allowed': ''
+            }
+
+        Returns:
+            dict
+        """
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
@@ -130,17 +152,28 @@ class CreditLineHandler:
         record = CreditLinesQuerySet.save_record(disbursement_data)
         return record
 
-    # Params
-    # core_uuid
-    # product_uuid
-    # payment_day
-    # max_quotas_allowed
-    # is_active
-    # amount_allowed
-    # base
-
     @staticmethod
-    def update_credit_line(params, data):
+    def update_credit_line(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111',
+                    'productId' str: '111'
+                }
+            data (dict): {
+                'payment_day': 20,
+                'max_quotas_allowed': 1,
+                'is_active': True,
+                'amount_allowed': 1000000,
+                'base': 200000
+            }
+
+        Returns:
+            dict
+        """
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
@@ -162,15 +195,27 @@ class CreditLineHandler:
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
         return {'uid': credit_line.uuid}
 
-    # Params
-    # credit_line
-    # payment_day
-    # max_quotas_allowed
-    # amount_allowed
-    # base
-
     @staticmethod
-    def update_line(params, data):
+    def update_line(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'creditLine': 111
+                }
+            data (dict): {
+                'payment_day': 20,
+                'max_quotas_allowed': 1,
+                'is_active': True,
+                'amount_allowed': 1000000,
+                'base': 200000
+            }
+
+        Returns:
+            dict
+        """
         credit_line_uid = params['creditLine']
         if not credit_line_utils.uid_validation(credit_line_uid):
             raise UidIncorrect
@@ -194,12 +239,21 @@ class CreditLineHandler:
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
         return {'uid': credit_line.uuid}
 
-    # Params
-    # credit_line
-    # contact_id
-
     @staticmethod
-    def delete_credit_line(params):
+    def delete_credit_line(params: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'creditLine': 111,
+                    'contactId': 111
+                }
+
+        Returns:
+            dict
+        """
         contact, _, _ = get_base_records(params)
         credit_line_uid = params.get('creditLine')
 
@@ -210,7 +264,7 @@ class CreditLineHandler:
             })
         if not credit_line:
             raise CreditLineNotFound
-        if not credit_line_utils.valid_balance(credit_line):
+        if credit_line_utils.valid_balance(credit_line):
             raise BalanceNotZero
         data = {
             'deleted_at': get_now()
@@ -221,7 +275,7 @@ class CreditLineHandler:
     # Max_quotas validation commented,
     # waiting for field assignment in products_model
     @staticmethod
-    def rule_validation(data, credit_line):
+    def rule_validation(data: dict, credit_line: object) -> dict:
         data_to_update = {}
         payment_day = data.get('payment_day')
         # max_quotas_allowed = data.get('max_quotas_allowed')
@@ -245,7 +299,7 @@ class CreditLineHandler:
         return data_to_update
 
     @staticmethod
-    def amount_validation(data, credit_line):
+    def amount_validation(data: dict, credit_line: object) -> dict:
         data_to_update = {}
         amount_allowed = data.get('amount_allowed')
         base = data.get('base')

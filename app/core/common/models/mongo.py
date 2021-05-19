@@ -46,7 +46,7 @@ class DisbursementsModel(BaseDocument, Document):
     policies = StringField()
     flow_state = StringField()
     flow_state_reason = StringField()
-    request_date = StringField()
+    request_date = DateTimeField(required=False)
     plan_start_date = DateTimeField(required=False)
     plan_finish_date = DateTimeField(required=False)
     quotas = DictField(required=False)
@@ -132,9 +132,6 @@ class CreditLinesModel(BaseDocument, Document):
     amount_enabled = FloatField()
     balance = FloatField()
     max_quotas_allowed = IntField()
-    created_at = StringField()
-    updated_at = StringField()
-    deleted_at = StringField()
 
     @staticmethod
     def save_record(data):
