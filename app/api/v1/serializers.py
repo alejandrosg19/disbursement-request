@@ -203,3 +203,8 @@ class PaymentPlanResponseSerializer(BaseModel):
 
 class FindOrCreateContactSerializerResponseSerializer(BaseModel):
     data: dict = FindOrCreateContactSerializer
+
+
+class DisbursementIsActiveResponseSerializer(BaseModel):
+    active_disbursements: list
+

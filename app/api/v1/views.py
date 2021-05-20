@@ -30,7 +30,8 @@ from .serializers import (
     CreateCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
-    FindOrCreateContactSerializerResponseSerializer
+    FindOrCreateContactSerializerResponseSerializer,
+    DisbursementIsActiveResponseSerializer
 )
 
 
@@ -72,6 +73,12 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=DisbursementIsActiveResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post_is_active(self, request, response, contact_id, product_id):
         data = request.media
         params = {
@@ -81,7 +88,7 @@ class DisbursementView:
         try:
             result = DisbursementHandler.is_active(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 

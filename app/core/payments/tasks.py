@@ -11,7 +11,6 @@ def check_unprocessed_payments():
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
     if not records:
         return
-
     for record in records:
         payment_request_id = record['id']
         credit_line_id = record['credit_line_id']
