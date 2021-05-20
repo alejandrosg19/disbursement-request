@@ -231,3 +231,9 @@ class CompanyIdInvalid(Exception):
     def __init__(self):
         self.code = 300
         self.message = 'invalid company id'
+
+
+class ErrorPaymentRequestCalculate(Exception):
+    def __init__(self, value):
+        self.code = 416
+        self.message = f"Payment request #{value} was not possible to calculate"

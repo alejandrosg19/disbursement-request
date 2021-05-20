@@ -16,7 +16,8 @@ from app.core.common.models.mysql import (
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
     DisbursementNotFound,
-    DisbursementIdInvalid
+    DisbursementIdInvalid,
+    ErrorPaymentRequestCalculate
 )
 from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import (
@@ -51,7 +52,7 @@ class StorePayment:
         # 1* Default values ---------------------------------------------------
         self.payment_request_id = payment_request_id
         self.payment_request = None
-        self.values_to_pay = {}
+        self.values_to_pay = []
 
         self.session = None
         self.make_return = False
@@ -93,6 +94,11 @@ class StorePayment:
             self.values_to_pay,
             float(self.payment_request.amount)
         )
+
+        # Info to save in meta_calculator
+        self.values_to_pay.append({
+            'calculations_remain': self.amortization["remain"]
+        })
 
         # Create or update base payment --------------------------------------
         list_disbursement_processed = []
@@ -164,7 +170,7 @@ class StorePayment:
     def get_values_to_pay(self,
                           disbursements: list,
                           payment_date: str,
-                          payment_request: object) -> dict:
+                          payment_request: object) -> list:
         """[summary]
 
         Args:
@@ -173,33 +179,43 @@ class StorePayment:
             payment_request (object)
 
         Returns:
-            dict: 
+            list: 
+                [
+                    {
+                        "value": 70000,
+                        "total": 150000,
+                        "date": "2020-08-18",
+                        "last_quota": 30000,
+                        "uid": _id_mongo,
+                    },
                 {
-                "app_id_1": {
-                    "value": 70000,
-                    "total": 150000,
-                    "date": "2020-08-18",
-                    "last_quota": 30000
-                },
-                "app_id_2": {
                     "value": 250000,
                     "total": 200000,
                     "date": "2020-08-18",
-                    "last_quota": 100000
+                    "last_quota": 100000,
+                    "uid": _id_mongo,
                 }
-            }
+            ]
         """
         for disbursement in disbursements:
             info_cal = self.get_info_from_calculator(
                 disbursement,
                 self.payment_request_date
             )
-            result = info_cal.result
-            value_to_pay = result['data']['total']['0']["daypay"]
+            value_to_pay = recursive_get(info_cal.result,
+                                         'data.total.0.daypay',
+                                         default={},
+                                         )
 
-            self.values_to_pay.update({
-                str(disbursement.id): value_to_pay
-            })
+            if value_to_pay:
+                value_to_pay["uid"] = str(disbursement.id)
+
+                self.values_to_pay.append(
+                    value_to_pay
+                )
+
+        if len(disbursements) != len(self.values_to_pay):
+            raise ErrorPaymentRequestCalculate(self.payment_request_id)
 
     def get_info_from_calculator(self,
                                  disbursement: dict,
@@ -433,25 +449,29 @@ class StorePayment:
         }
 
     @staticmethod
-    def amortization_calculate(to_pay_for_line: dict,
+    def amortization_calculate(to_pay_for_line: list,
                                amount_paid: float) -> dict:
         """[summary]
         Args:
-            to_pay_for_line (dict): 
+            to_pay_for_line (list): 
+            [
                 {
-                "1222": {
                     "date": "2020-08-18", # not required
                     "total": 40,
                     "value": 30,
-                    "last_quota": 50
+                    "last_quota": 50,
+                    "uid": 2332
+                    
                 },
-                "2222": {
+                
+                {
                     "date": "2020-08-18",  # not required
                     "total": 20,
                     "value": 10,
-                    "last_quota": 30
+                    "last_quota": 30,
+                    "uid": 2332
                 }
-                }
+            ]
             amount_paid (float): 100.0
 
         Returns:
@@ -472,7 +492,8 @@ class StorePayment:
         should_process = True
 
         while should_process == True:
-            for app_uid, to_pay in to_pay_for_line.items():
+            for to_pay in to_pay_for_line:
+                app_uid = to_pay["uid"]
                 amount_remain += amount_by_app[app_uid] if amort_pos > 0 else 0
 
                 amortization_key = order_of_amortization[amort_pos]
