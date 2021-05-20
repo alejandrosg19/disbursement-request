@@ -22,8 +22,8 @@ from .serializers import (
     DisbursementBankInfoResponseSerializer,
     DisbursementForgiveResponseSerializer,
     DisbursementPrepaidResponseSerializer,
-    CompaniesDisbuersementsByStateResponseSerializer,
-    CompaniesDisbuersementsResponseSerializer,
+    CompaniesDisbursementsByStateResponseSerializer,
+    CompaniesDisbursementsResponseSerializer,
     CalculatorResponseSerializer,
     CreateDisbursementResponseSerializer,
     FormsResponseSerializer,
@@ -74,7 +74,6 @@ class DisbursementView:
             format_error(e, response)
 
     @api.validate(
-        json=CreateDisbursementSerializer,
         resp=Response(
             HTTP_200=DisbursementIsActiveResponseSerializer,
             HTTP_403=None
@@ -89,7 +88,7 @@ class DisbursementView:
         try:
             result = DisbursementHandler.is_active(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
@@ -459,7 +458,7 @@ class DisbursementForgiveView:
 class CompaniesDisbuersementsView:
     @api.validate(
         resp=Response(
-            HTTP_200=CompaniesDisbuersementsResponseSerializer,
+            HTTP_200=CompaniesDisbursementsResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -482,7 +481,7 @@ class CompaniesDisbuersementsView:
 class CompaniesDisbuersementsByStateView:
     @api.validate(
         resp=Response(
-            HTTP_200=CompaniesDisbuersementsByStateResponseSerializer,
+            HTTP_200=CompaniesDisbursementsByStateResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )

@@ -115,7 +115,7 @@ class GeneralInfoDisbursement(BaseModel):
     plan_finish_date: str
     plan_start_date: str
     is_active: int
-    contact_bank: BankInfoResponseSerializer
+    contact_bank: dict = BankInfoResponseSerializer
     contact_form: dict
 
 
@@ -127,7 +127,7 @@ class GeneralInfoAmount(BaseModel):
 
 
 class SlugCreditLineResponseSerializer(BaseModel):
-    amounts: List[GeneralInfoAmount]
+    amounts: list = List[GeneralInfoAmount]
     credit_line: str
     is_active: bool
     is_blocked: bool
@@ -142,51 +142,51 @@ class ListMicrocreditoResponseSerializer(BaseModel):
 
 
 class paymentsResponseSerializer(BaseModel):
-    payments: List[ListPaymentesResponseSerializer]
+    payments: list = List[ListPaymentesResponseSerializer]
 
 
 class microcreditoResponseSerializer(BaseModel):
-    microcredito: List[ListMicrocreditoResponseSerializer]
+    microcredito: list = List[ListMicrocreditoResponseSerializer]
 
 
 class DisbursementPaymentResponseSerializer(BaseModel):
-    data: paymentsResponseSerializer
-    pagination: InfoPaginationResponseSerializer
+    data: dict = paymentsResponseSerializer
+    pagination: dict = InfoPaginationResponseSerializer
 
 
 class DisbursementBankInfoResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySaveSerializer
+    data: dict = InfoSavesuccessfullySaveSerializer
 
 
 class DisbursementForgiveResponseSerializer(BaseModel):
-    data: InfoForgiveSerializer
+    data: dict = InfoForgiveSerializer
 
 
 class DisbursementPrepaidResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySaveSerializer
+    data: dict = InfoSavesuccessfullySaveSerializer
 
 
-class CompaniesDisbuersementsResponseSerializer(BaseModel):
-    data: GeneralInfoDisbursement
-    pagination: InfoPaginationResponseSerializer
+class CompaniesDisbursementsResponseSerializer(BaseModel):
+    data: dict = GeneralInfoDisbursement
+    pagination: dict = InfoPaginationResponseSerializer
 
 
-class CompaniesDisbuersementsByStateResponseSerializer(BaseModel):
-    data: microcreditoResponseSerializer
-    pagination: InfoPaginationResponseSerializer
+class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
+    data: dict = microcreditoResponseSerializer
+    pagination: dict = InfoPaginationResponseSerializer
 
 
 class CalculatorResponseSerializer(BaseModel):
-    constants: InfoConstantsResponseSerializer
+    constants: dict = InfoConstantsResponseSerializer
 
 
 class CreateDisbursementResponseSerializer(BaseModel):
-    id: str
-    uid: str
+    id: dict
+    uid: dict
 
 
 class FormsResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySaveSerializer
+    data: dict = InfoSavesuccessfullySaveSerializer
 
 
 class CreateCreditLineResponseSerializer(BaseModel):
@@ -194,7 +194,7 @@ class CreateCreditLineResponseSerializer(BaseModel):
 
 
 class GetCreditLineResponseSerializer(BaseModel):
-    uuid_credit: SlugCreditLineResponseSerializer
+    uuid_credit: dict = SlugCreditLineResponseSerializer
 
 
 class PaymentPlanResponseSerializer(BaseModel):
@@ -202,8 +202,9 @@ class PaymentPlanResponseSerializer(BaseModel):
 
 
 class FindOrCreateContactSerializerResponseSerializer(BaseModel):
-    data: FindOrCreateContactSerializer
+    data: dict = FindOrCreateContactSerializer
 
 
 class DisbursementIsActiveResponseSerializer(BaseModel):
     active_disbursements: list
+
