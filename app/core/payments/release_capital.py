@@ -114,12 +114,12 @@ class ReleaseCapital:
         pay_remain = meta_calculate['todayToPay']
 
         # Example pay_remain
-        pay_remain = {
-            "date": "2020-03-05",
-            "last_quota": 8,
-            "total": 0,
-            "value": 8
-        }
+        # pay_remain = {
+        #    "date": "2020-03-05",
+        #    "last_quota": 8,
+        #    "total": 0,
+        #    "value": 8
+        # }
 
         quotas = list(filter(lambda quota: str(quota['start_date'])
                              <= last_payment_date, disbursement.quotas))
