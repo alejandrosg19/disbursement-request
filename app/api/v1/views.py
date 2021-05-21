@@ -31,7 +31,9 @@ from .serializers import (
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
     FindOrCreateContactSerializerResponseSerializer,
-    DisbursementIsActiveResponseSerializer
+    DisbursementIsActiveResponseSerializer,
+    DisbursementIsOpenResponseSerializer,
+    GetDisbursementFiltersResponseSerializer
 )
 
 
@@ -92,6 +94,12 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=DisbursementIsOpenResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post_is_open(self, request, response, contact_id, product_id):
         data = request.media
         params = {
@@ -146,6 +154,12 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetDisbursementFiltersResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, contact_id, product_id):
         params = {
             'params': request.params,

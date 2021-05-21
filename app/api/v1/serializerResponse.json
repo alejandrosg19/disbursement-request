@@ -1,0 +1,76 @@
+{
+    "InfoPaginationResponseSerializer": {
+        "totalRecords": "int",
+        "totalPages": "int",
+        "perPage": "int",
+        "pageNumber": "int"
+    },
+    "InfoSavesuccessfullySaveSerializer": {
+        "message": "str"
+    },
+    "InfoForgiveSerializer": {
+        "forgivenAmount": "float"
+    },
+    "ApplicationTransitionResponseSerializer": {
+        "id": "str",
+        "uid": "str"
+    },
+    "ListPaymentesResponseSerializer": {
+        "id": "int",
+        "application": "str",
+        "pay_at": "str",
+        "amount": "float",
+        "capital": "float",
+        "totalCharges": "float",
+        "chargesDetail": "float",
+        "balance": "int",
+        "paymentGateway": "str"
+    },
+    "BankInfoResponseSerializer": {
+        "bank_name": "str",
+        "account_type": "str",
+        "account_num": "str"
+    },
+    "InfoConstantsResponseSerializer": {
+        "administracion_constant": "int",
+        "tecnologia_constant": "int",
+        "seguro_constant": "int",
+        "interes_constant": "int",
+        "iva_constant": "float"
+    },
+    "GeneralInfoDisbursement": {
+        "id": "str",
+        "uid":  "str",
+        "contact_id": "str",
+        "product_id": "str",
+        "flow_state": "str",
+        "value": "int",
+        "period_type": "str",
+        "periods": "int",
+        "principal": "float",
+        "plan_finish_date": "str",
+        "plan_start_date": "str",
+        "is_active": "int",
+        "contact_bank": "dict", 
+        "contact_form": "dict"
+    },
+    "GeneralInfoAmount": {
+        "amountAllowed": "float",
+        "amountEnabled": "float",
+        "base": "float",
+        "balance": "float"
+    },
+    "SlugCreditLineResponseSerializer": {
+        "amounts": "list",
+        "credit_line": "str",
+        "is_active": "bool",
+        "is_blocked": "bool",
+        "line_state": "str",
+        "max_quotas_allowed": "int"
+    },
+    "ListMicrocreditoResponseSerializer": {
+        "uid": "str",
+        "state": "str",
+        "plan_start_date": "str"
+    }
+}

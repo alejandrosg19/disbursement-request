@@ -1,5 +1,19 @@
 from pydantic import BaseModel
-from typing import List, Dict
+from config import settings
+import json
+
+
+class ResponseSerializer:
+    @staticmethod
+    def get_response_serializer(key: str) -> dict:
+        with open(settings.SERIALIZER_RESPONSE) as response:
+            data = json.load(response)
+        if key in data:
+            data_key = data[key]
+        return data_key
+
+
+ResponseSerializer = ResponseSerializer()
 
 
 class CreateDisbursementSerializer(BaseModel):
@@ -127,7 +141,8 @@ class GeneralInfoAmount(BaseModel):
 
 
 class SlugCreditLineResponseSerializer(BaseModel):
-    amounts: list = List[GeneralInfoAmount]
+    amounts: list = ResponseSerializer \
+        .get_response_serializer("GeneralInfoAmount")
     credit_line: str
     is_active: bool
     is_blocked: bool
@@ -142,42 +157,54 @@ class ListMicrocreditoResponseSerializer(BaseModel):
 
 
 class paymentsResponseSerializer(BaseModel):
-    payments: list = List[ListPaymentesResponseSerializer]
+    payments: list = ResponseSerializer \
+        .get_response_serializer("ListPaymentesResponseSerializer")
 
 
 class microcreditoResponseSerializer(BaseModel):
-    microcredito: list = List[ListMicrocreditoResponseSerializer]
+    microcredito: list = ResponseSerializer \
+        .get_response_serializer("ListMicrocreditoResponseSerializer")
 
 
 class DisbursementPaymentResponseSerializer(BaseModel):
-    data: dict = paymentsResponseSerializer
-    pagination: dict = InfoPaginationResponseSerializer
+    data: dict = {"payments": ResponseSerializer
+                  .get_response_serializer("ListPaymentesResponseSerializer")}
+    pagination: dict = ResponseSerializer \
+        .get_response_serializer("InfoPaginationResponseSerializer")
 
 
 class DisbursementBankInfoResponseSerializer(BaseModel):
-    data: dict = InfoSavesuccessfullySaveSerializer
+    data: dict = ResponseSerializer \
+        .get_response_serializer("InfoSavesuccessfullySaveSerializer")
 
 
 class DisbursementForgiveResponseSerializer(BaseModel):
-    data: dict = InfoForgiveSerializer
+    data: dict = ResponseSerializer \
+        .get_response_serializer("InfoForgiveSerializer")
 
 
 class DisbursementPrepaidResponseSerializer(BaseModel):
-    data: dict = InfoSavesuccessfullySaveSerializer
+    data: dict = ResponseSerializer \
+        .get_response_serializer("InfoSavesuccessfullySaveSerializer")
 
 
 class CompaniesDisbursementsResponseSerializer(BaseModel):
-    data: dict = GeneralInfoDisbursement
-    pagination: dict = InfoPaginationResponseSerializer
+    data: dict = ResponseSerializer \
+        .get_response_serializer("GeneralInfoDisbursement")
+    pagination: dict = ResponseSerializer \
+        .get_response_serializer("InfoPaginationResponseSerializer")
 
 
 class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
-    data: dict = microcreditoResponseSerializer
-    pagination: dict = InfoPaginationResponseSerializer
+    data: dict = {"microcredito": ResponseSerializer
+                  .get_response_serializer("ListPaymentesResponseSerializer")}
+    pagination: dict = ResponseSerializer \
+        .get_response_serializer("InfoPaginationResponseSerializer")
 
 
 class CalculatorResponseSerializer(BaseModel):
-    constants: dict = InfoConstantsResponseSerializer
+    constants: dict = ResponseSerializer \
+        .get_response_serializer("InfoConstantsResponseSerializer")
 
 
 class CreateDisbursementResponseSerializer(BaseModel):
@@ -186,7 +213,8 @@ class CreateDisbursementResponseSerializer(BaseModel):
 
 
 class FormsResponseSerializer(BaseModel):
-    data: dict = InfoSavesuccessfullySaveSerializer
+    data: dict = ResponseSerializer \
+        .get_response_serializer("InfoSavesuccessfullySaveSerializer")
 
 
 class CreateCreditLineResponseSerializer(BaseModel):
@@ -194,7 +222,8 @@ class CreateCreditLineResponseSerializer(BaseModel):
 
 
 class GetCreditLineResponseSerializer(BaseModel):
-    uuid_credit: dict = SlugCreditLineResponseSerializer
+    uuid_credit: dict = ResponseSerializer \
+        .get_response_serializer("SlugCreditLineResponseSerializer")
 
 
 class PaymentPlanResponseSerializer(BaseModel):
@@ -202,9 +231,26 @@ class PaymentPlanResponseSerializer(BaseModel):
 
 
 class FindOrCreateContactSerializerResponseSerializer(BaseModel):
-    data: dict = FindOrCreateContactSerializer
+    data: dict = ResponseSerializer \
+        .get_response_serializer("SlugCreditLineResponseSerializer")
 
 
 class DisbursementIsActiveResponseSerializer(BaseModel):
-    active_disbursements: list
+    active_disbursements: list = ResponseSerializer \
+        .get_response_serializer("GeneralInfoDisbursement")
 
+
+class DisbursementIsOpenResponseSerializer(BaseModel):
+    open_disbursements: list = ResponseSerializer \
+        .get_response_serializer("GeneralInfoDisbursement")
+
+
+class GetDisbursementFiltersResponseSerializer(BaseModel):
+    applications: list = ResponseSerializer \
+        .get_response_serializer("GeneralInfoDisbursement")
+    resume: dict
+    product: dict
+    credit_line: dict
+    pagination: dict = ResponseSerializer \
+        .get_response_serializer("InfoPaginationResponseSerializer")
+    allstates: list
