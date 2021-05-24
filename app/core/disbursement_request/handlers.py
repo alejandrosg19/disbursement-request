@@ -16,6 +16,7 @@ from app.core.common.infraestructure.queryset import (
     GeneralsDocsTypeSqlQuerySet,
     ContactsModelQuerySet
 )
+from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
     get_now,
     get_date_from_str,
@@ -1173,11 +1174,10 @@ class DisbursementHandler:
         transition_processor.run()
 
         # Update quotas, credict line and disbirsements
-        # TODO adapt to RELEASE_CAPITAL class
-        # handle_case = HandlePaymentsToReleaseCapital()
-        # handle_case.run(
-        #    contact_id=contact.get("uuid", None)
-        # )
+        handle_case = ReleaseCapital()
+        handle_case.execute(
+            credit_line_id=disbursement.credit_line_id
+        )
         # TODO save in model FORGIVEN LOAD
         return {
             "forgivenAmount": total_to_pay
