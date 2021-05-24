@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Optional
 from config import settings
 import json
 
@@ -8,9 +9,7 @@ class ResponseSerializer:
     def get_response_serializer(key: str) -> dict:
         with open(settings.SERIALIZER_RESPONSE) as response:
             data = json.load(response)
-        if key in data:
-            data_key = data[key]
-        return data_key
+        return data.get(key, [])
 
 
 ResponseSerializer = ResponseSerializer()
@@ -34,7 +33,7 @@ class CreateCreditLineSerializer(BaseModel):
 
 
 class ApplicationTransitionSerializer(BaseModel):
-    startDate: str
+    startDate: Optional[str]
 
 
 class DisbursementAmountToPaySerializer(BaseModel):
