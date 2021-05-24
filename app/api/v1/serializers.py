@@ -188,15 +188,16 @@ class DisbursementPrepaidResponseSerializer(BaseModel):
 
 
 class CompaniesDisbursementsResponseSerializer(BaseModel):
-    data: dict = ResponseSerializer \
+    data: list = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
     pagination: dict = ResponseSerializer \
         .get_response_serializer("InfoPaginationResponseSerializer")
 
 
 class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
-    data: dict = {"microcredito": ResponseSerializer
-                  .get_response_serializer("ListPaymentesResponseSerializer")}
+    data: dict = {"company-name": ResponseSerializer
+                  .get_response_serializer(
+                      "CompaniesDisbursementsByState")}
     pagination: dict = ResponseSerializer \
         .get_response_serializer("InfoPaginationResponseSerializer")
 
@@ -226,7 +227,8 @@ class GetCreditLineResponseSerializer(BaseModel):
 
 
 class PaymentPlanResponseSerializer(BaseModel):
-    uid: str
+    data: dict = ResponseSerializer \
+        .get_response_serializer("PaymentPlanResponse")
 
 
 class FindOrCreateContactSerializerResponseSerializer(BaseModel):
@@ -253,3 +255,9 @@ class GetDisbursementFiltersResponseSerializer(BaseModel):
     pagination: dict = ResponseSerializer \
         .get_response_serializer("InfoPaginationResponseSerializer")
     allstates: list
+
+
+class DisbursementAmountToPayResponseSerializer(BaseModel):
+    data: dict = ResponseSerializer.get_response_serializer(
+        "DisbursementAmountToPay"
+    )

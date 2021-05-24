@@ -33,7 +33,8 @@ from .serializers import (
     FindOrCreateContactSerializerResponseSerializer,
     DisbursementIsActiveResponseSerializer,
     DisbursementIsOpenResponseSerializer,
-    GetDisbursementFiltersResponseSerializer
+    GetDisbursementFiltersResponseSerializer,
+    DisbursementAmountToPayResponseSerializer
 )
 
 
@@ -365,7 +366,7 @@ class DisbursementAmountToPayView:
     @api.validate(
         json=DisbursementAmountToPaySerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=DisbursementAmountToPayResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
