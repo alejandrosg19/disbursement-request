@@ -115,9 +115,9 @@ class disbursement_utils:
 
     @staticmethod
     def get_json_disbursements(disbursements):
-        data_disbursements = []
+        data_disbursements = {}
         for app in disbursements:
-            data_disbursements.append(utils.format_mongo_object(app))
+            data_disbursements[app["uuid"]] = utils.format_mongo_object(app)
         return data_disbursements
 
     @staticmethod
