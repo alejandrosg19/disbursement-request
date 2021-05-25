@@ -36,23 +36,32 @@
         "tecnologia_constant": "int",
         "seguro_constant": "int",
         "interes_constant": "int",
-        "iva_constant": "float"
+        "iva_constant": "int"
     },
     "GeneralInfoDisbursement": {
         "id": "str",
+        "updated_at": "date",
+        "created_at": "date",
         "uid": "str",
         "contact_id": "str",
         "product_id": "str",
+        "credit_line_id": "str",
+        "polices": "str",
         "flow_state": "str",
-        "value": "int",
-        "period_type": "str",
+        "flow_state_reason": "str",
+        "request_date": "str",
+        "plan_start_date": "date",
+        "quotas": [],
+        "calculator_config": {},
+        "contact_bank": {},
+        "contact_forms": {},
+        "principal": "int",
         "periods": "int",
-        "principal": "float",
-        "plan_finish_date": "str",
-        "plan_start_date": "str",
-        "is_active": "int",
-        "contact_bank": "dict",
-        "contact_form": "dict"
+        "period_type": "str",
+        "days_late": "int",
+        "is_active": "bool",
+        "plan_finish_date": "date",
+        "deleted_at": "date"
     },
     "GeneralInfoAmount": {
         "amountAllowed": "float",
@@ -139,8 +148,7 @@
         "state": "disbursement-request-completed",
         "plan_start_date": "2021-05-23 00:00:00"
     },
-
-    "PaymentPlanResponse":{
+    "PaymentPlanResponse": {
         "0": {
             "payments": 0.0,
             "item": {
@@ -223,8 +231,53 @@
                 "total": 589927.41,
                 "date": "2020-08-01",
                 "last_quota": 0.0
+            },
+            "ContactInfo": {
+                "contact": {
+                    "cedula": "int",
+                    "first_name": "str",
+                    "middle_name": "str",
+                    "last_name": "str",
+                    "second_last_name": "str",
+                    "email": "str",
+                    "cellphone": "int"
+                },
+                "contact_info": {
+                    "home_phone": "int",
+                    "address": "str",
+                    "gender": "str",
+                    "live_in": "str",
+                    "born_date": "str",
+                    "document_expedition": "str",
+                    "document_type": "str",
+                    "stratum": "int",
+                    "civil_status": "str",
+                    "childrens": "int",
+                    "education_level": "str",
+                    "cellphone_plan": "str",
+                    "vehicle_type": "str",
+                    "vehicle_plate": "str",
+                    "dependents": "int",
+                    "live_with": [],
+                    "living_at_place": "int",
+                    "informed_by": "str"
+                },
+                "contact_work": {
+                    "employee_position": "str",
+                    "employee_position_other": "str",
+                    "company_nit": "str",
+                    "salary_range": "str",
+                    "bank_being_used": "str",
+                    "money_reason": "str",
+                    "actividad_economica": "str",
+                    "economic_sector": "str"
+                },
+                "extra": {
+                    "guarantee": "str",
+                    "salary": "int",
+                    "grace_period": "int"
+                }
             }
         }
     }
-
 }

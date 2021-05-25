@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import Optional
 from config import settings
+from typing import Optional
 import json
 
 
@@ -9,7 +10,7 @@ class ResponseSerializer:
     def get_response_serializer(key: str) -> dict:
         with open(settings.SERIALIZER_RESPONSE) as response:
             data = json.load(response)
-        return data.get(key, [])
+        return data.get(key, None)
 
 
 ResponseSerializer = ResponseSerializer()
@@ -21,6 +22,16 @@ class CreateDisbursementSerializer(BaseModel):
     startDate: str
 
 
+class UpdateCalculatorDisbursementSerializer(BaseModel):
+    constants: dict = ResponseSerializer \
+        .get_response_serializer("GeneralInfoAmount")
+
+
+class UpdateContactDisbursementSerializer(BaseModel):
+    forms: dict = ResponseSerializer \
+        .get_response_serializer("ContactInfo")
+
+
 class PaymentPlanSerializer(BaseModel):
     principalAmount: str
     numberOfPeriods: str
@@ -30,6 +41,19 @@ class PaymentPlanSerializer(BaseModel):
 class CreateCreditLineSerializer(BaseModel):
     amount: int
     max_quotas_allowed: int
+
+
+class GetCreditLineSerializer(BaseModel):
+    product: Optional[str]
+    credit_line: Optional[str]
+
+
+class UpdateCreditLineSerializer(BaseModel):
+    payment_day: Optional[int]
+    max_quotas_allowed: Optional[int]
+    is_active: Optional[bool]
+    amount_allowed: Optional[int]
+    base: Optional[int]
 
 
 class ApplicationTransitionSerializer(BaseModel):
@@ -68,6 +92,8 @@ class FindOrCreateContactSerializer(BaseModel):
 # RESPONSE --------------------------------------------------------------------
 
 # GENERAL INFO------------------------------------
+
+
 class InfoPaginationResponseSerializer(BaseModel):
     totalRecords: int
     totalPages: int
@@ -202,14 +228,16 @@ class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
         .get_response_serializer("InfoPaginationResponseSerializer")
 
 
-class CalculatorResponseSerializer(BaseModel):
+class CalculatorDisbursementResponseSerializer(BaseModel):
     constants: dict = ResponseSerializer \
         .get_response_serializer("InfoConstantsResponseSerializer")
 
 
 class CreateDisbursementResponseSerializer(BaseModel):
-    id: dict
-    uid: dict
+    id: Optional[str]
+    uid: Optional[str]
+    uuid_disbursement: Optional[dict] = ResponseSerializer \
+        .get_response_serializer("GeneralInfoDisbursement")
 
 
 class FormsResponseSerializer(BaseModel):
@@ -222,7 +250,7 @@ class CreateCreditLineResponseSerializer(BaseModel):
 
 
 class GetCreditLineResponseSerializer(BaseModel):
-    uuid_credit: dict = ResponseSerializer \
+    uuid_product: dict = ResponseSerializer \
         .get_response_serializer("SlugCreditLineResponseSerializer")
 
 
@@ -237,12 +265,12 @@ class FindOrCreateContactSerializerResponseSerializer(BaseModel):
 
 
 class DisbursementIsActiveResponseSerializer(BaseModel):
-    active_disbursements: list = ResponseSerializer \
+    active_disbursements: dict = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 
 class DisbursementIsOpenResponseSerializer(BaseModel):
-    open_disbursements: list = ResponseSerializer \
+    open_disbursements: dict = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 
