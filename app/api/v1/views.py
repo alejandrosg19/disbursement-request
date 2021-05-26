@@ -9,8 +9,12 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from .serializers import (
     CreateDisbursementSerializer,
+    UpdateCalculatorDisbursementSerializer,
+    UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
     CreateCreditLineSerializer,
+    GetCreditLineSerializer,
+    UpdateCreditLineSerializer,
     ApplicationTransitionSerializer,
     DisbursementAmountToPaySerializer,
     DisbursementBankInfoSerializer,
@@ -24,14 +28,17 @@ from .serializers import (
     DisbursementPrepaidResponseSerializer,
     CompaniesDisbursementsByStateResponseSerializer,
     CompaniesDisbursementsResponseSerializer,
-    CalculatorResponseSerializer,
+    CalculatorDisbursementResponseSerializer,
     CreateDisbursementResponseSerializer,
     FormsResponseSerializer,
     CreateCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
     FindOrCreateContactSerializerResponseSerializer,
-    DisbursementIsActiveResponseSerializer
+    DisbursementIsActiveResponseSerializer,
+    DisbursementIsOpenResponseSerializer,
+    GetDisbursementFiltersResponseSerializer,
+    DisbursementAmountToPayResponseSerializer
 )
 
 
@@ -69,7 +76,7 @@ class DisbursementView:
         try:
             result = DisbursementHandler.create_disbursement(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
@@ -92,6 +99,12 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=DisbursementIsOpenResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_post_is_open(self, request, response, contact_id, product_id):
         data = request.media
         params = {
@@ -101,14 +114,14 @@ class DisbursementView:
         try:
             result = DisbursementHandler.is_open(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
     @api.validate(
-        json=CreateDisbursementSerializer,
+        json=UpdateCalculatorDisbursementSerializer,
         resp=Response(
-            HTTP_200=CalculatorResponseSerializer,
+            HTTP_200=CalculatorDisbursementResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -123,11 +136,12 @@ class DisbursementView:
             result = DisbursementHandler \
                 .update_calculator_configuration(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
     @api.validate(
+        json=UpdateContactDisbursementSerializer,
         resp=Response(
             HTTP_200=FormsResponseSerializer,
             HTTP_403=None
@@ -142,10 +156,16 @@ class DisbursementView:
         try:
             result = DisbursementHandler.forms(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetDisbursementFiltersResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_get(self, request, response, contact_id, product_id):
         params = {
             'params': request.params,
@@ -155,14 +175,13 @@ class DisbursementView:
         try:
             result = DisbursementHandler.get_disbursement(params)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
     @api.validate(
-        json=CreateDisbursementSerializer,
         resp=Response(
-            HTTP_200=CalculatorResponseSerializer,
+            HTTP_200=CalculatorDisbursementResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -177,7 +196,7 @@ class DisbursementView:
             result = DisbursementHandler \
                 .get_calculator_configuration(params, data)
             response.status = falcon.HTTP_200
-            response.context['response'] = result
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
@@ -255,9 +274,9 @@ class CreditLineView:
             format_error(e, response)
 
     @api.validate(
-        json=GetCreditLineResponseSerializer,
+        json=GetCreditLineSerializer,
         resp=Response(
-            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_200=GetCreditLineResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -274,6 +293,7 @@ class CreditLineView:
             format_error(e, response)
 
     @api.validate(
+        json=UpdateCreditLineSerializer,
         resp=Response(
             HTTP_200=CreateCreditLineResponseSerializer,
             HTTP_403=None
@@ -292,6 +312,13 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=UpdateCreditLineSerializer,
+        resp=Response(
+            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
     def on_put_line(self, request, response, credit_line):
         data = request.media
         params = {
@@ -351,7 +378,7 @@ class DisbursementAmountToPayView:
     @api.validate(
         json=DisbursementAmountToPaySerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=DisbursementAmountToPayResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )

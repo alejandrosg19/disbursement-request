@@ -1,0 +1,283 @@
+{
+    "InfoPaginationResponseSerializer": {
+        "totalRecords": "int",
+        "totalPages": "int",
+        "perPage": "int",
+        "pageNumber": "int"
+    },
+    "InfoSavesuccessfullySaveSerializer": {
+        "message": "str"
+    },
+    "InfoForgiveSerializer": {
+        "forgivenAmount": "float"
+    },
+    "ApplicationTransitionResponseSerializer": {
+        "id": "str",
+        "uid": "str"
+    },
+    "ListPaymentesResponseSerializer": {
+        "id": "int",
+        "application": "str",
+        "pay_at": "str",
+        "amount": "float",
+        "capital": "float",
+        "totalCharges": "float",
+        "chargesDetail": "float",
+        "balance": "int",
+        "paymentGateway": "str"
+    },
+    "BankInfoResponseSerializer": {
+        "bank_name": "str",
+        "account_type": "str",
+        "account_num": "str"
+    },
+    "InfoConstantsResponseSerializer": {
+        "administracion_constant": "int",
+        "tecnologia_constant": "int",
+        "seguro_constant": "int",
+        "interes_constant": "int",
+        "iva_constant": "int"
+    },
+    "GeneralInfoDisbursement": {
+        "id": "str",
+        "updated_at": "date",
+        "created_at": "date",
+        "uid": "str",
+        "contact_id": "str",
+        "product_id": "str",
+        "credit_line_id": "str",
+        "polices": "str",
+        "flow_state": "str",
+        "flow_state_reason": "str",
+        "request_date": "str",
+        "plan_start_date": "date",
+        "quotas": [],
+        "calculator_config": {},
+        "contact_bank": {},
+        "contact_forms": {},
+        "principal": "int",
+        "periods": "int",
+        "period_type": "str",
+        "days_late": "int",
+        "is_active": "bool",
+        "plan_finish_date": "date",
+        "deleted_at": "date"
+    },
+    "GeneralInfoAmount": {
+        "amountAllowed": "float",
+        "amountEnabled": "float",
+        "base": "float",
+        "balance": "float"
+    },
+    "SlugCreditLineResponseSerializer": {
+        "amounts": "list",
+        "credit_line": "str",
+        "is_active": "bool",
+        "is_blocked": "bool",
+        "line_state": "str",
+        "max_quotas_allowed": "int"
+    },
+    "ListMicrocreditoResponseSerializer": {
+        "uid": "str",
+        "state": "str",
+        "plan_start_date": "str"
+    },
+    "DisbursementAmountToPay": {
+        "application": {
+            "updated_at": "2021-05-24 01:53:10",
+            "created_at": "2021-05-19 20:32:05",
+            "uuid": "8d127b95-ba5e-418e-9868-f4f6549c7a74",
+            "contact_id": "2",
+            "product_id": "b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
+            "credit_line_id": "1",
+            "policies": "we need that products api give us this key",
+            "flow_state": "disbursement-request-completed",
+            "flow_state_reason": "",
+            "request_date": {
+                "$date": 1587772800000
+            },
+            "plan_start_date": "2021-05-23 00:00:00",
+            "plan_finish_date": "2021-07-22 00:00:00",
+            "quotas": [],
+            "calculator_config": {
+                "constants": {},
+                "period": {
+                    "type": "month",
+                    "holidays": "holidays"
+                },
+                "output": {
+                    "constants": true,
+                    "formulas": true,
+                    "filters": [
+                        "quota",
+                        "total",
+                        "payment"
+                    ]
+                }
+            },
+            "contact_bank": {
+                "bank_name": "a",
+                "account_type": "",
+                "account_num": "ac"
+            },
+            "contact_forms": {},
+            "principal": 500000,
+            "periods": 2,
+            "period_type": "month",
+            "days_late": 0,
+            "is_active": true,
+            "id": "60a575c511da4a181f561a11"
+        },
+        "result": {
+            "credit": {
+                "0": {}
+            },
+            "to_pay": {
+                "value": 21285,
+                "total": 521285,
+                "date": "2021-05-23",
+                "last_quota": 0
+            },
+            "still_owed": {
+                "chargesDetails": []
+            }
+        }
+    },
+    "CompaniesDisbursementsByState": {
+        "uid": "60a575c511da4a181f561a11",
+        "state": "disbursement-request-completed",
+        "plan_start_date": "2021-05-23 00:00:00"
+    },
+    "PaymentPlanResponse": {
+        "0": {
+            "payments": 0.0,
+            "item": {
+                "value": 30.0,
+                "bullet_seguro": 0.0,
+                "bullet_fng": 0.0,
+                "cortes": 1.0,
+                "seguro": 1.0,
+                "fng": 1.0,
+                "lastpay": 30.0,
+                "tec": 30.0,
+                "int": 30.0,
+                "date": "2020-08-01"
+            },
+            "mora": {
+                "value": 0.0,
+                "diario": 0.0,
+                "accumulated": 0.0,
+                "cascade": 0.0
+            },
+            "cobranza": 0.0,
+            "interes": {
+                "value": 334.58,
+                "accumulated": 9947.71,
+                "cascade": 0.0
+            },
+            "administracion": {
+                "value": 0.0,
+                "accumulated": 16000.0,
+                "iva": 0.0,
+                "iva_accumulated": 3040.0,
+                "cascade": 0.0,
+                "iva_cascade": 0.0
+            },
+            "tecnologia": {
+                "value": 800.0,
+                "accumulated": 24000.0,
+                "iva": 152.0,
+                "iva_accumulated": 4560.0,
+                "cascade": 0.0,
+                "iva_cascade": 0.0
+            },
+            "seguro": {
+                "value": 0.0,
+                "accumulated": 2379.7,
+                "cascade": 0.0
+            },
+            "saldo": 0.0,
+            "capital": {
+                "inicial_periodo": 539613.13,
+                "vigente": 530000.0,
+                "cuota": 265000.0,
+                "vencido": 0.0,
+                "cascade": 0.0
+            },
+            "paymentplan": {
+                "capital": 265000.0,
+                "interes": 9947.71,
+                "administracion": 16000.0,
+                "tecnologia": 24000.0,
+                "seguro": 2379.7,
+                "iva": 7600.0,
+                "cuota": 324927.41,
+                "disponible": 265000.0
+            },
+            "total": {
+                "mora": 0.0,
+                "administracion": 19040.0,
+                "tecnologia": 28560.0,
+                "seguro": 2379.7
+            },
+            "pago": {
+                "0": 0.0
+            },
+            "day": {
+                "mora": 0.0
+            },
+            "daypay": {
+                "value": 324927.41,
+                "total": 589927.41,
+                "date": "2020-08-01",
+                "last_quota": 0.0
+            },
+            "ContactInfo": {
+                "contact": {
+                    "cedula": "int",
+                    "first_name": "str",
+                    "middle_name": "str",
+                    "last_name": "str",
+                    "second_last_name": "str",
+                    "email": "str",
+                    "cellphone": "int"
+                },
+                "contact_info": {
+                    "home_phone": "int",
+                    "address": "str",
+                    "gender": "str",
+                    "live_in": "str",
+                    "born_date": "str",
+                    "document_expedition": "str",
+                    "document_type": "str",
+                    "stratum": "int",
+                    "civil_status": "str",
+                    "childrens": "int",
+                    "education_level": "str",
+                    "cellphone_plan": "str",
+                    "vehicle_type": "str",
+                    "vehicle_plate": "str",
+                    "dependents": "int",
+                    "live_with": [],
+                    "living_at_place": "int",
+                    "informed_by": "str"
+                },
+                "contact_work": {
+                    "employee_position": "str",
+                    "employee_position_other": "str",
+                    "company_nit": "str",
+                    "salary_range": "str",
+                    "bank_being_used": "str",
+                    "money_reason": "str",
+                    "actividad_economica": "str",
+                    "economic_sector": "str"
+                },
+                "extra": {
+                    "guarantee": "str",
+                    "salary": "int",
+                    "grace_period": "int"
+                }
+            }
+        }
+    }
+}

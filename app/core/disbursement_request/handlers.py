@@ -16,6 +16,7 @@ from app.core.common.infraestructure.queryset import (
     GeneralsDocsTypeSqlQuerySet,
     ContactsModelQuerySet
 )
+from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
     get_now,
     get_date_from_str,
@@ -599,11 +600,17 @@ class DisbursementHandler:
                 "id": payment_request.get("payment_method_id", 0)
             })
 
-            meta_calculate = payment.get("meta_calculate", None)
-            if meta_calculate and str(meta_calculate) != "None":
+            meta_calculate = PaymentsQuerySet.get_meta(
+                payment['meta_calculate'])
+            info_meta_calculate = utils.bytes_to_json(meta_calculate)
 
-                meta_calculate = recursive_get(
-                    json.loads(payment["meta_calculate"]),
+            meta_charges = PaymentsQuerySet.get_meta(payment['meta_charges'])
+            inf_meta_charges = utils.bytes_to_json(meta_charges)
+
+            balance = 0
+            if info_meta_calculate:
+                balance = recursive_get(
+                    info_meta_calculate,
                     "todayToPay.total",
                     default=0
                 )
@@ -615,8 +622,8 @@ class DisbursementHandler:
                 'amount': payment["original_amount"],
                 'capital': payment["capital"],
                 'totalCharges': payment["total_charges"],
-                'chargesDetail': payment["meta_charges"],
-                'balance': meta_calculate,
+                'chargesDetail': inf_meta_charges,
+                'balance': balance,
                 'paymentGateway': payment_methods.get("name", "")
             }
             list_paymests.append(data_payment)
@@ -1167,11 +1174,10 @@ class DisbursementHandler:
         transition_processor.run()
 
         # Update quotas, credict line and disbirsements
-        # TODO adapt to RELEASE_CAPITAL class
-        # handle_case = HandlePaymentsToReleaseCapital()
-        # handle_case.run(
-        #    contact_id=contact.get("uuid", None)
-        # )
+        handle_case = ReleaseCapital()
+        handle_case.execute(
+            credit_line_id=disbursement.credit_line_id
+        )
         # TODO save in model FORGIVEN LOAD
         return {
             "forgivenAmount": total_to_pay

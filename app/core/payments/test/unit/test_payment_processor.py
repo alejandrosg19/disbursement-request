@@ -7,27 +7,29 @@ class TestAmortization(TestCase):
     def setUp(self):
         super(TestAmortization, self).setUp()
 
-        self.to_pay_for_line = {
-            "app_id_1": {
+        self.to_pay_for_line = [
+            {
                 "value": 70000,
                 "total": 150000,
                 "date": "2020-08-18",
-                "last_quota": 30000
+                "last_quota": 30000,
+                "uid": "1"
             },
-            "app_id_2": {
+            {
                 "value": 250000,
                 "total": 200000,
                 "date": "2020-08-18",
-                "last_quota": 100000
+                "last_quota": 100000,
+                "uid": "2"
             }
-        }
+        ]
         self.amount_paid = 200000
 
         self.expected_result = {
             'remain': 0,
             'amount_by_app': {
-                'app_id_1': 70000,
-                'app_id_2': 130000
+                '1': 70000,
+                '2': 130000
             }
         }
 
