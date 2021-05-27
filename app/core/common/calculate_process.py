@@ -133,7 +133,7 @@ class CalculateProcess:
                 e,
                 e.response.text
             )
-            raise Exception(error)
+            raise BaseException(error) 
 
     # Methods related with the response----------------------------------------
 
@@ -429,7 +429,7 @@ class CreateOrUpdatePrepaidItem:
                 "disbursement_id": str(disbursement.id),
                 "items": items
             }
-            existing_prepaid = PrepaidQuerySet.save_record(record)
+            PrepaidQuerySet.save_record(record)
 
         else:
             items = ast.literal_eval(str(existing_prepaid.get("items")))

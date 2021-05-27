@@ -12,7 +12,6 @@ from config.openapi import PAGES
 from config.openapi import PATH
 from config.openapi import TITLE
 from config.openapi import VERSION
-# from .celery import celery_app
 
 Base = automap_base()
 engine = create_engine(settings.mysql_connection(),

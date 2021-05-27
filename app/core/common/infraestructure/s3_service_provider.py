@@ -17,14 +17,16 @@ class S3ServiceProvider:
             region_name=AWS['region_name']
             )
         return S3ServiceProvider.client
-
+    
+    @staticmethod
     def put(data, path, bucket):
         S3ServiceProvider.get_s3_client().put_object(
             Body=data,
             Key=path,
             Bucket=bucket
         )
-
+    
+    @staticmethod
     def get(path, bucket):
         data_object = S3ServiceProvider.get_s3_client().get_object(
             Key=path,

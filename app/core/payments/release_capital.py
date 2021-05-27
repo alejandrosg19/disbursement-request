@@ -88,7 +88,6 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
-        total_remain = 5000
         if total_remain > int(os.environ['CAPITAL_TOLERANCE_VALUE']):
             return
 
@@ -112,14 +111,6 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         pay_remain = meta_calculate['todayToPay']
-
-        # Example pay_remain
-        pay_remain = {
-            "date": "2020-03-05",
-            "last_quota": 8,
-            "total": 0,
-            "value": 12
-        }
 
         quotas = list(filter(lambda quota: str(quota['start_date'])
                              <= last_payment_date, disbursement.quotas))

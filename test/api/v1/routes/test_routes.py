@@ -93,8 +93,7 @@ class TestApplicationRoutes(InitApplicationCase):
     def test_get_disbursements_error_company(self):
         url = "/api/companies/{}/disbursements"
         result = self.simulate_get(url.format(
-            self.contact_id,
-            self.company_uid
+            self.contact_id
         )
         )
         self.assertEqual(result.json, self.company_not_found)

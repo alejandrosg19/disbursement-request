@@ -6,12 +6,14 @@ from os import environ
 
 environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
 time.tzset()
+GENERAL_TIME_FORMAT = '%Y-%m-%d'
+GENERAL_DATE_FORMAT = "$date"
 
 
 def get_now(no_time=None):
     time_format = '%Y-%m-%d %H:%M:%S'
     if no_time is not None:
-        time_format = '%Y-%m-%d'
+        time_format = GENERAL_TIME_FORMAT
     return time.strftime(time_format)
 
 
@@ -20,14 +22,14 @@ def meta_date(date=None, date_format=None):
     if not date:
         date = time
     if date_format:
-        time_format = '%Y-%m-%d'
+        time_format = GENERAL_TIME_FORMAT
     return date.strftime(time_format)
 
 
 def parse_date(date, no_time=None):
     time_format = '%Y-%m-%d %H:%M:%S'
     if no_time is not None:
-        time_format = '%Y-%m-%d'
+        time_format = GENERAL_TIME_FORMAT
         return datetime.datetime.strptime(date, time_format).date()
     return datetime.datetime.strptime(date, time_format)
 
@@ -55,7 +57,7 @@ def get_date_from_str(date):
 
 def validate_date(date):
     try:
-        return datetime.datetime.strptime(date, '%Y-%m-%d')
+        return datetime.datetime.strptime(date, GENERAL_TIME_FORMAT)
     except Exception:
         return None
 
@@ -93,11 +95,14 @@ def format_mongo_object(object_mongo: object) -> dict:
         dictionary.pop("_id")
 
     # TODO refactor this
-    updated_at = dictionary.get("updated_at", {}).get("$date", None)
-    created_at = dictionary.get("created_at", {}).get("$date", None)
-    plan_start_date = dictionary.get("plan_start_date", {}).get("$date", None)
+    updated_at = dictionary.get("updated_at", {}).get(
+        GENERAL_DATE_FORMAT, None)
+    created_at = dictionary.get("created_at", {}).get(
+        GENERAL_DATE_FORMAT, None)
+    plan_start_date = dictionary.get(
+        "plan_start_date", {}).get(GENERAL_DATE_FORMAT, None)
     plan_finish_date = dictionary.get(
-        "plan_finish_date", {}).get("$date", None)
+        "plan_finish_date", {}).get(GENERAL_DATE_FORMAT, None)
 
     if updated_at:
         dictionary["updated_at"] = str(object_mongo.updated_at)

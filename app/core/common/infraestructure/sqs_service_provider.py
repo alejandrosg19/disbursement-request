@@ -18,13 +18,15 @@ class SQSServiceProvider:
             )
         print(SQSServiceProvider.client._endpoint)
         return SQSServiceProvider.client
-
+    
+    @staticmethod
     def send_message(queue_url, message):
         SQSServiceProvider.get_sqs_client().send_message(
             QueueUrl=queue_url,
             MessageBody=message
         )
-
+    
+    @staticmethod
     def receive_message(
         queue_url,
         max_number_of_messages=1,
@@ -36,7 +38,8 @@ class SQSServiceProvider:
             WaitTimeSeconds=wait_time_seconds
         )
         return response
-
+    
+    @staticmethod
     def delete_message(queue_url, receipt_handle):
         SQSServiceProvider.get_sqs_client().delete_message(
             QueueUrl=queue_url,

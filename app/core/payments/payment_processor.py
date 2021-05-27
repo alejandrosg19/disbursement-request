@@ -2,7 +2,7 @@ from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
-    )
+)
 from app.core.common.tasks import (
     process_payments,
     testing
@@ -27,12 +27,11 @@ class PaymentProcess:
             queue_url=PAYMENTS_INBOUND_QUEUE,
             max_number_of_messages=10,
             wait_time_seconds=1
-            )
+        )
 
         if 'Messages' not in messages.keys():
             # print('No incoming messages')
             testing.delay()
-            return
 
     #     for message in messages['Messages']:
     #         body_message = message['Body']
