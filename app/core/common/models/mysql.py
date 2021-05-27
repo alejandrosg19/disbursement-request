@@ -220,6 +220,7 @@ class PaymentRequest(Base):
         data = S3ServiceProvider.get(file_path, bucket)
         return data
 
+    @staticmethod
     def save_record(data) -> dict:
         data["created_at"] = get_now()
         payment_request = PaymentRequest(**data)
@@ -230,6 +231,7 @@ class PaymentRequest(Base):
 
         return as_dict(payment_request) if payment_request else {}
 
+    @staticmethod
     def get_unprocessed_payments():
         query = """
         select * from (
