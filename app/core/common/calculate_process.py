@@ -2,14 +2,16 @@ import requests
 import datetime
 import uuid
 import ast
+
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date, get_now
-
 from config import settings
 from app.core.common.utils import parse_date, meta_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
-    PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet,
+    PaymentsQuerySet,
+    DisbursementQuerySet,
+    PrepaidQuerySet
 )
 from app.core.common.exceptions import (
     ScopeNotFound,

@@ -15,7 +15,6 @@ from app.core.common.models.mysql import (
 )
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
-    # DisbursementNotFound,
     DisbursementIdInvalid,
     ErrorPaymentRequestCalculate
 )
@@ -299,7 +298,7 @@ class StorePayment:
             "application_id": str(disbursement.id),
         }
 
-        # GET last payment from app -----------------------------------------
+        # GET last payment from app -------------------------------------------
         payment = self.session.query(Payments).filter_by(
             **query_payment).order_by(desc(Payments.created_at)).first()
 
@@ -416,8 +415,9 @@ class StorePayment:
         return payment_return
 
     def update_payment_request_and_make_return(self):
-        """[Update paymentrequest and payment return
-        if not exists disbursements]
+        """[Update paymentrequest
+            and payment return
+            if not exists disbursements]
         """
         session = Session()
         # Update Payment return ----------------------------------------------
@@ -429,10 +429,6 @@ class StorePayment:
         # Update Payment requests ---------------------------------------------
         payment_request = session.query(PaymentRequest).filter_by(
             **self.payment_request_query).first()
-
-        # query_payment_request = {
-        #    "id": payment_request.id
-        # }
 
         obj_to_update = self.get_object_default_payment_request()
         obj_to_update["amount_applied"] = self.payment_request.amount
@@ -461,9 +457,7 @@ class StorePayment:
                     "value": 30,
                     "last_quota": 50,
                     "uid": 2332
-
                 },
-
                 {
                     "date": "2020-08-18",  # not required
                     "total": 20,

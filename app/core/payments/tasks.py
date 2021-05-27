@@ -1,5 +1,3 @@
-# from app.core.payments.release_capital import ReleaseCapital
-# from app.core.payments.store_payment import StorePayment
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
@@ -38,7 +36,7 @@ def listen_incoming_payments():
         queue_url=PAYMENTS_INBOUND_QUEUE,
         max_number_of_messages=10,
         wait_time_seconds=1
-    )
+        )
 
     if 'Messages' not in messages.keys():
         testing.delay()
@@ -47,12 +45,17 @@ def listen_incoming_payments():
     for message in messages['Messages']:
         body_message = message['Body']
         receipt_handle = message['ReceiptHandle']
-        store_incoming_payment_request.delay(body_message, receipt_handle,
-                                             PAYMENTS_INBOUND_QUEUE)
+        store_incoming_payment_request.delay(
+            body_message, receipt_handle,
+            PAYMENTS_INBOUND_QUEUE
+            )
 
 
 @shared_task
-def store_incoming_payment_request(body_message, receipt_handle,
-                                   incoming_payment_queue):
+def store_incoming_payment_request(
+        body_message,
+        receipt_handle,
+        incoming_payment_queue
+        ):
     PaymentHandler.run(body_message)
     SQSServiceProvider.delete_message(incoming_payment_queue, receipt_handle)
