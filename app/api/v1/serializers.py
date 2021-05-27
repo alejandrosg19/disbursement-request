@@ -1,7 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
 from config import settings
-from typing import Optional
 import json
 
 

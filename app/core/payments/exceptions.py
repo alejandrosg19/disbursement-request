@@ -3,25 +3,24 @@ class PaymentMethodNotFound(Exception):
         self.code = 404
         self.message = 'payment method not found'
 
+
 class InvalidSignature(Exception):
     def __init__(self):
         self.code = 404
         self.message = 'payment signature is invalid'
+
 
 class PaymentNotApproved(Exception):
     def __init__(self):
         self.code = 404
         self.message = 'payment was not approved'
 
-class PaymentRequestProcessDuplication(Exception):
-    def __init__(self):
-        self.code = 404
-        self.message = 'payment request was already calculated'
 
 class PaymentRequestProcessDuplication(Exception):
     def __init__(self):
         self.code = 404
         self.message = 'payment request was already calculated'
+
 
 class PaymentRequestReferenceNotFound(Exception):
     def __init__(self):

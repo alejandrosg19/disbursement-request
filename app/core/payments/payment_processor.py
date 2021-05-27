@@ -1,7 +1,14 @@
 from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
-from app.core.common.infraestructure.sqs_service_provider import SQSServiceProvider
-from app.core.common.tasks import process_payments, store_incoming_payment_request, testing
+from app.core.common.infraestructure.sqs_service_provider import (
+    SQSServiceProvider
+    )
+from app.core.common.tasks import (
+    process_payments,
+    store_incoming_payment_request,
+    testing
+)
+
 
 class PaymentProcess:
     # @staticmethod
@@ -31,4 +38,8 @@ class PaymentProcess:
     #     for message in messages['Messages']:
     #         body_message = message['Body']
     #         receipt_handle = message['ReceiptHandle']
-    #         store_incoming_payment_request.delay(body_message, receipt_handle, PAYMENTS_INBOUND_QUEUE)
+    #         store_incoming_payment_request.delay(
+    #             body_message,
+    #             receipt_handle,
+    #             PAYMENTS_INBOUND_QUEUE
+    #             )

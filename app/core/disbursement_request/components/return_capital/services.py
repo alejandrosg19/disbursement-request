@@ -12,7 +12,6 @@ class Service:
     @staticmethod
     def run(**kwargs):
         disbursement = kwargs.get('disbursement')
-        data = kwargs.get('data')
         credit_line = Service.get_credit_line(disbursement.credit_line_id)
         Service.close_disbursement(disbursement)
         Service.update_credit_line(credit_line, disbursement)

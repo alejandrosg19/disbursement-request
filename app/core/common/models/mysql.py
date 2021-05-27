@@ -11,7 +11,9 @@ from app.core.common.utils import (
 )
 from sqlalchemy_paginator import Paginator
 from config import Session, Base, engine, SessionGeneral
-from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
+)
 
 
 class Contacts(Base):

@@ -2,24 +2,20 @@ import requests
 import datetime
 import uuid
 import ast
-from operator import itemgetter
 
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date, get_now
-from app.core.common.helpers import get_base_records
-
 from config import settings
 from app.core.common.utils import parse_date, meta_date
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
-    PaymentsQuerySet, DisbursementQuerySet, PrepaidQuerySet,
-    CreditLinesQuerySet,
-    ProductsQuerySet,
+    PaymentsQuerySet,
+    DisbursementQuerySet,
+    PrepaidQuerySet
 )
 from app.core.common.exceptions import (
     ScopeNotFound,
     CalculatorError,
-    ContactNotFound,
     ProductConfigNotFound
 )
 
@@ -353,7 +349,6 @@ class CalculateExceptionDate:
         if not disbursement_before_current_quotas:
             return dates
 
-        start_date = disbursement.plan_start_date
         payments = PaymentsQuerySet.find_all({
             "application_id": str(disbursement_before_current.id)
         })

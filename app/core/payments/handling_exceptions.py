@@ -11,7 +11,7 @@ def handle_exceptions_payments(function):
             if self.session:
                 self.session.rollback()
             redis.delete(self.key_process)
-            #TODO notify erros
+            # TODO notify erros
             print(e)
             print(self.error)
     return wrapper

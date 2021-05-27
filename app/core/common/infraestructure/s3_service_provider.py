@@ -1,6 +1,7 @@
 import boto3
 from config.settings import AWS
 
+
 class S3ServiceProvider:
     client = None
 
@@ -11,9 +12,9 @@ class S3ServiceProvider:
 
         S3ServiceProvider.client = boto3.client(
             's3',
-            aws_access_key_id = AWS['aws_access_key_id'],
-            aws_secret_access_key = AWS['aws_secret_access_key'],
-            region_name = AWS['region_name']
+            aws_access_key_id=AWS['aws_access_key_id'],
+            aws_secret_access_key=AWS['aws_secret_access_key'],
+            region_name=AWS['region_name']
             )
         return S3ServiceProvider.client
 

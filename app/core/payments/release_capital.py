@@ -158,11 +158,11 @@ class ReleaseCapital:
         return quotas
 
     def set_late(self, quota: dict, date: str, status=None) -> dict:
-        if status == False and quota['is_late'] and int(quota['is_late']) == 1:
+        if status is False and quota['is_late'] and int(quota['is_late']) == 1:
             if date > quota['payment_date']:
                 quota['late_till'] = date
 
-        quota['is_late'] = 1 if status else 0 if status == False else status
+        quota['is_late'] = 1 if status else 0 if status is False else status
         quota['updated_at'] = get_now()
 
         return quota
