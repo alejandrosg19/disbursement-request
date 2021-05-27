@@ -1,11 +1,2 @@
-disbursements-request/app/core/common/utils.py:122:16: W605 invalid escape sequence '\w'
-disbursements-request/app/core/common/utils.py:122:19: W605 invalid escape sequence '\.'
-disbursements-request/app/core/common/utils.py:122:22: W605 invalid escape sequence '\_'
-disbursements-request/app/core/common/utils.py:122:25: W605 invalid escape sequence '\-'
-disbursements-request/app/core/common/utils.py:122:33: W605 invalid escape sequence '\w'
-disbursements-request/app/core/common/utils.py:122:36: W605 invalid escape sequence '\_'
-disbursements-request/app/core/common/utils.py:122:39: W605 invalid escape sequence '\-'
-disbursements-request/app/core/common/utils.py:122:42: W605 invalid escape sequence '\.'
-disbursements-request/app/core/common/utils.py:122:49: W605 invalid escape sequence '\w'
 disbursements-request/config/__init__.py:54:1: E402 module level import not at top of file
 disbursements-request/config/__init__.py:54:1: F401 'app.api.v1.urls' imported but unused

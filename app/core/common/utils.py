@@ -34,7 +34,7 @@ def parse_date(date, no_time=None):
 
 def get_end_current_day():
     return datetime.datetime.combine(
-       datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
+        datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
 
 
 def as_dict(model_instance, array_fields={}):

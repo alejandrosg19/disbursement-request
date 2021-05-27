@@ -1,11 +1,10 @@
-'''from config.settings import PAYMENTS_INBOUND_QUEUE
+from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
     )
 from app.core.common.tasks import (
     process_payments,
-    store_incoming_payment_request,
     testing
 )
 
