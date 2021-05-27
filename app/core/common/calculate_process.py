@@ -133,7 +133,7 @@ class CalculateProcess:
                 e,
                 e.response.text
             )
-            raise BaseException(error) 
+            raise RuntimeError(error)
 
     # Methods related with the response----------------------------------------
 
@@ -292,14 +292,13 @@ class CalculateProcess:
     # Custom methods defined by product----------------------------------------
 
     def disbursement_get_grace_period(self):
-        # first_app = DisbursementQuerySet.find_all({
-        #    "contact_id": self.contact.get("id")
-        # }).first()
+        first_app = DisbursementQuerySet.find_all({
+            "contact_id": self.contact.get("id")
+        }).first()
 
-        # if first_app:
-        #    self.calculator_object["grace_period_start_date"] = str(
-        #       first_app.plan_start_date)
-        return
+        if first_app:
+           self.calculator_object["grace_period_start_date"] = str(
+               first_app.plan_start_date)
 
     def disbursement_get_exception_date(self):
         dates = {
@@ -349,7 +348,6 @@ class CalculateExceptionDate:
         if not disbursement_before_current_quotas:
             return dates
 
-        # start_date = disbursement.plan_start_date
         payments = PaymentsQuerySet.find_all({
             "application_id": str(disbursement_before_current.id)
         })
