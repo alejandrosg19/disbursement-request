@@ -114,12 +114,12 @@ class ReleaseCapital:
         pay_remain = meta_calculate['todayToPay']
 
         # Example pay_remain
-        # pay_remain = {
-        #    "date": "2020-03-05",
-        #    "last_quota": 8,
-        #    "total": 0,
-        #    "value": 8
-        # }
+        pay_remain = {
+            "date": "2020-03-05",
+            "last_quota": 8,
+            "total": 0,
+            "value": 12
+        }
 
         quotas = list(filter(lambda quota: str(quota['start_date'])
                              <= last_payment_date, disbursement.quotas))
@@ -158,11 +158,11 @@ class ReleaseCapital:
         return quotas
 
     def set_late(self, quota: dict, date: str, status=None) -> dict:
-        if status == False and quota['is_late'] and int(quota['is_late']) == 1:
+        if status is False and quota['is_late'] and int(quota['is_late']) == 1:
             if date > quota['payment_date']:
                 quota['late_till'] = date
 
-        quota['is_late'] = 1 if status else 0 if status == False else status
+        quota['is_late'] = 1 if status else 0 if status is False else status
         quota['updated_at'] = get_now()
 
         return quota

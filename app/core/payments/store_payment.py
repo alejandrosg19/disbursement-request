@@ -15,7 +15,7 @@ from app.core.common.models.mysql import (
 )
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
-    DisbursementNotFound,
+    # DisbursementNotFound,
     DisbursementIdInvalid,
     ErrorPaymentRequestCalculate
 )
@@ -179,7 +179,7 @@ class StorePayment:
             payment_request (object)
 
         Returns:
-            list: 
+            list:
                 [
                     {
                         "value": 70000,
@@ -299,7 +299,7 @@ class StorePayment:
             "application_id": str(disbursement.id),
         }
 
-        # GET last payment from app --------------------------------------------
+        # GET last payment from app -----------------------------------------
         payment = self.session.query(Payments).filter_by(
             **query_payment).order_by(desc(Payments.created_at)).first()
 
@@ -416,7 +416,7 @@ class StorePayment:
         return payment_return
 
     def update_payment_request_and_make_return(self):
-        """[Update paymentrequest and payment return 
+        """[Update paymentrequest and payment return
         if not exists disbursements]
         """
         session = Session()
@@ -430,9 +430,9 @@ class StorePayment:
         payment_request = session.query(PaymentRequest).filter_by(
             **self.payment_request_query).first()
 
-        query_payment_request = {
-            "id": payment_request.id
-        }
+        # query_payment_request = {
+        #    "id": payment_request.id
+        # }
 
         obj_to_update = self.get_object_default_payment_request()
         obj_to_update["amount_applied"] = self.payment_request.amount
@@ -453,7 +453,7 @@ class StorePayment:
                                amount_paid: float) -> dict:
         """[summary]
         Args:
-            to_pay_for_line (list): 
+            to_pay_for_line (list):
             [
                 {
                     "date": "2020-08-18", # not required
@@ -461,9 +461,9 @@ class StorePayment:
                     "value": 30,
                     "last_quota": 50,
                     "uid": 2332
-                    
+
                 },
-                
+
                 {
                     "date": "2020-08-18",  # not required
                     "total": 20,
@@ -475,7 +475,7 @@ class StorePayment:
             amount_paid (float): 100.0
 
         Returns:
-            dict: 
+            dict:
                 {
                 "remain": 40,
                     "amount_by_app": {
@@ -491,7 +491,7 @@ class StorePayment:
         amount_by_app = {}
         should_process = True
 
-        while should_process == True:
+        while should_process:
             for to_pay in to_pay_for_line:
                 app_uid = to_pay["uid"]
                 amount_remain += amount_by_app[app_uid] if amort_pos > 0 else 0

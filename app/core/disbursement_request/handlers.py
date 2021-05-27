@@ -357,7 +357,8 @@ class DisbursementHandler:
 
         withCalculations = params.get('params').get('withCalculations', True)
         if(withCalculations and
-           str(params.get('params').get('withCalculations')).lower() == "false"):
+           str(params.get('params').get('withCalculations'))
+           .lower() == "false"):
             withCalculations = False
 
         disbursed_query = {
@@ -1217,7 +1218,7 @@ class DisbursementHandler:
 
         # GET data to store  --------------------------------------------------
         for key in keys_to_validate:
-            if not key in request:
+            if key not in request:
                 raise DataRequredContact
 
             data_to_save.update({

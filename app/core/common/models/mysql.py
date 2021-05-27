@@ -11,7 +11,9 @@ from app.core.common.utils import (
 )
 from sqlalchemy_paginator import Paginator
 from config import Session, Base, engine, SessionGeneral
-from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
+)
 
 
 class Contacts(Base):
@@ -23,7 +25,7 @@ class Contacts(Base):
     @staticmethod
     def find(query=None):
         query = query if query else {}
-        
+
         session = Session()
         query['deleted_at'] = None
         contact = session.query(Contacts).filter_by(**query).first()
@@ -136,7 +138,7 @@ class Payments(Base):
             payments = paginator_info.object_list
             total_record = paginator_info.paginator.count
             total_pages = paginator_info.paginator.total_pages
-         except TypeError:
+        except TypeError:
             pass
 
         return {
@@ -202,7 +204,8 @@ class PaymentRequest(Base):
         query['deleted_at'] = None
         session = Session()
         record = session.query(PaymentRequest).filter_by(**query).first()
-        file_path = f'payment_request/{column}/{meta_date()}/{record.sign}.json'
+        file_path = (
+            f'payment_request/{column}/{meta_date()}/{record.sign}.json')
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put(data, file_path, bucket)
         data = {}
@@ -232,7 +235,7 @@ class PaymentRequest(Base):
         session.commit()
 
         return as_dict(payment_request) if payment_request else {}
-    
+
     @staticmethod
     def get_unprocessed_payments():
         query = """
@@ -323,7 +326,7 @@ class Prepaids(Base):
         session.commit()
 
         return prepaid
-    
+
     @staticmethod
     def update(query, data) -> dict:
         if "items" in data:

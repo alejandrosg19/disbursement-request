@@ -4,13 +4,18 @@ import bson
 import uuid
 from config import redis, settings
 from app.core.payments.exceptions import (
-    InvalidSignature, 
-    PaymentMethodNotFound, 
+    InvalidSignature,
+    PaymentMethodNotFound,
     PaymentNotApproved,
     PaymentRequestProcessDuplication,
     PaymentRequestReferenceNotFound
 )
-from app.core.common.infraestructure.queryset import CreditLinesQuerySet, DisbursementQuerySet, PaymentMethodsSqlQuerySet, PaymentRequestSqlQuerySet
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    DisbursementQuerySet,
+    PaymentMethodsSqlQuerySet,
+    PaymentRequestSqlQuerySet
+)
 
 
 class PaymentHandler:
@@ -24,8 +29,9 @@ class PaymentHandler:
         payment_method_model = PaymentMethodsSqlQuerySet.find(query)
         if not payment_method_model:
             raise PaymentMethodNotFound
-        
-        payment_driver = PaymentHandler.get_driver(payment_method_model['name'])
+
+        payment_driver = PaymentHandler \
+            .get_driver(payment_method_model['name'])
         payment_driver = payment_driver(data)
         PaymentHandler.driver_validation(payment_driver)
         PaymentHandler.store_payment_request(payment_driver)
@@ -36,20 +42,21 @@ class PaymentHandler:
         service_location = settings.PAYMENT_DRIVER_LOCATION
         module = importlib.import_module(service_location)
         return getattr(module, driver_name)
-    
+
     @staticmethod
     def driver_validation(payment_driver):
         if not payment_driver.valid_signature():
-            raise InvalidSignature 
-        
+            raise InvalidSignature
+
         if not payment_driver.transaction_approved():
             raise PaymentNotApproved
-        
+
         payment_data_signature = payment_driver.get_data_signature()
-        signature_key = f"{PaymentHandler.REDIS_PAY_REQ_KEY}_{payment_data_signature}"
+        signature_key = (
+            f"{PaymentHandler.REDIS_PAY_REQ_KEY}_{payment_data_signature}")
         cache_key = redis.get(signature_key)
         if cache_key:
-           raise PaymentRequestProcessDuplication
+            raise PaymentRequestProcessDuplication
         else:
             redis.set(
                 signature_key,
@@ -75,7 +82,7 @@ class PaymentHandler:
             contact_id = credit_line['contact_id']
             # credit_line_id = 1212
             # contact_id = 1
-        
+
         data = {
             'uuid': str(uuid.uuid4()),
             'date_to_calculate': payment_driver.get_date(),
@@ -94,8 +101,7 @@ class PaymentHandler:
         }
         record = PaymentRequestSqlQuerySet.save_record(data)
         PaymentRequestSqlQuerySet.save_meta(
-            {'id': record['id']}, 
-            'meta_request', 
+            {'id': record['id']},
+            'meta_request',
             payment_driver.get_full_message()
         )
-

@@ -1,7 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
 from config import settings
-from typing import Optional
 import json
 
 
@@ -265,12 +264,12 @@ class FindOrCreateContactSerializerResponseSerializer(BaseModel):
 
 
 class DisbursementIsActiveResponseSerializer(BaseModel):
-    active_disbursements: dict = ResponseSerializer \
+    active_disbursements: Optional[dict] = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 
 class DisbursementIsOpenResponseSerializer(BaseModel):
-    open_disbursements: dict = ResponseSerializer \
+    open_disbursements: Optional[dict] = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 

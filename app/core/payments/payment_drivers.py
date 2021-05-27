@@ -1,8 +1,10 @@
 import hashlib
 import json
 
+
 class PaymentDriver:
     driver_data = {}
+
     def __init__(self, driver_data, incoming_data) -> None:
         self.driver_data = {
             'date': driver_data['date'],
@@ -25,7 +27,7 @@ class PaymentDriver:
 
     def get_json(self):
         return json.dumps(self.driver_data['full_message'])
-    
+
     def is_debit(self):
         return False
 
@@ -46,7 +48,7 @@ class PaymentDriver:
 
 
 class Bancolombia(PaymentDriver):
-    PAYMENT_METHOD_ID = 2 # it comes from the database
+    PAYMENT_METHOD_ID = 2  # it comes from the database
     data = {}
 
     def __init__(self, incoming_data) -> None:

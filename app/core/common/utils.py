@@ -49,14 +49,14 @@ def get_date_from_str(date):
     try:
         return date.replace("[", "").replace(
             "]", "").replace(" ", "").split(",")
-    except:
+    except Exception:
         return []
 
 
 def validate_date(date):
     try:
         return datetime.datetime.strptime(date, '%Y-%m-%d')
-    except:
+    except Exception:
         return None
 
 
