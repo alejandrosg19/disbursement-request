@@ -33,61 +33,61 @@
             "ordinary_credit": true
         },
         "transitions": {
-            "disbursement-request-init": {
+            "request-init": {
                 "to": {
-                    "disbursement-request-fulfilled": {},
-                    "disbursement-request-expired": {
+                    "request-fulfilled": {},
+                    "request-expired": {
                         "actions": [
                             "return_capital"
                         ]
                     },
-                    "disbursement-request-rejected-by-lineru": {
+                    "request-rejected-by-lineru": {
                         "actions": [
                             "return_capital"
                         ]
                     },
-                    "disbursement-request-rejected-by-client": {
+                    "request-rejected-by-client": {
                         "actions": [
                             "return_capital"
                         ]
                     }
                 }
             },
-            "disbursement-request-fulfilled": {
+            "request-fulfilled": {
                 "to": {
-                    "disbursement-request-approved": {},
-                    "disbursement-request-rejected": {},
-                    "disbursement-request-rejected-by-lineru": {}
+                    "request-approved": {},
+                    "request-rejected": {},
+                    "rejected-by-lineru": {}
                 }
             },
-            "disbursement-request-approved": {
+            "request-approved": {
                 "to": {
-                    "disbursement-request-contract-cancelled": {},
-                    "disbursement-request-contract-sign": {},
-                    "disbursement-request-rejected-by-lineru": {}
+                    "request-contract-cancelled": {},
+                    "request-contract-sign": {},
+                    "request-rejected-by-lineru": {}
                 }
             },
-            "disbursement-request-contract-sign": {
+            "request-contract-sign": {
                 "to": {
-                    "disbursement-request-completed": {
+                    "request-completed": {
                         "actions": [
                             "create_quotas"
                         ]
                     },
-                    "disbursement-request-rejected-by-lineru": {},
-                    "disbursement-request-rejected-by-client": {}
+                    "request-rejected-by-lineru": {},
+                    "request-rejected-by-client": {}
                 }
             },
-            "disbursement-request-completed": {
+            "request-completed": {
                 "to": {
-                    "disbursement-request-paid": {},
-                    "disbursement-request-bank-rejected": {}
+                    "request-paid": {},
+                    "request-bank-rejected": {}
                 }
             }
         },
         "is_open_state": [
-            "disbursement-request-init",
-            "disbursement-request-fulfilled"
+            "request-init",
+            "request-fulfilled"
         ]
     }
 }
