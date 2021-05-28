@@ -15,7 +15,9 @@ class EventNotification:
                 quotas.append(quota)
 
         if not quotas:
-            return quotas
+            return {
+                "quotas": quotas
+            }
         last_quota = quotas[-1]
 
         data = {

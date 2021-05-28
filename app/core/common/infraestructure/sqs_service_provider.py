@@ -15,16 +15,17 @@ class SQSServiceProvider:
             aws_access_key_id=AWS['aws_access_key_id'],
             aws_secret_access_key=AWS['aws_secret_access_key'],
             region_name=AWS['region_name']
-            )
-        print(SQSServiceProvider.client._endpoint)
+        )
         return SQSServiceProvider.client
 
+    @staticmethod
     def send_message(queue_url, message):
         SQSServiceProvider.get_sqs_client().send_message(
             QueueUrl=queue_url,
             MessageBody=message
         )
 
+    @staticmethod
     def receive_message(
         queue_url,
         max_number_of_messages=1,
@@ -37,6 +38,7 @@ class SQSServiceProvider:
         )
         return response
 
+    @staticmethod
     def delete_message(queue_url, receipt_handle):
         SQSServiceProvider.get_sqs_client().delete_message(
             QueueUrl=queue_url,

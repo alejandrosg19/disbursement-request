@@ -133,7 +133,7 @@ class CalculateProcess:
                 e,
                 e.response.text
             )
-            raise Exception(error)
+            raise RuntimeError(error)
 
     # Methods related with the response----------------------------------------
 
@@ -296,10 +296,9 @@ class CalculateProcess:
             "contact_id": self.contact.get("id")
         }).first()
 
-        # if first_app:
-        #    self.calculator_object["grace_period_start_date"] = str(
-        #       first_app.plan_start_date)
-        return
+        if first_app:
+            self.calculator_object["grace_period_start_date"] = str(
+               first_app.plan_start_date)
 
     def disbursement_get_exception_date(self):
         dates = {
@@ -428,7 +427,7 @@ class CreateOrUpdatePrepaidItem:
                 "disbursement_id": str(disbursement.id),
                 "items": items
             }
-            existing_prepaid = PrepaidQuerySet.save_record(record)
+            PrepaidQuerySet.save_record(record)
 
         else:
             items = ast.literal_eval(str(existing_prepaid.get("items")))

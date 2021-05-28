@@ -23,7 +23,9 @@ class Contacts(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(query={}):
+    def find(query=None):
+        query = query if query else {}
+
         session = Session()
         query['deleted_at'] = None
         contact = session.query(Contacts).filter_by(**query).first()
@@ -136,7 +138,7 @@ class Payments(Base):
             payments = paginator_info.object_list
             total_record = paginator_info.paginator.count
             total_pages = paginator_info.paginator.total_pages
-        except:
+        except TypeError:
             pass
 
         return {
@@ -202,7 +204,8 @@ class PaymentRequest(Base):
         query['deleted_at'] = None
         session = Session()
         record = session.query(PaymentRequest).filter_by(**query).first()
-        file_path = f'payment_request/{column}/{meta_date()}/{record.sign}.json'
+        file_path = (
+            f'payment_request/{column}/{meta_date()}/{record.sign}.json')
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put(data, file_path, bucket)
         data = {}
@@ -310,6 +313,7 @@ class Prepaids(Base):
 
         return as_dict(prepaid) if prepaid else {}
 
+    @staticmethod
     def save(data) -> dict:
         if "items" in data:
             data["items"] = str(data["items"])
@@ -323,6 +327,7 @@ class Prepaids(Base):
 
         return prepaid
 
+    @staticmethod
     def update(query, data) -> dict:
         if "items" in data:
             data["items"] = str(data["items"])
@@ -347,7 +352,7 @@ class GeneralsDocsTypes(Base):
     uuid = Column(String)
 
     @staticmethod
-    def find(query={}):
+    def find(query=None):
         session = SessionGeneral()
         generals_docs_types = session.query(
             GeneralsDocsTypes).filter_by(**query).first()
