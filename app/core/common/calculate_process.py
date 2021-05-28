@@ -297,7 +297,7 @@ class CalculateProcess:
         }).first()
 
         if first_app:
-           self.calculator_object["grace_period_start_date"] = str(
+            self.calculator_object["grace_period_start_date"] = str(
                first_app.plan_start_date)
 
     def disbursement_get_exception_date(self):

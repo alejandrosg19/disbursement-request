@@ -15,9 +15,9 @@ class S3ServiceProvider:
             aws_access_key_id=AWS['aws_access_key_id'],
             aws_secret_access_key=AWS['aws_secret_access_key'],
             region_name=AWS['region_name']
-            )
+        )
         return S3ServiceProvider.client
-    
+
     @staticmethod
     def put(data, path, bucket):
         S3ServiceProvider.get_s3_client().put_object(
@@ -25,7 +25,7 @@ class S3ServiceProvider:
             Key=path,
             Bucket=bucket
         )
-    
+
     @staticmethod
     def get(path, bucket):
         data_object = S3ServiceProvider.get_s3_client().get_object(

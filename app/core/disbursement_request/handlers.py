@@ -431,12 +431,13 @@ class DisbursementHandler:
                     .payments() if calculate_instance else {}
                 single_application['todayToPay'] = calculate_instance \
                     .to_pay_at_date() if calculate_instance else {}
-                single_application['chargesBeingCharged'] = calculate_instance \
+                single_application[
+                    'chargesBeingCharged'] = calculate_instance \
                     .accumulated() if calculate_instance else {}
 
                 if single_application['chargesBeingCharged']:
-                    for key, value in single_application['chargesBeingCharged']\
-                            .items():
+                    for key, value in single_application[
+                            'chargesBeingCharged'].items():
                         if not isinstance(value, dict):
                             if key in itemized_charges:
                                 itemized_charges[key] += value
