@@ -189,7 +189,7 @@ class CreditLineHandler:
         data_to_update.update(amount_to_update)
 
         if not data_to_update:
-            return None
+            return {}
 
         data_to_update['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
@@ -233,7 +233,7 @@ class CreditLineHandler:
         data_to_update.update(amount_to_update)
 
         if not data_to_update:
-            return None
+            return {}
 
         data_to_update['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)

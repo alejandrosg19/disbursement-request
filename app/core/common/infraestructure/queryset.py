@@ -201,7 +201,6 @@ class DisbursementQuerySet:
         data['updated_at'] = get_now()
         result = DisbursementsModel.update(record, data)
         historical_data = result
-        # historical_data['disbursement_id'] = str(result.id) #TODO
         historical_data['created_at'] = get_now()
         historical_data['updated_at'] = get_now()
         DisbursementHistoricalModel.save_record(historical_data.to_mongo())
@@ -325,9 +324,11 @@ class PrepaidQuerySet:
     def find(query, date=None):
         return PrepaidsModel.find(query, date)
 
+    @staticmethod
     def save_record(data):
         return PrepaidsModel.save_record(data)
 
+    @staticmethod
     def update(query, data):
         return PrepaidsModel.update(query, data)
 
@@ -337,9 +338,11 @@ class CompaniesQuerySet:
     def find(query, date=None):
         return CompaniesModel.find(query, date)
 
+    @staticmethod
     def save_record(data):
         return CompaniesModel.save_record(data)
 
+    @staticmethod
     def update(query, data):
         return CompaniesModel.update(query, data)
 
@@ -349,9 +352,11 @@ class ContactsModelQuerySet:
     def find(query):
         return ContactsModel.find(query)
 
+    @staticmethod
     def save_record(data):
         return ContactsModel.save_record(data)
 
+    @staticmethod
     def update(query, data):
         return ContactsModel.find_all(query, data)
 

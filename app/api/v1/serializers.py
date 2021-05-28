@@ -132,60 +132,18 @@ class BankInfoResponseSerializer(BaseModel):
     account_num: str
 
 
-class InfoConstantsResponseSerializer(BaseModel):
-    administracion_constant: int
-    tecnologia_constant: int
-    seguro_constant: int
-    interes_constant: int
-    iva_constant: float
-
-
-class GeneralInfoDisbursement(BaseModel):
-    id: str
-    uid:  str
-    contact_id: str
-    product_id: str
-    flow_state:  str
-    value: int
-    period_type: str
-    periods: int
-    principal: float
-    plan_finish_date: str
-    plan_start_date: str
-    is_active: int
-    contact_bank: dict = BankInfoResponseSerializer
-    contact_form: dict
-
-
-class GeneralInfoAmount(BaseModel):
-    amountAllowed: float
-    amountEnabled: float
-    base: float
-    balance: float
-
-
-class SlugCreditLineResponseSerializer(BaseModel):
-    amounts: list = ResponseSerializer \
-        .get_response_serializer("GeneralInfoAmount")
-    credit_line: str
-    is_active: bool
-    is_blocked: bool
-    line_state: str
-    max_quotas_allowed: int
-
-
 class ListMicrocreditoResponseSerializer(BaseModel):
     uid: str
     state: str
     plan_start_date: str
 
 
-class paymentsResponseSerializer(BaseModel):
+class PaymentsResponseSerializer(BaseModel):
     payments: list = ResponseSerializer \
         .get_response_serializer("ListPaymentesResponseSerializer")
 
 
-class microcreditoResponseSerializer(BaseModel):
+class MicrocreditoResponseSerializer(BaseModel):
     microcredito: list = ResponseSerializer \
         .get_response_serializer("ListMicrocreditoResponseSerializer")
 
@@ -264,12 +222,12 @@ class FindOrCreateContactSerializerResponseSerializer(BaseModel):
 
 
 class DisbursementIsActiveResponseSerializer(BaseModel):
-    active_disbursements: dict = ResponseSerializer \
+    active_disbursements: Optional[dict] = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 
 class DisbursementIsOpenResponseSerializer(BaseModel):
-    open_disbursements: dict = ResponseSerializer \
+    open_disbursements: Optional[dict] = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 

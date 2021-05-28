@@ -16,9 +16,11 @@ celery_app = Celery(
 celery_app.conf.timezone = environ.get('TIMEZONE')
 celery_app.conf.enable_utc = True
 
+
 @celery_app.task(bind=True)
 def debug_task(self):
     print('Request: {0!r}'.format(self.request))
+
 
 celery_app.conf.beat_schedule = {
     'check-incoming-payments': {

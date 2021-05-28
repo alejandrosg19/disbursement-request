@@ -21,8 +21,6 @@ def check_unprocessed_payments():
 @shared_task
 def process_payments(payment_request_id, credit_line_id):
     print(f"{payment_request_id}: {credit_line_id}")
-    # StorePayment().run(payment_request_id)
-    # ReleaseCapital().execute(credit_line_id)
 
 
 @shared_task

@@ -1,7 +1,12 @@
+import logging
 import json
 import falcon
 import traceback
 import os
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
 
 from spectree import Response
 from config import api
@@ -56,6 +61,12 @@ def _handle_exception(error, back_trace):
             'message': str(back_trace)
         }
         server_error: True
+        with configure_scope() as scope:
+            scope.set_extra('errors', str(error))
+            scope.set_extra('back_trace', str(back_trace))
+            capture_message(error)
+            logging.error(str(error))
+
     return (message, server_error)
 
 

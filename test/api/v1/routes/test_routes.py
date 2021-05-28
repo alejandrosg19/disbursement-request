@@ -2,6 +2,7 @@
 from falcon import testing
 from config import app as myapp
 
+
 class InitApplicationCase(testing.TestCase):
     def setUp(self):
         super(InitApplicationCase, self).setUp()
@@ -92,13 +93,12 @@ class TestApplicationRoutes(InitApplicationCase):
     def test_get_disbursements_error_company(self):
         url = "/api/companies/{}/disbursements"
         result = self.simulate_get(url.format(
-            self.contact_id,
-            self.company_uid
+            self.contact_id
         )
         )
         self.assertEqual(result.json, self.company_not_found)
 
-    def test_get_disbursements_error_company(self):
+    def test_get_disbursements_states_error_company(self):
         url = "/api/companies/{}/disbursements/states/{}"
         result = self.simulate_get(url.format(
             self.contact_id,
