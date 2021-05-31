@@ -1260,7 +1260,9 @@ class DisbursementHandler:
 
         data_response = {"data": {}}
         if contact_info:
-            data_response["data"]["id"] = contact_info.uuid
+            data_response["data"] = {
+                "id": contact_info.get("uuid")
+            }
             return data_response
 
         email_exists = ContactsModelQuerySet.find({
@@ -1270,6 +1272,8 @@ class DisbursementHandler:
             raise EmailAlreadyRegistered
 
         # Store and return data  ----------------------------------------------
+        data_to_save.pop("company_id", None)
+
         save_record = ContactsModelQuerySet.save_record(data_to_save)
         data_response["data"]["id"] = save_record.uuid
         return data_response

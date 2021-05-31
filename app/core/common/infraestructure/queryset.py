@@ -130,7 +130,7 @@ class ProductsQuerySet:
 class ContactQuerySet:
     @staticmethod
     def find(query):
-        return Contacts.find(query)
+        return ContactsModel.find(query)
 
 
 class DisbursementQuerySet:
