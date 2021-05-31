@@ -1175,7 +1175,7 @@ class DisbursementHandler:
         )
 
         # Update status disbursements
-        transition_processor.run()
+        #transition_processor.run()
 
         # Update quotas, credict line and disbirsements
         handle_case = ReleaseCapital()
