@@ -293,22 +293,29 @@ class CalculateProcess:
 
     def disbursement_get_grace_period(self):
         first_app = DisbursementQuerySet.find_all({
-            "contact_id": self.contact.get("id")
+            "contact_id": self.contact.get("id"),
+            "flow_state__in": [
+                DisbursementStatus.PAID.value,
+                DisbursementStatus.COMPLETED.value
+            ]
         }).first()
 
+        # TODO validate product to apply grace_period_start_date
         if first_app:
-            self.calculator_object["grace_period_start_date"] = str(
-               first_app.plan_start_date)
+            pass
+            #self.calculator_object["grace_period_start_date"] = str(
+            #    first_app.plan_start_date)
 
     def disbursement_get_exception_date(self):
         dates = {
             'exceptionDate': None,
         }
         # 1-If there is no app, the date is the realization of the current app
-        application_before_current = DisbursementQuerySet.find_before_current(
-            {'contact_id': self.contact.get("id"),
-             'created_at__lt': self.disbursement['created_at']}
-        )
+        application_before_current = DisbursementQuerySet.find_before_current({
+            'contact_id': self.contact.get("id"),
+            'created_at__lt': self.disbursement['created_at']
+        })
+
         if not application_before_current:
             return dates
 
