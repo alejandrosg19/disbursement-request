@@ -202,7 +202,7 @@ class ReleaseCapital:
         balance = total_capital - paid_capital
         amount_enabled = amount_allowed - balance
         amount_enabled = 0 if amount_enabled < 0 else amount_enabled
-        if balance <= int(os.environ['BALANCE_TOLERANCE_VALUE']):
+        if balance <= int(os.environ.get("BALANCE_TOLERANCE_VALUE", 1000)):
             balance = 0
             amount_enabled = amount_allowed
 
@@ -216,7 +216,8 @@ class ReleaseCapital:
         product = ProductsQuerySet.find({'uuid': self.credit_line.product_id})
         product = format_mongo_object(product)
         data = ProductsQuerySet.get_calculation_config(product)
-        if data["ordinary_credit"]:
+
+        if data.get("ordinary_credit", None):
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.PAID.value
                 update_credit_line['is_active'] = False
