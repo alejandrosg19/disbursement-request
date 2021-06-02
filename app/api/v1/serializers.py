@@ -28,7 +28,7 @@ class UpdateCalculatorDisbursementSerializer(BaseModel):
 
 class UpdateContactDisbursementSerializer(BaseModel):
     forms: dict = ResponseSerializer \
-        .get_response_serializer("ContactInfo")
+        .get_response_serializer("PaymentPlanResponse")["0"]["ContactInfo"]
 
 
 class PaymentPlanSerializer(BaseModel):

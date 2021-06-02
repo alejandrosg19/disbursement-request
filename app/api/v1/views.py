@@ -98,13 +98,12 @@ class DisbursementView:
         ), tags=['api']
     )
     def on_post_is_active(self, request, response, contact_id, product_id):
-        data = request.media
         params = {
             'contactId': contact_id,
             'productId': product_id
         }
         try:
-            result = DisbursementHandler.is_active(params, data)
+            result = DisbursementHandler.is_active(params)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -117,13 +116,12 @@ class DisbursementView:
         ), tags=['api']
     )
     def on_post_is_open(self, request, response, contact_id, product_id):
-        data = request.media
         params = {
             'contactId': contact_id,
             'productId': product_id
         }
         try:
-            result = DisbursementHandler.is_open(params, data)
+            result = DisbursementHandler.is_open(params)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
