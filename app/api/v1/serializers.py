@@ -5,11 +5,12 @@ import json
 
 
 class ResponseSerializer:
-    @staticmethod
-    def get_response_serializer(key: str) -> dict:
+    def __init__(self):
         with open(settings.SERIALIZER_RESPONSE) as response:
-            data = json.load(response)
-        return data.get(key, None)
+            self.data = json.load(response)
+
+    def get_response_serializer(self, key: str) -> dict:
+        return self.data.get(key, None)
 
 
 ResponseSerializer = ResponseSerializer()
