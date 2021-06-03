@@ -105,7 +105,7 @@ class DisbursementHandler:
         return payment_plan
 
     @staticmethod
-    def is_open(params: dict, data: dict) -> dict:
+    def is_open(params: dict) -> dict:
         """[summary]
 
         Args:
@@ -126,7 +126,7 @@ class DisbursementHandler:
         return {'open_disbursements': disbursements}
 
     @staticmethod
-    def is_active(params: dict, data: dict) -> dict:
+    def is_active(params: dict) -> dict:
         """[summary]
 
         Args:
@@ -850,6 +850,8 @@ class DisbursementHandler:
             dict
         """
         contact, _, disbursement = get_base_records(params)
+        if 'forms' not in data:
+            raise KeysNotMatch
         forms = data['forms']
         if not disbursement_utils.valid_contact(contact['id'], disbursement):
             raise DisbursementNotBelong
