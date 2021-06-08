@@ -37,7 +37,8 @@ mongo.connect(
     username=settings.MONGO['username'],
     password=settings.MONGO['password'],
     host=settings.MONGO['host'],
-    port=settings.MONGO['port']
+    port=settings.MONGO['port'],
+    connect=False
 )
 
 redis = redis.Redis(
