@@ -10,7 +10,11 @@ celery_app = Celery(
     'config',
     broker=f"redis://{REDIS['host']}:{REDIS['port']}/0",
     backend=f"redis://{REDIS['host']}:{REDIS['port']}/1",
-    include=['app.core.common.tasks', 'app.core.payments.tasks']
+    include=[
+        'app.core.common.tasks',
+        'app.core.payments.tasks',
+        'app.core.disbursement_request.tasks'
+    ]
 )
 
 celery_app.conf.timezone = environ.get('TIMEZONE')
@@ -30,5 +34,9 @@ celery_app.conf.beat_schedule = {
     'check-unprocessed-payments': {
         'task': 'app.core.payments.tasks.check_unprocessed_payments',
         'schedule': crontab()
+    },
+    'check-late-quotas': {
+        'task': 'app.core.disbursement_request.tasks.check_late_quotas',
+        'schedule': crontab(hour=0, minute=10)
     }
 }
