@@ -19,17 +19,24 @@ from app.core.common.exceptions import (
     CreditLineNotFound,
     DisbursementNotFound
     )
+from .handling_exceptions import handle_exceptions_payments
 
 
 class ReleaseCapital:
+    def __init__(self):
+        self.error = None
+
+    @handle_exceptions_payments
     def execute(self, credit_line_id: object):
         self.credit_line = self.get_credit_line(credit_line_id)
 
         if not self.credit_line:
+            self.error = CreditLineNotFound().message
             raise CreditLineNotFound
 
         active_disbursements = self.get_active_disbursements()
         if not active_disbursements:
+            self.error = DisbursementNotFound().message
             raise DisbursementNotFound
 
         total_capital = 0
@@ -117,7 +124,7 @@ class ReleaseCapital:
         update_quotas = []
         for index, quota in enumerate(quotas):
             quota = dict(quota)
-            if quota['is_late'] and int(quota['is_late']) == 0:
+            if quota.get("is_late", 1) == 0:
                 update_quotas.append(quota)
                 continue
             if index == (len(quotas) - 1):
