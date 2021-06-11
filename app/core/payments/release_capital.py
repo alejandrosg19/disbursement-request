@@ -220,7 +220,7 @@ class ReleaseCapital:
             'balance': math.ceil(balance)
         }
         # ordinary credit line validation according to the product
-        product = ProductsQuerySet.find({'uuid': self.credit_line.product_id})
+        product = ProductsQuerySet.find({'id': self.credit_line.product_id})
         product = format_mongo_object(product)
         data = ProductsQuerySet.get_calculation_config(product)
 
