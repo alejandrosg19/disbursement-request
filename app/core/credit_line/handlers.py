@@ -66,7 +66,7 @@ class CreditLineHandler:
             if not product:
                 raise ProductNotFound
             credit_line = CreditLineHandler \
-                .get_credit_line(contact['id'], product['id'])
+                .get_credit_line(contact['id'], product['uuid'])
             if not credit_line:
                 raise CreditLineNotFound
             data = credit_line_utils.to_api(product['uuid'], credit_line)
@@ -117,7 +117,7 @@ class CreditLineHandler:
         """
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['id'])
+            .get_credit_line(contact['id'], product['uuid'])
         if credit_line:
             raise CreditLineExist
         if not credit_line_utils.valid_base(data.get('amount'), product):
@@ -135,7 +135,7 @@ class CreditLineHandler:
             'uuid': str(uuid.uuid4()),
             'uid': uid,
             'contact_id': str(contact['id']),
-            'product_id': str(product['id']),
+            'product_id': str(product['uuid']),
             'is_active': True,
             'is_blocked': False,
             'state': 'allowed',
@@ -176,7 +176,7 @@ class CreditLineHandler:
         """
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['id'])
+            .get_credit_line(contact['id'], product['uuid'])
         if not credit_line:
             raise CreditLineNotFound
         elif credit_line_utils.valid_is_blocked(credit_line):
@@ -287,7 +287,7 @@ class CreditLineHandler:
             data_to_update['payment_day'] = str(credit_line_utils
                                                 .valid_days(payment_day))
         '''if max_quotas_allowed:
-            product = ProductsQuerySet.find({'id': credit_line.product_id})
+            product = ProductsQuerySet.find({'uuid': credit_line.product_id})
             if not (credit_line_utils
                     .valid_quotas(max_quotas_allowed, product.max_quotas)):
                 raise InvalidQuotas
@@ -303,7 +303,7 @@ class CreditLineHandler:
         data_to_update = {}
         amount_allowed = data.get('amount_allowed')
         base = data.get('base')
-        product = ProductsQuerySet.find({'id': credit_line.product_id})
+        product = ProductsQuerySet.find({'uuid': credit_line.product_id})
 
         if amount_allowed:
             if not credit_line_utils \
