@@ -144,7 +144,7 @@ class DisbursementHandler:
         contact, product, _ = get_base_records(params)
         query_active_disbursements = {
             'contact_id': str(contact['id']),
-            'product_id': str(product['id']),
+            'product_id': str(product['uuid']),
             'is_active': True
         }
         order_by = '-created_at'
@@ -182,7 +182,7 @@ class DisbursementHandler:
         principal_amount = int(data.get('principalAmount'))
         number_periods = int(data.get('numberOfPeriods'))
         credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['id'])
+            .get_credit_line(contact['id'], product['uuid'])
         DisbursementHandler \
             .check_product_rules(credit_line, principal_amount, number_periods)
         disbursements = DisbursementHandler \
@@ -201,12 +201,12 @@ class DisbursementHandler:
         disbursement_data = {
             'uuid': str(uuid.uuid4()),
             'contact_id': str(contact['id']),
-            'product_id': str(product['id']),
+            'product_id': str(product['uuid']),
             'credit_line_id': str(credit_line.id),
             'policies': "we need that products api give us this key",
             'flow_state': "disbursement-request-init",
             'flow_state_reason': "disbursement request creation",
-            'request_date': str(parse_date(data.get('startDate'), True)),
+            'request_date': str(parse_date(data.get('startDate').split(" ")[0], True)),
             'plan_start_date': data.get('startDate'),
             'plan_finish_date': None,
             'quotas': {},
@@ -264,7 +264,7 @@ class DisbursementHandler:
         product_transitions = ProductsQuerySet.get_is_open_state(product)
         query_disbursements = {
             'contact_id': str(contact['id']),
-            'product_id': str(product['id']),
+            'product_id': str(product['uuid']),
             'is_active': True,
             'flow_state__in': product_transitions
         }
@@ -350,7 +350,7 @@ class DisbursementHandler:
         """
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['id'])
+            .get_credit_line(contact['id'], product['uuid'])
         if not credit_line:
             raise CreditLineNotFound
 
@@ -365,7 +365,7 @@ class DisbursementHandler:
 
         disbursed_query = {
             'contact_id': str(contact['id']),
-            'product_id': str(product['id'])
+            'product_id': str(product['uuid'])
         }
 
         if disbursed:
