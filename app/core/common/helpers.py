@@ -30,11 +30,16 @@ def get_base_records(params) -> tuple:
     disbursement = None
 
     if 'contactId' in params:
-        contact_id = str(params['contactId'])
-        key = 'uuid' if validate_uuid4(contact_id) else 'doc_nro'
+        contact_id = params['contactId']
+        if validate_uuid4(contact_id):
+            key = 'uuid'
+        else:
+            key = 'document'
+            contact_id = int(contact_id)
         contact = ContactQuerySet.find({key: contact_id})
         if not contact:
             raise ContactNotFound
+        contact['id'] = str(contact['id'])
 
     if 'productId' in params:
         product_id = str(params['productId'])

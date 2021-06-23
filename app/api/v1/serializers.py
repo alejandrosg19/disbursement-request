@@ -64,9 +64,14 @@ class DisbursementAmountToPaySerializer(BaseModel):
 
 
 class DisbursementBankInfoSerializer(BaseModel):
-    bank_name: str
-    account_type: str
-    account_num: str
+    destination_account_owner_name: str
+    destination_bank_key: str
+    destination_bank_name: str
+    destination_account_type: str
+    destination_account_num: str
+    origin_bank_name: str
+    origin_account_type: str
+    origin_account_num: str
 
 
 class PrepaidSerializer(BaseModel):
@@ -80,12 +85,10 @@ class PrepaidSerializer(BaseModel):
 
 
 class FindOrCreateContactSerializer(BaseModel):
-    general_doc_type_id: int
-    doc_nro: int
-    email: str
-    name: str
-    genre: str
-    company_id: str
+    document: int
+    email: Optional[str]
+    name: Optional[str]
+    custom_identifier: Optional[str]
 
 
 # RESPONSE --------------------------------------------------------------------
@@ -162,6 +165,10 @@ class GeneralInfoAmount(BaseModel):
     amountEnabled: float
     base: float
     balance: float
+
+
+class DisbursementProofResponseSerializer(BaseModel):
+    path: str
 
 
 class SlugCreditLineResponseSerializer(BaseModel):

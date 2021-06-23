@@ -28,7 +28,8 @@ AWS = {
     'aws_access_key_id': environ.get('AWS_ACCESS_KEY_ID'),
     'aws_secret_access_key': environ.get('AWS_SECRET_ACCESS_KEY'),
     'region_name': environ.get('AWS_REGION'),
-    'payment_bucket': environ.get('AWS_PAYMENT_BUCKET')
+    'payment_bucket': environ.get('AWS_PAYMENT_BUCKET'),
+    'disbursement_bucket': environ.get('AWS_DISBURSEMENT_BUCKET')
 }
 
 
@@ -74,6 +75,10 @@ PAYMENT_DRIVER_LOCATION = "app.core.payments.payment_drivers"
 FILE_RULES = "{}{}".format(
     os.getcwd(),
     '/app/core/common/infraestructure/rules.json'
+)
+STORAGE_FOLDER = "{}{}".format(
+    os.getcwd(),
+    '/app/core/storage'
 )
 
 SERIALIZER_RESPONSE = "{}{}".format(

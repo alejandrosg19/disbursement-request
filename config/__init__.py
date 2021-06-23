@@ -5,6 +5,7 @@ import mongoengine as mongo
 from sqlalchemy import create_engine
 from sqlalchemy.ext.automap import automap_base
 from sqlalchemy.orm import sessionmaker
+from falcon_multipart.middleware import MultipartMiddleware
 
 from spectree import SpecTree
 from config import settings
@@ -39,7 +40,7 @@ redis = redis.Redis(
 )
 
 app = falcon.API(
-    middleware=settings.MIDDLEWARES
+    middleware=[MultipartMiddleware()]
 )
 
 api = SpecTree(
@@ -49,4 +50,5 @@ api = SpecTree(
     path=PATH,
     page=PAGES["swagger"]
 )
+
 from app.api.v1 import urls

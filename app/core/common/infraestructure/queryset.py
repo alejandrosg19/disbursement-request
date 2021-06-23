@@ -130,7 +130,7 @@ class ProductsQuerySet:
 class ContactQuerySet:
     @staticmethod
     def find(query):
-        return Contacts.find(query)
+        return ContactsModel.find(query)
 
 
 class DisbursementQuerySet:
@@ -200,11 +200,23 @@ class DisbursementQuerySet:
     def update(record, data):
         data['updated_at'] = get_now()
         result = DisbursementsModel.update(record, data)
-        historical_data = result
-        # historical_data['disbursement_id'] = str(result.id) #TODO
+        historical_data = result.to_mongo()
+        historical_data['disbursement_id'] = str(result.id)
         historical_data['created_at'] = get_now()
         historical_data['updated_at'] = get_now()
-        DisbursementHistoricalModel.save_record(historical_data.to_mongo())
+        DisbursementHistoricalModel.save_record(historical_data)
+
+        return result
+
+    @staticmethod
+    def save_meta(record, column, data):
+        data['updated_at'] = get_now()
+        result = DisbursementsModel.save_meta(record, column, data)
+        historical_data = result.to_mongo()
+        historical_data['disbursement_id'] = str(result.id)
+        historical_data['created_at'] = get_now()
+        historical_data['updated_at'] = get_now()
+        DisbursementHistoricalModel.save_record(historical_data)
 
         return result
 
@@ -323,7 +335,9 @@ class PaymentMethodsQuerySet:
 class PrepaidQuerySet:
     @staticmethod
     def find(query, date=None):
-        return PrepaidsModel.find(query, date)
+        record = PrepaidsModel.find(query, date)
+        record['id'] = str(record.id)
+        return record
 
     def save_record(data):
         return PrepaidsModel.save_record(data)
