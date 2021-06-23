@@ -29,14 +29,18 @@ from app.core.common.exceptions import (
 
 class CreditLineHandler:
     @staticmethod
-    def get_credit_line(contact: object, product: object) -> object:
+    def get_credit_line(contact: object,
+                        product: object,
+                        add_filters=None) -> object:
         states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
-        credit_line = CreditLinesQuerySet.check_if_exist(
-            {
-                'contact_id': contact,
-                'product_id': product,
-                'deleted_at': None
-                }, states)
+        filters = {
+            'contact_id': str(contact),
+            'product_id': str(product),
+            'deleted_at': None
+        }
+        if add_filters:
+            filters.update(add_filters)
+        credit_line = CreditLinesQuerySet.check_if_exist(filters, states)
         return credit_line
 
     @staticmethod
@@ -109,7 +113,8 @@ class CreditLineHandler:
                 }
             data (dict): {
                 'amount': '',
-                'max_quotas_allowed': ''
+                'max_quotas_allowed': '',
+                'code': ''
             }
 
         Returns:
@@ -117,7 +122,8 @@ class CreditLineHandler:
         """
         contact, product, _ = get_base_records(params)
         credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['uuid'])
+            .get_credit_line(contact['id'], product['uuid'],
+                             params.get('filters', None))
         if credit_line:
             raise CreditLineExist
         if not credit_line_utils.valid_base(data.get('amount'), product):
@@ -131,11 +137,11 @@ class CreditLineHandler:
             .filter_records({'is_active': True}, {'uid'})
         uids = uids_sql+uids_mongo
         uid = number_luhn.get_number(101, uids)
-        disbursement_data = {
+        credit_line_data = {
             'uuid': str(uuid.uuid4()),
             'uid': uid,
-            'contact_id': contact['id'],
-            'product_id': product['uuid'],
+            'contact_id': str(contact['id']),
+            'product_id': str(product['uuid']),
             'is_active': True,
             'is_blocked': False,
             'state': 'allowed',
@@ -145,11 +151,12 @@ class CreditLineHandler:
             'amount_enabled': data.get('amount'),
             'balance': 0,
             'max_quotas_allowed': data.get('max_quotas_allowed'),
+            'code': data.get('code', None),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None
         }
-        record = CreditLinesQuerySet.save_record(disbursement_data)
+        record = CreditLinesQuerySet.save_record(credit_line_data)
         return record
 
     @staticmethod
@@ -189,7 +196,7 @@ class CreditLineHandler:
         data_to_update.update(amount_to_update)
 
         if not data_to_update:
-            return None
+            return {}
 
         data_to_update['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
@@ -233,7 +240,7 @@ class CreditLineHandler:
         data_to_update.update(amount_to_update)
 
         if not data_to_update:
-            return None
+            return {}
 
         data_to_update['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)

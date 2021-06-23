@@ -15,7 +15,7 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet
-    )
+)
 
 
 class PaymentHandler:
@@ -30,7 +30,8 @@ class PaymentHandler:
         if not payment_method_model:
             raise PaymentMethodNotFound
 
-        payment_driver = PaymentHandler.get_driver(payment_method_model['name'])
+        payment_driver = PaymentHandler \
+            .get_driver(payment_method_model['name'])
         payment_driver = payment_driver(data)
         PaymentHandler.driver_validation(payment_driver)
         PaymentHandler.store_payment_request(payment_driver)
@@ -51,7 +52,8 @@ class PaymentHandler:
             raise PaymentNotApproved
 
         payment_data_signature = payment_driver.get_data_signature()
-        signature_key = f"{PaymentHandler.REDIS_PAY_REQ_KEY}_{payment_data_signature}"
+        signature_key = (
+            f"{PaymentHandler.REDIS_PAY_REQ_KEY}_{payment_data_signature}")
         cache_key = redis.get(signature_key)
         if cache_key:
             raise PaymentRequestProcessDuplication

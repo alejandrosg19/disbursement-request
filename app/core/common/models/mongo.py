@@ -2,6 +2,7 @@ from app.core.common.infraestructure.s3_service_provider import S3ServiceProvide
 from config.settings import AWS
 from app.core.common.utils import meta_date
 import math
+import json
 from mongoengine import (
     # Models type
     Document,
@@ -16,7 +17,7 @@ from mongoengine import (
 )
 from ..base_classes import BaseDocument
 from app.core.common.enums import CreditLineStatus
-import json
+from app.core.common.utils import format_mongo_object
 
 
 class ProductsModel(DynamicDocument):
@@ -150,6 +151,7 @@ class CreditLinesModel(BaseDocument, Document):
     amount_enabled = FloatField()
     balance = FloatField()
     max_quotas_allowed = IntField()
+    code = StringField()
 
     @staticmethod
     def save_record(data):
@@ -288,7 +290,15 @@ class CompaniesModel(BaseDocument, Document):
         return record.reload()
 
 
-class ContactsModel(DynamicDocument):
+class ContactsModel(BaseDocument, Document):
+    uuid = StringField()
+    general_doc_type_id = StringField()
+    doc_nro = IntField()
+    email = StringField()
+    name = StringField()
+    genre = StringField(default=None)
+    deleted_at = DateTimeField(default=None)
+
     @staticmethod
     def save_record(data):
         record = ContactsModel(**data)
@@ -299,7 +309,7 @@ class ContactsModel(DynamicDocument):
     def find(query):
         query['deleted_at'] = None
         record = ContactsModel.objects.filter(**query).first()
-        return record
+        return format_mongo_object(record) if record else None
 
     @staticmethod
     def find_all():

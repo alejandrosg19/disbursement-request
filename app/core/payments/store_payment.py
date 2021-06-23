@@ -16,7 +16,8 @@ from app.core.common.models.mysql import (
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
     DisbursementIdInvalid,
-    ErrorPaymentRequestCalculate
+    ErrorPaymentRequestCalculate,
+    DisbursementNotFound
 )
 from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import (
@@ -66,7 +67,7 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            return
+            return "Payment is already being processed"
 
         redis.set(
             self.key_process,
@@ -79,7 +80,7 @@ class StorePayment:
 
         if not self.disbursements:
             self.update_payment_request_and_make_return()
-            return
+            return DisbursementNotFound
 
         # 3* Calculate amortization and store base payment --------------------
         self.payment_request_date = str(self.payment_request.date_to_calculate)

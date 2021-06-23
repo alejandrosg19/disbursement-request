@@ -13,7 +13,6 @@ from app.core.common.models.mongo import (
     ContactsModel
 )
 from app.core.common.models.mysql import (
-    Contacts,
     Payments,
     CreditLines,
     PaymentRequest,
@@ -339,9 +338,11 @@ class PrepaidQuerySet:
         record['id'] = str(record.id)
         return record
 
+    @staticmethod
     def save_record(data):
         return PrepaidsModel.save_record(data)
 
+    @staticmethod
     def update(query, data):
         return PrepaidsModel.update(query, data)
 
@@ -351,9 +352,11 @@ class CompaniesQuerySet:
     def find(query, date=None):
         return CompaniesModel.find(query, date)
 
+    @staticmethod
     def save_record(data):
         return CompaniesModel.save_record(data)
 
+    @staticmethod
     def update(query, data):
         return CompaniesModel.update(query, data)
 
@@ -363,9 +366,11 @@ class ContactsModelQuerySet:
     def find(query):
         return ContactsModel.find(query)
 
+    @staticmethod
     def save_record(data):
         return ContactsModel.save_record(data)
 
+    @staticmethod
     def update(query, data):
         return ContactsModel.find_all(query, data)
 

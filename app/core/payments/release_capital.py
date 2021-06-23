@@ -19,17 +19,24 @@ from app.core.common.exceptions import (
     CreditLineNotFound,
     DisbursementNotFound
     )
+from .handling_exceptions import handle_exceptions_payments
 
 
 class ReleaseCapital:
+    def __init__(self):
+        self.error = None
+
+    @handle_exceptions_payments
     def execute(self, credit_line_id: object):
         self.credit_line = self.get_credit_line(credit_line_id)
 
         if not self.credit_line:
+            self.error = CreditLineNotFound().message
             raise CreditLineNotFound
 
         active_disbursements = self.get_active_disbursements()
         if not active_disbursements:
+            self.error = DisbursementNotFound().message
             raise DisbursementNotFound
 
         total_capital = 0
@@ -88,7 +95,6 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
-        total_remain = 5000
         if total_remain > int(os.environ['CAPITAL_TOLERANCE_VALUE']):
             return
 
@@ -113,20 +119,12 @@ class ReleaseCapital:
         meta_calculate = bytes_to_json(meta_calculate)
         pay_remain = meta_calculate['todayToPay']
 
-        # Example pay_remain
-        # pay_remain = {
-        #    "date": "2020-03-05",
-        #    "last_quota": 8,
-        #    "total": 0,
-        #    "value": 8
-        # }
-
         quotas = list(filter(lambda quota: str(quota['start_date'])
                              <= last_payment_date, disbursement.quotas))
         update_quotas = []
         for index, quota in enumerate(quotas):
             quota = dict(quota)
-            if quota['is_late'] and int(quota['is_late']) == 0:
+            if quota.get("is_late", 1) == 0:
                 update_quotas.append(quota)
                 continue
             if index == (len(quotas) - 1):
@@ -211,7 +209,7 @@ class ReleaseCapital:
         balance = total_capital - paid_capital
         amount_enabled = amount_allowed - balance
         amount_enabled = 0 if amount_enabled < 0 else amount_enabled
-        if balance <= int(os.environ['BALANCE_TOLERANCE_VALUE']):
+        if balance <= int(os.environ.get("BALANCE_TOLERANCE_VALUE", 1000)):
             balance = 0
             amount_enabled = amount_allowed
 
@@ -225,7 +223,8 @@ class ReleaseCapital:
         product = ProductsQuerySet.find({'uuid': self.credit_line.product_id})
         product = format_mongo_object(product)
         data = ProductsQuerySet.get_calculation_config(product)
-        if data["ordinary_credit"]:
+
+        if data.get("ordinary_credit", None):
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.PAID.value
                 update_credit_line['is_active'] = False

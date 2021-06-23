@@ -1,0 +1,146 @@
+{
+    "_id": "6048f57d3a33158b07f458ef",
+    "uuid": "b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
+    "slug": "lineru-installments",
+    "version": 7,
+    "product_type": "Credit",
+    "name": "Lineru Installments",
+    "description": "Lineru installments",
+    "is_on": true,
+    "is_active": true,
+    "is_current": true,
+    "currency": "COP",
+    "installments": [],
+    "min_loan_value": 100000,
+    "max_loan_value": 1000000,
+    "allow_capital_reuse": true,
+    "calculator_version": 2,
+    "constants": "{'administracion_constant': 16000, 'tecnologia_constant': 800, 'seguro...'",
+    "period": "{'type': 'month', 'holidays': 'holidays'}",
+    "output": "{'constants': true, 'formulas': true, 'filters': ['quota', 'total']}",
+    "approximate_request_amount": 10000,
+    "corporate_data": null,
+    "settings": {
+        "edges": {
+            "0": {
+                "node": {
+                    "uuid": "3e7a555e-5ab9-4724-928a-65b31ba5c1f7",
+                    "section": "app_config",
+                    "description": "Configuraciones generales para las aplicaciónes del producto Lineru In...",
+                    "value": "{'ttl': {'type': 'number', 'label': 'tiempo de vida para considerar la...'"
+                }
+            },
+            "1": {
+                "node": {
+                    "uuid": "1846fa54-3252-11ea-b414-cf2426d415df",
+                    "section": "policies",
+                    "description": "almacena las politicas relacionadas con un producto en terminos de los cargos de amortizacion",
+                    "value": "{'insurance_name': {'type': 'string', 'label': 'nombre del seguro', 'value': 'panamerican'}}"
+                }
+            }
+        }
+    },
+    "sub_products": [],
+    "company": [],
+    "calculator_config": {
+        "calculation_steps": [
+            "disbursement_get_grace_period",
+            "disbursement_get_exception_date"
+        ],
+        "charges_configuration": {
+            "administracion": {
+                "name": "administracion",
+                "has_iva": true
+            },
+            "tecnologia": {
+                "name": "tecnologia",
+                "has_iva": true
+            },
+            "seguro": {
+                "name": "seguro",
+                "has_iva": false
+            },
+            "interes": {
+                "name": "interes",
+                "has_iva": false
+            },
+            "mora": {
+                "name": "mora",
+                "has_iva": false
+            }
+        },
+        "taxes_types": [
+            "iva"
+        ],
+        "ordinary_credit": true
+    },
+    "transitions": {
+        "request-init": {
+            "to": {
+                "request-fulfilled": {},
+                "request-expired": {
+                    "actions": [
+                        "return_capital"
+                    ]
+                },
+                "request-rejected-by-lineru": {
+                    "actions": [
+                        "return_capital"
+                    ]
+                },
+                "request-rejected-by-client": {
+                    "actions": [
+                        "return_capital"
+                    ]
+                }
+            }
+        },
+        "request-fulfilled": {
+            "to": {
+                "request-approved": {},
+                "request-rejected": {},
+                "rejected-by-lineru": {}
+            }
+        },
+        "request-approved": {
+            "to": {
+                "request-contract-cancelled": {},
+                "request-contract-sign": {},
+                "request-rejected-by-lineru": {}
+            }
+        },
+        "request-contract-sign": {
+            "to": {
+                "request-completed": {
+                    "actions": [
+                        "create_quotas"
+                    ]
+                },
+                "request-rejected-by-lineru": {},
+                "request-rejected-by-client": {}
+            }
+        },
+        "request-completed": {
+            "to": {
+                "request-paid": {},
+                "request-bank-rejected": {}
+            }
+        }
+    },
+    "is_open_state": [
+        "request-init",
+        "request-fulfilled"
+    ],
+    "file_system": "contacts-metadata",
+    "num_prefix": 103,
+    "days_before_billing": 0,
+    "credit_limit": 1360000,
+    "payment_day": 1,
+    "max_quotas": 2,
+    "created_at": "2019-04-24 19:32:33",
+    "updated_at": "2021-04-05 14:40:52",
+    "deleted_at": "2021-04-05 14:40:52",
+    "created_by": "",
+    "updated_by": "",
+    "deleted_by": ""
+}

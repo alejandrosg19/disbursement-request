@@ -5,11 +5,12 @@ import json
 
 
 class ResponseSerializer:
-    @staticmethod
-    def get_response_serializer(key: str) -> dict:
+    def __init__(self):
         with open(settings.SERIALIZER_RESPONSE) as response:
-            data = json.load(response)
-        return data.get(key, None)
+            self.data = json.load(response)
+
+    def get_response_serializer(self, key: str) -> dict:
+        return self.data.get(key, None)
 
 
 ResponseSerializer = ResponseSerializer()
@@ -28,7 +29,7 @@ class UpdateCalculatorDisbursementSerializer(BaseModel):
 
 class UpdateContactDisbursementSerializer(BaseModel):
     forms: dict = ResponseSerializer \
-        .get_response_serializer("ContactInfo")
+        .get_response_serializer("PaymentPlanResponse")["0"]["ContactInfo"]
 
 
 class PaymentPlanSerializer(BaseModel):
@@ -40,6 +41,7 @@ class PaymentPlanSerializer(BaseModel):
 class CreateCreditLineSerializer(BaseModel):
     amount: int
     max_quotas_allowed: int
+    code: Optional[str]
 
 
 class GetCreditLineSerializer(BaseModel):
@@ -187,12 +189,12 @@ class ListMicrocreditoResponseSerializer(BaseModel):
     plan_start_date: str
 
 
-class paymentsResponseSerializer(BaseModel):
+class PaymentsResponseSerializer(BaseModel):
     payments: list = ResponseSerializer \
         .get_response_serializer("ListPaymentesResponseSerializer")
 
 
-class microcreditoResponseSerializer(BaseModel):
+class MicrocreditoResponseSerializer(BaseModel):
     microcredito: list = ResponseSerializer \
         .get_response_serializer("ListMicrocreditoResponseSerializer")
 
@@ -271,12 +273,12 @@ class FindOrCreateContactSerializerResponseSerializer(BaseModel):
 
 
 class DisbursementIsActiveResponseSerializer(BaseModel):
-    active_disbursements: dict = ResponseSerializer \
+    active_disbursements: Optional[dict] = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 
 class DisbursementIsOpenResponseSerializer(BaseModel):
-    open_disbursements: dict = ResponseSerializer \
+    open_disbursements: Optional[dict] = ResponseSerializer \
         .get_response_serializer("GeneralInfoDisbursement")
 
 

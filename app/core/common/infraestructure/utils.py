@@ -43,14 +43,14 @@ class credit_line_utils:
     @staticmethod
     def valid_quotas(quotas, max_quotas):
         num_quotas = int(quotas)
-        if not (num_quotas in range(1, int(max_quotas))):
+        if not (num_quotas in range(1, (int(max_quotas)+1))):
             num_quotas = None
         return num_quotas
 
     @staticmethod
     def valid_days(days):
         pay_day = int(days)
-        if not (pay_day in range(1, 28)):
+        if not (pay_day in range(1, (28+1))):
             pay_day = None
         return pay_day
 
@@ -182,8 +182,8 @@ class number_luhn:
 
     @staticmethod
     def get_validation_digit(uid):
-        sum = 0
-        i = sum
+        sum_value = 0
+        i = sum_value
         uid = list(uid)
         uid[-1] = 0
         numbers_uid = uid[::-1]
@@ -192,5 +192,5 @@ class number_luhn:
             number = int(number)
             modulo = divmod(((number*2) if (i % 2 == 0) else number), 10)
             for posicion in modulo:
-                sum += posicion
-        return (10 - (sum % 10)) % 10
+                sum_value += posicion
+        return (10 - (sum_value % 10)) % 10

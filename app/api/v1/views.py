@@ -1,6 +1,10 @@
 import falcon
 import traceback
 import os
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
 
 from spectree import Response
 from config import api
@@ -56,6 +60,12 @@ def _handle_exception(error, back_trace):
             'message': str(back_trace)
         }
         server_error: True
+        with configure_scope() as scope:
+            scope.set_extra('errors', str(error))
+            scope.set_extra('back_trace', str(back_trace))
+            capture_message(error)
+            logging.error(str(error))
+
     return (message, server_error)
 
 
@@ -87,13 +97,12 @@ class DisbursementView:
         ), tags=['api']
     )
     def on_post_is_active(self, request, response, contact_id, product_id):
-        data = request.media
         params = {
             'contactId': contact_id,
             'productId': product_id
         }
         try:
-            result = DisbursementHandler.is_active(params, data)
+            result = DisbursementHandler.is_active(params)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -106,13 +115,12 @@ class DisbursementView:
         ), tags=['api']
     )
     def on_post_is_open(self, request, response, contact_id, product_id):
-        data = request.media
         params = {
             'contactId': contact_id,
             'productId': product_id
         }
         try:
-            result = DisbursementHandler.is_open(params, data)
+            result = DisbursementHandler.is_open(params)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
