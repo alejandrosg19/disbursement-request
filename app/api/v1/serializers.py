@@ -41,6 +41,7 @@ class PaymentPlanSerializer(BaseModel):
 class CreateCreditLineSerializer(BaseModel):
     amount: int
     max_quotas_allowed: int
+    code: Optional[str]
 
 
 class GetCreditLineSerializer(BaseModel):
