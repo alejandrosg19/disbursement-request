@@ -88,9 +88,11 @@ class PrepaidSerializer(BaseModel):
 
 class FindOrCreateContactSerializer(BaseModel):
     document: int
+    document_type: Optional[str]
     email: Optional[str]
     name: Optional[str]
     custom_identifier: Optional[str]
+    nationality: Optional[str]
 
 
 # RESPONSE --------------------------------------------------------------------

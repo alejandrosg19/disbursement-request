@@ -1,3 +1,4 @@
+import json
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
@@ -37,16 +38,16 @@ def listen_incoming_payments():
         )
 
     if 'Messages' not in messages.keys():
-        testing.delay()
+        print('no messages from incoming payments')
         return
 
     for message in messages['Messages']:
-        body_message = message['Body']
+        body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
         store_incoming_payment_request.delay(
             body_message, receipt_handle,
             PAYMENTS_INBOUND_QUEUE
-            )
+        )
 
 
 @shared_task
@@ -55,5 +56,11 @@ def store_incoming_payment_request(
         receipt_handle,
         incoming_payment_queue
         ):
-    PaymentHandler.run(body_message)
-    SQSServiceProvider.delete_message(incoming_payment_queue, receipt_handle)
+    message = json.loads(body_message['Message'])
+    try:
+        PaymentHandler.run(message)
+    finally:
+        SQSServiceProvider.delete_message(
+            incoming_payment_queue,
+            receipt_handle
+        )

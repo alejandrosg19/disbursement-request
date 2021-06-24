@@ -292,11 +292,12 @@ class CompaniesModel(BaseDocument, Document):
 
 class ContactsModel(BaseDocument, Document):
     uuid = StringField()
-    general_doc_type_id = StringField()
-    doc_nro = IntField()
+    document_type = StringField()
+    document = IntField()
     email = StringField()
     name = StringField()
-    genre = StringField(default=None)
+    custom_identifier = StringField(default=None)
+    nationality = StringField()
     deleted_at = DateTimeField(default=None)
 
     @staticmethod
