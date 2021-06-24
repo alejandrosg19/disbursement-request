@@ -7,6 +7,7 @@ import mongoengine as mongo
 from sqlalchemy import create_engine
 from sqlalchemy.ext.automap import automap_base
 from sqlalchemy.orm import sessionmaker
+from falcon_multipart.middleware import MultipartMiddleware
 
 import sentry_sdk
 from sentry_sdk.integrations.falcon import FalconIntegration
@@ -66,7 +67,7 @@ if os.environ.get('SENTRY_SDK_DNS'):
 
 
 app = falcon.API(
-    middleware=settings.MIDDLEWARES
+    middleware=[MultipartMiddleware()]
 )
 
 api = SpecTree(

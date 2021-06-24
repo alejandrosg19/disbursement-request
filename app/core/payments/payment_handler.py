@@ -23,6 +23,9 @@ class PaymentHandler:
 
     @staticmethod
     def run(data):
+        if 'provider_id' not in data:
+            return
+
         query = {
             'uuid': data['provider_id']
         }

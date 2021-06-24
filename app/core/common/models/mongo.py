@@ -1,3 +1,6 @@
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
+from config.settings import AWS
+from app.core.common.utils import meta_date
 import math
 import json
 from mongoengine import (
@@ -59,6 +62,7 @@ class DisbursementsModel(BaseDocument, Document):
     period_type = StringField()
     days_late = IntField()
     is_active = BooleanField()
+    disbursement_proof = StringField(required=False)
 
     @staticmethod
     def save_record(data):
@@ -109,6 +113,20 @@ class DisbursementsModel(BaseDocument, Document):
     def find_order(query, order):
         disbursement = DisbursementsModel.objects(**query).order_by(order)
         return disbursement
+
+    @staticmethod
+    def save_meta(record, column, data):
+        disbursement_id = record['id']
+        file = data['file']
+        filename = data['filename']
+        file_path = f'{column}/{meta_date()}/{disbursement_id}/{filename}'
+        bucket = AWS['disbursement_bucket']
+        S3ServiceProvider.put_file(file, file_path, bucket)
+        data_to_update = {
+            "disbursement_proof": file_path
+        }
+        record = DisbursementsModel.objects(**record).modify(**data_to_update)
+        return record.reload()
 
 
 class DisbursementHistoricalModel(DynamicDocument):
@@ -274,11 +292,12 @@ class CompaniesModel(BaseDocument, Document):
 
 class ContactsModel(BaseDocument, Document):
     uuid = StringField()
-    general_doc_type_id = StringField()
-    doc_nro = IntField()
+    document_type = StringField()
+    document = IntField()
     email = StringField()
     name = StringField()
-    genre = StringField(default=None)
+    custom_identifier = StringField(default=None)
+    nationality = StringField()
     deleted_at = DateTimeField(default=None)
 
     @staticmethod
@@ -289,6 +308,7 @@ class ContactsModel(BaseDocument, Document):
 
     @staticmethod
     def find(query):
+        query['deleted_at'] = None
         record = ContactsModel.objects.filter(**query).first()
         return format_mongo_object(record) if record else None
 

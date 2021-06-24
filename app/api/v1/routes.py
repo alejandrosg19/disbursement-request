@@ -41,6 +41,12 @@ routes = {
         'suffix': 'forms'
     },
 
+    '/api/contacts/{contact_id}/disbursement/{disbursement_id}'
+    '/disbursement-proof': {
+        'view': DisbursementView(),
+        'suffix': 'proof'
+    },
+
     '/api/contacts/{contact_id}/disbursements/'
     'payments': DisbursementPaymentView(),
 
@@ -68,7 +74,7 @@ routes = {
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'forgive': DisbursementForgiveView(),
 
-    '/api/contacts/find_or_create/': FindOrCreateContactView(),
+    '/api/contacts/find_or_create': FindOrCreateContactView(),
 
     # Credit line
     '/api/credit_line/client/{contact_id}': CreditLineView(),

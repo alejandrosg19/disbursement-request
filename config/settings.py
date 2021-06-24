@@ -28,7 +28,8 @@ AWS = {
     'aws_access_key_id': environ.get('AWS_ACCESS_KEY_ID'),
     'aws_secret_access_key': environ.get('AWS_SECRET_ACCESS_KEY'),
     'region_name': environ.get('AWS_REGION'),
-    'payment_bucket': environ.get('AWS_PAYMENT_BUCKET')
+    'payment_bucket': environ.get('AWS_PAYMENT_BUCKET'),
+    'disbursement_bucket': environ.get('AWS_DISBURSEMENT_BUCKET')
 }
 
 
@@ -75,6 +76,10 @@ FILE_RULES = "{}{}".format(
     os.getcwd(),
     '/app/core/common/infraestructure/rules.json'
 )
+STORAGE_FOLDER = "{}{}".format(
+    os.getcwd(),
+    '/app/core/storage'
+)
 
 SERIALIZER_RESPONSE = "{}{}".format(
     os.getcwd(),
@@ -101,5 +106,6 @@ TOLERANCE_VALUES = {
 }
 
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
+CREDIT_lINE_CREATION_QUEUE = environ.get('CREDIT_lINE_CREATION_QUEUE')
 ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"

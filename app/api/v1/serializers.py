@@ -66,9 +66,14 @@ class DisbursementAmountToPaySerializer(BaseModel):
 
 
 class DisbursementBankInfoSerializer(BaseModel):
-    bank_name: str
-    account_type: str
-    account_num: str
+    destination_account_owner_name: str
+    destination_bank_key: str
+    destination_bank_name: str
+    destination_account_type: str
+    destination_account_num: str
+    origin_bank_name: str
+    origin_account_type: str
+    origin_account_num: str
 
 
 class PrepaidSerializer(BaseModel):
@@ -82,12 +87,12 @@ class PrepaidSerializer(BaseModel):
 
 
 class FindOrCreateContactSerializer(BaseModel):
-    general_doc_type_id: int
-    doc_nro: int
-    email: str
-    name: str
-    genre: str
-    company_id: str
+    document: int
+    document_type: Optional[str]
+    email: Optional[str]
+    name: Optional[str]
+    custom_identifier: Optional[str]
+    nationality: Optional[str]
 
 
 # RESPONSE --------------------------------------------------------------------
@@ -132,6 +137,52 @@ class BankInfoResponseSerializer(BaseModel):
     bank_name: str
     account_type: str
     account_num: str
+
+
+class InfoConstantsResponseSerializer(BaseModel):
+    administracion_constant: int
+    tecnologia_constant: int
+    seguro_constant: int
+    interes_constant: int
+    iva_constant: float
+
+
+class GeneralInfoDisbursement(BaseModel):
+    id: str
+    uid:  str
+    contact_id: str
+    product_id: str
+    flow_state:  str
+    value: int
+    period_type: str
+    periods: int
+    principal: float
+    plan_finish_date: str
+    plan_start_date: str
+    is_active: int
+    contact_bank: dict = BankInfoResponseSerializer
+    contact_form: dict
+
+
+class GeneralInfoAmount(BaseModel):
+    amountAllowed: float
+    amountEnabled: float
+    base: float
+    balance: float
+
+
+class DisbursementProofResponseSerializer(BaseModel):
+    path: str
+
+
+class SlugCreditLineResponseSerializer(BaseModel):
+    amounts: list = ResponseSerializer \
+        .get_response_serializer("GeneralInfoAmount")
+    credit_line: str
+    is_active: bool
+    is_blocked: bool
+    line_state: str
+    max_quotas_allowed: int
 
 
 class ListMicrocreditoResponseSerializer(BaseModel):

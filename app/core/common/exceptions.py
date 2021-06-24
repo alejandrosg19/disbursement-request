@@ -238,3 +238,9 @@ class ErrorPaymentRequestCalculate(Exception):
         self.code = 416
         self.message = f"Payment \
         request #{value} was not possible to calculate"
+
+
+class NoFile(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Please set a file"

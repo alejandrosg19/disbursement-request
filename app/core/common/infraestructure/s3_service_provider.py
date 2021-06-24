@@ -27,6 +27,14 @@ class S3ServiceProvider:
         )
 
     @staticmethod
+    def put_file(file, path, bucket):
+        S3ServiceProvider.get_s3_client().upload_file(
+            file,
+            bucket,
+            path
+        )
+
+    @staticmethod
     def get(path, bucket):
         data_object = S3ServiceProvider.get_s3_client().get_object(
             Key=path,

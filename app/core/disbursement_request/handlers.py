@@ -1,8 +1,8 @@
 import uuid
 import json
+import os
 from config import settings
 from app.core.common import utils
-from bson import ObjectId
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -10,10 +10,8 @@ from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet,
     PaymentRequestSqlQuerySet,
     PaymentMethodsQuerySet,
-    CompaniesQuerySet,
     PrepaidQuerySet,
     CreditLinesQuerySet,
-    GeneralsDocsTypeSqlQuerySet,
     ContactsModelQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
@@ -22,8 +20,7 @@ from app.core.common.utils import (
     get_date_from_str,
     validate_date,
     format_mongo_object,
-    check_email,
-    general_info_contact
+    check_email
 )
 from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
@@ -39,17 +36,13 @@ from app.core.common.exceptions import (
     IncorrectRequestPeriods,
     DisbursementNotBelong,
     DataRequiredBank,
+    NoFile,
     ScopeNotFound,
     DataRequredPrepaid,
-    CompanyNotFound,
     ProductConfigNotFound,
     DisbursementNotAllowForgiven,
     ExceedsAllowedForgiven,
-    DataRequredContact,
-    InvalidEmail,
-    GeneralsDocsTypeNotFound,
-    CompanyIdInvalid,
-    EmailAlreadyRegistered
+    InvalidEmail
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -796,18 +789,32 @@ class DisbursementHandler:
                         'disbursedId' str: '111',
                     }
                 data dict: {
-                    "bank_name: "",
-                    "account_type: "",
-                    "account_num: "",
+                    "destination_account_owner_name": ""
+                    "destination_bank_key": ""
+                    "destination_bank_name": ""
+                    "destination_account_type": ""
+                    "destination_account_num": ""
+                    "origin_bank_name": ""
+                    "origin_account_type": ""
+                    "origin_account_num": ""
                 }
             Returns:
                 Dict with response or error
         """
         contact, _, disbursement = get_base_records(params)
-        if str(disbursement.contact_id) != str(contact.get("id", {})):
+        if str(disbursement.contact_id) != str(contact["id"]):
             raise DisbursementNotBelong
 
-        list_keys = ["bank_name", "account_type", "account_num"]
+        list_keys = [
+            "destination_account_owner_name",
+            "destination_bank_key",
+            "destination_bank_name",
+            "destination_account_type",
+            "destination_account_num",
+            "origin_bank_name",
+            "origin_account_type",
+            "origin_account_num"
+        ]
         erros, info_bank = validate_keys_in_dict(data, list_keys, True)
 
         if erros:
@@ -873,6 +880,56 @@ class DisbursementHandler:
         DisbursementQuerySet.update(record, data_to_update)
         return {
             'message': GENERAL_MESSAGE_DATA_SAVED,
+        }
+
+    @staticmethod
+    def proof(params: dict, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111'
+                    'disbursementId' str: '111'
+                }
+            data (dict): Example{
+                    "proof": "file_to_be_uploaded"
+            }
+
+        Returns:
+            dict
+        """
+
+        if data is None:
+            raise NoFile
+
+        filename = data.filename
+
+        file_path = os.path.join(
+            settings.STORAGE_FOLDER,
+            filename
+        )
+        with open(file_path, 'wb') as file:
+            file.write(data.file.read())
+
+        contact, _, disbursement = get_base_records(params)
+        if not disbursement_utils.valid_contact(contact['id'], disbursement):
+            raise DisbursementNotBelong
+
+        record = {
+            'id': str(disbursement.id)
+        }
+        data = {
+            'file': file_path,
+            'filename': filename
+        }
+
+        DisbursementQuerySet.save_meta(record, 'disbursement_proof', data)
+        os.remove(file_path)
+
+        return {
+            'path': "data saved successfully",
         }
 
     @staticmethod
@@ -1195,12 +1252,10 @@ class DisbursementHandler:
 
         Args:
             request (dict):{
-            "general_doc_type_id": 1,
-            "doc_nro": 1,
-            "email": "test@.com",
-            "name": 1,
-            "genre": 1,
-            "company_id":"object_id", optional
+                "document": ""
+                "email": ""
+                "name": ""
+                "custom_identifier": ""
         }
 
         Raises:
@@ -1218,64 +1273,18 @@ class DisbursementHandler:
                     }
                 }
         """
-        keys_to_validate = general_info_contact()
-        data_to_save = {}
-
-        # GET data to store  --------------------------------------------------
-        for key in keys_to_validate:
-            if key not in request:
-                raise DataRequredContact
-
-            data_to_save.update({
-                key: request.get(key)
-            })
-
-        # Validate data -------------------------------------------------------
-        if not check_email(data_to_save["email"]):
+        if 'email' in request and not check_email(request.get("email")):
             raise InvalidEmail
 
-        data_to_save["uuid"] = str(uuid.uuid4())
-
-        doct_type = GeneralsDocsTypeSqlQuerySet.find({
-            "id": data_to_save.get("general_doc_type_id")
-        })
-        if not doct_type:
-            raise GeneralsDocsTypeNotFound
-
-        data_to_save["general_doc_type_id"] = doct_type.get("uuid")
-
-        company_id = request.get("company_id", None)
-        if company_id:
-            if not ObjectId.is_valid(company_id):
-                raise CompanyIdInvalid
-
-            info_company = CompaniesQuerySet.find({
-                "id": company_id
-            })
-            if not info_company:
-                raise CompanyNotFound
-            data_to_save["company_id"] = info_company.get("uuid")
-
+        request["uuid"] = str(uuid.uuid4())
         contact_info = ContactsModelQuerySet.find({
-            "doc_nro": data_to_save.get("doc_nro")
+            "document": request.get("document")
         })
 
         data_response = {"data": {}}
-        if contact_info:
-            data_response["data"] = {
-                "id": contact_info.get("uuid")
-            }
-            return data_response
+        if not contact_info:
+            # # Store and return data  ----------------------------------
+            contact_info = ContactsModelQuerySet.save_record(request)
 
-        email_exists = ContactsModelQuerySet.find({
-            "email": data_to_save.get("email")
-        })
-        if email_exists:
-            raise EmailAlreadyRegistered
-
-        # Store and return data  ----------------------------------------------
-        data_to_save.pop("company_id", None)
-
-        save_record = ContactsModelQuerySet.save_record(data_to_save)
-        data_response["data"]["id"] = save_record.uuid
+        data_response["data"]["id"] = contact_info.uuid
         return data_response

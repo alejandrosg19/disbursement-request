@@ -1,5 +1,3 @@
-import logging
-import json
 import falcon
 import traceback
 import os
@@ -14,6 +12,7 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from .serializers import (
     CreateDisbursementSerializer,
+    DisbursementProofResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
@@ -164,6 +163,24 @@ class DisbursementView:
         }
         try:
             result = DisbursementHandler.forms(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=DisbursementProofResponseSerializer
+        ), tags=['api']
+    )
+    def on_post_proof(self, request, response, contact_id, disbursement_id):
+        data = request.get_param('proof')
+        params = {
+            'contactId': contact_id,
+            'disbursedId': disbursement_id
+        }
+        try:
+            result = DisbursementHandler.proof(params, data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -544,7 +561,7 @@ class FindOrCreateContactView:
         resp=Response(
             HTTP_200=FindOrCreateContactSerializerResponseSerializer,
             HTTP_403=None
-        ), tags=['Meta']
+        ), tags=['Contact']
     )
     def on_post(self, request, response):
         data = request.media
@@ -569,7 +586,7 @@ class HealthViews:
         output = {
             "status": os.getenv('TITLE')
         }
-        response.body = json.dumps(output)
+        response.media = output
         response.status = falcon.HTTP_200
 
 

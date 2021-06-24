@@ -57,7 +57,7 @@
                 "to": {
                     "request-approved": {},
                     "request-rejected": {},
-                    "rejected-by-lineru": {}
+                    "request-rejected-by-lineru": {}
                 }
             },
             "request-approved": {
