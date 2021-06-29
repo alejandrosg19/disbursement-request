@@ -78,7 +78,9 @@ def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     return date
 
 
-def format_mongo_object(object_mongo: object) -> dict:
+def format_mongo_object(
+        object_mongo: object,
+        items_to_exlude: list = None) -> dict:
     """[summary]
 
     Args:
@@ -94,27 +96,22 @@ def format_mongo_object(object_mongo: object) -> dict:
         dictionary["id"] = dictionary["_id"]["$oid"]
         dictionary.pop("_id")
 
-    # TODO refactor this
-    updated_at = dictionary.get("updated_at", {}).get(
-        GENERAL_DATE_FORMAT, None)
-    created_at = dictionary.get("created_at", {}).get(
-        GENERAL_DATE_FORMAT, None)
     plan_start_date = dictionary.get(
         "plan_start_date", {}).get(GENERAL_DATE_FORMAT, None)
     plan_finish_date = dictionary.get(
         "plan_finish_date", {}).get(GENERAL_DATE_FORMAT, None)
-
-    if updated_at:
-        dictionary["updated_at"] = str(object_mongo.updated_at)
-
-    if created_at:
-        dictionary["created_at"] = str(object_mongo.created_at)
 
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
 
     if plan_finish_date:
         dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
+
+    # Exclude items
+    if items_to_exlude and type(items_to_exlude) == list:
+        for item in items_to_exlude:
+            if item in dictionary:
+                dictionary.pop(item)
 
     return dictionary
 

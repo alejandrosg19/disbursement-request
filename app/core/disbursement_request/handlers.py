@@ -392,6 +392,15 @@ class DisbursementHandler:
         }
         single_application = {}
         prepaids = None
+        items_disbursement_to_exclude = [
+            "request_date",
+            "updated_at",
+            "created_at",
+            "uuid",
+            "contact_id",
+            "product_id",
+            "credit_line_id"
+        ]
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
                 .get_calculation_config(product)
@@ -407,8 +416,9 @@ class DisbursementHandler:
                     )
                     calculate_instance.process()
 
-                single_application['application'] = (format_mongo_object
-                                                     (disbursement))
+                single_application['application'] = (
+                    format_mongo_object(disbursement,
+                                        items_disbursement_to_exclude))
                 query_payments = {'application_id': str(disbursement.id)}
                 payments = PaymentsQuerySet.find_all(query_payments)
                 single_application['paymentsOnDb'] = DisbursementHandler \

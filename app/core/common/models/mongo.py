@@ -295,6 +295,7 @@ class ContactsModel(BaseDocument, Document):
     document_type = StringField()
     document = IntField()
     email = StringField()
+    genre = StringField() # TODO delete
     name = StringField()
     custom_identifier = StringField(default=None)
     nationality = StringField()

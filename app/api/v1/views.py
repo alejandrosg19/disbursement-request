@@ -1,6 +1,7 @@
 import falcon
 import traceback
 import os
+import logging
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -188,7 +189,7 @@ class DisbursementView:
 
     @api.validate(
         resp=Response(
-            HTTP_200=GetDisbursementFiltersResponseSerializer,
+            HTTP_200=None,
             HTTP_403=None
         ), tags=['api']
     )
