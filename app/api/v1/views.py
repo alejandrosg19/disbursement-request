@@ -13,7 +13,6 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from .serializers import (
     CreateDisbursementSerializer,
-    DisbursementProofResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
@@ -171,7 +170,7 @@ class DisbursementView:
 
     @api.validate(
         resp=Response(
-            HTTP_200=DisbursementProofResponseSerializer
+            HTTP_200=None
         ), tags=['api']
     )
     def on_post_proof(self, request, response, contact_id, disbursement_id):
@@ -560,7 +559,7 @@ class FindOrCreateContactView:
     @api.validate(
         json=FindOrCreateContactSerializer,
         resp=Response(
-            HTTP_200=FindOrCreateContactSerializerResponseSerializer,
+            HTTP_200=None,
             HTTP_403=None
         ), tags=['Contact']
     )

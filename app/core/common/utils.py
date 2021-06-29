@@ -124,9 +124,7 @@ def check_email(email):
 
 def general_info_contact():
     return [
-        'general_doc_type_id',
-        'doc_nro',
+        'document',
         'email',
         'name',
-        'genre'
     ]
