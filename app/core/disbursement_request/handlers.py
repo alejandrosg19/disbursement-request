@@ -3,6 +3,8 @@ import json
 import os
 from config import settings
 from app.core.common import utils
+from app.core.common.enums import DisbursementStatus
+from bson import ObjectId
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -20,9 +22,10 @@ from app.core.common.utils import (
     get_date_from_str,
     validate_date,
     format_mongo_object,
-    check_email
+    check_email,
+    general_info_contact,
+    parse_date
 )
-from app.core.common.utils import parse_date
 from app.core.common.exceptions import (
     DisbursementState,
     KeysNotMatch,
@@ -145,7 +148,7 @@ class DisbursementHandler:
             .find_order(query_active_disbursements, order_by)
 
         if not disbursements:
-            return {'active_disbursements': None}
+            return {'active_disbursements': {}}
 
         active_disbursements = disbursement_utils \
             .get_json_disbursements(disbursements)
@@ -197,9 +200,10 @@ class DisbursementHandler:
             'product_id': str(product['uuid']),
             'credit_line_id': str(credit_line.id),
             'policies': "we need that products api give us this key",
-            'flow_state': "disbursement-request-init",
+            'flow_state': DisbursementStatus.INIT.value,
             'flow_state_reason': "disbursement request creation",
-            'request_date': str(parse_date(data.get('startDate').split(" ")[0], True)),
+            'request_date': str(parse_date(data.get('startDate').split(" ")[0],
+                                           True)),
             'plan_start_date': data.get('startDate'),
             'plan_finish_date': None,
             'quotas': {},
@@ -220,8 +224,9 @@ class DisbursementHandler:
             'deleted_at': None
         }
 
-        record = DisbursementQuerySet.save_record(disbursement_data)
-        return record
+        result = DisbursementQuerySet.save_record(disbursement_data)
+        return {disbursement_data["uuid"]: disbursement_utils
+                .clear_information(result)}
 
     @staticmethod
     def check_product_rules(credit_line: object, principal_amount: float,
@@ -427,7 +432,7 @@ class DisbursementHandler:
                                                  str(disbursement['id'])})
                 single_application['extra_charges'] = (prepaids['items']
                                                        ['prepaid']
-                                                       if prepaids else {})
+                                                       if prepaids else [])
                 single_application['paymentPlan'] = calculate_instance \
                     .payment_plan() if calculate_instance else {}
                 single_application['paymentsDone'] = calculate_instance \
@@ -701,7 +706,7 @@ class DisbursementHandler:
         if not data_update:
             raise KeysNotMatch
 
-        return data_update
+        return {"constants": data_update}
 
     @staticmethod
     def get_calculator_configuration(params: dict, data: dict) -> dict:
@@ -774,13 +779,14 @@ class DisbursementHandler:
         to_pay_at_date = calculate_instance.to_pay_at_date()
         still_owed = calculate_instance.payment_cascade(
             True)
-
+        still_owed = still_owed if still_owed else {}
         charges_details = {
             "chargesDetails": still_owed.get("charges_detail", [])
         }
 
         return {
-            'application': format_mongo_object(disbursement),
+            'application': disbursement_utils.
+            clear_information(format_mongo_object(disbursement)),
             'result': {
                 'credit': payment_plan,
                 'to_pay': to_pay_at_date,

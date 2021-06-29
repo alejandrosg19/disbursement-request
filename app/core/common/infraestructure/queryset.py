@@ -21,7 +21,7 @@ from app.core.common.models.mysql import (
     GeneralsDocsTypes
 )
 
-from app.core.common.utils import get_now
+from app.core.common.utils import get_now, format_mongo_object
 from app.core.common.exceptions import CompanyNotFound
 from app.core.common.enums import DisbursementStatus
 
@@ -139,11 +139,7 @@ class DisbursementQuerySet:
         historical_data = data
         historical_data['disbursement_id'] = str(result.id)
         DisbursementHistoricalModel.save_record(historical_data)
-        response = {
-            'id': result.uuid,
-            'uid': str(result.id)
-        }
-        return response
+        return format_mongo_object(result)
 
     @staticmethod
     def find(query):

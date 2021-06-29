@@ -144,7 +144,7 @@ class CreditLineHandler:
             'product_id': str(product['uuid']),
             'is_active': True,
             'is_blocked': False,
-            'state': 'allowed',
+            'state': CreditLineStatus.ALLOWED.value,
             'payment_day': 'comes from products',
             'base': data.get('amount'),
             'amount_allowed': data.get('amount'),

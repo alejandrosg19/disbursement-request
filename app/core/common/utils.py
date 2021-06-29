@@ -78,9 +78,8 @@ def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     return date
 
 
-def format_mongo_object(
-        object_mongo: object,
-        items_to_exlude: list = None) -> dict:
+def format_mongo_object(object_mongo: object,
+                        items_to_exclude: list = None) -> dict:
     """[summary]
 
     Args:
@@ -89,7 +88,6 @@ def format_mongo_object(
     Returns:
         dict: [description]
     """
-
     dictionary = json.loads(object_mongo.to_json())
 
     if "_id" in dictionary:
@@ -107,9 +105,8 @@ def format_mongo_object(
     if plan_finish_date:
         dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
 
-    # Exclude items
-    if items_to_exlude and type(items_to_exlude) == list:
-        for item in items_to_exlude:
+    if items_to_exclude and type(items_to_exclude) == list:
+        for item in items_to_exclude:
             if item in dictionary:
                 dictionary.pop(item)
 

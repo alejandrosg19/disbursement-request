@@ -81,10 +81,6 @@ STORAGE_FOLDER = "{}{}".format(
     '/app/core/storage'
 )
 
-SERIALIZER_RESPONSE = "{}{}".format(
-    os.getcwd(),
-    '/app/api/v1/serializerResponse.json'
-)
 
 PERIODICITY = {
     'month': {
