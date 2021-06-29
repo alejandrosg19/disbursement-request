@@ -76,10 +76,6 @@ FILE_RULES = "{}{}".format(
     '/app/core/common/infraestructure/rules.json'
 )
 
-SERIALIZER_RESPONSE = "{}{}".format(
-    os.getcwd(),
-    '/app/api/v1/serializerResponse.json'
-)
 
 PERIODICITY = {
     'month': {
