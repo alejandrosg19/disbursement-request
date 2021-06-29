@@ -24,7 +24,8 @@ from app.core.common.utils import (
     format_mongo_object,
     check_email,
     general_info_contact,
-    parse_date
+    parse_date,
+    format_quotas
 )
 from app.core.common.exceptions import (
     DisbursementState,
@@ -406,6 +407,10 @@ class DisbursementHandler:
             "product_id",
             "credit_line_id"
         ]
+        items_quotas_to_exclude = [
+            "deleted_at",
+            "start_date"
+        ]
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
                 .get_calculation_config(product)
@@ -421,6 +426,8 @@ class DisbursementHandler:
                     )
                     calculate_instance.process()
 
+                disbursement.quotas = format_quotas(disbursement.quotas, 
+                                                    items_quotas_to_exclude)
                 single_application['application'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
@@ -1302,5 +1309,5 @@ class DisbursementHandler:
             # # Store and return data  ----------------------------------
             contact_info = ContactsModelQuerySet.save_record(request)
 
-        data_response["data"]["id"] = contact_info.uuid
+        data_response["data"]["id"] = contact_info["uuid"]
         return data_response

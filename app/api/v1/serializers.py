@@ -74,6 +74,17 @@ class SlugCreditLine(BaseModel):
     code: str
 
 
+class GeneralContactBank(BaseModel):
+    destination_account_owner_name: str
+    destination_bank_key: str
+    destination_bank_name: str
+    destination_account_type: str
+    destination_account_num: str
+    origin_bank_name: str
+    origin_account_type: str
+    origin_account_num: str
+
+
 # Quotas Information
 class InfoCharges(BaseModel):
     capital: float
@@ -90,12 +101,9 @@ class InfoQuotas(BaseModel):
     uuid: str
     quota_number: int
     charges: InfoCharges
-    start_date: Optional[str]
     payment_date: Optional[str]
     is_late: Optional[int]
     late_till: Optional[str]
-    deleted_at: Optional[str]
-    updated_at: Optional[str]
 
 
 # Calculator config information
@@ -183,7 +191,7 @@ class GeneralInfoDisbursement(BaseModel):
     plan_start_date: str
     quotas: List[InfoQuotas]
     calculator_config: CalculatorConfig
-    contact_bank: Optional[dict]
+    contact_bank: GeneralContactBank
     contact_forms: ContactForms
     principal: int
     periods: int
@@ -576,3 +584,7 @@ class GetDisbursementFiltersResponseSerializer(BaseModel):
 
 class DisbursementAmountToPayResponseSerializer(BaseModel):
     data: DisbursementAmountToPay
+
+
+class FindOrCreateContactResponseSerializer(BaseModel):
+    data: Dict[str, str] = {"id": "str"}

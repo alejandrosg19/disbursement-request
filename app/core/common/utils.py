@@ -107,10 +107,19 @@ def format_mongo_object(object_mongo: object,
 
     if items_to_exclude and type(items_to_exclude) == list:
         for item in items_to_exclude:
-            if item in dictionary:
-                dictionary.pop(item)
+            dictionary.pop(item, None)
 
     return dictionary
+
+
+def format_quotas(quotas: list, list_to_exclude: list) -> list:
+    new_quotas = []
+    for quota in quotas:
+        for item in list_to_exclude:
+            quota.pop(item, None)
+            new_quotas.append(quota)
+
+    return new_quotas
 
 
 def bytes_to_json(object_bytes: object) -> dict:
