@@ -174,25 +174,23 @@ class ContactFormseExtra(BaseModel):
 
 
 class ContactForms(BaseModel):
-    contact: ContactFormsContact
-    contact_info: ContactFormsContactInfo
-    contact_work: ContactFormsContactWork
-    extra: ContactFormseExtra
+    contact: Optional[ContactFormsContact]
+    contact_info: Optional[ContactFormsContactInfo]
+    contact_work: Optional[ContactFormsContactWork]
+    extra: Optional[ContactFormseExtra]
 
 
 # Disbursement information
 class GeneralInfoDisbursement(BaseModel):
     id: str
-    uuid: str
     policies: str
     flow_state: str
     flow_state_reason: str
-    request_date: dict
     plan_start_date: str
     quotas: List[InfoQuotas]
     calculator_config: CalculatorConfig
     contact_bank: GeneralContactBank
-    contact_forms: ContactForms
+    contact_forms: Optional[ContactForms]
     principal: int
     periods: int
     period_type: str
@@ -317,7 +315,7 @@ class ListConcepts(BaseModel):
 
 
 class PaymentPlanResponse(BaseModel):
-    numbers: List[ListConcepts]
+    numbers: Optional[List[ListConcepts]]
 
 
 # Disbursement amount to pay
@@ -381,10 +379,10 @@ class DisbursementFilterExtraCharges(BaseModel):
 
 
 class DisbursementFilterTodayToPay(BaseModel):
-    value: float
-    total: float
-    date: str
-    last_quota: float
+    value: Optional[float]
+    total: Optional[float]
+    date: Optional[str]
+    last_quota: Optional[float]
 
 
 class DisbursementFilterResume(BaseModel):
@@ -567,14 +565,18 @@ class DisbursementIsOpenResponseSerializer(BaseModel):
     open_disbursements: Optional[DisbursementIsActiveIsOpen]
 
 
-class GetDisbursementFiltersResponseSerializer(BaseModel):
+class GetDisbursementFilters(BaseModel):
     application: Optional[GeneralInfoDisbursement]
     paymentOndb: Optional[DisbursementFilterPaymentOndb]
-    extra_charges: Optional[DisbursementFilterExtraCharges]
-    paymentPlan: Optional[List[PaymentPlanResponse]]
+    extra_charges: Optional[List[DisbursementFilterExtraCharges]]
+    paymentPlan: Optional[PaymentPlanResponse]
     paymentsDone: Optional[list]
     todayToPay: Optional[DisbursementFilterTodayToPay]
     chargesBeingCharged: Optional[ListConcepts]
+
+
+class GetDisbursementFiltersResponseSerializer(BaseModel):
+    applications: Optional[List[Optional[GetDisbursementFilters]]]
     resume: Optional[DisbursementFilterResume]
     product: Optional[dict]
     credit_line: Optional[dict]

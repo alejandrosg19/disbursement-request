@@ -443,7 +443,7 @@ class DisbursementHandler:
                 single_application['paymentPlan'] = calculate_instance \
                     .payment_plan() if calculate_instance else {}
                 single_application['paymentsDone'] = calculate_instance \
-                    .payments() if calculate_instance else {}
+                    .payments() if calculate_instance else []
                 single_application['todayToPay'] = calculate_instance \
                     .to_pay_at_date() if calculate_instance else {}
                 single_application[
