@@ -408,13 +408,13 @@ class DisbursementHandler:
             "credit_line_id"
         ]
         items_quotas_to_exclude = [
-            "deleted_at",
-            "start_date"
+            "deleted_at"
         ]
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
                 .get_calculation_config(product)
             for disbursement in info_disbursements['disbursements']:
+                single_application = {}
                 calculate_instance = None
                 if with_calculations:
                     calculate_instance = CalculateProcess(
@@ -425,8 +425,7 @@ class DisbursementHandler:
                         specific_date=get_now()
                     )
                     calculate_instance.process()
-
-                disbursement.quotas = format_quotas(disbursement.quotas, 
+                disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
                 single_application['application'] = (
                     format_mongo_object(disbursement,
@@ -486,14 +485,7 @@ class DisbursementHandler:
         response = {
             'applications': applications_payments,
             'resume': resume,
-            'product': {
-                'id': product['uuid']
-            },
-            'credit_line': {
-                'uid': credit_line['uid']
-            },
-            'pagination': info_disbursements['pagination'],
-            'allstates': array_states
+            'pagination': info_disbursements['pagination']
         }
 
         return response
