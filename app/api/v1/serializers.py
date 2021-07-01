@@ -627,3 +627,7 @@ class DisbursementAmountToPayResponseSerializer(BaseModel):
 
 class FindOrCreateContactResponseSerializer(BaseModel):
     data: Dict[str, str] = {"id": "str"}
+
+
+class DisbursementProofResponseSerializer(BaseModel):
+    path: Optional[str]

@@ -44,7 +44,8 @@ from .serializers import (
     GetDisbursementFiltersResponseSerializer,
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementFilters
+    ItemsGetDisbursementFilters,
+    DisbursementProofResponseSerializer
 )
 
 
@@ -172,7 +173,7 @@ class DisbursementView:
 
     @api.validate(
         resp=Response(
-            HTTP_200=None
+            HTTP_200=DisbursementProofResponseSerializer
         ), tags=['api']
     )
     def on_post_proof(self, request, response, contact_id, disbursement_id):
