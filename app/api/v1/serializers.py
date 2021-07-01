@@ -75,14 +75,14 @@ class SlugCreditLine(BaseModel):
 
 
 class GeneralContactBank(BaseModel):
-    destination_account_owner_name: str
-    destination_bank_key: str
-    destination_bank_name: str
-    destination_account_type: str
-    destination_account_num: str
-    origin_bank_name: str
-    origin_account_type: str
-    origin_account_num: str
+    destination_account_owner_name: Optional[str]
+    destination_bank_key: Optional[str]
+    destination_bank_name: Optional[str]
+    destination_account_type: Optional[str]
+    destination_account_num: Optional[str]
+    origin_bank_name: Optional[str]
+    origin_account_type: Optional[str]
+    origin_account_num: Optional[str]
 
 
 # Quotas Information

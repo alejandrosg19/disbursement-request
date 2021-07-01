@@ -1,8 +1,13 @@
 import uuid
 from first import first
-from app.core.common.utils import get_now
+from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.utils import get_now, format_mongo_object
+
 from app.core.common.helpers import get_base_records
-from app.core.common.enums import CreditLineStatus
+from app.core.common.enums import (
+    CreditLineStatus,
+    DisbursementStatus
+)
 from app.core.common.infraestructure.utils import (
     number_luhn,
     credit_line_utils
@@ -10,7 +15,8 @@ from app.core.common.infraestructure.utils import (
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     CreditLineSqlQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    DisbursementQuerySet
 )
 from app.core.common.exceptions import (
     ProductNotFound,
@@ -98,6 +104,34 @@ class CreditLineHandler:
                 value_line = first(line.values())
                 all_credit_line[key_line] = value_line
             data = all_credit_line
+
+        if data:
+            key = [key for key in data.keys()][0]
+            data[key]["first_application"] = {}
+            data[key]["first_application"]["plan_start_date"] = ""
+
+            query = {
+                'contact_id': contact['id'],
+                'flow_state__in': [
+                    DisbursementStatus.PAID.value,
+                    DisbursementStatus.COMPLETED.value,
+                ]
+            }
+            disbursments = DisbursementQuerySet.find_all(query)
+
+            if disbursments:
+                disbursment = format_mongo_object(disbursments[0])
+                cal_config = recursive_get(
+                    disbursment,
+                    'calculator_config.constants',
+                    default={}
+                )
+
+                data[key]["first_application"]["plan_start_date"] = str(
+                    disbursment.get("plan_start_date", ""))
+
+                data[key]["product_constants"] = cal_config
+
         return data
 
     @staticmethod
@@ -265,10 +299,10 @@ class CreditLineHandler:
         credit_line_uid = params.get('creditLine')
 
         credit_line = CreditLinesQuerySet.get_by_contact_and_line({
-                'uid': credit_line_uid,
-                'contact_id': contact['id'],
-                'deleted_at': None
-            })
+            'uid': credit_line_uid,
+            'contact_id': contact['id'],
+            'deleted_at': None
+        })
         if not credit_line:
             raise CreditLineNotFound
         if credit_line_utils.valid_balance(credit_line):
@@ -314,7 +348,7 @@ class CreditLineHandler:
 
         if amount_allowed:
             if not credit_line_utils \
-                   .valid_amount_allowed(amount_allowed, product, credit_line):
+                    .valid_amount_allowed(amount_allowed, product, credit_line):
                 raise InvalidAmountAllowed
             result = credit_line_utils \
                 .valid_amount_allowed(amount_allowed, product, credit_line)
