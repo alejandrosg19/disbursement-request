@@ -101,6 +101,7 @@ class InfoQuotas(BaseModel):
     uuid: str
     quota_number: int
     charges: InfoCharges
+    start_date: Optional[str]
     payment_date: Optional[str]
     is_late: Optional[int]
     late_till: Optional[str]
@@ -182,7 +183,6 @@ class ContactForms(BaseModel):
 
 # Disbursement information
 class GeneralInfoDisbursement(BaseModel):
-    id: str
     policies: str
     flow_state: str
     flow_state_reason: str
@@ -578,10 +578,7 @@ class GetDisbursementFilters(BaseModel):
 class GetDisbursementFiltersResponseSerializer(BaseModel):
     applications: Optional[List[Optional[GetDisbursementFilters]]]
     resume: Optional[DisbursementFilterResume]
-    product: Optional[dict]
-    credit_line: Optional[dict]
     pagination: Optional[InfoPaginationDisbursement]
-    allstates: Optional[list]
 
 
 class DisbursementAmountToPayResponseSerializer(BaseModel):
