@@ -260,7 +260,7 @@ class ApplicationTransitionView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_get(self, request, response, contact_id, disbursement_id, state):
+    def on_post(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
         params = {
             'contactId': contact_id,
@@ -289,7 +289,7 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_post(self, request, response, contact_id, product_id):
+    def on_post_create(self, request, response, contact_id, product_id):
         data = request.media
         params = {
             'contactId': contact_id,
@@ -309,7 +309,7 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_get(self, request, response, contact_id):
+    def on_get_line_by_contact(self, request, response, contact_id):
         data = request.media
         params = {
             'contactId': contact_id,
@@ -328,7 +328,8 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_put(self, request, response, contact_id, product_id):
+    def on_put_by_client_product(self, request, response, contact_id,
+                                 product_id):
         data = request.media
         params = {
             'contactId': contact_id,

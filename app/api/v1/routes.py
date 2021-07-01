@@ -77,10 +77,22 @@ routes = {
     '/api/contacts/find_or_create': FindOrCreateContactView(),
 
     # Credit line
-    '/api/credit_line/client/{contact_id}': CreditLineView(),
+    '/api/credit_line/client/{contact_id}': {
+        'view': CreditLineView(),
+        'suffix': 'line_by_contact'
+    },
 
     '/api/credit_line/client/{contact_id}'
-    '/product/{product_id}': CreditLineView(),
+    '/product/{product_id}/create': {
+        'view': CreditLineView(),
+        'suffix': 'create'
+    },
+
+    '/api/credit_line/client/{contact_id}'
+    '/product/{product_id}': {
+        'view': CreditLineView(),
+        'suffix': 'by_client_product'
+    },
 
     '/api/credit_line/{credit_line}': {
         'view': CreditLineView(),
