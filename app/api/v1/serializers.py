@@ -69,6 +69,27 @@ class InfoConstants(BaseModel):
     iva_constant: Optional[int]
 
 
+class Infotaxes(BaseModel):
+    code: Optional[str]
+    name: Optional[str]
+    tax: Optional[int]
+    base: Optional[int]
+    val: Optional[int]
+
+
+class InfoChargesDetails(BaseModel):
+    code: Optional[str]
+    name: Optional[str]
+    quantity: Optional[int]
+    unity_price: Optional[float]
+    base: Optional[float]
+    discount: Optional[int]
+    neto: Optional[float]
+    total_taxes: Optional[int]
+    total: Optional[int]
+    taxes: Optional[List[Infotaxes]]
+
+
 class ListPaymentes(BaseModel):
     id: int
     application: str
@@ -76,7 +97,7 @@ class ListPaymentes(BaseModel):
     amount: float
     capital: float
     totalCharges: float
-    chargesDetail: float
+    chargesDetail: Optional[List[InfoChargesDetails]]
     balance: int
     paymentGateway: str
 
