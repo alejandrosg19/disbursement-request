@@ -57,6 +57,7 @@ class DisbursementsModel(BaseDocument, Document):
     calculator_config = DictField(required=False)
     contact_bank = DictField(required=False)
     contact_forms = DictField(required=False)
+    concept = StringField(required=None)
     principal = FloatField()
     periods = IntField()
     period_type = StringField()
@@ -85,10 +86,11 @@ class DisbursementsModel(BaseDocument, Document):
         # Get default params -------------------------------------------------
         per_page = int(params_paginator.get("perPage", 15))
         page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderby', 'created_at')
         offset = (page_number - 1) * per_page
         # Build query ---------------------------------------------------------
         disbursements = DisbursementsModel.objects(
-            **query).skip(offset).limit(per_page)
+            **query).order_by(order).skip(offset).limit(per_page)
 
         count = DisbursementsModel.objects(**query).count()
 
@@ -295,6 +297,7 @@ class ContactsModel(BaseDocument, Document):
     document_type = StringField()
     document = IntField()
     email = StringField()
+    genre = StringField() # TODO delete
     name = StringField()
     custom_identifier = StringField(default=None)
     nationality = StringField()

@@ -1,6 +1,7 @@
 import falcon
 import traceback
 import os
+import logging
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -12,7 +13,6 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from .serializers import (
     CreateDisbursementSerializer,
-    DisbursementProofResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
@@ -42,7 +42,10 @@ from .serializers import (
     DisbursementIsActiveResponseSerializer,
     DisbursementIsOpenResponseSerializer,
     GetDisbursementFiltersResponseSerializer,
-    DisbursementAmountToPayResponseSerializer
+    DisbursementAmountToPayResponseSerializer,
+    FindOrCreateContactResponseSerializer,
+    ItemsGetDisbursementFilters,
+    DisbursementProofResponseSerializer
 )
 
 
@@ -190,7 +193,8 @@ class DisbursementView:
         resp=Response(
             HTTP_200=GetDisbursementFiltersResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['api'],
+        query=ItemsGetDisbursementFilters
     )
     def on_get(self, request, response, contact_id, product_id):
         params = {
@@ -257,7 +261,7 @@ class ApplicationTransitionView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_get(self, request, response, contact_id, disbursement_id, state):
+    def on_post(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
         params = {
             'contactId': contact_id,
@@ -286,7 +290,7 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_post(self, request, response, contact_id, product_id):
+    def on_post_create(self, request, response, contact_id, product_id):
         data = request.media
         params = {
             'contactId': contact_id,
@@ -306,7 +310,7 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_get(self, request, response, contact_id):
+    def on_get_line_by_contact(self, request, response, contact_id):
         data = request.media
         params = {
             'contactId': contact_id,
@@ -325,7 +329,8 @@ class CreditLineView:
             HTTP_403=None
         ), tags=['api']
     )
-    def on_put(self, request, response, contact_id, product_id):
+    def on_put_by_client_product(self, request, response, contact_id,
+                                 product_id):
         data = request.media
         params = {
             'contactId': contact_id,
@@ -559,7 +564,7 @@ class FindOrCreateContactView:
     @api.validate(
         json=FindOrCreateContactSerializer,
         resp=Response(
-            HTTP_200=FindOrCreateContactSerializerResponseSerializer,
+            HTTP_200=FindOrCreateContactResponseSerializer,
             HTTP_403=None
         ), tags=['Contact']
     )

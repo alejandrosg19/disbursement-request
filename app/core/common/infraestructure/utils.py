@@ -117,7 +117,8 @@ class disbursement_utils:
     def get_json_disbursements(disbursements):
         data_disbursements = {}
         for app in disbursements:
-            data_disbursements[app["uuid"]] = utils.format_mongo_object(app)
+            data_disbursements[app["uuid"]] = disbursement_utils \
+                .clear_information(utils.format_mongo_object(app))
         return data_disbursements
 
     @staticmethod
@@ -134,6 +135,34 @@ class disbursement_utils:
             if disbursement.flow_state == state.value:
                 in_state = state.name
         return in_state
+
+    @staticmethod
+    def clear_information(data: dict, info_to_add: list = None,
+                          info_to_exclude: list = None) -> list:
+        common_info_to_clean = [
+            "request_date",
+            "updated_at",
+            "created_at",
+            "uuid",
+            "id",
+            "contact_id",
+            "product_id",
+            "credit_line_id"
+        ]
+
+        if info_to_add:
+            for item in info_to_add:
+                common_info_to_clean.append(item)
+
+        if info_to_exclude:
+            for index in range(len(info_to_exclude)):
+                common_info_to_clean.pop(index)
+
+        for item in common_info_to_clean:
+            if item in data:
+                data.pop(item)
+
+        return data
 
 
 class number_luhn:

@@ -78,7 +78,8 @@ def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     return date
 
 
-def format_mongo_object(object_mongo: object) -> dict:
+def format_mongo_object(object_mongo: object,
+                        items_to_exclude: list = None) -> dict:
     """[summary]
 
     Args:
@@ -87,28 +88,16 @@ def format_mongo_object(object_mongo: object) -> dict:
     Returns:
         dict: [description]
     """
-
     dictionary = json.loads(object_mongo.to_json())
 
     if "_id" in dictionary:
         dictionary["id"] = dictionary["_id"]["$oid"]
         dictionary.pop("_id")
 
-    # TODO refactor this
-    updated_at = dictionary.get("updated_at", {}).get(
-        GENERAL_DATE_FORMAT, None)
-    created_at = dictionary.get("created_at", {}).get(
-        GENERAL_DATE_FORMAT, None)
     plan_start_date = dictionary.get(
         "plan_start_date", {}).get(GENERAL_DATE_FORMAT, None)
     plan_finish_date = dictionary.get(
         "plan_finish_date", {}).get(GENERAL_DATE_FORMAT, None)
-
-    if updated_at:
-        dictionary["updated_at"] = str(object_mongo.updated_at)
-
-    if created_at:
-        dictionary["created_at"] = str(object_mongo.created_at)
 
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
@@ -116,7 +105,21 @@ def format_mongo_object(object_mongo: object) -> dict:
     if plan_finish_date:
         dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
 
+    if items_to_exclude and type(items_to_exclude) == list:
+        for item in items_to_exclude:
+            dictionary.pop(item, None)
+
     return dictionary
+
+
+def format_quotas(quotas: list, list_to_exclude: list) -> list:
+    new_quotas = []
+    for quota in quotas:
+        for item in list_to_exclude:
+            quota.pop(item, None)
+            new_quotas.append(quota)
+
+    return new_quotas
 
 
 def bytes_to_json(object_bytes: object) -> dict:
@@ -130,9 +133,7 @@ def check_email(email):
 
 def general_info_contact():
     return [
-        'general_doc_type_id',
-        'doc_nro',
+        'document',
         'email',
         'name',
-        'genre'
     ]
