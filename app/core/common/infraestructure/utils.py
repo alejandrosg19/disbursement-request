@@ -144,6 +144,7 @@ class disbursement_utils:
             "updated_at",
             "created_at",
             "uuid",
+            "id",
             "contact_id",
             "product_id",
             "credit_line_id"

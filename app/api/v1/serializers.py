@@ -207,7 +207,7 @@ class GeneralInfoDisbursement(BaseModel):
     days_late: int
     is_active: bool
     plan_finish_date: Optional[str]
-    deleted_at: Optional[str]
+    concept: Optional[str]
 
 
 class InfoPaginationDisbursement(BaseModel):

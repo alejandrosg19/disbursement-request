@@ -170,6 +170,7 @@ class DisbursementHandler:
                 'startDate': '2021-03-26',
                 'principalAmount': '1000000',
                 'numberOfPeriods': '10'
+                'concept': Optional str
             }
 
         Returns:
@@ -220,6 +221,7 @@ class DisbursementHandler:
             'period_type': json.loads(product['period']).get('type', ''),
             'days_late': 0,
             'is_active': 'true',
+            'concept': data.get('concept', None),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None

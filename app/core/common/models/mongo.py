@@ -57,6 +57,7 @@ class DisbursementsModel(BaseDocument, Document):
     calculator_config = DictField(required=False)
     contact_bank = DictField(required=False)
     contact_forms = DictField(required=False)
+    concept = StringField(required=None)
     principal = FloatField()
     periods = IntField()
     period_type = StringField()
