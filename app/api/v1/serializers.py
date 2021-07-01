@@ -34,6 +34,15 @@ class GeneralInfoAmount(BaseModel):
     balance: float
 
 
+class ItemsGetDisbursementFilters(BaseModel):
+    states: Optional[str] = ["request-status"]
+    disbursed: Optional[str] = ["AAAA-MM-DD", "AAAA-MM-DD"]
+    perPage: Optional[int] = 4
+    pageNumber: Optional[int] = 1
+    withCalculations: Optional[str] = "True or False" 
+    orderby: Optional[str] = "asc(ej: created_at) desc(ej: -created_at)"
+
+
 class ProductInfoConstants(BaseModel):
     administracion_constant: Optional[float]
     tecnologia_constant: Optional[float]
