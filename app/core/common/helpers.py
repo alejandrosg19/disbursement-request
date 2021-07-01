@@ -1,4 +1,6 @@
 from uuid import UUID
+from bson import ObjectId
+from bson.objectid import ObjectId
 from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
     ProductsQuerySet,
@@ -33,9 +35,13 @@ def get_base_records(params) -> tuple:
         contact_id = params['contactId']
         if validate_uuid4(contact_id):
             key = 'uuid'
+        elif ObjectId.is_valid(params['contactId']):
+            key = 'id'
+            contact_id = ObjectId(params['contactId'])
         else:
             key = 'document'
             contact_id = int(contact_id)
+
         contact = ContactQuerySet.find({key: contact_id})
         if not contact:
             raise ContactNotFound
