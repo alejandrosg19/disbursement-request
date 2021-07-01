@@ -34,6 +34,14 @@ class GeneralInfoAmount(BaseModel):
     balance: float
 
 
+class ProductInfoConstants(BaseModel):
+    administracion_constant: Optional[float]
+    tecnologia_constant: Optional[float]
+    seguro_constant: Optional[float]
+    interes_constant: Optional[float]
+    iva_constant: Optional[float]
+
+
 class GeneralInfoConstants(BaseModel):
     administracion_constant: Optional[int]
     tecnologia_constant: Optional[int]
@@ -72,6 +80,8 @@ class SlugCreditLine(BaseModel):
     line_state: str
     max_quotas_allowed: int
     code: str
+    first_application: Optional[Dict[str, str]] = {"plan_start_date": ""}
+    product_constants: Optional[ProductInfoConstants]
 
 
 class GeneralContactBank(BaseModel):
