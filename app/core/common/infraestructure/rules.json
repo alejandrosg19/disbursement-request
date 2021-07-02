@@ -89,5 +89,97 @@
             "request-init",
             "request-fulfilled"
         ]
+    },
+    "b3f5c7ac-3482-41f6-a997-e89f3e1a9727": {
+        "calculator_config": {
+            "calculation_steps": [
+                "disbursement_get_grace_period",
+                "disbursement_get_exception_date"
+            ],
+            "charges_configuration": {
+                "administracion": {
+                    "name": "administracion",
+                    "has_iva": true
+                },
+                "tecnologia": {
+                    "name": "tecnologia",
+                    "has_iva": true
+                },
+                "seguro": {
+                    "name": "seguro",
+                    "has_iva": false
+                },
+                "interes": {
+                    "name": "interes",
+                    "has_iva": false
+                },
+                "mora": {
+                    "name": "mora",
+                    "has_iva": false
+                }
+            },
+            "taxes_types": [
+                "iva"
+            ],
+            "ordinary_credit": true
+        },
+        "transitions": {
+            "request-init": {
+                "to": {
+                    "request-fulfilled": {},
+                    "request-expired": {
+                        "actions": [
+                            "return_capital"
+                        ]
+                    },
+                    "request-rejected-by-lineru": {
+                        "actions": [
+                            "return_capital"
+                        ]
+                    },
+                    "request-rejected-by-client": {
+                        "actions": [
+                            "return_capital"
+                        ]
+                    }
+                }
+            },
+            "request-fulfilled": {
+                "to": {
+                    "request-approved": {},
+                    "request-rejected": {},
+                    "request-rejected-by-lineru": {}
+                }
+            },
+            "request-approved": {
+                "to": {
+                    "request-contract-cancelled": {},
+                    "request-contract-sign": {},
+                    "request-rejected-by-lineru": {}
+                }
+            },
+            "request-contract-sign": {
+                "to": {
+                    "request-completed": {
+                        "actions": [
+                            "validate_information",
+                            "create_quotas"
+                        ]
+                    },
+                    "request-rejected-by-lineru": {},
+                    "request-rejected-by-client": {}
+                }
+            },
+            "request-completed": {
+                "to": {
+                    "request-paid": {},
+                    "request-bank-rejected": {}
+                }
+            }
+        },
+        "is_open_state": [
+            "request-init",
+            "request-fulfilled"
+        ]
     }
 }
