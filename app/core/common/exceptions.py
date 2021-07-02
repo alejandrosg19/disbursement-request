@@ -244,3 +244,9 @@ class NoFile(Exception):
     def __init__(self):
         self.code = 404
         self.message = "Please set a file"
+
+
+class BankInformationNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Bank information required"

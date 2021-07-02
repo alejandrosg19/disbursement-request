@@ -22,7 +22,8 @@ class TransitionProcess:
         if 'actions' in state_from_to:
             for action in state_from_to['actions']:
                 module_instance = self._get_module(action)
-                self.disbursement = module_instance.run(
+
+                module_instance.run(
                     disbursement=self.disbursement,
                     data=self.data,
                     product=self.product

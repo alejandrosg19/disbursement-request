@@ -129,9 +129,8 @@ class CalculateProcess:
             response.raise_for_status()
 
         except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}, message: {}'.format(
-                e,
-                e.response.text
+            error = 'calculator error: {}'.format(
+                e
             )
             raise RuntimeError(error)
 
