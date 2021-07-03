@@ -39,7 +39,7 @@ from app.core.common.exceptions import (
     IncorrectRequestPeriods,
     DisbursementNotBelong,
     DataRequiredBank,
-    NoFile,
+    NotFileProof,
     ScopeNotFound,
     DataRequredPrepaid,
     ProductConfigNotFound,
@@ -916,9 +916,8 @@ class DisbursementHandler:
         Returns:
             dict
         """
-
         if data is None:
-            raise NoFile
+            raise NotFileProof
 
         filename = data.filename
 
@@ -940,12 +939,12 @@ class DisbursementHandler:
             'file': file_path,
             'filename': filename
         }
-
-        DisbursementQuerySet.save_meta(record, 'disbursement_proof', data)
+        disbursement = DisbursementQuerySet.save_meta(
+            record, 'disbursement_proof', data)
         os.remove(file_path)
 
         return {
-            'path': "data saved successfully",
+            'path': disbursement.disbursement_proof
         }
 
     @staticmethod
