@@ -5,7 +5,7 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     ProductsQuerySet,
     DisbursementQuerySet
-    )
+)
 
 
 class Service:
@@ -16,6 +16,8 @@ class Service:
         credit_line = Service.get_credit_line(disbursement.credit_line_id)
         Service.close_disbursement(disbursement)
         Service.update_credit_line(credit_line, disbursement)
+
+        return disbursement
 
     @staticmethod
     def get_credit_line(credit_line_id: object) -> object:

@@ -36,6 +36,8 @@ class Service:
         quotas = calculate_instance.get_quotas(formatted=True)
         Service._update_disbursement_quotas(quotas, disbursement['id'])
 
+        return disbursement
+
     @staticmethod
     def _update_disbursement_start_date(data, disbursement_id):
         plan_start_date = get_now(True)

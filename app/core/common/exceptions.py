@@ -240,10 +240,10 @@ class ErrorPaymentRequestCalculate(Exception):
         request #{value} was not possible to calculate"
 
 
-class NoFile(Exception):
+class NotFileProof(Exception):
     def __init__(self):
         self.code = 404
-        self.message = "Please set a file"
+        self.message = "Please set a file with key name proof"
 
 
 class BankInformationNotFound(Exception):

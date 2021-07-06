@@ -171,11 +171,6 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
-    @api.validate(
-        resp=Response(
-            HTTP_200=DisbursementProofResponseSerializer
-        ), tags=['api']
-    )
     def on_post_proof(self, request, response, contact_id, disbursement_id):
         data = request.get_param('proof')
         params = {
