@@ -293,17 +293,15 @@ class CalculateProcess:
     def disbursement_get_grace_period(self):
         first_app = DisbursementQuerySet.find_all({
             "contact_id": self.contact.get("id"),
+            'product_id': self.disbursement['product_id'],
             "flow_state__in": [
                 DisbursementStatus.PAID.value,
                 DisbursementStatus.COMPLETED.value
             ]
         }).first()
-
-        # TODO validate product to apply grace_period_start_date
         if first_app:
-            pass
-            #self.calculator_object["grace_period_start_date"] = str(
-            #    first_app.plan_start_date)
+            self.calculator_object["grace_period_start_date"] = str(
+                first_app.plan_start_date).split(" ")[0]
 
     def disbursement_get_exception_date(self):
         dates = {
@@ -311,8 +309,9 @@ class CalculateProcess:
         }
         # 1-If there is no app, the date is the realization of the current app
         application_before_current = DisbursementQuerySet.find_before_current({
-            'contact_id': self.contact.get("id"),
-            'created_at__lt': self.disbursement['created_at']
+            'contact_id': self.contact["id"],
+            'product_id': self.disbursement['product_id'],
+            'created_at__lte': self.disbursement['created_at']
         })
 
         if not application_before_current:
@@ -325,8 +324,7 @@ class CalculateProcess:
         )
 
         self.calculator_object["exceptionDate"] = str(dates.get(
-            "exceptionDate"))
-
+            "exceptionDate")).split(" ")[0]
         return dates
 
 
@@ -366,6 +364,7 @@ class CalculateExceptionDate:
             nearest_date_quota = dictionary_nearest_date(
                 disbursement_before_current_quotas,
                 date_payment, "payment_date")
+
             if disbursement_before_current\
                     .flow_state == DisbursementStatus.PAID.value:
                 dates["exceptionDate"] = nearest_date_quota.get("payment_date")
@@ -378,9 +377,8 @@ class CalculateExceptionDate:
                     settings.PERIODICITY, key)
 
                 finish_date = parse_date(
-                    disbursement.plan_start_date,
-                    True) + datetime.timedelta(
-                        days=periods_to_days)
+                    str(disbursement.plan_start_date)
+                ) + datetime.timedelta(days=periods_to_days)
 
             if str(dates['exceptionDate']) > str(finish_date):
                 dates['exceptionDate'] = str(finish_date)

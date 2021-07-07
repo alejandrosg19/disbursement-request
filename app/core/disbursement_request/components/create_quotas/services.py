@@ -34,9 +34,7 @@ class Service:
 
         calculate_instance.process()
         quotas = calculate_instance.get_quotas(formatted=True)
-        Service._update_disbursement_quotas(quotas, disbursement['id'])
-
-        return disbursement
+        return Service._update_disbursement_quotas(quotas, disbursement['id'])
 
     @staticmethod
     def _update_disbursement_start_date(data, disbursement_id):
