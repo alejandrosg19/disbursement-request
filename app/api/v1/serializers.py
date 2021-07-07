@@ -39,7 +39,7 @@ class ItemsGetDisbursementFilters(BaseModel):
     disbursed: Optional[str] = ["AAAA-MM-DD", "AAAA-MM-DD"]
     perPage: Optional[int] = 4
     pageNumber: Optional[int] = 1
-    withCalculations: Optional[str] = "True or False" 
+    withCalculations: Optional[str] = "True or False"
     orderby: Optional[str] = "asc(ej: created_at) desc(ej: -created_at)"
 
 
@@ -127,20 +127,20 @@ class GeneralContactBank(BaseModel):
 
 # Quotas Information
 class InfoCharges(BaseModel):
-    capital: float
-    interes: float
-    administracion: float
-    tecnologia: float
-    seguro: float
-    iva: float
-    cuota: float
-    disponible: float
+    capital: Optional[float]
+    interes: Optional[float]
+    administracion: Optional[float]
+    tecnologia: Optional[float]
+    seguro: Optional[float]
+    iva: Optional[float]
+    cuota: Optional[float] 
+    disponible: Optional[float]
 
 
 class InfoQuotas(BaseModel):
-    uuid: str
-    quota_number: int
-    charges: InfoCharges
+    uuid: Optional[str]
+    quota_number: Optional[int]
+    charges: Optional[InfoCharges]
     start_date: Optional[str]
     payment_date: Optional[str]
     is_late: Optional[int]
@@ -227,7 +227,7 @@ class GeneralInfoDisbursement(BaseModel):
     flow_state: str
     flow_state_reason: str
     plan_start_date: str
-    quotas: List[InfoQuotas]
+    quotas: Optional[InfoQuotas]
     calculator_config: CalculatorConfig
     contact_bank: GeneralContactBank
     contact_forms: Optional[ContactForms]
@@ -381,7 +381,7 @@ class DisbursementAmountToPayCredit(BaseModel):
 
 
 class DisbursementAmountToPay(BaseModel):
-    application: GeneralInfoDisbursement
+    application: Optional[GeneralInfoDisbursement]
     result: DisbursementAmountToPayCredit
 
 

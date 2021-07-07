@@ -7,9 +7,9 @@ class Service:
         disbursement = kwargs.get('disbursement')
         Service.validate_bank_information(disbursement)
 
+        return disbursement
+
     @staticmethod
     def validate_bank_information(disbursement: object) -> object:
         if not disbursement.contact_bank:
             raise BankInformationNotFound
-
-        return disbursement
