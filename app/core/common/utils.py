@@ -39,6 +39,11 @@ def get_end_current_day():
         datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
 
 
+def add_or_substract_time(date, type_and_time, operation=None):
+    return ((date + datetime.timedelta(**type_and_time))
+            if operation else (date - datetime.timedelta(**type_and_time)))
+
+
 def as_dict(model_instance, array_fields={}):
     if model_instance is None:
         return
