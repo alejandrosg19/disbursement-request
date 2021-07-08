@@ -42,6 +42,10 @@ class ProductsQuerySet:
         return ProductsModel.find_all()
 
     @staticmethod
+    def find_all_query(query):
+        return ProductsModel.find_all_query(query)
+
+    @staticmethod
     def find_product_by_companie(companie_uuid: str) -> list:
         """[summary]
 

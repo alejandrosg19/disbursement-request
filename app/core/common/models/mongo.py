@@ -38,6 +38,11 @@ class ProductsModel(DynamicDocument):
         return json.loads(records.to_json()) if records else {}
 
     @staticmethod
+    def find_all_query(query):
+        record = ProductsModel.objects.filter(**query)
+        return record if record else []
+
+    @staticmethod
     def drop_collection():
         ProductsModel.objects().delete()
 
