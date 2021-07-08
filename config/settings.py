@@ -9,14 +9,8 @@ load_dotenv()
 MIDDLEWARES = [
     RequireJSON()
 ]
-
-MONGO = {
-    'db': environ.get("MONGO_DATABASE"),
-    'host': environ.get("MONGO_HOST"),
-    'port': int(environ.get("MONGO_PORT")),
-    'username': environ.get("MONGO_USER"),
-    'password': environ.get("MONGO_PASS")
-}
+# DB
+MONGO_URI = environ.get("MONGO_URI")
 
 REDIS = {
     'host': environ.get("REDIS_HOST"),

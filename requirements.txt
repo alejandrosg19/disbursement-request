@@ -10,6 +10,7 @@ click-didyoumean==0.0.3
 click-plugins==1.1.1
 click-repl==0.1.6
 constants-and-utils==0.0.5
+dnspython==2.1.0
 falcon==2.0.0
 falcon-multipart==0.2.0
 first==2.0.2

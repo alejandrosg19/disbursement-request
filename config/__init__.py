@@ -33,14 +33,8 @@ SessionGeneral = sessionmaker(bind=engine_general)
 """
 Initialize MongoDB
 """
-mongo.connect(
-    db=settings.MONGO['db'],
-    username=settings.MONGO['username'],
-    password=settings.MONGO['password'],
-    host=settings.MONGO['host'],
-    port=settings.MONGO['port'],
-    connect=False
-)
+# DB
+mongo.connect(host=settings.MONGO_URI)
 
 redis = redis.Redis(
     host=settings.REDIS['host'],
