@@ -69,6 +69,7 @@ class DisbursementsModel(BaseDocument, Document):
     days_late = IntField()
     is_active = BooleanField()
     disbursement_proof = StringField(required=False)
+    closed_at = DateTimeField(required=False)
 
     @staticmethod
     def save_record(data):

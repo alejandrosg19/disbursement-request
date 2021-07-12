@@ -51,7 +51,8 @@ class ReleaseCapital:
             paid_capital += self.get_capital_paid(payments)
             last_payments = payments[-1]
             self.close_disbursement_if_apply(disbursement, last_payments)
-            self.update_disbursement_quotas(disbursement, last_payments)
+            self.update_disbursement_quotas(disbursement, last_payments,
+                                            paid_capital)
             late_quota = self.update_late_days(disbursement)
             EventNotification.notify_quota_paid(disbursement)
             at_least_one_is_late = True if late_quota else False
@@ -105,34 +106,26 @@ class ReleaseCapital:
             'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
             'updated_at': get_now(),
-            'deleted_at': get_now()
+            'deleted_at': get_now(),
+            'closed_at': last_payments['date_at']
         }
 
         DisbursementQuerySet.update(record, data_to_update)
 
     def update_disbursement_quotas(self, disbursement: object,
-                                   last_payments: dict):
-        value_to_consider_paid = 10
+                                   last_payments: dict, paid_capital: float):
+        value_to_consider_paid = 100
         last_payment_date = last_payments['date_at']
-        meta_calculate = PaymentsQuerySet \
-            .get_meta(last_payments['meta_calculate'])
-        meta_calculate = bytes_to_json(meta_calculate)
-        pay_remain = meta_calculate['todayToPay']
 
         quotas = list(filter(lambda quota: str(quota['start_date'])
                              <= last_payment_date, disbursement.quotas))
         update_quotas = []
-        for index, quota in enumerate(quotas):
+        for quota in quotas:
             quota = dict(quota)
-            if quota.get("is_late", 1) == 0:
-                update_quotas.append(quota)
-                continue
-            if index == (len(quotas) - 1):
-                if pay_remain['value'] <= value_to_consider_paid:
-                    quota = self.set_late(quota, last_payment_date, False)
-            elif ('last_quota' not in pay_remain
-                  or pay_remain['last_quota'] <= value_to_consider_paid):
+            remain = paid_capital - quota['charges']['capital']
+            if quota['is_late'] != 0 and (remain + value_to_consider_paid) > 0:
                 quota = self.set_late(quota, last_payment_date, False)
+                paid_capital = remain
             update_quotas.append(quota)
 
         if update_quotas:
@@ -143,7 +136,7 @@ class ReleaseCapital:
             'id': disbursement.id
         }
         data = {
-            'quotas': quotas if not update_quotas else merge_quotas
+            'quotas': merge_quotas if update_quotas else quotas
         }
         DisbursementQuerySet.update(record, data)
 
