@@ -223,7 +223,8 @@ class DisbursementHandler:
             'concept': data.get('concept', None),
             'created_at': get_now(),
             'updated_at': get_now(),
-            'deleted_at': None
+            'deleted_at': None,
+            'closed_at': None
         }
 
         result = DisbursementQuerySet.save_record(disbursement_data)
