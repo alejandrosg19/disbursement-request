@@ -125,7 +125,8 @@ class ReleaseCapital:
             remain = paid_capital - quota['charges']['capital']
             if quota['is_late'] != 0 and (remain + value_to_consider_paid) > 0:
                 quota = self.set_late(quota, last_payment_date, False)
-                paid_capital = remain
+
+            paid_capital = remain
             update_quotas.append(quota)
 
         if update_quotas:
