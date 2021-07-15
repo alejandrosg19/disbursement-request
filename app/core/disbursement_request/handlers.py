@@ -13,7 +13,8 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     PrepaidQuerySet,
     CreditLinesQuerySet,
-    ContactsModelQuerySet
+    ContactsModelQuerySet,
+    ProductsConfigurationQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -195,6 +196,9 @@ class DisbursementHandler:
         # an id in order to compare creditline rules.
         # in the meantime create an application
 
+        products_configuration = ProductsConfigurationQuerySet \
+            .find({'uuid': credit_line.product_configuration_id})
+
         disbursement_data = {
             'uuid': str(uuid.uuid4()),
             'contact_id': str(contact['id']),
@@ -209,9 +213,9 @@ class DisbursementHandler:
             'plan_finish_date': None,
             'quotas': {},
             'calculator_config': {
-                'constants': json.loads(product['constants']),
-                'period': json.loads(product['period']),
-                'output': json.loads(product['output']),
+                'constants': json.loads(products_configuration['constants']),
+                'period': json.loads(products_configuration['period']),
+                'output': json.loads(products_configuration['output']),
             },
             'contact_bank': {},
             'contact_forms': {},

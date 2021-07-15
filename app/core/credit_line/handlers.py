@@ -186,6 +186,8 @@ class CreditLineHandler:
             'balance': 0,
             'max_quotas_allowed': data.get('max_quotas_allowed'),
             'code': data.get('code', None),
+            'product_configuration_id': data.get('product_configuration_id',
+                                                 None),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None

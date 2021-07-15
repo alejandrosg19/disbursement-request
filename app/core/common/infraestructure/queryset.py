@@ -10,7 +10,8 @@ from app.core.common.models.mongo import (
     CreditLinesHistoricalModel,
     PrepaidsModel,
     CompaniesModel,
-    ContactsModel
+    ContactsModel,
+    ProductsConfigurationModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -128,6 +129,12 @@ class ProductsQuerySet:
         if product_uuid in data:
             open_states = data[product_uuid]['is_open_state']
         return open_states
+
+
+class ProductsConfigurationQuerySet:
+    @staticmethod
+    def find(query):
+        return ProductsConfigurationModel.find(query)
 
 
 class ContactQuerySet:

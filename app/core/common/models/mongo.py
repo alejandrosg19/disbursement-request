@@ -47,6 +47,13 @@ class ProductsModel(DynamicDocument):
         ProductsModel.objects().delete()
 
 
+class ProductsConfigurationModel(DynamicDocument):
+    @staticmethod
+    def find(query):
+        record = ProductsConfigurationModel.objects.filter(**query)
+        return record[0] if record else []
+
+
 class DisbursementsModel(BaseDocument, Document):
     uuid = StringField()
     contact_id = StringField()
@@ -160,6 +167,7 @@ class CreditLinesModel(BaseDocument, Document):
     balance = FloatField()
     max_quotas_allowed = IntField()
     code = StringField()
+    product_configuration_id = StringField()
 
     @staticmethod
     def save_record(data):
