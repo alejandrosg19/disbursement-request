@@ -46,7 +46,8 @@ from app.core.common.exceptions import (
     ProductConfigNotFound,
     DisbursementNotAllowForgiven,
     ExceedsAllowedForgiven,
-    InvalidEmail
+    InvalidEmail,
+    CredictInformationCalNotFound
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -181,6 +182,13 @@ class DisbursementHandler:
         number_periods = int(data.get('numberOfPeriods'))
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
+
+        calculator_config = ProductsConfigurationQuerySet \
+            .find({'uuid': credit_line.product_configuration_id})
+
+        if not calculator_config:
+            raise CredictInformationCalNotFound(credit_line.id)
+
         DisbursementHandler \
             .check_product_rules(credit_line, principal_amount, number_periods)
         disbursements = DisbursementHandler \
@@ -196,9 +204,6 @@ class DisbursementHandler:
         # an id in order to compare creditline rules.
         # in the meantime create an application
 
-        products_configuration = ProductsConfigurationQuerySet \
-            .find({'uuid': credit_line.product_configuration_id})
-
         disbursement_data = {
             'uuid': str(uuid.uuid4()),
             'contact_id': str(contact['id']),
@@ -213,9 +218,9 @@ class DisbursementHandler:
             'plan_finish_date': None,
             'quotas': {},
             'calculator_config': {
-                'constants': json.loads(products_configuration['constants']),
-                'period': json.loads(products_configuration['period']),
-                'output': json.loads(products_configuration['output']),
+                'constants': json.loads(calculator_config['constants']),
+                'period': json.loads(calculator_config['period']),
+                'output': json.loads(calculator_config['output']),
             },
             'contact_bank': {},
             'contact_forms': {},
@@ -285,7 +290,6 @@ class DisbursementHandler:
     def take_amount_from_enabled(credit_line: object, amount_requested: float):
         amount_enabled = int(credit_line.amount_enabled)
         new_amount = amount_enabled - amount_requested
-
         if new_amount < 0:
             raise ExceedsAllowedForgiven
 

@@ -250,3 +250,10 @@ class BankInformationNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = "Bank information required"
+
+
+class CredictInformationCalNotFound(Exception):
+    def __init__(self, credit_line):
+        self.code = 404
+        self.message = "No calculator information"\
+            "found on line of credit {}".format(credit_line)
