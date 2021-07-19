@@ -1,7 +1,7 @@
 
 from falcon import testing
 from config import app as myapp
-#from app.api.v1.serializers import ResponseSerializer
+# from app.api.v1.serializers import ResponseSerializer
 
 
 class InitApplicationCase(testing.TestCase):
@@ -151,7 +151,6 @@ class TestApplicationRoutes(InitApplicationCase):
             self.product_id), json={}
         )
         self.assertEqual(result.json, self.contact_not_found)
-
 
     # def test_update_constants_error_contact(self):
     #     url = "/api/contacts/{}/disbursement/{}/calc-config"

@@ -41,7 +41,8 @@ celery_app.conf.beat_schedule = {
         'schedule': crontab(hour=0, minute=10)
     },
     'check-incoming-credit-line-creation': {
-        'task': 'app.core.credit_line.tasks.listen_incoming_create_credit_line',
+        'task': 'app.core.credit_line.'
+        'tasks.listen_incoming_create_credit_line',
         'schedule': crontab()
     },
     'check-notify-applications-close-to-late-or-after': {

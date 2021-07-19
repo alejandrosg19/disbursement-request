@@ -13,7 +13,8 @@ def handle_exceptions_payments(function):
         try:
             return function(self, *args, **kw)
         except Exception as e:
-            if wrapper.__name__ == "validate_and_save_disbursements_and_paymets":
+            class_validator = "validate_and_save_disbursements_and_paymets"
+            if wrapper.__name__ == class_validator:
                 if self.session:
                     self.session.rollback()
                 redis.delete(self.key_process)

@@ -20,13 +20,12 @@ def check_late_quotas() -> dict:
             'ok': 1.0,
             'updatedExisting': True
         }
-            
     """
 
     yesterday = str(
         parse_date(get_now(False), False) - timedelta(days=1)
     )
-    # 1 Update quotas ----------------------------------------------------------
+    # 1 Update quotas --------------------------------------------------------
     array_filters = {
         "quota.payment_date": yesterday,
         "quota.is_late": None
@@ -49,7 +48,7 @@ def check_late_quotas() -> dict:
         array_filters=[array_filters]
     )
 
-    # 2 Update credit_lines ----------------------------------------------------
+    # 2 Update credit_lines --------------------------------------------------
     credit_lines = [ObjectId(quota["credit_line_id"])
                     for quota in disbursements]
 

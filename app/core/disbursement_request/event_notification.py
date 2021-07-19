@@ -9,18 +9,20 @@ class EventNotification:
     def notifyAboutToBeLateOrLate(app: dict, quota: dict,
                                   date_configuration: dict):
 
-        contact, product, _ = get_base_records({'contactId': app['contact_id'],
-                                                'productId': app['product_id']})
+        contact, product, _ = get_base_records({
+            'contactId': app['contact_id'],
+            'productId': app['product_id']
+        })
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculate_instance = CalculateProcess(
-                        contact=contact,
-                        product=product,
-                        calculations_config=calculations_config,
-                        disbursement=app,
-                        specific_date=date
-                    )
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=app,
+            specific_date=date
+        )
         calculate_instance.process()
 
         message = {

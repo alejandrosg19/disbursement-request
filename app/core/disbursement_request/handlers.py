@@ -23,7 +23,6 @@ from app.core.common.utils import (
     validate_date,
     format_mongo_object,
     check_email,
-    general_info_contact,
     parse_date,
     format_quotas
 )
@@ -53,7 +52,6 @@ from app.core.common.calculate_process import (
     CalculateProcess,
     CreateOrUpdatePrepaidItem
 )
-from app.core.common.enums import DisbursementStatus
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.common.infraestructure.utils import (
@@ -1249,7 +1247,7 @@ class DisbursementHandler:
         }
 
         product_transitions = ProductsQuerySet.get_transitions_config(product)
-        transition_processor = TransitionProcess(
+        TransitionProcess(
             data={},
             params=params,
             disbursement=disbursement,

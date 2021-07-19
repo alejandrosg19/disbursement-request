@@ -38,14 +38,12 @@ from .serializers import (
     CreateCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
-    FindOrCreateContactSerializerResponseSerializer,
     DisbursementIsActiveResponseSerializer,
     DisbursementIsOpenResponseSerializer,
     GetDisbursementFiltersResponseSerializer,
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementFilters,
-    DisbursementProofResponseSerializer
+    ItemsGetDisbursementFilters
 )
 
 

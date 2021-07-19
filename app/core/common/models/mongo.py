@@ -1,4 +1,6 @@
-from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
+)
 from config.settings import AWS
 from app.core.common.utils import meta_date
 import math
@@ -47,7 +49,7 @@ class ProductsModel(DynamicDocument):
         ProductsModel.objects().delete()
 
 
-#TODO change this name Db
+# TODO change this name Db
 class ProductsConfigurationModel(DynamicDocument):
     @staticmethod
     def find(query):

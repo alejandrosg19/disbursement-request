@@ -350,7 +350,8 @@ class CreditLineHandler:
 
         if amount_allowed:
             if not credit_line_utils \
-                    .valid_amount_allowed(amount_allowed, product, credit_line):
+                    .valid_amount_allowed(amount_allowed,
+                                          product, credit_line):
                 raise InvalidAmountAllowed
             result = credit_line_utils \
                 .valid_amount_allowed(amount_allowed, product, credit_line)

@@ -1,5 +1,4 @@
 from uuid import UUID
-from bson import ObjectId
 from bson.objectid import ObjectId
 from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
