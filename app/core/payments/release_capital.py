@@ -105,10 +105,7 @@ class ReleaseCapital:
             'id': disbursement.id
         }
         data_to_update = {
-            'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
-            'updated_at': get_now(),
-            'deleted_at': get_now(),
             'closed_at': last_payments['date_at']
         }
 
@@ -243,7 +240,6 @@ class ReleaseCapital:
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.PAID.value
                 update_credit_line['is_active'] = False
-                update_credit_line['deleted_at'] = get_now()
         else:
             update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)
