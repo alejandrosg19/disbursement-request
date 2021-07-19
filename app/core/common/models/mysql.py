@@ -242,7 +242,7 @@ class PaymentRequest(Base):
         select * from (
             select * from payment_requests as pay
             where processed_at is null and deleted_at is null
-            and credit_line_id is not null
+            and from_white_brand = true and credit_line_id is not null
             group by pay.credit_line_id, LOWER(pay.date_to_calculate)
         ) pay_req GROUP by pay_req.credit_line_id;
         """

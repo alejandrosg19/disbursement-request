@@ -26,3 +26,11 @@ class PaymentRequestReferenceNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = 'payment request reference not found'
+
+
+class ExtraInformationValidation(Exception):
+    def __init__(self, value):
+        self.code = 404
+        self.message = (
+            f"extra information validation error: {value}"
+        )
