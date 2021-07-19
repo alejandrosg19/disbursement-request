@@ -543,7 +543,8 @@ class DisbursementHandler:
                 data (dict): Example
                     ::
                         {
-                            "reason: "reason"
+                            "reason: "reason",
+                            "startDate: "2021-12-31",
                         }
             Returns:
                 object disbursement or error
@@ -1256,7 +1257,7 @@ class DisbursementHandler:
         )
 
         # Update status disbursements
-        # transition_processor.run()
+        transition_processor.run()
 
         # Update quotas, credict line and disbirsements
         handle_case = ReleaseCapital()

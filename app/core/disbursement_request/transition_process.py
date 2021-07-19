@@ -1,3 +1,4 @@
+from app.core.common.utils import get_now
 import importlib
 from config import settings
 from app.core.common.infraestructure.queryset import DisbursementQuerySet
@@ -43,7 +44,8 @@ class TransitionProcess:
         }
         data_to_update = {
             'flow_state': state,
-            'flow_state_reason': reason
+            'flow_state_reason': reason,
+            'updated_at': get_now(),
         }
         record = DisbursementQuerySet.update(record, data_to_update)
         return record

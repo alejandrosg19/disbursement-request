@@ -4,6 +4,7 @@ import bson
 import uuid
 from config import redis, settings
 from app.core.payments.exceptions import (
+    ExtraInformationValidation,
     InvalidSignature,
     PaymentMethodNotFound,
     PaymentNotApproved,
@@ -37,7 +38,7 @@ class PaymentHandler:
             .get_driver(payment_method_model['name'])
         payment_driver = payment_driver(data)
         PaymentHandler.driver_validation(payment_driver)
-        PaymentHandler.store_payment_request(payment_driver)
+        # PaymentHandler.store_payment_request(payment_driver)
 
     @staticmethod
     def get_driver(driver_name):
@@ -53,6 +54,10 @@ class PaymentHandler:
 
         if not payment_driver.transaction_approved():
             raise PaymentNotApproved
+        try:
+            payment_driver.extra_info_validation()
+        except Exception as error:
+            raise ExtraInformationValidation(error)
 
         payment_data_signature = payment_driver.get_data_signature()
         signature_key = (
@@ -88,12 +93,13 @@ class PaymentHandler:
 
         data = {
             'uuid': str(uuid.uuid4()),
+            'from_white_brand': True,
             'date_to_calculate': payment_driver.get_date(),
             'amount': payment_driver.get_amount(),
             'sign': payment_driver.get_data_signature(),
             'payment_method_id': payment_driver.get_payment_method_id(),
             'is_debit': payment_driver.is_debit(),
-            'user_id': payment_driver.get_how_send_payment(),
+            'user_id': payment_driver.get_who_send_payment(),
             'application_id': application_id,
             'credit_line_id': credit_line_id,
             'contact_id': contact_id,

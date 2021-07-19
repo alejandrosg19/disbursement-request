@@ -1,17 +1,16 @@
+import distutils
 import hashlib
 import json
 
 
 class PaymentDriver:
     driver_data = {}
+    child_class_name = ''
 
-    def __init__(self, driver_data, incoming_data) -> None:
-        self.driver_data = {
-            'date': driver_data['date'],
-            'amount': driver_data['amount'],
-            'reference': driver_data['reference'],
-            'full_message': incoming_data
-        }
+    def __init__(self, driver_data, incoming_data, child_class_name) -> None:
+        self.driver_data = driver_data
+        self.driver_data['full_message'] = incoming_data
+        self.child_class_name = child_class_name
 
     def get_date(self):
         return self.driver_data['date']
@@ -29,10 +28,45 @@ class PaymentDriver:
         return json.dumps(self.driver_data['full_message'])
 
     def is_debit(self):
+        if ('is_debit' in self.driver_data and
+                self.driver_data['is_debit'] is not None):
+            is_debit = self.driver_data['is_debit']
+            return bool(distutils.util.strtobool(is_debit))
+
         return False
 
-    def get_how_send_payment(self):
+    def get_who_send_payment(self):
         return 0
+
+    def get_child_class_name(self):
+        return self.child_class_name
+
+    def check_disbursement_proof(self):
+        if 'disbursement_proof' not in self.driver_data['full_message']:
+            raise ValueError('no disbursement proof attached')
+        if self.driver_data['full_message']['disbursement_proof'] is None:
+            raise ValueError('disbursement proof empty')
+
+    def check_bank_info(self):
+        if 'bank_info' not in self.driver_data['full_message']:
+            raise ValueError('no info bank attached')
+
+        bank_info = self.driver_data['full_message']['bank_info']
+        bank_keys_allowed = [
+            'destination_account_owner_name',
+            'destination_bank_key',
+            'destination_bank_name',
+            'destination_account_type',
+            'destination_account_num',
+            'origin_bank_name',
+            'origin_account_type',
+            'origin_account_num'
+        ]
+
+        for allowed_key in bank_keys_allowed:
+            if allowed_key not in bank_info:
+                error = f'The key {allowed_key} do not exist in bank_info'
+                raise ValueError(error)
 
     def get_payment_method_id(self):
         raise NotImplementedError
@@ -46,8 +80,20 @@ class PaymentDriver:
     def transaction_approved(self):
         raise NotImplementedError
 
+    def extra_info_validation(self):
+        pass
+
 
 class Bancolombia(PaymentDriver):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true'
+        }
+    """
     PAYMENT_METHOD_ID = 2  # it comes from the database
     data = {}
 
@@ -55,9 +101,12 @@ class Bancolombia(PaymentDriver):
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
-            'reference': incoming_data['reference']
+            'reference': incoming_data['reference'],
+            'is_debit': False
         }
-        super().__init__(self.data, incoming_data)
+        if 'is_debit' in incoming_data:
+            self.data['is_debit'] = incoming_data['is_debit']
+        super().__init__(self.data, incoming_data, self.__class__.__name__)
 
     def get_payment_method_id(self):
         return self.PAYMENT_METHOD_ID
@@ -70,3 +119,54 @@ class Bancolombia(PaymentDriver):
 
     def transaction_approved(self):
         return True
+
+
+class HipotheticalBank(PaymentDriver):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'disbursement_proof': 'image in base64, only the string, no
+                                    data:image/png;base64 prefix',
+            'file_name': 'desembolso.png',
+            'bank_info': {
+                'destination_account_owner_name': 'str',
+                'destination_bank_key': 'str',
+                'destination_bank_name': 'str',
+                'destination_account_type': 'str',
+                'destination_account_num': 'str',
+                'origin_bank_name': 'str',
+                'origin_account_type': 'str',
+                'origin_account_num': 'str',
+            },
+            'more data........'
+        }
+    """
+    PAYMENT_METHOD_ID = 2  # it comes from the database
+    data = {}
+
+    def __init__(self, incoming_data) -> None:
+        self.data = {
+            'date': incoming_data['date'],
+            'amount': incoming_data['amount'],
+            'reference': incoming_data['reference']
+        }
+        super().__init__(self.data, incoming_data, self.__class__.__name__)
+
+    def get_payment_method_id(self):
+        return self.PAYMENT_METHOD_ID
+
+    def get_data_signature(self):
+        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+
+    def valid_signature(self):
+        return True
+
+    def transaction_approved(self):
+        return True
+
+    def extra_info_validation(self):
+        self.check_bank_info()
+        self.check_disbursement_proof()
