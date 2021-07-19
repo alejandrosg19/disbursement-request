@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Dict, Optional, Any, List
+from typing import Dict, Optional, List
 
 
 # AUXILIARY CLASSES OF AND RESPONSE BASE CLASSES------------------------------
@@ -133,7 +133,7 @@ class InfoCharges(BaseModel):
     tecnologia: Optional[float]
     seguro: Optional[float]
     iva: Optional[float]
-    cuota: Optional[float] 
+    cuota: Optional[float]
     disponible: Optional[float]
 
 

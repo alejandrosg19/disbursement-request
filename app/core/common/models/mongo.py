@@ -1,4 +1,6 @@
-from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
+)
 from config.settings import AWS
 from app.core.common.utils import meta_date
 import math
@@ -303,7 +305,7 @@ class ContactsModel(BaseDocument, Document):
     document_type = StringField()
     document = IntField()
     email = StringField()
-    genre = StringField() # TODO delete
+    genre = StringField()  # TODO delete
     name = StringField()
     custom_identifier = StringField(default=None)
     nationality = StringField()
