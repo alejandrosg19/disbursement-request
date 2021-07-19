@@ -1,12 +1,6 @@
-from app.core.common.infraestructure.s3_service_provider import (
-    S3ServiceProvider
-)
-from config.settings import STORAGE_FOLDER, AWS
 import distutils
 import hashlib
 import json
-import os
-import base64
 
 
 class PaymentDriver:
@@ -56,7 +50,7 @@ class PaymentDriver:
     def check_bank_info(self):
         if 'bank_info' not in self.driver_data['full_message']:
             raise ValueError('no info bank attached')
-        
+
         bank_info = self.driver_data['full_message']['bank_info']
         bank_keys_allowed = [
             'destination_account_owner_name',
@@ -134,7 +128,8 @@ class HipotheticalBank(PaymentDriver):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'disbursement_proof': 'image in base64, only the string, no data:image/png;base64 prefix',
+            'disbursement_proof': 'image in base64, only the string, no
+                                    data:image/png;base64 prefix',
             'file_name': 'desembolso.png',
             'bank_info': {
                 'destination_account_owner_name': 'str',

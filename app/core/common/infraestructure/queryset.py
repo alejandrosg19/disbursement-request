@@ -335,7 +335,7 @@ class PrepaidQuerySet:
     @staticmethod
     def find(query, date=None):
         record = PrepaidsModel.find(query, date)
-        #record['id'] = str(record.id) #TODO validate
+        # record['id'] = str(record.id) #TODO validate
         return record
 
     @staticmethod
