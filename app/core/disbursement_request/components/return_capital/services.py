@@ -1,6 +1,6 @@
 import math
-from app.core.common.utils import format_mongo_object, get_now
-from app.core.common.enums import CreditLineStatus, DisbursementStatus
+from app.core.common.utils import format_mongo_object
+from app.core.common.enums import CreditLineStatus
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     ProductsQuerySet,
@@ -35,10 +35,7 @@ class Service:
             'id': disbursement.id
         }
         data_to_update = {
-            'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
-            'updated_at': get_now(),
-            'deleted_at': get_now()
         }
 
         return DisbursementQuerySet.update(record, data_to_update)
@@ -62,7 +59,6 @@ class Service:
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.REJECTED.value
                 update_credit_line['is_active'] = False
-                update_credit_line['deleted_at'] = get_now()
         else:
             update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)
