@@ -1,3 +1,5 @@
+from app.core.common.helpers import get_base_records
+from app.core.disbursement_request.transition_process import TransitionProcess
 import os
 import math
 from datetime import timedelta
@@ -111,6 +113,25 @@ class ReleaseCapital:
         }
 
         DisbursementQuerySet.update(record, data_to_update)
+
+        data = {
+            'reason': 'payments completed'
+        }
+        params = {
+            'state': DisbursementStatus.PAID.value
+        }
+        _, product, _ = get_base_records(
+            {'productId': disbursement.product_id})
+
+        product_transitions = ProductsQuerySet.get_transitions_config(product)
+        transition_processor = TransitionProcess(
+            data=data,
+            params=params,
+            disbursement=disbursement,
+            transitions=product_transitions,
+            product=product
+        )
+        transition_processor.run()
 
     def update_disbursement_quotas(self, disbursement: object,
                                    last_payments: dict, paid_capital: float):
