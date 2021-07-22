@@ -49,7 +49,7 @@ sentry_logging = LoggingIntegration(
 
 if os.environ.get('SENTRY_SDK_DNS'):
     sentry_sdk.init(
-        environment=os.environ.get('ENVIRONMENT'),
+        environment=os.environ.get('APP_ENV'),
         dsn=os.environ.get('SENTRY_SDK_DNS'),
         integrations=[
             FalconIntegration(),
