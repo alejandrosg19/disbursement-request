@@ -25,11 +25,6 @@ def check_late_quotas() -> dict:
     yesterday = str(
         parse_date(get_now(False), False) - timedelta(days=1)
     )
-    # 1 Update quotas ----------------------------------------------
-    array_filters = {
-        "quota.payment_date": yesterday,
-        "quota.is_late": None
-    }
 
     # GET credit_lines to update before update is_late
     disbursements = DisbursementsModel._get_collection().find({
@@ -39,8 +34,13 @@ def check_late_quotas() -> dict:
         {
             "credit_line_id": 1,
             "_id": 0
+    })
+
+    # 1 Update quotas ------------------------------------------------------
+    array_filters = {
+        "quota.payment_date": yesterday,
+        "quota.is_late": None
     }
-    )
 
     quota_info = DisbursementsModel._get_collection().update_many(
         {},
