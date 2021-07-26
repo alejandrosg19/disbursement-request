@@ -24,7 +24,7 @@ def listen_incoming_create_credit_line():
         queue_url=CREDIT_lINE_CREATION_QUEUE,
         max_number_of_messages=10,
         wait_time_seconds=1
-        )
+    )
 
     if 'Messages' not in messages.keys():
         print('no messages from credit line')
@@ -37,7 +37,7 @@ def listen_incoming_create_credit_line():
             body_message,
             receipt_handle,
             CREDIT_lINE_CREATION_QUEUE
-            )
+        )
 
 
 @shared_task
@@ -45,7 +45,7 @@ def create_credit_line(
         body_message,
         receipt_handle,
         incoming_payment_queue
-        ):
+):
     # hard code replace tail ----------------------------------------
     # body_message = {
     #     "contact": {

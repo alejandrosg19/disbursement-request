@@ -8,3 +8,40 @@ disbursements-request/app/core/disbursement_request/handlers.py:434:80: E501 lin
 disbursements-request/app/core/disbursement_request/handlers.py:438:80: E501 line too long (80 > 79 characters)
 disbursements-request/config/__init__.py:79:1: E402 module level import not at top of file
 disbursements-request/config/__init__.py:79:1: F401 'app.api.v1.urls' imported but unused
+./config/__init__.py:76:1: E402 module level import not at top of file
+./config/__init__.py:76:1: F401 'app.api.v1.urls' imported but unused
+./test/api/v1/routes/test_routes.py:4:1: E265 block comment should start with '# '
+./test/api/v1/routes/test_routes.py:156:5: E303 too many blank lines (2)
+./test/api/v1/routes/test_routes.py:178:5: E301 expected 1 blank line, found 0
+./app/core/common/calculate_process.py:252:31: E241 multiple spaces after ':'
+./app/core/common/services.py:137:27: E226 missing whitespace around arithmetic operator
+./app/core/common/models/mysql.py:108:44: W504 line break after binary operator
+./app/core/common/models/mysql.py:112:44: W504 line break after binary operator
+./app/core/common/infraestructure/utils.py:39:17: W503 line break before binary operator
+./app/core/common/infraestructure/utils.py:46:56: E226 missing whitespace around arithmetic operator
+./app/core/common/infraestructure/utils.py:53:40: E226 missing whitespace around arithmetic operator
+./app/core/common/infraestructure/utils.py:61:17: W503 line break before binary operator
+./app/core/common/infraestructure/utils.py:209:26: E226 missing whitespace around arithmetic operator
+./app/core/common/infraestructure/utils.py:222:37: E226 missing whitespace around arithmetic operator
+./app/core/payments/payment_drivers.py:31:44: W504 line break after binary operator
+./app/core/payments/release_capital.py:12:5: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/payments/release_capital.py:19:5: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/payments/release_capital.py:23:5: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/payments/release_capital.py:141:30: W503 line break before binary operator
+./app/core/payments/release_capital.py:190:30: W503 line break before binary operator
+./app/core/payments/release_capital.py:196:24: E226 missing whitespace around arithmetic operator
+./app/core/payments/tasks.py:5:5: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/payments/tasks.py:38:9: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/payments/tasks.py:58:9: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/disbursement_request/handlers.py:360:30: W504 line break after binary operator
+./app/core/disbursement_request/handlers.py:696:36: W503 line break before binary operator
+./app/core/disbursement_request/handlers.py:1143:54: W504 line break after binary operator
+./app/core/disbursement_request/event_notification.py:18:25: E126 continuation line over-indented for hanging indent
+./app/core/disbursement_request/event_notification.py:23:21: E126 continuation line over-indented for hanging indent
+./app/core/disbursement_request/cron_task.py:77:33: W503 line break before binary operator
+./app/core/disbursement_request/cron_task.py:79:21: E126 continuation line over-indented for hanging indent
+./app/core/disbursement_request/cron_task.py:81:21: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/credit_line/handlers.py:172:24: E226 missing whitespace around arithmetic operator
+./app/core/credit_line/tasks.py:27:9: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/credit_line/tasks.py:40:13: E123 closing bracket does not match indentation of opening bracket's line
+./app/core/credit_line/tasks.py:48:9: E123 closing bracket does not match indentation of opening bracket's line

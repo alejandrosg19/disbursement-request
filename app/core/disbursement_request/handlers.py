@@ -357,8 +357,7 @@ class DisbursementHandler:
         disbursed = params.get('params').get('disbursed')
 
         with_calculations = params.get('params').get('withCalculations', True)
-        if(with_calculations and
-           str(params.get('params').get('withCalculations'))
+        if(with_calculations and str(params.get('params').get('withCalculations'))
            .lower() == "false"):
             with_calculations = False
 
@@ -692,8 +691,7 @@ class DisbursementHandler:
                 info_update = dict((constant_key, constant_value)
                                    for constant_key, constant_value
                                    in (data_constants.items())
-                                   if constant_key in constants
-                                   and not isinstance(constant_value, str))
+                                   if constant_key in constants and not isinstance(constant_value, str))
 
                 field_query = "set__calculator_config__constants"
                 query_update = disbursement_utils \
@@ -1140,8 +1138,7 @@ class DisbursementHandler:
             created_at = get_date_from_str(get_created_at)
 
             date_from = (
-                created_at[0] if len(created_at) > 0 and
-                validate_date(created_at[0]) else None
+                created_at[0] if len(created_at) > 0 and validate_date(created_at[0]) else None
             )
             date_to = (
                 created_at[1] if len(created_at) > 1 and validate_date(

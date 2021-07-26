@@ -35,30 +35,28 @@ class credit_line_utils:
     @staticmethod
     def valid_base(amount, object):
         num_amount = int(amount)
-        if not (num_amount >= object['min_loan_value']
-                and num_amount <= object['max_loan_value']):
+        if not (num_amount >= object['min_loan_value'] and num_amount <= object['max_loan_value']):
             num_amount = None
         return num_amount
 
     @staticmethod
     def valid_quotas(quotas, max_quotas):
         num_quotas = int(quotas)
-        if not (num_quotas in range(1, (int(max_quotas)+1))):
+        if not (num_quotas in range(1, (int(max_quotas) + 1))):
             num_quotas = None
         return num_quotas
 
     @staticmethod
     def valid_days(days):
         pay_day = int(days)
-        if not (pay_day in range(1, (28+1))):
+        if not (pay_day in range(1, (28 + 1))):
             pay_day = None
         return pay_day
 
     @staticmethod
     def valid_amount_allowed(amount, product, credit_line):
         allowed_new = int(amount)
-        if not (allowed_new >= product['min_loan_value']
-                and allowed_new <= product['max_loan_value']):
+        if not (allowed_new >= product['min_loan_value'] and allowed_new <= product['max_loan_value']):
             return None
 
         new_enabled = allowed_new - credit_line['balance']
@@ -206,7 +204,7 @@ class number_luhn:
             num = random.randint(1000, mid_limit)
         else:
             num = random.randint(1000000, high_limit)
-        num = str(prefix)+str(num).rjust(len(str(high_limit)), '0')
+        num = str(prefix) + str(num).rjust(len(str(high_limit)), '0')
         return num
 
     @staticmethod
@@ -219,7 +217,7 @@ class number_luhn:
         for number in numbers_uid:
             i += 1
             number = int(number)
-            modulo = divmod(((number*2) if (i % 2 == 0) else number), 10)
+            modulo = divmod(((number * 2) if (i % 2 == 0) else number), 10)
             for posicion in modulo:
                 sum_value += posicion
         return (10 - (sum_value % 10)) % 10

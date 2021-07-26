@@ -134,7 +134,7 @@ class ProductsApi:
             redis.set(
                 ProductsApi.API_TOKEN_REDIS_KEY,
                 token,
-                ex=expires*60
+                ex=expires * 60
             )
 
         return token

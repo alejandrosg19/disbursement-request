@@ -249,7 +249,7 @@ class CalculateProcess:
                         'name': tax,
                         'tax': tax_value,
                         'base': values[accumulated_or_cascade],
-                        'val':  values[f'{tax}_{accumulated_or_cascade}'],
+                        'val': values[f'{tax}_{accumulated_or_cascade}'],
                     }
                     charge_resume['taxes'].append(tax_object)
                     charge_resume['total_taxes'] += tax_object['val']

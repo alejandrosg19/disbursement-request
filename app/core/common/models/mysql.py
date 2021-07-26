@@ -105,12 +105,10 @@ class Payments(Base):
 
         # format and validete date --------------------------------------------
         date_from = (
-            paid_at[0] if len(paid_at) > 0 and
-            validate_date(paid_at[0]) else None
+            paid_at[0] if len(paid_at) > 0 and validate_date(paid_at[0]) else None
         )
         date_to = (
-            paid_at[1] if len(paid_at) > 1 and
-            validate_date(paid_at[1]) else get_now()
+            paid_at[1] if len(paid_at) > 1 and validate_date(paid_at[1]) else get_now()
         )
 
         # Build query ---------------------------------------------------------

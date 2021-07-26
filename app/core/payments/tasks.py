@@ -2,7 +2,7 @@ import json
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
-    )
+)
 from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.payments.payment_handler import PaymentHandler
 from celery import shared_task
@@ -35,7 +35,7 @@ def listen_incoming_payments():
         queue_url=PAYMENTS_INBOUND_QUEUE,
         max_number_of_messages=10,
         wait_time_seconds=1
-        )
+    )
 
     if 'Messages' not in messages.keys():
         print('no messages from incoming payments')
@@ -55,7 +55,7 @@ def store_incoming_payment_request(
         body_message,
         receipt_handle,
         incoming_payment_queue
-        ):
+):
     message = json.loads(body_message['Message'])
     try:
         PaymentHandler.run(message)

@@ -9,18 +9,18 @@ from app.core.common.utils import (
     get_now, parse_date,
     bytes_to_json,
     format_mongo_object
-    )
+)
 from app.core.payments.event_notification import EventNotification
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
     ProductsQuerySet
-    )
+)
 from app.core.common.exceptions import (
     CreditLineNotFound,
     DisbursementNotFound
-    )
+)
 from .handling_exceptions import handle_exceptions_payments
 
 
@@ -137,8 +137,7 @@ class ReleaseCapital:
         value_to_consider_paid = 100
         last_payment_date = last_payments['date_at']
 
-        quotas = list(filter(lambda quota: str(quota['start_date'])
-                             <= last_payment_date, disbursement.quotas))
+        quotas = list(filter(lambda quota: str(quota['start_date']) <= last_payment_date, disbursement.quotas))
         update_quotas = []
         for quota in quotas:
             quota = dict(quota)
@@ -186,14 +185,13 @@ class ReleaseCapital:
         updated_disbursement = DisbursementQuerySet \
             .find({'id': disbursement.id})
 
-        quotas = list(filter(lambda quota: not quota['deleted_at']
-                             and quota['is_late'] == 1,
+        quotas = list(filter(lambda quota: not quota['deleted_at'] and quota['is_late'] == 1,
                              updated_disbursement.quotas))
         late_quota = quotas[-1] if quotas else []
 
         if late_quota:
             days = (today - parse_date(late_quota['payment_date'], False))
-            days = days/timedelta(days=1)
+            days = days / timedelta(days=1)
             days = days if days > 0 else 0
 
         record = {

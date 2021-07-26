@@ -169,7 +169,7 @@ class CreditLineHandler:
             .filter_records({'is_active': 1}, {'uid'})
         uids_mongo = CreditLinesQuerySet \
             .filter_records({'is_active': True}, {'uid'})
-        uids = uids_sql+uids_mongo
+        uids = uids_sql + uids_mongo
         uid = number_luhn.get_number(101, uids)
         credit_line_data = {
             'uuid': str(uuid.uuid4()),

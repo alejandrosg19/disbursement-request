@@ -15,12 +15,12 @@ class EventNotification:
                 if 'date' in date_configuration else get_now())
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculate_instance = CalculateProcess(
-                        contact=contact,
-                        product=product,
-                        calculations_config=calculations_config,
-                        disbursement=app,
-                        specific_date=date
-                    )
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=app,
+            specific_date=date
+        )
         calculate_instance.process()
 
         message = {
