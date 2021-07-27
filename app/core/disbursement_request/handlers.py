@@ -205,7 +205,7 @@ class DisbursementHandler:
                                            True)),
             'plan_start_date': data.get('startDate'),
             'plan_finish_date': None,
-            'quotas': {},
+            'quotas': [],
             'calculator_config': {
                 'constants': json.loads(product['constants']),
                 'period': json.loads(product['period']),

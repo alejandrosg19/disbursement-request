@@ -15,7 +15,8 @@ from mongoengine import (
     BooleanField,
     FloatField,
     DictField,
-    DateTimeField
+    DateTimeField,
+    ListField
 )
 from ..base_classes import BaseDocument
 from app.core.common.enums import CreditLineStatus
@@ -60,7 +61,7 @@ class DisbursementsModel(BaseDocument, Document):
     request_date = DateTimeField(required=False)
     plan_start_date = DateTimeField(required=False)
     plan_finish_date = DateTimeField(required=False)
-    quotas = DictField(required=False)
+    quotas = ListField(required=False)
     calculator_config = DictField(required=False)
     contact_bank = DictField(required=False)
     contact_forms = DictField(required=False)
