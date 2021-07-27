@@ -227,7 +227,7 @@ class GeneralInfoDisbursement(BaseModel):
     flow_state: str
     flow_state_reason: str
     plan_start_date: str
-    quotas: Optional[InfoQuotas]
+    quotas: Optional[List[InfoQuotas]]
     calculator_config: CalculatorConfig
     contact_bank: GeneralContactBank
     contact_forms: Optional[ContactForms]
