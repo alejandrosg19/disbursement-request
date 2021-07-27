@@ -24,8 +24,12 @@ def check_unprocessed_payments():
 @shared_task
 def process_payments(payment_request_id, credit_line_id):
     print(f"{payment_request_id}: {credit_line_id}")
-    #ReleaseCapital
-    #StorePayment
+    print("store_payment")
+    store_payment = StorePayment()
+    store_payment.run(payment_request_id)
+    #print("release_capital")
+    #release_capital = ReleaseCapital()
+    #release_capital.execute(credit_line_id)
 
 @shared_task
 def testing():
