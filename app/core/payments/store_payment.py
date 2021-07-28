@@ -345,7 +345,7 @@ class StorePayment:
         )
 
         payment.total_charges = charges_detail['chargesTotal']
-        payment.applied_amount = payment.capital #TODO validate
+        payment.applied_amount = payment.capital  # TODO validate
         # payment.applied_amount = charges_detail['chargesTotal'] + \
         #    payment.capital
 
