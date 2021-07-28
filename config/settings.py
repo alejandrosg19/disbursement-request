@@ -1,14 +1,11 @@
 import os
 from dotenv import load_dotenv
 from os import environ
-#from app.api.v1.middlewares import RequireJSON
 
 
 load_dotenv()
 
-#MIDDLEWARES = [
-#    RequireJSON()
-#]
+
 # DB
 MONGO_URI = environ.get("MONGO_URI")
 
