@@ -21,7 +21,7 @@ from .serializers import (
     UpdateCreditLineSerializer,
     ApplicationTransitionSerializer,
     DisbursementAmountToPaySerializer,
-    DisbursementBankInfoSerializer,
+    GeneralContactBank,
     PrepaidSerializer,
     FindOrCreateContactSerializer,
     # Responses
@@ -43,7 +43,8 @@ from .serializers import (
     GetDisbursementFiltersResponseSerializer,
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementFilters
+    ItemsGetDisbursementFilters,
+    InfoSavesuccessfullySave
 )
 
 
@@ -152,7 +153,7 @@ class DisbursementView:
     @api.validate(
         json=UpdateContactDisbursementSerializer,
         resp=Response(
-            HTTP_200=FormsResponseSerializer,
+            HTTP_200=InfoSavesuccessfullySave,
             HTTP_403=None
         ), tags=['api']
     )
@@ -428,7 +429,7 @@ class DisbursementAmountToPayView:
 
 class DisbursementBankInfoView:
     @api.validate(
-        json=DisbursementBankInfoSerializer,
+        json=GeneralContactBank,
         resp=Response(
             HTTP_200=DisbursementBankInfoResponseSerializer,
             HTTP_403=None

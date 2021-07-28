@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Dict, Optional, List
 
 
@@ -6,157 +6,295 @@ from typing import Dict, Optional, List
 
 # GENERAL RESPONSE----------------
 class InfoPagination(BaseModel):
-    totalRecords: int
-    totalPages: int
-    perPage: int
-    pageNumber: int
+    totalRecords: int = Field(
+        None,
+        example=2,
+        description="Total number of records")
+    totalPages: int = Field(
+        None,
+        example=1,
+        description="Total number of pages")
+    perPage: int = Field(
+        None,
+        example=3,
+        description="Number of records per page")
+    pageNumber: int = Field(
+        None,
+        example=3,
+        description="Page number")
 
 
 class InfoSavesuccessfullySave(BaseModel):
-    message: str
+    message: str = Field(
+        None,
+        example="data saved successfully",
+        description="The information has been saved successfully")
 
 
 class InfoForgive(BaseModel):
     forgivenAmount: float
 
 
-class BankInfoResponse(BaseModel):
-    bank_name: str
-    account_type: str
-    account_num: str
-
-
 # AUXILIARY CLASSES----------------
 class GeneralInfoAmount(BaseModel):
-    amountAllowed: float
-    amountEnabled: float
-    base: float
-    balance: float
+    amountAllowed: float = Field(
+        None,
+        example=1000000.0,
+        description="Amount of access allowed")
+    amountEnabled: float = Field(
+        None,
+        example=1000000.0,
+        description="Enabled amount of the allowed that can be accessed")
+    base: float = Field(
+        None,
+        example=1000000.0,
+        description="Amount requested first time")
+    balance: float = Field(
+        None,
+        example=0.0,
+        description="Amount not paid, due")
 
 
 class ItemsGetDisbursementFilters(BaseModel):
-    states: Optional[str] = ["request-status"]
-    disbursed: Optional[str] = ["AAAA-MM-DD", "AAAA-MM-DD"]
-    perPage: Optional[int] = 4
-    pageNumber: Optional[int] = 1
-    withCalculations: Optional[str] = "True or False"
-    orderby: Optional[str] = "asc(ej: created_at) desc(ej: -created_at)"
-
-
-class ProductInfoConstants(BaseModel):
-    administracion_constant: Optional[float]
-    tecnologia_constant: Optional[float]
-    seguro_constant: Optional[float]
-    interes_constant: Optional[float]
-    iva_constant: Optional[float]
+    states: Optional[str] = Field(
+        None,
+        example=["request-status"],
+        description="States to filter by")
+    disbursed: Optional[str] = Field(
+        None,
+        example=["AAAA-MM-DD", "AAAA-MM-DD"],
+        description="Date filter, Start date to end date")
+    perPage: Optional[int] = Field(
+        None,
+        example=4,
+        description="Amount per page")
+    pageNumber: Optional[int] = Field(
+        None,
+        example=1,
+        description="Search page number")
+    withCalculations: Optional[str] = Field(
+        None,
+        example="True or False",
+        description="True if you want to consult calculator and see payment"
+        "plan, payments made and others")
+    orderby: Optional[str] = Field(
+        None,
+        example="asc(ej: created_at) desc(ej: -created_at)",
+        description="Organize information ascending or descending")
 
 
 class GeneralInfoConstants(BaseModel):
-    administracion_constant: Optional[int]
-    tecnologia_constant: Optional[int]
-    seguro_constant: Optional[int]
-    interes_constant: Optional[int]
-    iva_constant: Optional[int]
-    periodos_constant: Optional[int]
-    capital_constant: Optional[int]
+    administracion_constant: Optional[int] = Field(
+        None,
+        example=160000,
+        description="Value to pay of the constant administration")
+    tecnologia_constant: Optional[int] = Field(
+        None,
+        example=800,
+        description="Value to pay of the constant technology")
+    seguro_constant: Optional[int] = Field(
+        None,
+        example=44.9,
+        description="Value to pay of the constant insurance")
+    interes_constant: Optional[int] = Field(
+        None,
+        example=0.25,
+        description="Value to pay of the constant interest")
+    iva_constant: Optional[int] = Field(
+        None,
+        example=0.10,
+        description="Value to pay of the constant periods")
+    periodos_constant: Optional[int] = Field(
+        None,
+        example=0,
+        description="Value to pay of the constant iva_constant")
+    capital_constant: Optional[int] = Field(
+        None,
+        example=0,
+        description="Value to pay of the constant capital")
 
 
 class InfoConstants(BaseModel):
-    administracion_constant: Optional[int]
-    tecnologia_constant: Optional[int]
-    seguro_constant: Optional[int]
-    interes_constant: Optional[int]
-    iva_constant: Optional[int]
-
-
-class Infotaxes(BaseModel):
-    code: Optional[str]
-    name: Optional[str]
-    tax: Optional[int]
-    base: Optional[int]
-    val: Optional[int]
-
-
-class InfoChargesDetails(BaseModel):
-    code: Optional[str]
-    name: Optional[str]
-    quantity: Optional[int]
-    unity_price: Optional[float]
-    base: Optional[float]
-    discount: Optional[int]
-    neto: Optional[float]
-    total_taxes: Optional[int]
-    total: Optional[int]
-    taxes: Optional[List[Infotaxes]]
-
-
-class ListPaymentes(BaseModel):
-    id: int
-    application: str
-    pay_at: str
-    amount: float
-    capital: float
-    totalCharges: float
-    chargesDetail: Optional[List[InfoChargesDetails]]
-    balance: int
-    paymentGateway: str
+    administracion_constant: Optional[int] = Field(
+        None,
+        example=160000,
+        description="Value to pay of the constant administration")
+    tecnologia_constant: Optional[int] = Field(
+        None,
+        example=800,
+        description="Value to pay of the constant technology")
+    seguro_constant: Optional[int] = Field(
+        None,
+        example=44.9,
+        description="Value to pay of the constant insurance")
+    interes_constant: Optional[int] = Field(
+        None,
+        example=0.25,
+        description="Value to pay of the constant interest")
+    iva_constant: Optional[int] = Field(
+        None,
+        example=0.10,
+        description="Value to pay of the constant periods")
 
 
 class SlugCreditLine(BaseModel):
     amounts: GeneralInfoAmount
-    credit_line: str
-    is_active: bool
-    is_blocked: bool
-    line_state: str
-    max_quotas_allowed: int
-    code: str
-    first_application: Optional[Dict[str, str]] = {"plan_start_date": ""}
-    product_constants: Optional[ProductInfoConstants]
+    credit_line: str = Field(
+        None,
+        example="101499194971",
+        description="Credit line identifier")
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="Active credit line status")
+    is_blocked: bool = Field(
+        None,
+        example=False,
+        description="Active credit line status")
+    line_state: str = Field(
+        None,
+        example="allowed",
+        description="Description of the status of the credit line")
+    max_quotas_allowed: int = Field(
+        None,
+        example=10,
+        description="Maximum amount of quotas allowed")
+    code: str = Field(
+        None,
+        example="credit-request",
+        description="Code auxiliary of credit line")
+    first_application: Optional[Dict[str, str]] = Field(
+        None,
+        example={"plan_start_date": "22-07-2021"},
+        description="Start date of the plan of the first disbursement"
+        "associated with the line of credit")
 
 
 class GeneralContactBank(BaseModel):
-    destination_account_owner_name: Optional[str]
-    destination_bank_key: Optional[str]
-    destination_bank_name: Optional[str]
-    destination_account_type: Optional[str]
-    destination_account_num: Optional[str]
-    origin_bank_name: Optional[str]
-    origin_account_type: Optional[str]
-    origin_account_num: Optional[str]
+    destination_account_owner_name: Optional[str] = Field(
+        None,
+        example="Camilo",
+        description="Destination account owner name")
+    destination_bank_key: Optional[str] = Field(
+        None,
+        example="33",
+        description="Destination bank key")
+    destination_bank_name: Optional[str] = Field(
+        None,
+        example="Bancolombia",
+        description="Destination bank name")
+    destination_account_type: Optional[str] = Field(
+        None,
+        example="Ahorro",
+        description="Destination account type")
+    destination_account_num: Optional[str] = Field(
+        None,
+        example="123456",
+        description="Destination account number")
+    origin_bank_name: Optional[str] = Field(
+        None,
+        example="Bancolombia",
+        description="Origin bank name")
+    origin_account_type: Optional[str] = Field(
+        None,
+        example="Ahorros",
+        description="Origin account type")
+    origin_account_num: Optional[str] = Field(
+        None,
+        example="123429",
+        description="Origin account number")
 
 
 # Quotas Information
 class InfoCharges(BaseModel):
-    capital: Optional[float]
-    interes: Optional[float]
-    administracion: Optional[float]
-    tecnologia: Optional[float]
-    seguro: Optional[float]
-    iva: Optional[float]
-    cuota: Optional[float]
-    disponible: Optional[float]
+    capital: Optional[float] = Field(
+        None,
+        example=250000,
+        description="Capital value of the quota")
+    interes: Optional[float] = Field(
+        None,
+        example=9384.63,
+        description="Cost per interes concept")
+    administracion: Optional[float] = Field(
+        None,
+        example=16000,
+        description="Cost per administration concept")
+    tecnologia: Optional[float] = Field(
+        None,
+        example=24000,
+        description="Cost per technology concept")
+    seguro: Optional[float] = Field(
+        None,
+        example=2245,
+        description="Cost per insurance concept")
+    iva: Optional[float] = Field(
+        None,
+        example=7600,
+        description="Cost per insurance iva")
+    cuota: Optional[float] = Field(
+        None,
+        example=309229,
+        description="Total value of the quota")
+    disponible: Optional[float] = Field(
+        None,
+        example=250000,
+        description="Value available for the collection of the quota")
 
 
 class InfoQuotas(BaseModel):
-    uuid: Optional[str]
-    quota_number: Optional[int]
+    uuid: Optional[str] = Field(
+        None,
+        example="eb002a07-dc4b-49c0-9c86-0c5766825fdd",
+        description="Unique quota identifier")
+    quota_number: Optional[int] = Field(
+        None,
+        example=1,
+        description="Quota number")
     charges: Optional[InfoCharges]
-    start_date: Optional[str]
-    payment_date: Optional[str]
-    is_late: Optional[int]
-    late_till: Optional[str]
+    start_date: Optional[str] = Field(
+        None,
+        example="2021-07-01",
+        description="Dues payment start date")
+    payment_date: Optional[str] = Field(
+        None,
+        example="2021-07-31",
+        description="Last payment date")
+    is_late: Optional[int] = Field(
+        None,
+        example=0,
+        description="Quota status: null -> not paid but not in arrears,"
+        "0 -> fee paid, 1 -> fee in arrears.")
+    late_till: Optional[str] = Field(
+        None,
+        example="2021-08-04",
+        description="Late date the quota was paid")
 
 
 # Calculator config information
 class CalcultaorConfigPeriod(BaseModel):
-    type: str
-    holidays: str
+    type: str = Field(
+        None,
+        example="month",
+        description="Period type")
+    holidays: str = Field(
+        None,
+        example="holidays",
+        description="Holidays")
 
 
 class CalculatorConfigOutput(BaseModel):
-    constants: bool
-    formulas: bool
-    filters: list = ["quota", "total", "payment"]
+    constants: bool = Field(
+        None,
+        example=True,
+        description="Constant flag")
+    formulas: bool = Field(
+        None,
+        example=True,
+        description="Formulas flag")
+    filters: list = Field(
+        None,
+        example=["quota", "total", "payment"],
+        description="Filter list")
 
 
 class CalculatorConfig(BaseModel):
@@ -167,51 +305,160 @@ class CalculatorConfig(BaseModel):
 
 # Contact information
 class ContactFormsContact(BaseModel):
-    cedula: str
-    first_name: str
-    middle_name: str
-    last_name: str
-    second_last_name: str
-    email: str
-    cellphone: int
+    cedula: str = Field(
+        None,
+        example="1022399900",
+        description="Contact identification number")
+    first_name: str = Field(
+        None,
+        example="Camilo",
+        description="Contact first name")
+    middle_name: str = Field(
+        None,
+        example="Andres",
+        description="Contact middle name")
+    last_name: str = Field(
+        None,
+        example="Peña",
+        description="Contact last name")
+    second_last_name: str = Field(
+        None,
+        example="Nieto",
+        description="Contact second last name")
+    email: str = Field(
+        None,
+        example="camilo@gmail.com",
+        description="Contact email")
+    cellphone: int = Field(
+        None,
+        example=3138303314,
+        description="Contact cell phone number")
 
 
 class ContactFormsContactInfo(BaseModel):
-    home_phone: Optional[str]
-    address: Optional[str]
-    gender: Optional[str]
-    live_in: Optional[str]
-    born_date: Optional[str]
-    document_expedition: Optional[str]
-    document_type: Optional[str]
-    stratum: int
-    civil_status: Optional[str]
-    childrens: int
-    education_level: Optional[str]
-    cellphone_plan: Optional[str]
-    vehicle_type: Optional[str]
-    vehicle_plate: Optional[str]
-    dependents: Optional[int]
-    live_with: Optional[list]
-    living_at_place: Optional[int]
-    informed_by: Optional[str]
+    home_phone: Optional[str] = Field(
+        None,
+        example="4567883",
+        description="Contact home phone number")
+    address: Optional[str] = Field(
+        None,
+        example="Calle 5C #69C-26",
+        description="Contact address")
+    gender: Optional[str] = Field(
+        None,
+        example="M",
+        description="Contact gender")
+    live_in: Optional[str] = Field(
+        None,
+        example="Bogotá D.C., Bogotá D.C.",
+        description="City where the contact lives")
+    born_date: Optional[str] = Field(
+        None,
+        example="1995-01-11",
+        description="Contact date of birth")
+    document_expedition: Optional[str] = Field(
+        None,
+        example="2013-01-15",
+        description="Contact document issue date")
+    document_type: Optional[str] = Field(
+        None,
+        example="C.C",
+        description="Document type")
+    stratum: int = Field(
+        None,
+        example=3,
+        description="Social stratum where the contact lives")
+    civil_status: Optional[str] = Field(
+        None,
+        example="Soltero (a)",
+        description="Marital status of contact")
+    childrens: int = Field(
+        None,
+        example=0,
+        description="Number of children owned by the contact")
+    education_level: Optional[str] = Field(
+        None,
+        example="Posgrado - Especialización",
+        description="Education level of the contact")
+    cellphone_plan: Optional[str] = Field(
+        None,
+        example="Pospago",
+        description="contact cell phone payment plan")
+    vehicle_type: Optional[str] = Field(
+        None,
+        example="Ninguno",
+        description="Type of vehicle that owns the contact")
+    vehicle_plate: Optional[str] = Field(
+        None,
+        example="null",
+        description="License plates of the contact vehicle")
+    dependents: Optional[int] = Field(
+        None,
+        example=0,
+        description="Number of people in charge of the contact")
+    live_with: Optional[list] = Field(
+        None,
+        example=["Padres", "Hermanos"],
+        description="Relatives living with the contact")
+    living_at_place: Optional[int] = Field(
+        None,
+        example=5,
+        description="Number of people living in the place of contact")
+    informed_by: Optional[str] = Field(
+        None,
+        example="Amigo",
+        description="Informed by")
 
 
 class ContactFormsContactWork(BaseModel):
-    employee_position: Optional[str]
-    employee_position_other: Optional[str]
-    company_nit: Optional[str]
-    salary_range: Optional[str]
-    bank_being_used: Optional[str]
-    money_reason: Optional[str]
-    actividad_economica: Optional[str]
-    economic_sector: Optional[str]
+    employee_position: Optional[str] = Field(
+        None,
+        example="Otro",
+        description="Contact job title")
+    employee_position_other: Optional[str] = Field(
+        None,
+        example="Optómetra",
+        description="Contact job title")
+    company_nit: Optional[str] = Field(
+        None,
+        example="1234759-3",
+        description="NIT of the company you work for")
+    salary_range: Optional[str] = Field(
+        None,
+        example="Más de 4'500.000",
+        description="Salary range")
+    bank_being_used: Optional[str] = Field(
+        None,
+        example="Davivienda",
+        description="Bank using")
+    money_reason: Optional[str] = Field(
+        None,
+        example="Gastos diarios personales",
+        description="")
+    actividad_economica: Optional[str] = Field(
+        None,
+        example="Independiente",
+        description="Economic activity in which it engages")
+    economic_sector: Optional[str] = Field(
+        None,
+        example="Administración pública y defensa,"
+        "educación y atención de la salud humana",
+        description="Economic sector in which it operates")
 
 
 class ContactFormseExtra(BaseModel):
-    guarantee: str
-    salary: str
-    grace_period: int
+    guarantee: str = Field(
+        None,
+        example="0006558608",
+        description="Guarantee")
+    salary: str = Field(
+        None,
+        example="837150",
+        description="Salary value")
+    grace_period: int = Field(
+        None,
+        example=98,
+        description="Grace period")
 
 
 class ContactForms(BaseModel):
@@ -223,133 +470,355 @@ class ContactForms(BaseModel):
 
 # Disbursement information
 class GeneralInfoDisbursement(BaseModel):
-    policies: str
-    flow_state: str
-    flow_state_reason: str
-    plan_start_date: str
+    policies: str = Field(
+        None,
+        example="we need that products api give us this key",
+        description="")
+    flow_state: str = Field(
+        None,
+        example="request-init",
+        description="State in which the disbursement is located")
+    flow_state_reason: str = Field(
+        None,
+        example="disbursement request creation",
+        description="Reason why the disbursement is in that state")
+    plan_start_date: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement payment plan start date")
     quotas: Optional[List[InfoQuotas]]
     calculator_config: CalculatorConfig
     contact_bank: GeneralContactBank
     contact_forms: Optional[ContactForms]
-    principal: int
-    periods: int
-    period_type: str
-    days_late: int
-    is_active: bool
-    plan_finish_date: Optional[str]
-    concept: Optional[str]
+    concept: Optional[str] = Field(
+        None,
+        example="Example concept",
+        description="Concept")
+    principal: int = Field(
+        None,
+        example=500000,
+        description="Total disbursement value")
+    periods: int = Field(
+        None,
+        example=2,
+        description="Amount of quotas")
+    period_type: str = Field(
+        None,
+        example="month",
+        description="Payment period")
+    days_late: int = Field(
+        None,
+        example=0,
+        description="Days past due")
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="Disbursement status flag")
+    plan_finish_date: Optional[str] = Field(
+        None,
+        example="2021-09-22",
+        description="Disbursement payment plan end date")
 
 
 class InfoPaginationDisbursement(BaseModel):
-    count: int
-    lastPage: int
-    perPage: int
-    currentPage: int
-    total: int
+    count: int = Field(
+        None,
+        example=1,
+        description="Number of pages")
+    lastPage: int = Field(
+        None,
+        example=1,
+        description="Last pages")
+    perPage: int = Field(
+        None,
+        example=1,
+        description="Amount of data per page")
+    currentPage: int = Field(
+        None,
+        example=1,
+        description="Current page you are on")
+    total: int = Field(
+        None,
+        example=2,
+        description="Total data")
 
 
 # Payment Plan Information
 class Item(BaseModel):
-    value: float
-    bullet_seguro: float
-    bullet_fng: float
-    cortes: float
-    seguro: float
-    fng: float
-    lastpay: float
-    tec: float
-    int: float
-    date: str
+    value: float = Field(
+        None,
+        example=30.0,
+        description="Total value per concept")
+    bullet_seguro: float = Field(
+        None,
+        example=30.0,
+        description="Value for the concept of bullet_seguro")
+    bullet_fng: float = Field(
+        None,
+        example=0.0,
+        description="Value for the concept of bullet_fng")
+    cortes: float = Field(
+        None,
+        example=0.0,
+        description="Value for the concept of cortes")
+    seguro: float = Field(
+        None,
+        example=10.0,
+        description="Value for the concept of seguro")
+    fng: float = Field(
+        None,
+        example=1.0,
+        description="Value for the concept of fng")
+    lastpay: float = Field(
+        None,
+        example=30.0,
+        description="Value for the concept of lastpay")
+    tec: float = Field(
+        None,
+        example=30.0,
+        description="Value for the concept of technology")
+    int: float = Field(
+        None,
+        example=30.0,
+        description="Value for the concept of int")
+    date: str = Field(
+        None,
+        example="2021-07-29",
+        description="Date of payment")
 
 
 class Mora(BaseModel):
-    value: float
-    diario: float
-    accumulated: float
-    cascade: float
+    value: float = Field(
+        None,
+        example=0.0,
+        description="Total value for delinquency")
+    diario: float = Field(
+        None,
+        example=0.0,
+        description="Daily value by concept")
+    accumulated: float = Field(
+        None,
+        example=0.0,
+        description="Accumulated delinquency value")
+    cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class Interes(BaseModel):
-    value: float
-    accumulated: float
-    cascade: float
+    value: float = Field(
+        None,
+        example=315.64,
+        description="Total value for Interests")
+    accumulated: float = Field(
+        None,
+        example=9384.63,
+        description="Accumulated interest value")
+    cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class Administracion(BaseModel):
-    value: float
-    accumulated: float
-    iva: float
-    iva_accumulated: float
-    cascade: float
-    iva_cascade: float
+    value: float = Field(
+        None,
+        example=0.0,
+        description="Total value for administration")
+    accumulated: float = Field(
+        None,
+        example=16000,
+        description="Accumulated administration value")
+    iva: float = Field(
+        None,
+        example=0.0,
+        description="IVA value for administration")
+    iva_accumulated: float = Field(
+        None,
+        example=3040.0,
+        description="Cumulative IVA value per administration")
+    cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
+    iva_cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class Tecnologia(BaseModel):
-    value: float
-    accumulated: float
-    iva: float
-    iva_accumulated: float
-    cascade: float
-    iva_cascade: float
+    value: float = Field(
+        None,
+        example=800.0,
+        description="Total value for Technology")
+    accumulated: float = Field(
+        None,
+        example=24000.0,
+        description="Accumulated Technology value")
+    iva: float = Field(
+        None,
+        example=152.0,
+        description="IVA value for Technology")
+    iva_accumulated: float = Field(
+        None,
+        example=4560.0,
+        description="Cumulative IVA value per Technology")
+    cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
+    iva_cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class Seguro(BaseModel):
-    value: float
-    accumulated: float
-    cascade: float
+    value: float = Field(
+        None,
+        example=0.0,
+        description="Total value for insurance")
+    accumulated: float = Field(
+        None,
+        example=2245.0,
+        description="Accumulated insurance value")
+    cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class Capital(BaseModel):
-    inicial_periodo: float
-    vigente: float
-    cuota: float
-    vencido: float
-    cascade: float
+    inicial_periodo: float = Field(
+        None,
+        example=509068.99,
+        description="Initial period value")
+    vigente: float = Field(
+        None,
+        example=500000.00,
+        description="Current value")
+    cuota: float = Field(
+        None,
+        example=250000.0,
+        description="Value of each installment")
+    vencido: float = Field(
+        None,
+        example=0.0,
+        description="Overdue value")
+    cascade: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class PaymentPlan(BaseModel):
-    capital: float
-    interes: float
-    administracion: float
-    tecnologia: float
-    seguro: float
-    iva: float
-    cuota: float
-    disponible: float
+    capital: float = Field(
+        None,
+        example=250000.0,
+        description="Value to capital")
+    interes: float = Field(
+        None,
+        example=9384.63,
+        description="Value for the concept of interes")
+    administracion: float = Field(
+        None,
+        example=16000.0,
+        description="Value for the concept of administration")
+    tecnologia: float = Field(
+        None,
+        example=24000.0,
+        description="Value for the concept of technology")
+    seguro: float = Field(
+        None,
+        example=2245.0,
+        description="Value for the concept of insurance")
+    iva: float = Field(
+        None,
+        example=7600.0,
+        description="Value for the concept of iva")
+    cuota: float = Field(
+        None,
+        example=309229.63,
+        description="Value to quota")
+    disponible: float = Field(
+        None,
+        example=250000.0,
+        description="Value available to pay")
 
 
 class Total(BaseModel):
-    mora: float
-    administracion: float
-    tecnologia: float
-    seguro: float
+    mora: float = Field(
+        None,
+        example=0.0,
+        description="Total value for concept of interest")
+    administracion: float = Field(
+        None,
+        example=19040.0,
+        description="Total value for concept of administration")
+    tecnologia: float = Field(
+        None,
+        example=28560.0,
+        description="Total value for concept of technology")
+    seguro: float = Field(
+        None,
+        example=2245.0,
+        description="Total value for concept of insurance")
 
 
 class Day(BaseModel):
-    mora: float
+    mora: float = Field(
+        None,
+        example=0.0,
+        description="")
 
 
 class DayPay(BaseModel):
-    value: float
-    total: float
-    date: str
-    last_quota: float
+    value: float = Field(
+        None,
+        example=309229.63,
+        description="Amount to be paid")
+    total: float = Field(
+        None,
+        example=559229.63,
+        description="Total amount to pay")
+    date: str = Field(
+        None,
+        example="2021-07-29",
+        description="Payment date")
+    last_quota: float = Field(
+        None,
+        example=0.0,
+        description="Amount to pay for arrears")
 
 
 class ListConcepts(BaseModel):
-    payments: Optional[float]
+    payments: Optional[float] = Field(
+        None,
+        example=0.0,
+        description="Value of payments made")
     item: Optional[Item]
     mora: Optional[Mora]
-    cobranza: Optional[float]
+    cobranza: Optional[float] = Field(
+        None,
+        example=0.0,
+        description="")
     interes: Optional[Interes]
     administracion: Optional[Administracion]
     tecnologia: Optional[Tecnologia]
     seguro: Optional[Seguro]
-    saldo: Optional[float]
+    saldo: Optional[float] = Field(
+        None,
+        example=0.0,
+        description="Balance pending to pay")
     capital: Optional[Capital]
     paymentplan: Optional[PaymentPlan]
     total: Optional[Total]
-    pago: Optional[Dict[str, float]] = {"0": 2}
+    pago: Optional[Dict[str, float]] = Field(
+        None,
+        example={"0": 0.0},
+        description="Value of each payment")
     day: Optional[Day]
     daypay: Optional[DayPay]
 
@@ -358,16 +827,157 @@ class PaymentPlanResponse(BaseModel):
     numbers: Optional[List[ListConcepts]]
 
 
+# Get disbursement filter
+class Infotaxes(BaseModel):
+    code: Optional[str] = Field(
+        None,
+        example="iva",
+        description="Tax code")
+    name: Optional[str] = Field(
+        None,
+        example="iva",
+        description="Tax name")
+    tax: Optional[int] = Field(
+        None,
+        example="",
+        description="Tax percentage")
+    base: Optional[int] = Field(
+        None,
+        example="",
+        description="Basis for obtaining the tax value")
+    val: Optional[int] = Field(
+        None,
+        example="",
+        description="Total value of the tax")
+
+
+class InfoChargesDetail(BaseModel):
+    code: str = Field(
+        None,
+        example="administracion",
+        description="Code of the charge to apply")
+    name: str = Field(
+        None,
+        example="administracion",
+        description="Name of the charge to apply")
+    quantity: int = Field(
+        None,
+        example=1,
+        description="Amount of charge to apply")
+    unity_price: int = Field(
+        None,
+        example=0,
+        description="Unit price per charge")
+    base: int = Field(
+        None,
+        example=0,
+        description="Basis for the collection of the charge")
+    discount: int = Field(
+        None,
+        example=0,
+        description="Discount value")
+    neto: int = Field(
+        None,
+        example=0,
+        description="Neto per unit of charge with discount")
+    total_taxes: int = Field(
+        None,
+        example=0,
+        description="Total per charge")
+    total: int = Field(
+        None,
+        example=0,
+        description="Total amount to pay for charges")
+    taxes: Optional[List[Infotaxes]]
+
+
+class DisbursementFilterPaymentOndb(BaseModel):
+    id: int = Field(
+        None,
+        example=27391,
+        description="Payment identifier")
+    pay_at: str = Field(
+        None,
+        example="2021-07-20",
+        description="Date the payment was made")
+    amount: str = Field(
+        None,
+        example="180805.0",
+        description="Mont paid")
+    capital: str = Field(
+        None,
+        example="100000.0",
+        description="Value of the payment destined to capital")
+    total_charges: str = Field(
+        None,
+        example="82446.73",
+        description="Value of the payment destined to charges")
+    charges_detail: List[InfoChargesDetail]
+    balance: int = Field(
+        None,
+        example=6261.9,
+        description="Balance")
+    paymentGateway: str = Field(
+        None,
+        example="PayU PSE Credicorp",
+        description="Payment method")
+
+
+class DisbursementFilterResume(BaseModel):
+    last_quota: float = Field(
+        None,
+        example=0.0,
+        description="Value in arrears")
+    total: float = Field(
+        None,
+        example=521285.0,
+        description="Total value to be paid")
+    value: float = Field(
+        None,
+        example=21285.0,
+        description="Value payable to date")
+    meta: ListConcepts
+
+
+class ListPaymentes(BaseModel):
+    id: int = Field(
+        None,
+        example=27391,
+        description="Payment identifier")
+    application: str = Field(
+        None,
+        example="60f9da1799c76f89b687bc86",
+        description="Application identifier")
+    pay_at: str = Field(
+        None,
+        example="2021-07-20",
+        description="Date the payment was made")
+    amount: str = Field(
+        None,
+        example="180805.0",
+        description="Mont paid")
+    capital: str = Field(
+        None,
+        example="100000.0",
+        description="Value of the payment destined to capital")
+    total_charges: str = Field(
+        None,
+        example="82446.73",
+        description="Value of the payment destined to charges")
+    charges_detail: List[InfoChargesDetail]
+    balance: int = Field(
+        None,
+        example=6261.9,
+        description="Balance")
+    paymentGateway: str = Field(
+        None,
+        example="PayU PSE Credicorp",
+        description="Payment method")
+
+
 # Disbursement amount to pay
-class DisbursementAmountToPayToPay(BaseModel):
-    value: int
-    total: int
-    date: str
-    last_quota: int
-
-
 class DisbursementAmountStillOwed(BaseModel):
-    chargesDetails: list
+    chargesDetails: InfoChargesDetail
 
 
 class DisbursementAmountToPayCreditEnum(BaseModel):
@@ -376,71 +986,37 @@ class DisbursementAmountToPayCreditEnum(BaseModel):
 
 class DisbursementAmountToPayCredit(BaseModel):
     credit: ListConcepts
-    to_pay: DisbursementAmountToPayToPay
+    to_pay: DayPay
     still_owed: DisbursementAmountStillOwed
 
 
 class DisbursementAmountToPay(BaseModel):
     application: Optional[GeneralInfoDisbursement]
-    result: DisbursementAmountToPayCredit
-
-
-# Get disbursement filter
-class DisbursementFilterChargesDetail(BaseModel):
-    code: str
-    name: str
-    quantity: int
-    unity_price: int
-    base: int
-    discount: int
-    neto: int
-    total_taxes: int
-    total: int
-
-
-class DisbursementFilterPaymentOndb(BaseModel):
-    id: int
-    pay_at: str
-    amount: str
-    capital: str
-    total_charges: str
-    charges_detail: List[DisbursementFilterChargesDetail]
-    balance: int
-    paymentGateway: str
-
-
-class DisbursementFilterExtraCharges(BaseModel):
-    name: str
-    value: str
-    description: str
-    code: int
-    binded_to: str
-    meta_info: str
-
-
-class DisbursementFilterTodayToPay(BaseModel):
-    value: Optional[float]
-    total: Optional[float]
-    date: Optional[str]
-    last_quota: Optional[float]
-
-
-class DisbursementFilterResume(BaseModel):
-    last_quota: float
-    total: float
-    value: float
-    meta: ListConcepts
+    result: Optional[DisbursementAmountToPayCredit]
 
 
 # DATA VALIDATOR TO SEND-------------------------------------------------------
 class CreateDisbursementSerializer(BaseModel):
-    principalAmount: str
-    numberOfPeriods: str
-    startDate: str
+    principalAmount: str = Field(
+        None,
+        example=500000,
+        description="Value of the loan to be disbursed")
+    numberOfPeriods: str = Field(
+        None,
+        example=2,
+        description="Number of disbursement installments")
+    startDate: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement start date")
+    concept: str = Field(
+        None,
+        example="Example concept",
+        description="")
 
 
 class UpdateCalculatorDisbursementSerializer(BaseModel):
-    constants: GeneralInfoConstants
+    constants: InfoConstants
 
 
 class UpdateContactDisbursementSerializer(BaseModel):
@@ -448,78 +1024,203 @@ class UpdateContactDisbursementSerializer(BaseModel):
 
 
 class PaymentPlanSerializer(BaseModel):
-    principalAmount: str
-    numberOfPeriods: str
-    startDate: str
+    principalAmount: str = Field(
+        None,
+        example=500000,
+        description="Value of the loan to be disbursed")
+    numberOfPeriods: str = Field(
+        None,
+        example=2,
+        description="Number of disbursement installments")
+    startDate: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement start date")
 
 
 class CreateCreditLineSerializer(BaseModel):
-    amount: int
-    max_quotas_allowed: int
-    code: Optional[str]
+    amount: int = Field(
+        None,
+        example=1000000,
+        description="Amount to apply for credit")
+    max_quotas_allowed: int = Field(
+        None,
+        example=2,
+        description="Maximum number of installments to be requested"
+        "from the line of credit")
+    code: Optional[str] = Field(
+        None,
+        example="credit_request",
+        description="")
 
 
 class GetCreditLineSerializer(BaseModel):
-    product: Optional[str]
-    credit_line: Optional[str]
+    product: Optional[str] = Field(
+        None,
+        example="b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
+        description="Unique product identifier")
+    credit_line: Optional[str] = Field(
+        None,
+        example="101000385134",
+        description="Credit line identifier")
 
 
 class UpdateCreditLineSerializer(BaseModel):
-    payment_day: Optional[int]
-    max_quotas_allowed: Optional[int]
-    is_active: Optional[bool]
-    amount_allowed: Optional[int]
-    base: Optional[int]
+    payment_day: Optional[int] = Field(
+        None,
+        example=28,
+        description="Payday")
+    max_quotas_allowed: Optional[int] = Field(
+        None,
+        example=4,
+        description="Maximum number of installments to be"
+        "requested from the line of credit")
+    is_active: Optional[bool] = Field(
+        None,
+        example=True,
+        description="Credit line status")
+    amount_allowed: Optional[int] = Field(
+        None,
+        example=1000000,
+        description="Amount allowed to lend from the credit line")
+    base: Optional[int] = Field(
+        None,
+        example=200000,
+        description="Value requested in the first time")
 
 
 class ApplicationTransitionSerializer(BaseModel):
-    startDate: Optional[str]
+    startDate: Optional[str] = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement start date")
 
 
 class DisbursementAmountToPaySerializer(BaseModel):
-    startDate: str
+    startDate: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement start date")
 
 
 class DisbursementBankInfoSerializer(BaseModel):
-    destination_account_owner_name: str
-    destination_bank_key: str
-    destination_bank_name: str
-    destination_account_type: str
-    destination_account_num: str
-    origin_bank_name: str
-    origin_account_type: str
-    origin_account_num: str
+    destination_account_owner_name: Optional[str] = Field(
+        None,
+        example="Camilo",
+        description="Destination account owner name")
+    destination_bank_key: Optional[str] = Field(
+        None,
+        example="33",
+        description="Destination bank key")
+    destination_bank_name: Optional[str] = Field(
+        None,
+        example="Bancolombia",
+        description="Destination bank name")
+    destination_account_type: Optional[str] = Field(
+        None,
+        example="Ahorro",
+        description="Destination account type")
+    destination_account_num: Optional[str] = Field(
+        None,
+        example="123456",
+        description="Destination account number")
+    origin_bank_name: Optional[str] = Field(
+        None,
+        example="Bancolombia",
+        description="Origin bank name")
+    origin_account_type: Optional[str] = Field(
+        None,
+        example="Ahorros",
+        description="Origin account type")
+    origin_account_num: Optional[str] = Field(
+        None,
+        example="123429",
+        description="Origin account number")
 
 
 class PrepaidSerializer(BaseModel):
-    scope: str
-    name: str
-    value: str
-    description: str
-    binded_to: str
-    code: str
-    meta_info: str
+    scope: str = Field(
+        None,
+        example="prepaid",
+        description="")
+    name: str = Field(
+        None,
+        example="prepaid",
+        description="")
+    value: int = Field(
+        None,
+        example=2,
+        description="")
+    description: str = Field(
+        None,
+        example="Description",
+        description="Description prepaid")
+    binded_to: str = Field(
+        None,
+        example="binded_to",
+        description="")
+    code: str = Field(
+        None,
+        example=1,
+        description="")
+    meta_info: str = Field(
+        None,
+        example="meta_info",
+        description="")
 
 
 class FindOrCreateContactSerializer(BaseModel):
-    document: int
-    document_type: Optional[str]
-    email: Optional[str]
-    name: Optional[str]
-    custom_identifier: Optional[str]
-    nationality: Optional[str]
+    document: int = Field(
+        None,
+        example=1233459867,
+        description="User document number")
+    document_type: Optional[str] = Field(
+        None,
+        example="C.C",
+        description="Document type")
+    email: str = Field(
+        None,
+        example="camilo@gmail.com",
+        description="Contact email")
+    name: Optional[str] = Field(
+        None,
+        example="Santiago Gonzalez",
+        description="Contact name")
+    custom_identifier: Optional[str] = Field(
+        None,
+        example="test",
+        description="Custom identifier")
+    nationality: Optional[str] = Field(
+        None,
+        example="Colombia",
+        description="Contact nationality")
 
 
 # API RESPONSE--------------------------------------
 class ApplicationTransitionResponseSerializer(BaseModel):
-    id: str
-    uid: str
+    id: str = Field(
+        None,
+        example="60f9ce0c0c22e95fc74da002",
+        description="Application identifier")
+    uid: str = Field(
+        None,
+        example="5a35ce00-84b0-4301-a4c8-7399460353bb",
+        description="Unique identifier of the application")
 
 
 class ListMicrocreditoResponseSerializer(BaseModel):
-    uid: str
-    state: str
-    plan_start_date: str
+    uid: str = Field(
+        None,
+        example=123456,
+        description="Unique identifier of the application")
+    state: str = Field(
+        None,
+        example="init",
+        description="Disbursement status")
+    plan_start_date: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement start date")
 
 
 class PaymentsResponseSerializer(BaseModel):
@@ -540,7 +1241,7 @@ class DisbursementPaymentResponseSerializer(BaseModel):
 
 
 class DisbursementBankInfoResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySave
+    data: InfoSavesuccessfullySave = "data saved successfully"
 
 
 class DisbursementForgiveResponseSerializer(BaseModel):
@@ -578,7 +1279,10 @@ class FormsResponseSerializer(BaseModel):
 
 
 class CreateCreditLineResponseSerializer(BaseModel):
-    uid: str
+    uid: str = Field(
+        None,
+        example="60f9c720659df73d1738ae62",
+        description="Unique identifier of the application")
 
 
 class GetCreditLineResponseSerializer(BaseModel):
@@ -608,10 +1312,10 @@ class DisbursementIsOpenResponseSerializer(BaseModel):
 class GetDisbursementFilters(BaseModel):
     application: Optional[GeneralInfoDisbursement]
     paymentOndb: Optional[DisbursementFilterPaymentOndb]
-    extra_charges: Optional[List[DisbursementFilterExtraCharges]]
+    extra_charges: Optional[List[PrepaidSerializer]]
     paymentPlan: Optional[PaymentPlanResponse]
     paymentsDone: Optional[list]
-    todayToPay: Optional[DisbursementFilterTodayToPay]
+    todayToPay: Optional[DayPay]
     chargesBeingCharged: Optional[ListConcepts]
 
 
@@ -626,7 +1330,10 @@ class DisbursementAmountToPayResponseSerializer(BaseModel):
 
 
 class FindOrCreateContactResponseSerializer(BaseModel):
-    data: Dict[str, str] = {"id": "str"}
+    data: Dict[str, str] = Field(
+        None,
+        example={"id": "4665fcc5-e492-493e-9be1-9d8566e4c2c4"},
+        description="Unique identifier of the contact")
 
 
 class DisbursementProofResponseSerializer(BaseModel):
