@@ -475,7 +475,7 @@ class ContactForms(BaseModel):
 class GeneralInfoDisbursement(BaseModel):
     policies: str = Field(
         None,
-        example={'insurance_name':'panamerican'},
+        example={'insurance_name': 'panamerican'},
         description="we need that products api give us this key")
     flow_state: str = Field(
         None,
