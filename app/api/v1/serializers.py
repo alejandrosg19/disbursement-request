@@ -32,7 +32,10 @@ class InfoSavesuccessfullySave(BaseModel):
 
 
 class InfoForgive(BaseModel):
-    forgivenAmount: float
+    forgivenAmount: float = Field(
+        None,
+        example="10000",
+        description="forgiven amount")
 
 
 # AUXILIARY CLASSES----------------
@@ -433,8 +436,8 @@ class ContactFormsContactWork(BaseModel):
         description="Bank using")
     money_reason: Optional[str] = Field(
         None,
-        example="Gastos diarios personales",
-        description="")
+        example="Personal daily expenses",
+        description="Personal daily")
     actividad_economica: Optional[str] = Field(
         None,
         example="Independiente",
@@ -472,8 +475,8 @@ class ContactForms(BaseModel):
 class GeneralInfoDisbursement(BaseModel):
     policies: str = Field(
         None,
-        example="we need that products api give us this key",
-        description="")
+        example={'insurance_name':'panamerican'},
+        description="we need that products api give us this key")
     flow_state: str = Field(
         None,
         example="request-init",
@@ -771,7 +774,7 @@ class Day(BaseModel):
     mora: float = Field(
         None,
         example=0.0,
-        description="")
+        description="value mora")
 
 
 class DayPay(BaseModel):
@@ -1012,7 +1015,7 @@ class CreateDisbursementSerializer(BaseModel):
     concept: str = Field(
         None,
         example="Example concept",
-        description="")
+        description="Concept by which the disbursement is created")
 
 
 class UpdateCalculatorDisbursementSerializer(BaseModel):
@@ -1145,7 +1148,7 @@ class PrepaidSerializer(BaseModel):
         description="")
     name: str = Field(
         None,
-        example="prepaid",
+        example="name",
         description="")
     value: int = Field(
         None,

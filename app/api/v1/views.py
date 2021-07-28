@@ -52,9 +52,10 @@ def _handle_exception(error, back_trace):
     server_error = None
     message = None
     if hasattr(error, 'code'):
+        message = error.message if "message" in dir(error) else str(error)
         message = {
             'code': error.code,
-            'message': error.message
+            'message': message
         }
         server_error: False
     else:
