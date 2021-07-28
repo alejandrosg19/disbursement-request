@@ -18,18 +18,18 @@ def check_unprocessed_payments():
     for record in records:
         payment_request_id = record['id']
         credit_line_id = record['credit_line_id']
+        print(f"{payment_request_id}: {credit_line_id}")
         process_payments.delay(payment_request_id, credit_line_id)
 
 
 @shared_task
 def process_payments(payment_request_id, credit_line_id):
-    print(f"{payment_request_id}: {credit_line_id}")
-    print("store_payment")
     store_payment = StorePayment()
     store_payment.run(payment_request_id)
-    #print("release_capital")
-    #release_capital = ReleaseCapital()
-    #release_capital.execute(credit_line_id)
+
+    release_capital = ReleaseCapital()
+    release_capital.execute(credit_line_id)
+
 
 @shared_task
 def testing():
