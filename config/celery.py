@@ -33,21 +33,21 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.payments.tasks.listen_incoming_payments',
         'schedule': crontab()
     },
-    # 'check-unprocessed-payments': {
-    #     'task': 'app.core.payments.tasks.check_unprocessed_payments',
-    #     'schedule': crontab()
-    # },
-    # 'check-late-quotas': {
-    #     'task': 'app.core.disbursement_request.tasks.check_late_quotas',
-    #     'schedule': crontab(hour=0, minute=10)
-    # },
+    'check-unprocessed-payments': {
+        'task': 'app.core.payments.tasks.check_unprocessed_payments',
+        'schedule': crontab()
+    },
+    'check-late-quotas': {
+        'task': 'app.core.disbursement_request.tasks.check_late_quotas',
+        'schedule': crontab(hour=0, minute=10)
+    },
     'check-incoming-credit-line-creation': {
         'task': 'app.core.credit_line.tasks.listen_incoming_create_credit_line',
         'schedule': crontab()
     },
-    # 'check-notify-applications-close-to-late-or-after': {
-    #     'task': 'app.core.disbursement_request.cron_task.'
-    #     'check_notify_applications_close_to_late_or_after',
-    #     'schedule': crontab(hour=2, minute=0)
-    # }
+    'check-notify-applications-close-to-late-or-after': {
+        'task': 'app.core.disbursement_request.cron_task.'
+        'check_notify_applications_close_to_late_or_after',
+        'schedule': crontab(hour=2, minute=0)
+    }
 }
