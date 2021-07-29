@@ -24,10 +24,11 @@ from config.openapi import VERSION
 
 Base = automap_base()
 engine = create_engine(settings.mysql_connection(),
-                       pool_size=20, max_overflow=0)
+                       pool_size=20, max_overflow=0, pool_recycle=3600)
 Session = sessionmaker(bind=engine)
 
-engine_general = create_engine(settings.mysql_connection_general())
+engine_general = create_engine(settings.mysql_connection_general(),
+                               pool_recycle=3600)
 SessionGeneral = sessionmaker(bind=engine_general)
 
 """

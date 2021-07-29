@@ -1,4 +1,4 @@
-from config.settings import CREDIT_lINE_CREATION_QUEUE
+from config.settings import CREDIT_LINE_CREATION_QUEUE
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
 )
@@ -21,7 +21,7 @@ def testing():
 @shared_task
 def listen_incoming_create_credit_line():
     messages = SQSServiceProvider.receive_message(
-        queue_url=CREDIT_lINE_CREATION_QUEUE,
+        queue_url=CREDIT_LINE_CREATION_QUEUE,
         max_number_of_messages=10,
         wait_time_seconds=1
     )
@@ -36,7 +36,7 @@ def listen_incoming_create_credit_line():
         create_credit_line.delay(
             body_message,
             receipt_handle,
-            CREDIT_lINE_CREATION_QUEUE
+            CREDIT_LINE_CREATION_QUEUE
         )
 
 
