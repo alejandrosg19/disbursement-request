@@ -72,5 +72,3 @@ api = SpecTree(
     path=PATH,
     page=PAGES["swagger"]
 )
-
-from app.api.v1 import urls

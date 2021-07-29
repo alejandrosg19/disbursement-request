@@ -1,8 +1,8 @@
-from app.core.common.helpers import get_base_records
-from app.core.disbursement_request.transition_process import TransitionProcess
 import os
 import math
 from datetime import timedelta
+from app.core.common.helpers import get_base_records
+from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.enums import CreditLineStatus
 from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import (
@@ -98,7 +98,7 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
-        if total_remain > int(os.environ['CAPITAL_TOLERANCE_VALUE']):
+        if total_remain > int(os.environ.get("CAPITAL_TOLERANCE_VALUE", 10)):
             return
 
         record = {

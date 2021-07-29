@@ -1,11 +1,13 @@
 import json
+from celery import shared_task
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
 )
 from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.payments.payment_handler import PaymentHandler
-from celery import shared_task
+from app.core.payments.store_payment import StorePayment
+from app.core.payments.release_capital import ReleaseCapital
 
 
 @shared_task
@@ -16,12 +18,17 @@ def check_unprocessed_payments():
     for record in records:
         payment_request_id = record['id']
         credit_line_id = record['credit_line_id']
+        print(f"{payment_request_id}: {credit_line_id}")
         process_payments.delay(payment_request_id, credit_line_id)
 
 
 @shared_task
 def process_payments(payment_request_id, credit_line_id):
-    print(f"{payment_request_id}: {credit_line_id}")
+    store_payment = StorePayment()
+    store_payment.run(payment_request_id)
+
+    release_capital = ReleaseCapital()
+    release_capital.execute(credit_line_id)
 
 
 @shared_task

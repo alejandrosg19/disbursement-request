@@ -329,11 +329,13 @@ class StorePayment:
         query_payment = {
             "id": payment.id
         }
-
+        today_to_pay = {
+            "todayToPay": calculator_info_obj.to_pay_at_date()
+        }
         PaymentsQuerySet.save_meta(
             query_payment,
             'meta_calculate',
-            all_result
+            today_to_pay
         )
 
         PaymentsQuerySet.save_meta(
@@ -343,8 +345,9 @@ class StorePayment:
         )
 
         payment.total_charges = charges_detail['chargesTotal']
-        payment.applied_amount = charges_detail['chargesTotal'] + \
-            payment.capital
+        payment.applied_amount = payment.capital  # TODO validate
+        # payment.applied_amount = charges_detail['chargesTotal'] + \
+        #    payment.capital
 
         payment.updated_at = get_now(True)
 
