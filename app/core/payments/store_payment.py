@@ -320,34 +320,31 @@ class StorePayment:
             raise ValueError
 
         # GET calculate and compare values ------------------------------------
-        payment_cascade = calculator_info_obj.accumulated(True)
-        charges_detail = {}
-        charges_detail['chargesTotal'] = payment_cascade["charges_total"]
-        payment.capital = info_paymet['capital']["cascade"]
+        charges_detail = calculator_info_obj.payment_cascade(True)
+        charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
+        charges_detail['lastPaidToCapital'] = info_paymet['capital']["cascade"]
+        payment.capital = charges_detail['lastPaidToCapital']
 
         # Store in AWS --------------------------------------------------------
         query_payment = {
             "id": payment.id
         }
-        today_to_pay = {
-            "todayToPay": calculator_info_obj.to_pay_at_date()
-        }
+        meta_calculate = calculator_info_obj.get_info_meta_calculate()
         PaymentsQuerySet.save_meta(
             query_payment,
             'meta_calculate',
-            today_to_pay
+            meta_calculate
         )
 
         PaymentsQuerySet.save_meta(
             query_payment,
             'meta_charges',
-            payment_cascade['charges_detail']
+            charges_detail['charges_detail']
         )
 
         payment.total_charges = charges_detail['chargesTotal']
-        payment.applied_amount = payment.capital  # TODO validate
-        # payment.applied_amount = charges_detail['chargesTotal'] + \
-        #    payment.capital
+        payment.applied_amount = charges_detail[
+            'chargesTotal'] + charges_detail['lastPaidToCapital']
 
         payment.updated_at = get_now(True)
 
