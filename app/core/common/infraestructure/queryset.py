@@ -10,7 +10,8 @@ from app.core.common.models.mongo import (
     CreditLinesHistoricalModel,
     PrepaidsModel,
     CompaniesModel,
-    ContactsModel
+    ContactsModel,
+    CreditRequestModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -322,6 +323,25 @@ class CreditLinesQuerySet:
     @staticmethod
     def find(query):
         return CreditLinesModel.find(query)
+
+
+class CreditRequestQuerySet:
+    @staticmethod
+    def get_credit_configuration(credit_line):
+        credit_configuration = {}
+
+        if CreditRequestModel.objects() and credit_line.credit_request_id:
+            credit_configuration = CreditRequestModel.find({
+                'uuid': credit_line.credit_request_id})
+        if not credit_configuration:
+            credit_configuration = ProductsModel.find({
+                'uuid': credit_line.product_id})
+
+        return {
+                'constants': json.loads(credit_configuration.constants),
+                'period': json.loads(credit_configuration.period),
+                'output': json.loads(credit_configuration.output)
+            }
 
 
 class PaymentMethodsQuerySet:

@@ -13,7 +13,8 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     PrepaidQuerySet,
     CreditLinesQuerySet,
-    ContactsModelQuerySet
+    ContactsModelQuerySet,
+    CreditRequestQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -188,6 +189,10 @@ class DisbursementHandler:
 
         DisbursementHandler.take_amount_from_enabled(credit_line,
                                                      principal_amount)
+
+        credit_configuration = CreditRequestQuerySet \
+            .get_credit_configuration(credit_line)
+
         # TODO cretiline is associated by product_id but productsAPI
         # doesnt have product id so we need that the service gives
         # an id in order to compare creditline rules.
@@ -207,9 +212,9 @@ class DisbursementHandler:
             'plan_finish_date': None,
             'quotas': [],
             'calculator_config': {
-                'constants': json.loads(product['constants']),
-                'period': json.loads(product['period']),
-                'output': json.loads(product['output']),
+                'constants': credit_configuration['constants'],
+                'period': credit_configuration['period'],
+                'output': credit_configuration['output'],
             },
             'contact_bank': {},
             'contact_forms': {},

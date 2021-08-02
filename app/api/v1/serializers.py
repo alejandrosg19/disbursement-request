@@ -1051,10 +1051,10 @@ class CreateCreditLineSerializer(BaseModel):
         example=2,
         description="Maximum number of installments to be requested"
         "from the line of credit")
-    code: Optional[str] = Field(
+    credit_request_id: Optional[str] = Field(
         None,
-        example="credit_request",
-        description="")
+        example="1",
+        description="identification number of the credit line configuration")
 
 
 class GetCreditLineSerializer(BaseModel):
