@@ -162,7 +162,7 @@ class CreditLinesModel(BaseDocument, Document):
     amount_enabled = FloatField()
     balance = FloatField()
     max_quotas_allowed = IntField()
-    code = StringField()
+    credit_request_id = StringField()
 
     @staticmethod
     def save_record(data):
@@ -246,6 +246,13 @@ class CreditLinesModel(BaseDocument, Document):
     def find(query):
         record = CreditLinesModel.objects.filter(**query).first()
         return record
+
+
+class CreditRequestModel(DynamicDocument):
+    @staticmethod
+    def find(query):
+        record = CreditRequestModel.objects.filter(**query)
+        return record[0] if record else []
 
 
 class CreditLinesHistoricalModel(DynamicDocument):
