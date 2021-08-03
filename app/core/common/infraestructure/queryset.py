@@ -338,10 +338,10 @@ class CreditRequestQuerySet:
                 'uuid': credit_line.product_id})
 
         return {
-                'constants': json.loads(credit_configuration.constants),
-                'period': json.loads(credit_configuration.period),
-                'output': json.loads(credit_configuration.output)
-            }
+            'constants': json.loads(credit_configuration.constants),
+            'period': json.loads(credit_configuration.period),
+            'output': json.loads(credit_configuration.output)
+        }
 
 
 class PaymentMethodsQuerySet:
@@ -401,6 +401,10 @@ class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
         return CreditLines.filter_records(query, fields_to_get)
+
+    @staticmethod
+    def find(query, no_deleted=False):
+        return CreditLines.find(query, no_deleted=False)
 
 
 class ApplicationFreezesSqlQuerySet:
