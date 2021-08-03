@@ -803,14 +803,14 @@ class DisbursementHandler:
                         'disbursedId' str: '111',
                     }
                 data dict: {
-                    "destination_account_owner_name": ""
-                    "destination_bank_key": ""
-                    "destination_bank_name": ""
-                    "destination_account_type": ""
-                    "destination_account_num": ""
-                    "origin_bank_name": ""
-                    "origin_account_type": ""
-                    "origin_account_num": ""
+                    "destination_account_owner_name": "",
+                    "destination_bank_key": "",
+                    "destination_bank_name": "",
+                    "destination_account_type": "",
+                    "destination_account_num": "",
+                    "origin_bank_name": "",
+                    "origin_account_type": "",
+                    "origin_account_num": "",
                 }
             Returns:
                 Dict with response or error
