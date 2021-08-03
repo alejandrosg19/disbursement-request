@@ -327,6 +327,13 @@ class CalculateProcess:
             "exceptionDate")).split(" ")[0]
         return dates
 
+    def get_info_meta_calculate(self):
+        return {
+            "paymentPlan": self.payment_plan(),
+            "paymentsDone": self.payments(),
+            "todayToPay": self.to_pay_at_date()
+        }
+
 
 class CalculateExceptionDate:
     def calculate(self,

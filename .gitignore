@@ -31,3 +31,4 @@ celerybeat-schedule
 dump.rdb
 app/core/disbursement_request/components/validate_information/__pycache__/__init__.cpython-36.pyc
 app/core/disbursement_request/components/validate_information/__pycache__/services.cpython-36.pyc
+app/core/storage/
