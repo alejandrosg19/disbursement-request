@@ -14,7 +14,6 @@ from app.core.common.infraestructure.utils import (
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
-    CreditLineSqlQuerySet,
     ProductsQuerySet,
     DisbursementQuerySet
 )
@@ -165,12 +164,9 @@ class CreditLineHandler:
         '''if not credit_line_utils.valid_quotas(
                 data.get('max_quotas_allowed'), product['max_quotas']):
             raise InvalidQuotas'''
-        uids_sql = CreditLineSqlQuerySet \
-            .filter_records({'is_active': 1}, {'uid'})
         uids_mongo = CreditLinesQuerySet \
             .filter_records({'is_active': True}, {'uid'})
-        uids = uids_sql + uids_mongo
-        uid = number_luhn.get_number(101, uids)
+        uid = number_luhn.get_number(101, uids_mongo)
         credit_line_data = {
             'uuid': str(uuid.uuid4()),
             'uid': uid,

@@ -62,6 +62,17 @@ class CreditLines(Base):
             .all()
         return [as_dict(uid, fields_to_get) for uid in uids]
 
+    @staticmethod
+    def find(query=None, no_deleted=False):
+        query = query if query else {}
+
+        session = Session()
+        if no_deleted:
+            query['deleted_at'] = None
+        contact = session.query(CreditLines).filter_by(**query).first()
+
+        return as_dict(contact)
+
 
 class CreditLineHistories(Base):
     __tablename__ = 'credit_line_histories'
