@@ -29,6 +29,7 @@ class Contacts(Base):
         session = Session()
         query['deleted_at'] = None
         contact = session.query(Contacts).filter_by(**query).first()
+        session.close()
 
         return as_dict(contact)
 
@@ -60,6 +61,7 @@ class CreditLines(Base):
             .options(load_only(*fields_to_get)) \
             .filter_by(**query) \
             .all()
+        session.close()
         return [as_dict(uid, fields_to_get) for uid in uids]
 
     @staticmethod
@@ -70,6 +72,7 @@ class CreditLines(Base):
         if no_deleted:
             query['deleted_at'] = None
         contact = session.query(CreditLines).filter_by(**query).first()
+        session.close()
 
         return as_dict(contact)
 
@@ -102,6 +105,8 @@ class Payments(Base):
             .filter_by(**query) \
             .filter(Payments.date_at <= date) \
             .all()
+        session.close()
+
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
@@ -150,6 +155,8 @@ class Payments(Base):
         except TypeError:
             pass
 
+        session.close()
+
         return {
             "payments": [as_dict(pay) for pay in payments],
             "total_record": total_record,
@@ -166,6 +173,9 @@ class Payments(Base):
 
         if not_order:
             payments = session.query(Payments).filter_by(**query).all()
+
+        session.close()
+
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
@@ -188,6 +198,8 @@ class Payments(Base):
         for key, value in data.items():
             setattr(record, key, value)
         session.commit()
+        session.close()
+
         return record
 
 
@@ -206,6 +218,8 @@ class PaymentRequest(Base):
         if get_obj:
             return payment_request
 
+        session.close()
+
         return as_dict(payment_request) if payment_request else {}
 
     @staticmethod
@@ -223,12 +237,16 @@ class PaymentRequest(Base):
         for key, value in data.items():
             setattr(record, key, value)
         session.commit()
+        session.close()
+
         return record
 
     @staticmethod
     def get_meta(query, column):
         session = Session()
         record = session.query(PaymentRequest).filter_by(**query).first()
+        session.close()
+
         file_path = getattr(record, column)
         bucket = AWS['payment_bucket']
         data = S3ServiceProvider.get(file_path, bucket)
@@ -242,6 +260,7 @@ class PaymentRequest(Base):
         session = Session()
         session.add(payment_request)
         session.commit()
+        session.close()
 
         return as_dict(payment_request) if payment_request else {}
 
@@ -274,6 +293,8 @@ class PaymentMethods(Base):
         payment_methods = session.query(
             PaymentMethods).filter_by(**query).first()
 
+        session.close()
+
         return as_dict(payment_methods)
 
 
@@ -288,6 +309,8 @@ class PaymentReturns(Base):
         session = Session()
         payment_returns = session.query(
             PaymentReturns).filter_by(**query).first()
+
+        session.close()
 
         return as_dict(payment_returns)
 
@@ -304,6 +327,8 @@ class ApplicationFreezes(Base):
         application_freezes = session.query(
             ApplicationFreezes).filter_by(**query)\
             .filter(ApplicationFreezes.frozen_until >= date).first()
+
+        session.close()
 
         return as_dict(application_freezes) if application_freezes else {}
 
@@ -322,6 +347,8 @@ class Prepaids(Base):
         prepaid = session.query(Prepaids).filter_by(
             **query).filter(Prepaids.created_at >= date).first()
 
+        session.close()
+
         return as_dict(prepaid) if prepaid else {}
 
     @staticmethod
@@ -335,6 +362,7 @@ class Prepaids(Base):
         session = Session()
         session.add(prepaid)
         session.commit()
+        session.close()
 
         return prepaid
 
@@ -352,6 +380,8 @@ class Prepaids(Base):
             setattr(user_query, key, value)
 
         session.commit()
+        session.close()
+
         return user_query
 
 
@@ -367,6 +397,9 @@ class GeneralsDocsTypes(Base):
         session = SessionGeneral()
         generals_docs_types = session.query(
             GeneralsDocsTypes).filter_by(**query).first()
+
+        session.close()
+
         return as_dict(generals_docs_types)
 
 
