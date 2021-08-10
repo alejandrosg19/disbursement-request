@@ -255,9 +255,11 @@ class PaymentRequest(Base):
             group by pay.credit_line_id, LOWER(pay.date_to_calculate)
         ) pay_req GROUP by pay_req.credit_line_id;
         """
-        with Session() as session:
-            result = session.execute(query)
-            return [dict(r.items()) for r in result] if result else []
+        session = Session()
+        result = session.execute(query)
+        session.close()
+
+        return [dict(r.items()) for r in result] if result else []
 
 
 class PaymentMethods(Base):
