@@ -1,0 +1,56 @@
+import requests
+import logging
+import traceback
+from os import environ
+from app.core.common.utils import format_mongo_object
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    CreditRequestQuerySet
+)
+
+
+class Service:
+    @staticmethod
+    def run(**kwargs):
+        try:
+            disbursement = format_mongo_object(kwargs['disbursement'])
+            credit_line = CreditLinesQuerySet.find(
+                    {'id': kwargs['disbursement'].credit_line_id})
+            credit_request = CreditRequestQuerySet.find(
+                {'uuid': credit_line.credit_request_id})
+
+            url = environ.get('CLIP_RETENTION_URL')
+            body = {
+                'disbursement_id': disbursement['id'],
+                'product_id': disbursement['product_id'],
+                'credit_line_id': disbursement['credit_line_id'],
+                'credit_request_id': credit_line['credit_request_id'],
+                'meta': credit_request.merchant_disbursement,
+                'is_active': disbursement['is_active'],
+                'loan_id': None,
+                'refinanced': None,
+                'creates_at': disbursement.get('created_at', None),
+                'updated_at': disbursement.get('updated_at', None),
+                'deleted_at': disbursement.get('deleted_at', None)
+            }
+
+            response = requests.get(
+                url=url,
+                json=body
+            )
+            print(response)
+        except requests.exceptions.RequestException as e:
+            error = 'Retention_clip error: {}'.format(
+                e
+            )
+            print(error)
+            with configure_scope() as scope:
+                scope.set_extra('errors', str(error))
+                scope.set_extra('backtrace', traceback.format_exc())
+                capture_message(e)
+                logging.error(str(error))
+            raise RuntimeError(error)

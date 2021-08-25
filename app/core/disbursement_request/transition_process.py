@@ -20,17 +20,26 @@ class TransitionProcess:
         disbursement_id = self.disbursement['id']
         state_from_to = self.transitions[
             disbursement_current_state]['to'][disbursement_next_state]
-        if 'actions' in state_from_to:
-            for action in state_from_to['actions']:
-                module_instance = self._get_module(action)
+        if 'before' in state_from_to and 'actions' in state_from_to['before']:
+            self._execute_actions(state_from_to['before']['actions'])
 
-                self.disbursement = module_instance.run(
-                    disbursement=self.disbursement,
-                    data=self.data,
-                    product=self.product
-                )
+        update_result = self._update_state(disbursement_id,
+                                           disbursement_next_state)
 
-        return self._update_state(disbursement_id, disbursement_next_state)
+        if 'after' in state_from_to and 'actions' in state_from_to['before']:
+            self._execute_actions(state_from_to['after']['actions'])
+
+        return update_result
+
+    def _execute_actions(self, actions):
+        for action, params in actions.items():
+            module_instance = self._get_module(action)
+            module_instance.run(
+                disbursement=self.disbursement,
+                data=self.data,
+                product=self.product,
+                params=params
+            )
 
     def _get_module(self, action):
         service_location = settings.DISBURSEMENTS_COMPONENTS.format(action)

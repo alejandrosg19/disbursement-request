@@ -250,3 +250,9 @@ class BankInformationNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = "Bank information required"
+
+
+class NoBankInformation(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Bank information was not found"
