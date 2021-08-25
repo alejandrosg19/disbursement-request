@@ -343,6 +343,10 @@ class CreditRequestQuerySet:
             'output': json.loads(credit_configuration.output)
         }
 
+    @staticmethod
+    def find(query):
+        return CreditRequestModel.find(query)
+
 
 class PaymentMethodsQuerySet:
     @staticmethod
