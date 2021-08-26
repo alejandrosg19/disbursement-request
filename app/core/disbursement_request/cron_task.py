@@ -21,14 +21,14 @@ class NotifyApplicationsCloseToLateOrAfter():
             find_all_query({"notify_app__exists": True})
 
         if not product_to_notify:
-            return
+            return {}
 
         for product in product_to_notify:
-            dates = self.getDatesFromDays(product.notify_app)
-            apps = self.getApps(dates)
+            dates = self.get_dates_from_days(product.notify_app)
+            apps = self.get_apps(dates)
             notify.delay(apps, dates)
 
-    def getDatesFromDays(self, notify_app: str) -> dict:
+    def get_dates_from_days(self, notify_app: str) -> dict:
         notify_app = json.loads(notify_app)
         days_before_late = notify_app["daysCloseToLate"]
         days_after_late = notify_app["daysOverdue"]
@@ -60,7 +60,7 @@ class NotifyApplicationsCloseToLateOrAfter():
             'datesWithConfig': dates_with_config
         }
 
-    def getApps(self, dates: dict) -> dict:
+    def get_apps(self, dates: dict) -> list:
         only_dates = dates['onlyDates']
         data_to_publish = []
 
@@ -73,7 +73,8 @@ class NotifyApplicationsCloseToLateOrAfter():
         for app in disbursements:
             app = self.update_json_fields(app)
             result_quota = [quota for quota in app['quotas']
-                            if (quota['payment_date'] in only_dates and quota['is_late'] != 0)]
+                            if (quota['payment_date'] in only_dates
+                            and quota['is_late'] != 0)]
 
             data_to_publish.append({
                 'application': app,
@@ -100,8 +101,8 @@ def notify(data_to_publish: dict, dates: dict):
         quota = value['quota']
         date_configuration = dates_with_config[quota['payment_date']]
         if(str(os.environ['APP_ENV']) != 'local'):
-            EventNotification.notifyAboutToBeLateOrLate(app, quota,
-                                                        date_configuration)
+            EventNotification.notify_about_to_be_late_or_after(
+                app, quota, date_configuration)
 
 
 @shared_task
