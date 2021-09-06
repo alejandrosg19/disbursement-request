@@ -18,10 +18,11 @@ class Service:
     def run(**kwargs):
         try:
             disbursement = format_mongo_object(kwargs['disbursement'])
-            credit_line = CreditLinesQuerySet.find(
-                    {'id': kwargs['disbursement'].credit_line_id})
-            credit_request = CreditRequestQuerySet.find(
-                {'uuid': credit_line.credit_request_id})
+
+            credit_line = format_mongo_object(CreditLinesQuerySet.find(
+                {'id': disbursement['credit_line_id']}))
+            credit_request = format_mongo_object(CreditRequestQuerySet.find(
+                {'code': credit_line['credit_request_id']}))
 
             url = environ.get('CLIP_RETENTION_URL')
             body = {
@@ -29,7 +30,7 @@ class Service:
                 'product_id': disbursement['product_id'],
                 'credit_line_id': disbursement['credit_line_id'],
                 'credit_request_id': credit_line['credit_request_id'],
-                'meta': credit_request.merchant_disbursement,
+                'meta': credit_request.get('merchant_disbursement', None),
                 'is_active': disbursement['is_active'],
                 'loan_id': None,
                 'refinanced': None,
@@ -38,11 +39,11 @@ class Service:
                 'deleted_at': disbursement.get('deleted_at', None)
             }
 
-            response = requests.get(
+            requests.get(
                 url=url,
                 json=body
             )
-            print(response)
+
         except requests.exceptions.RequestException as e:
             error = 'Retention_clip error: {}'.format(
                 e

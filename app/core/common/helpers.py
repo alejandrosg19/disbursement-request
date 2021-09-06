@@ -1,8 +1,8 @@
 from uuid import UUID
 from bson.objectid import ObjectId
+from app.core.common.infraestructure.product_process import ProductProcess
 from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
-    ProductsQuerySet,
     DisbursementQuerySet
 )
 from app.core.common.exceptions import (
@@ -49,7 +49,8 @@ def get_base_records(params) -> tuple:
     if 'productId' in params:
         product_id = str(params['productId'])
         key = 'uuid' if validate_uuid4(product_id) else 'uid'
-        product = ProductsQuerySet.find({key: product_id})
+        product = ProductProcess.find_or_get_from_api({key: product_id})
+
         if not product:
             raise ProductNotFound
 

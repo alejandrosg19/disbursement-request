@@ -112,11 +112,12 @@ def create_contact(contact_details: dict) -> dict:
 def run_automatic_transitions(credit_line_id: dict):
     credit_line = CreditLinesQuerySet.find({'id': credit_line_id['uid']})
     credit_request = CreditRequestQuerySet.find(
-        {'uuid': credit_line.credit_request_id})
+        {'code': credit_line.credit_request_id})
     credit_request = (format_mongo_object(credit_request)
                       if credit_request else [])
 
-    if not (credit_request and 'automatic_transitions' in credit_request):
+    if not (credit_request and 'automatic_transitions'
+            in credit_request['product_config']):
         return
 
     disbursement = create_disbursed(credit_line)
@@ -154,11 +155,12 @@ def create_disbursed(credit_line: object) -> dict:
 
 
 def get_transitions(credit_request_id: str) -> dict:
-    credit_request = CreditRequestQuerySet.find({'uuid': credit_request_id})
+    credit_request = CreditRequestQuerySet.find({'code': credit_request_id})
     automatic_transitions = {}
+
     if credit_request:
-        automatic_transitions = json.loads(
-            credit_request.automatic_transitions)
+        automatic_transitions = credit_request \
+            .product_config['automatic_transitions']
     else:
 
         # Simulated test of automatic transitions in case the
