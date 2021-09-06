@@ -10,10 +10,6 @@ from app.core.common.infraestructure.queryset import (
 class Service:
     @staticmethod
     def run(**kwards):
-
-        # TODO Pending update to new service that returns
-        # the contact's source account. _________________
-
         disbursement = kwards.get('disbursement')
         if 'contact_bank' in disbursement and disbursement['contact_bank']:
             return
@@ -23,14 +19,14 @@ class Service:
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id}))
 
-        if not ('contact_bank' in credit_request
-                and credit_request['contact_bank']):
-            raise NoBankInformation
+        # TODO pending update: _________________________
+        # -Consult URL that returns destination accounts
+        # -Search for original account__________________
 
         query = {
             'id': disbursement['id']
         }
         data_to_update = {
-            'contact_bank': credit_request['contact_bank']
+            'contact_bank': ""
         }
         return DisbursementQuerySet.update(query, data_to_update)
