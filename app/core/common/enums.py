@@ -36,3 +36,29 @@ class CreditLineStatus(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, CreditLineStatus))
+
+
+@unique
+class StatusToNotifyClip(Enum):
+    """Class to identify the status that a clip should be reported"""
+
+    pending = "pending"
+    failure = "failure"
+    success = "success"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, StatusToNotifyClip))
+
+
+@unique
+class ClipStates(Enum):
+    """Class containing clip states"""
+
+    CANCELED = "CANCELED"
+    DISBURSED_FAILED = "DISBURSED_FAILED"
+    DISBURSED = "DISBURSED"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, ClipStates))

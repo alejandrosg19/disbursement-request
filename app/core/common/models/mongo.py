@@ -29,6 +29,7 @@ class ProductsModel(DynamicDocument):
     def save_record(data):
         record = ProductsModel(**data)
         record.save()
+        return record
 
     @staticmethod
     def find(query):
@@ -253,6 +254,12 @@ class CreditRequestModel(DynamicDocument):
     def find(query):
         record = CreditRequestModel.objects.filter(**query)
         return record[0] if record else []
+
+    @staticmethod
+    def save_data(data):
+        record = CreditRequestModel(**data)
+        record.save()
+        return record
 
 
 class CreditLinesHistoricalModel(DynamicDocument):

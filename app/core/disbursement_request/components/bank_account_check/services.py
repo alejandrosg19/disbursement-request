@@ -17,16 +17,16 @@ class Service:
         credit_line = CreditLinesQuerySet.find(
             {'id': disbursement['credit_line_id']})
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
-            {'uuid': credit_line.credit_request_id}))
+            {'code': credit_line.credit_request_id}))
 
-        if not ('contact_bank' in credit_request
-                and credit_request['contact_bank']):
-            raise NoBankInformation
+        # TODO pending update: _________________________
+        # -Consult URL that returns destination accounts
+        # -Search for original account__________________
 
         query = {
             'id': disbursement['id']
         }
         data_to_update = {
-            'contact_bank': credit_request['contact_bank']
+            'contact_bank': ""
         }
         return DisbursementQuerySet.update(query, data_to_update)

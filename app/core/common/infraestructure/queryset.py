@@ -31,8 +31,7 @@ from app.core.common.enums import DisbursementStatus
 class ProductsQuerySet:
     @staticmethod
     def save_record(data):
-        ProductsModel.save_record(data)
-        return 'all records saved'
+        return ProductsModel.save_record(data)
 
     @staticmethod
     def find(query):
@@ -331,21 +330,30 @@ class CreditRequestQuerySet:
         credit_configuration = {}
 
         if CreditRequestModel.objects() and credit_line.credit_request_id:
-            credit_configuration = CreditRequestModel.find({
-                'uuid': credit_line.credit_request_id})
+            credit_request = CreditRequestModel.find({
+                'code': credit_line.credit_request_id})
+
+            if credit_request:
+                credit_configuration = credit_request \
+                    .product_config['calculator_config']['calculator_values']
+
         if not credit_configuration:
-            credit_configuration = ProductsModel.find({
-                'uuid': credit_line.product_id})
+            product = ProductsModel.find({'uuid': credit_line.product_id})
+            credit_configuration = format_mongo_object(product)
 
         return {
-            'constants': json.loads(credit_configuration.constants),
-            'period': json.loads(credit_configuration.period),
-            'output': json.loads(credit_configuration.output)
+            'constants': credit_configuration['constants'],
+            'period': credit_configuration['period'],
+            'output': credit_configuration['output']
         }
 
     @staticmethod
     def find(query):
         return CreditRequestModel.find(query)
+
+    @staticmethod
+    def save_data(data):
+        return CreditRequestModel.save_data(data)
 
 
 class PaymentMethodsQuerySet:
