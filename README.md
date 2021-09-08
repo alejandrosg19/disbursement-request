@@ -1,12 +1,50 @@
-# Disbursements Request
+# Retention Service
+
+## Environment
+- Crear
+    ```shell
+    $ python3 -m venv venv
+    ```
+- Activar
+    ```shell
+    $ source venv/bin/activate
+    ```
+- Desactivar
+    ```shell
+    $ deactivate
+    ```
+
+## Config
+- Copiar archivo de variables de entorno y editar el nuevo archivo `.env`
+    ```shell
+    $ cp .env.example .env
+    ```
 
 ## To run the project locally
 
 * cd to the project folder
-* pip install virtualenv (in case it is not installed yet)
-* virtualenv venv (Just to create the virtualenv, it does not need to be created again)
-* source venv/bin/activate (to activate the virtualenv)
+
 * pip install -r requirements.txt
-* to run the project: gunicorn app -b :8002 --reload --timeout 90
-* to run celery: celery -A config.celery worker 
-* to run crontabs: celery -A config.celery beat 
+
+## Running
+Ejecutar los siguientes comandos en terminales independientes
+- Ejecutar la aplicación `Falcon`
+    ```shell
+    $ gunicorn app -b :8003 --reload --timeout 90
+    ```
+- Ejecutar el trabajador `Celery`
+    ```shell
+    $ celery -A config.celery worker --loglevel=INFO
+    ```
+- Ejecutar el trabajador `Celery` para crontab
+    ```shell
+    $ celery -A config.celery beat
+    ```
+
+
+## Commands
+
+- Migrate Products
+    ```
+    $ python commands.py migrate-products
+    ```

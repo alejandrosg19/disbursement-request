@@ -80,7 +80,7 @@ class ItemsGetDisbursementFilters(BaseModel):
         example="True or False",
         description="True if you want to consult calculator and see payment"
         "plan, payments made and others")
-    orderby: Optional[str] = Field(
+    orderBy: Optional[str] = Field(
         None,
         example="asc(ej: created_at) desc(ej: -created_at)",
         description="Organize information ascending or descending")
