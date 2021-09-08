@@ -250,3 +250,27 @@ class BankInformationNotFound(Exception):
     def __init__(self):
         self.code = 404
         self.message = "Bank information required"
+
+
+class NoBankInformation(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Bank information was not found"
+
+
+class StatusClipNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Status clip not found"
+
+
+class NotDataProducts(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "No product information"
+
+
+class NotDataCreditRequest(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "No credit_request information"

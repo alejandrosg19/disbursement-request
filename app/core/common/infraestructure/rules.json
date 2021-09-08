@@ -35,53 +35,39 @@
         "transitions": {
             "request-init": {
                 "to": {
-                    "request-fulfilled": {},
-                    "request-expired": {
-                        "actions": [
-                            "return_capital"
-                        ]
-                    },
-                    "request-rejected-by-lineru": {
-                        "actions": [
-                            "return_capital"
-                        ]
-                    },
-                    "request-rejected-by-client": {
-                        "actions": [
-                            "return_capital"
-                        ]
+                    "request-ready-to-disburse": {
+                        "before" : {
+                            "actions": {
+                                "bank_account_check": [],
+                                "notify_clip": ["pending"]
+                            }
+                        }
                     }
                 }
             },
-            "request-fulfilled": {
+            "request-ready-to-disburse": {
                 "to": {
-                    "request-approved": {},
-                    "request-rejected": {},
-                    "request-rejected-by-lineru": {}
-                }
-            },
-            "request-approved": {
-                "to": {
-                    "request-contract-cancelled": {},
-                    "request-contract-sign": {},
-                    "request-rejected-by-lineru": {}
-                }
-            },
-            "request-contract-sign": {
-                "to": {
-                    "request-completed": {
-                        "actions": [
-                            "create_quotas"
-                        ]
+                    "request-disbursed": {
+                        "before" : {
+                            "actions": {
+                                "create_quotas": []
+                            }
+                        },
+                        "after" : {
+                            "actions": {
+                                "notify_clip": ["success"],
+                                "retention_clip": []
+                            }
+                        }
                     },
-                    "request-rejected-by-lineru": {},
-                    "request-rejected-by-client": {}
-                }
-            },
-            "request-completed": {
-                "to": {
-                    "request-paid": {},
-                    "request-bank-rejected": {}
+                    "request-disbursed-rejected": {
+                        "before" : {
+                            "actions": {
+                                "notify_clip": ["failed"],
+                                "close_disbursement": []
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -126,54 +112,39 @@
         "transitions": {
             "request-init": {
                 "to": {
-                    "request-fulfilled": {},
-                    "request-expired": {
-                        "actions": [
-                            "return_capital"
-                        ]
-                    },
-                    "request-rejected-by-lineru": {
-                        "actions": [
-                            "return_capital"
-                        ]
-                    },
-                    "request-rejected-by-client": {
-                        "actions": [
-                            "return_capital"
-                        ]
+                    "request-ready-to-disburse": {
+                        "before" : {
+                            "actions": {
+                                "bank_account_check": [],
+                                "notify_clip": ["pending"]
+                            }
+                        }
                     }
                 }
             },
-            "request-fulfilled": {
+            "request-ready-to-disburse": {
                 "to": {
-                    "request-approved": {},
-                    "request-rejected": {},
-                    "request-rejected-by-lineru": {}
-                }
-            },
-            "request-approved": {
-                "to": {
-                    "request-contract-cancelled": {},
-                    "request-contract-sign": {},
-                    "request-rejected-by-lineru": {}
-                }
-            },
-            "request-contract-sign": {
-                "to": {
-                    "request-completed": {
-                        "actions": [
-                            "validate_information",
-                            "create_quotas"
-                        ]
+                    "request-disbursed": {
+                        "before" : {
+                            "actions": {
+                                "create_quotas": []
+                            }
+                        },
+                        "after" : {
+                            "actions": {
+                                "notify_clip": ["success"],
+                                "retention_clip": []
+                            }
+                        }
                     },
-                    "request-rejected-by-lineru": {},
-                    "request-rejected-by-client": {}
-                }
-            },
-            "request-completed": {
-                "to": {
-                    "request-paid": {},
-                    "request-bank-rejected": {}
+                    "request-disbursed-rejected": {
+                        "before" : {
+                            "actions": {
+                                "notify_clip": ["failed"],
+                                "close_disbursement": []
+                            }
+                        }
+                    }
                 }
             }
         },

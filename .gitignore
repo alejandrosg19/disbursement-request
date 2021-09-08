@@ -32,3 +32,6 @@ dump.rdb
 app/core/disbursement_request/components/validate_information/__pycache__/__init__.cpython-36.pyc
 app/core/disbursement_request/components/validate_information/__pycache__/services.cpython-36.pyc
 app/core/storage/
+app/core/disbursement_request/components/bank_account_check/__pycache__
+app/core/disbursement_request/components/notify_clip/__pycache__
+app/core/disbursement_request/components/retention_clip/__pycache__

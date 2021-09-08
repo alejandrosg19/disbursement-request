@@ -6,11 +6,12 @@ from app.core.common.infraestructure.queryset import ProductsQuerySet
 
 class EventNotification:
 
-    def notifyAboutToBeLateOrLate(app: dict, quota: dict,
-                                  date_configuration: dict):
+    def notify_about_to_be_late_or_after(
+            app: dict, quota: dict, date_configuration: dict):
 
-        contact, product, _ = get_base_records({'contactId': app['contact_id'],
-                                                'productId': app['product_id']})
+        contact, product, _ = get_base_records(
+            {'contactId': app['contact_id'], 'productId': app['product_id']})
+
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
         calculations_config = ProductsQuerySet.get_calculation_config(product)

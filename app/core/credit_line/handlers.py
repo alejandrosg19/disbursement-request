@@ -1,9 +1,9 @@
 import uuid
 from first import first
+from app.core.common.helpers import get_base_records
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import get_now, format_mongo_object
-
-from app.core.common.helpers import get_base_records
+from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
     DisbursementStatus
@@ -181,7 +181,8 @@ class CreditLineHandler:
             'amount_enabled': data.get('amount'),
             'balance': 0,
             'max_quotas_allowed': data.get('max_quotas_allowed'),
-            'credit_request_id': data.get('credit_request_id', None),
+            'credit_request_id': CreditProccess.find_credit_request(
+                data.get('credit_request_id', None)),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None
