@@ -1,8 +1,19 @@
+from enum import Enum
+from datetime import date
 from pydantic import BaseModel, Field
 from typing import Dict, Optional, List
 
 
 # AUXILIARY CLASSES OF AND RESPONSE BASE CLASSES------------------------------
+
+
+# ENUMS---------------------------
+class EnumDocumentType(str, Enum):
+    cc = "CC"
+    ti = "TI"
+    ce = "CE"
+    pa = "PA"
+
 
 # GENERAL RESPONSE----------------
 class InfoPagination(BaseModel):
@@ -119,23 +130,23 @@ class GeneralInfoConstants(BaseModel):
 
 class InfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
-        None,
+        ...,
         example=160000,
         description="Value to pay of the constant administration")
     tecnologia_constant: Optional[int] = Field(
-        None,
+        ...,
         example=800,
         description="Value to pay of the constant technology")
     seguro_constant: Optional[int] = Field(
-        None,
+        ...,
         example=44.9,
         description="Value to pay of the constant insurance")
     interes_constant: Optional[int] = Field(
-        None,
+        ...,
         example=0.25,
         description="Value to pay of the constant interest")
     iva_constant: Optional[int] = Field(
-        None,
+        ...,
         example=0.10,
         description="Value to pay of the constant periods")
 
@@ -355,22 +366,24 @@ class ContactFormsContactInfo(BaseModel):
         None,
         example="Bogotá D.C., Bogotá D.C.",
         description="City where the contact lives")
-    born_date: Optional[str] = Field(
+    born_date: Optional[date] = Field(
         None,
         example="1995-01-11",
         description="Contact date of birth")
-    document_expedition: Optional[str] = Field(
+    document_expedition: Optional[date] = Field(
         None,
         example="2013-01-15",
         description="Contact document issue date")
-    document_type: Optional[str] = Field(
+    document_type: Optional[EnumDocumentType] = Field(
         None,
-        example="C.C",
+        example="CC",
         description="Document type")
     stratum: int = Field(
         None,
         example=3,
-        description="Social stratum where the contact lives")
+        description="Social stratum where the contact lives",
+        ge=1,
+        le=6)
     civil_status: Optional[str] = Field(
         None,
         example="Soltero (a)",
@@ -378,7 +391,8 @@ class ContactFormsContactInfo(BaseModel):
     childrens: int = Field(
         None,
         example=0,
-        description="Number of children owned by the contact")
+        description="Number of children owned by the contact",
+        ge=0)
     education_level: Optional[str] = Field(
         None,
         example="Posgrado - Especialización",
@@ -398,7 +412,8 @@ class ContactFormsContactInfo(BaseModel):
     dependents: Optional[int] = Field(
         None,
         example=0,
-        description="Number of people in charge of the contact")
+        description="Number of people in charge of the contact",
+        ge=0)
     live_with: Optional[list] = Field(
         None,
         example=["Padres", "Hermanos"],
@@ -1001,19 +1016,20 @@ class DisbursementAmountToPay(BaseModel):
 # DATA VALIDATOR TO SEND-------------------------------------------------------
 class CreateDisbursementSerializer(BaseModel):
     principalAmount: str = Field(
-        None,
+        ...,
         example=500000,
         description="Value of the loan to be disbursed")
-    numberOfPeriods: str = Field(
-        None,
+    numberOfPeriods: int = Field(
+        ...,
         example=2,
-        description="Number of disbursement installments")
-    startDate: str = Field(
-        None,
+        description="Number of disbursement installments",
+        ge=1)
+    startDate: date = Field(
+        ...,
         example="2021-07-22",
         description="Disbursement start date")
     concept: str = Field(
-        None,
+        ...,
         example="Example concept",
         description="Concept by which the disbursement is created")
 
@@ -1028,31 +1044,33 @@ class UpdateContactDisbursementSerializer(BaseModel):
 
 class PaymentPlanSerializer(BaseModel):
     principalAmount: str = Field(
-        None,
+        ...,
         example=500000,
         description="Value of the loan to be disbursed")
-    numberOfPeriods: str = Field(
-        None,
+    numberOfPeriods: int = Field(
+        ...,
         example=2,
-        description="Number of disbursement installments")
-    startDate: str = Field(
-        None,
+        description="Number of disbursement installments",
+        ge=1)
+    startDate: date = Field(
+        ...,
         example="2021-07-22",
         description="Disbursement start date")
 
 
 class CreateCreditLineSerializer(BaseModel):
     amount: int = Field(
-        None,
+        ...,
         example=1000000,
         description="Amount to apply for credit")
     max_quotas_allowed: int = Field(
-        None,
+        ...,
         example=2,
         description="Maximum number of installments to be requested"
-        "from the line of credit")
+        "from the line of credit",
+        ge=1)
     credit_request_id: Optional[str] = Field(
-        None,
+        ...,
         example="1",
         description="identification number of the credit line configuration")
 
@@ -1072,12 +1090,14 @@ class UpdateCreditLineSerializer(BaseModel):
     payment_day: Optional[int] = Field(
         None,
         example=28,
-        description="Payday")
+        description="Payday",
+        ge=1)
     max_quotas_allowed: Optional[int] = Field(
         None,
         example=4,
         description="Maximum number of installments to be"
-        "requested from the line of credit")
+        "requested from the line of credit",
+        ge=1)
     is_active: Optional[bool] = Field(
         None,
         example=True,
@@ -1093,14 +1113,14 @@ class UpdateCreditLineSerializer(BaseModel):
 
 
 class ApplicationTransitionSerializer(BaseModel):
-    startDate: Optional[str] = Field(
+    startDate: Optional[date] = Field(
         None,
         example="2021-07-22",
         description="Disbursement start date")
 
 
 class DisbursementAmountToPaySerializer(BaseModel):
-    startDate: str = Field(
+    startDate: date = Field(
         None,
         example="2021-07-22",
         description="Disbursement start date")
@@ -1177,14 +1197,15 @@ class FindOrCreateContactSerializer(BaseModel):
         None,
         example=1233459867,
         description="User document number")
-    document_type: Optional[str] = Field(
+    document_type: Optional[EnumDocumentType] = Field(
         None,
-        example="C.C",
+        example="CC",
         description="Document type")
     email: str = Field(
         None,
         example="camilo@gmail.com",
-        description="Contact email")
+        description="Contact email",
+        regex=".*?[@]")
     name: Optional[str] = Field(
         None,
         example="Santiago Gonzalez",
