@@ -11,8 +11,9 @@ from app.core.common.infraestructure.queryset import (
 class Service:
     @staticmethod
     def run(**kwargs):
-        credit_line = CreditLinesQuerySet.find(
-                {'id': kwargs['disbursement'].credit_line_id})
+        credit_line = CreditLinesQuerySet.find({
+            'id': kwargs['disbursement'].credit_line_id
+        })
         credit_request = CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id})
 

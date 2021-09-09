@@ -46,5 +46,10 @@ Ejecutar los siguientes comandos en terminales independientes
 
 - Migrate Products
     ```
-    $ python commands.py migrate-products
+    $ python commands.py migrate-products yes
     ```
+- Migrate Db
+    ```
+    $ python commands.py migrate-db yes
+    ```
+    

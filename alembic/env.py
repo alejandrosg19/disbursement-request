@@ -1,4 +1,5 @@
-from os import environ
+import os
+from dotenv import load_dotenv
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
@@ -25,14 +26,18 @@ target_metadata = None
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
 
+load_dotenv()
 
 SQL_URL = "mysql+mysqldb://{}:{}@{}:{}/{}".format(
-    environ.get("MYSQL_DATABASE_USER"),
-    environ.get("MYSQL_DATABASE_PASSWORD"),
-    environ.get("MYSQL_DATABASE_HOST"),
-    environ.get("MYSQL_DATABASE_PORT"),
-    environ.get("MYSQL_DATABASE_DB")
+    os.environ.get("MYSQL_DATABASE_USER"),
+    os.environ.get("MYSQL_DATABASE_PASSWORD"),
+    os.environ.get("MYSQL_DATABASE_HOST"),
+    os.environ.get("MYSQL_DATABASE_PORT"),
+    os.environ.get("MYSQL_DATABASE_DB")
 )
+
+section = config.config_ini_section
+config.set_section_option(section, "SQL_URL", SQL_URL)
 
 
 def run_migrations_offline():

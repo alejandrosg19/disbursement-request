@@ -73,8 +73,9 @@ class NotifyApplicationsCloseToLateOrAfter():
         for app in disbursements:
             app = self.update_json_fields(app)
             result_quota = [quota for quota in app['quotas']
-                            if (quota['payment_date'] in only_dates
-                            and quota['is_late'] != 0)]
+                            if (quota[
+                                'payment_date'] in only_dates and quota[
+                                    'is_late'] != 0)]
 
             data_to_publish.append({
                 'application': app,

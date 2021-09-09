@@ -7,7 +7,7 @@ Create Date: 2021-09-08 15:13:19.907620
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy import TIMESTAMP, CHAR, DATE, FLOAT, BIGINT, TEXT, REAL
+from sqlalchemy import TIMESTAMP, CHAR, DATE, BIGINT, TEXT, REAL
 
 # revision identifiers, used by Alembic.
 revision = 'acac6eee161b'
