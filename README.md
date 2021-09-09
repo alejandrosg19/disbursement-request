@@ -52,4 +52,7 @@ Ejecutar los siguientes comandos en terminales independientes
     ```
     $ python commands.py migrate-db yes
     ```
-    
+- Delete all tables
+    ```
+    $ python commands.py delete-tables-db yes
+    ```

@@ -16,5 +16,10 @@ def migrate_db(name: str):
     subprocess.run(['alembic', 'upgrade', 'head'])
 
 
+@app.command()
+def delete_tables_db(name: str):
+    subprocess.run(['alembic', 'downgrade', 'base'])
+
+
 if __name__ == "__main__":
     app()
