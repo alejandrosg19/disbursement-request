@@ -96,7 +96,7 @@ class DisbursementsModel(BaseDocument, Document):
         # Get default params -------------------------------------------------
         per_page = int(params_paginator.get("perPage", 15))
         page_number = int(params_paginator.get("pageNumber", 1))
-        order = params_paginator.get('orderby', 'created_at')
+        order = params_paginator.get('orderBy', 'created_at')
         offset = (page_number - 1) * per_page
         # Build query ---------------------------------------------------------
         disbursements = DisbursementsModel.objects(
