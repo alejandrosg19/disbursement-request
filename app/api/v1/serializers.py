@@ -982,7 +982,7 @@ class ListPaymentes(BaseModel):
         None,
         example="82446.73",
         description="Value of the payment destined to charges")
-    charges_detail: List[InfoChargesDetail]
+    charges_detail: Optional[List[InfoChargesDetail]]
     balance: int = Field(
         None,
         example=6261.9,

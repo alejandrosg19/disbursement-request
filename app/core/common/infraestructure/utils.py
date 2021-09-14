@@ -4,6 +4,9 @@ from app.core.common import utils
 from app.core.common.infraestructure.queryset import (
     CreditLineSqlQuerySet
 )
+from app.core.common.exceptions import (
+    ProductMissingValue
+)
 
 
 class credit_line_utils:
@@ -36,9 +39,16 @@ class credit_line_utils:
         return int(incoming_verification_digit) == verification_digit
 
     @staticmethod
-    def valid_base(amount, object):
+    def valid_base(amount, info_object):
+        field_to_validate = ["min_loan_value", "max_loan_value"]
+        for value in field_to_validate:
+            if value not in dir(info_object) or not info_object[value]:
+                raise ProductMissingValue(value)
+
         num_amount = int(amount)
-        if not (num_amount >= object['min_loan_value'] and num_amount <= object['max_loan_value']):
+        if not (num_amount >= info_object[
+                'min_loan_value'] and num_amount <= info_object[
+                    'max_loan_value']):
             num_amount = None
         return num_amount
 
