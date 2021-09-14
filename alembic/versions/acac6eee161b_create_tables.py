@@ -115,6 +115,7 @@ def upgrade():
         sa.Column('date_to_calculate', DATE, nullable=False),
         sa.Column('freezed_on', DATE),
         sa.Column('amount', REAL, nullable=False),
+        sa.Column('reference', sa.String(100)),
         sa.Column('amount_applied', REAL),
         sa.Column('application_id', sa.String(100)),
         sa.Column('contact_id', sa.String(100), nullable=False),
