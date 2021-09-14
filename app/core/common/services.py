@@ -2,6 +2,8 @@ import requests
 import logging
 import traceback
 from os import environ
+from config import settings
+from app.core.common.exceptions import ProductMissingFlags
 from app.core.common.infraestructure.queryset import ProductsQuerySet
 from sentry_sdk import (
     capture_message,
@@ -17,12 +19,20 @@ class ProductsApi:
     }
 
     @staticmethod
-    def set_all_products():
+    def set_all_products():        
         all_products_data = ProductsApi._get_data()
         ProductsApi._overwrite_product_data(all_products_data)
 
     @staticmethod
     def _get_data():
+        """[summary]
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
         url = environ.get('PRODUCT_REQUEST_URL')
         try:
             response = requests.get(
@@ -54,8 +64,24 @@ class CreditRequestApi:
     }
 
     @staticmethod
-    def _get_data():
-        url = environ.get('CREDIT_REQUEST_URL')
+    def _get_data(code: str):
+        """[summary]
+
+        Args:
+            code (str): ""
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
+
+        url = "{}{}".format(
+            environ.get('CREDIT_REQUEST_URL', None),
+            code
+        )
+
         try:
             response = requests.get(
                 url=url,
@@ -74,23 +100,44 @@ class CreditRequestApi:
 
 class ClipApi:
 
-    headers = {
-        'Content-Type': GENERA_CONTENT_TYPE,
-        'x-api-key': environ.get("CLIP_API_KEY_TOKEN")
-    }
-
     @staticmethod
-    def update_prepaid(body, pre_approval_id):
-        url = environ.get('CLIP_API_URL') + "/" + pre_approval_id
+    def update_prepaid(**kwargs):
+        """[summary]
+        Args:
+            kwargs:
+                body: {},
+                pre_approval_id: str,
+                host_url=product: str,
+                api_key=product: str
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
+
+        headers = {
+            'Content-Type': GENERA_CONTENT_TYPE,
+            'x-api-key': kwargs['api_key']
+        }
+
+        url = "{}{}{}".format(
+                kwargs['host_url'],
+                "loans/preapproval/",
+                kwargs['pre_approval_id']
+            )
+        print(url)
         try:
             response = requests.patch(
                 url,
-                json=body,
-                headers=ClipApi.headers
+                json=kwargs['body'],
+                headers=headers
             )
             return response.json()
+
         except requests.exceptions.RequestException as e:
-            error = 'Notify_clip error: {}'.format(
+            error = 'Clip api error: {}'.format(
                 e
             )
             with configure_scope() as scope:
@@ -99,3 +146,32 @@ class ClipApi:
                 capture_message(e)
                 logging.error(str(error))
             raise RuntimeError(error)
+
+    @staticmethod
+    def get_info_auth_api_clip(product: object) -> dict:
+        """[summary]
+
+        Args:
+            product (object): object
+
+        Raises:
+            ProductMissingFlags:
+
+        Returns:
+            dict:
+        """
+
+        product_values = dir(product)
+
+        if "retention_service" not in product_values:
+            raise ProductMissingFlags("retention_service")
+
+        conf_retention = product.retention_service
+        config = {}
+
+        for value in settings.PRODUCT_CONFIG_VALUES:
+            if value not in conf_retention:
+                raise ProductMissingFlags(value)
+            config[value] = conf_retention[value]
+
+        return config
