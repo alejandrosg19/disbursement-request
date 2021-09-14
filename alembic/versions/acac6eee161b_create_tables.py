@@ -7,7 +7,7 @@ Create Date: 2021-09-08 15:13:19.907620
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy import TIMESTAMP, CHAR, DATE, BIGINT, TEXT, REAL
+from sqlalchemy import TIMESTAMP, CHAR, DATE, BIGINT, REAL
 
 # revision identifiers, used by Alembic.
 revision = 'acac6eee161b'
@@ -115,6 +115,7 @@ def upgrade():
         sa.Column('date_to_calculate', DATE, nullable=False),
         sa.Column('freezed_on', DATE),
         sa.Column('amount', REAL, nullable=False),
+        sa.Column('reference', sa.String(100)),
         sa.Column('amount_applied', REAL),
         sa.Column('application_id', sa.String(100)),
         sa.Column('contact_id', sa.String(100), nullable=False),
@@ -164,12 +165,26 @@ def upgrade():
     )
 
     op.create_table(
-        'prepaids',
+        'credit_lines',
         sa.Column('id', sa.Integer, primary_key=True,
                   nullable=False, autoincrement=True),
-        sa.Column('uuid', CHAR(36), nullable=False),
-        sa.Column('application_id', sa.String(100), nullable=False),
-        sa.Column('items', TEXT, nullable=False),
+        sa.Column('uuid', CHAR(36), nullable=False, unique=True),
+        sa.Column('uid', sa.String(12), nullable=False,
+                  unique=True),  # TODO validate
+        sa.Column('contact_id', sa.String(100), nullable=False),
+        sa.Column('product_id', sa.String(100), nullable=False),
+        sa.Column('is_active', sa.Boolean(),
+                  nullable=False, server_default="1"),
+        sa.Column('is_blocked', sa.Boolean(),
+                  nullable=False, server_default="0"),
+        sa.Column('payment_day', sa.Integer(),
+                  nullable=False, server_default="1"),
+        sa.Column('valid_till', DATE),
+        sa.Column('base', REAL, nullable=False),
+        sa.Column('amount_allowed', REAL, nullable=False),
+        sa.Column('amount_enabled', REAL, nullable=False),
+        sa.Column('balance', REAL, nullable=False, server_default="0"),
+        sa.Column('max_quotas_allowed', sa.Integer(), server_default="1"),
         sa.Column('created_at', TIMESTAMP),
         sa.Column('updated_at', TIMESTAMP),
         sa.Column('deleted_at', TIMESTAMP),
@@ -180,10 +195,10 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_table('prepaids')
     op.drop_table('payments')
     op.drop_table('payment_returns')
     op.drop_table('payment_requests')
     op.drop_table('payment_methods')
     op.drop_table('payment_types')
     op.drop_table('banks')
+    op.drop_table('credit_lines')
