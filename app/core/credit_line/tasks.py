@@ -61,7 +61,7 @@ def create_credit_line(
     #        "approve_amount": 500000,
     #        "product": "b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
     #        "installments": 3,
-    #        "credit_request_id": "1"
+    #        "credit_request_id": "529943761"
     #    }
     # }
     data = json.loads(body_message['Message'])

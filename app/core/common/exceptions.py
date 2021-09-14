@@ -274,3 +274,9 @@ class NotDataCreditRequest(Exception):
     def __init__(self):
         self.code = 404
         self.message = "No credit_request information"
+
+
+class ProductMissingFlags(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Product missing flags"

@@ -181,8 +181,8 @@ class CreditLineHandler:
             'amount_enabled': data.get('amount'),
             'balance': 0,
             'max_quotas_allowed': data.get('max_quotas_allowed'),
-            'credit_request_id': CreditProccess.find_credit_request(
-                data.get('credit_request_id', None)),
+            'credit_request_id': CreditProccess.find_and_save_credit_request(
+                data.get('credit_request_id', None))["code"],
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None
