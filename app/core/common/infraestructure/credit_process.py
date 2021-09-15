@@ -18,10 +18,13 @@ class CreditProccess:
         """
         if not credit_request_code:
             return None
+        credit_request = CreditRequestQuerySet.find(
+            {"code": credit_request_code})
+        if credit_request:
+            return credit_request
 
         info_credit = CreditRequestApi._get_data(credit_request_code)
         data = info_credit.get("data", None)
-
         if not data:
             raise NotDataCreditRequest
 

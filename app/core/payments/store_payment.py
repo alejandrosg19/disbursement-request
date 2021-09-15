@@ -259,6 +259,7 @@ class StorePayment:
             "date_at": self.payment_request.date_to_calculate,
             "capital": 0,
             "total_charges": 0,
+            "updated_at": None
         }
 
         record = session_payment.query(Payments).filter_by(**query_payment)

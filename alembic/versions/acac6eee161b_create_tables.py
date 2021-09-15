@@ -133,7 +133,7 @@ def upgrade():
         sa.Column('application_amount', sa.String(191)),
         sa.Column('is_calculated', sa.Boolean(),
                   nullable=False, server_default="0"),
-        sa.Column('procesed_at', TIMESTAMP),
+        sa.Column('processed_at', TIMESTAMP),
         sa.Column('created_at', TIMESTAMP),
         sa.Column('updated_at', TIMESTAMP),
         sa.Column('deleted_at', TIMESTAMP),
@@ -150,8 +150,7 @@ def upgrade():
         sa.Column('payment_request_id', sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(('payment_request_id',), [
                                 'payment_requests.id'],),
-        sa.Column('incoming_bank_id', sa.Integer(),
-                  nullable=False),
+        sa.Column('incoming_bank_id', sa.Integer()),
         sa.Column('outbound_bank_id', sa.Integer()),
         sa.Column('refundable', sa.Boolean(),
                   nullable=False, server_default="0"),
