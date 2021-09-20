@@ -10,7 +10,7 @@ from app.core.common.utils import (
     meta_date
 )
 from sqlalchemy_paginator import Paginator
-from config import Session, Base, engine, SessionGeneral
+from config import Session, Base, engine
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
@@ -121,10 +121,12 @@ class Payments(Base):
 
         # format and validete date --------------------------------------------
         date_from = (
-            paid_at[0] if len(paid_at) > 0 and validate_date(paid_at[0]) else None
+            paid_at[0] if len(paid_at) > 0 and validate_date(
+                paid_at[0]) else None
         )
         date_to = (
-            paid_at[1] if len(paid_at) > 1 and validate_date(paid_at[1]) else get_now()
+            paid_at[1] if len(paid_at) > 1 and validate_date(
+                paid_at[1]) else get_now()
         )
 
         # Build query ---------------------------------------------------------
@@ -383,24 +385,6 @@ class Prepaids(Base):
         session.close()
 
         return user_query
-
-
-class GeneralsDocsTypes(Base):
-    __tablename__ = 'generals_docs_types'
-    __table_args__ = {'extend_existing': True}
-
-    id = Column(Integer, primary_key=True)
-    uuid = Column(String)
-
-    @staticmethod
-    def find(query=None):
-        session = SessionGeneral()
-        generals_docs_types = session.query(
-            GeneralsDocsTypes).filter_by(**query).first()
-
-        session.close()
-
-        return as_dict(generals_docs_types)
 
 
 # This line is mandatory, it is to avoid writing the columns names for

@@ -34,16 +34,6 @@ def mysql_connection():
                                                    name)
 
 
-def mysql_connection_general():
-    user = environ.get('GENERAL_DB_USERNAME')
-    password = environ.get('GENERAL_DB_PASSWORD')
-    name = environ.get('GENERAL_DB_DATABASE')
-    host = environ.get('GENERAL_DB_HOST')
-    port = environ.get('GENERAL_DB_PORT')
-    return "mysql+pymysql://{}:{}@{}:{}/{}".format(user, password, host, port,
-                                                   name)
-
-
 # Sources externals services
 SOURCES = {
     "CALCULATOR": {
