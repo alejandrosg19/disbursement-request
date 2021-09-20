@@ -283,6 +283,6 @@ class NotDataCreditRequest(Exception):
 
 
 class ProductMissingFlags(Exception):
-    def __init__(self):
+    def __init__(self, flag):
         self.code = 404
-        self.message = "Product missing flags"
+        self.message = f"Product missing flag {flag}"

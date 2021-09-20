@@ -18,8 +18,7 @@ from app.core.common.models.mysql import (
     CreditLines,
     PaymentRequest,
     PaymentMethods,
-    ApplicationFreezes,
-    GeneralsDocsTypes
+    ApplicationFreezes
 )
 
 from app.core.common.utils import get_now, format_mongo_object
@@ -456,11 +455,4 @@ class PaymentRequestSqlQuerySet:
     @staticmethod
     def get_unprocessed_payments():
         result = PaymentRequest.get_unprocessed_payments()
-        return result
-
-
-class GeneralsDocsTypeSqlQuerySet:
-    @staticmethod
-    def find(query):
-        result = GeneralsDocsTypes.find(query)
         return result
