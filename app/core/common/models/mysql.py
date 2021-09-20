@@ -1,5 +1,5 @@
 from config.settings import AWS
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer
 from sqlalchemy import desc
 from sqlalchemy.orm import load_only
 from app.core.common.utils import (

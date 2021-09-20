@@ -19,7 +19,7 @@ class ProductsApi:
     }
 
     @staticmethod
-    def set_all_products():        
+    def set_all_products():
         all_products_data = ProductsApi._get_data()
         ProductsApi._overwrite_product_data(all_products_data)
 
@@ -123,10 +123,10 @@ class ClipApi:
         }
 
         url = "{}{}{}".format(
-                kwargs['host_url'],
-                "loans/preapproval/",
-                kwargs['pre_approval_id']
-            )
+            kwargs['host_url'],
+            "loans/preapproval/",
+            kwargs['pre_approval_id']
+        )
         print(url)
         try:
             response = requests.patch(
