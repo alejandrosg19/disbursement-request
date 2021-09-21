@@ -42,7 +42,7 @@ class ProductsApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "product request error {}".format(e)
-            with configure_scope as scope:
+            with configure_scope() as scope:
                 scope.set_extra("errors", str(3))
                 scope.set_extra("back_trace", traceback.format_exc())
                 capture_message(e)
@@ -90,7 +90,7 @@ class CreditRequestApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "credit request error {}".format(e)
-            with configure_scope as scope:
+            with configure_scope() as scope:
                 scope.set_extra("errors", str(error))
                 scope.set_extra("back_trace", traceback.format_exc())
                 capture_message(e)
@@ -127,7 +127,7 @@ class ClipApi:
             "loans/preapproval/",
             kwargs['pre_approval_id']
         )
-        print(url)
+
         try:
             response = requests.patch(
                 url,
