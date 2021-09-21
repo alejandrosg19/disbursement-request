@@ -91,7 +91,7 @@ class CreditRequestApi:
         except requests.exceptions.RequestException as e:
             error = "credit request error {}".format(e)
             with configure_scope as scope:
-                scope.set_extra("errors", str(3))
+                scope.set_extra("errors", str(error))
                 scope.set_extra("back_trace", traceback.format_exc())
                 capture_message(e)
                 logging.error(str(e))
