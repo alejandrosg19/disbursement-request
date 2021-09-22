@@ -1,9 +1,6 @@
 import random
 from app.core.common.enums import CreditLineStatus
 from app.core.common import utils
-from app.core.common.infraestructure.queryset import (
-    CreditLineSqlQuerySet
-)
 from app.core.common.exceptions import (
     ProductMissingValue
 )
@@ -185,9 +182,7 @@ class number_luhn:
         uids_list = number_luhn.uids_list(uids)
         while(not is_unique):
             uid_candidate = number_luhn.number_candidate(prefix)
-            line = CreditLineSqlQuerySet \
-                .find({'uid': uid_candidate})
-            is_unique = (uid_candidate not in uids_list and not line)
+            is_unique = (uid_candidate not in uids_list)
         return uid_candidate
 
     @staticmethod
