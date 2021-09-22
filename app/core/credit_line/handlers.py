@@ -21,7 +21,7 @@ from app.core.common.exceptions import (
     ProductNotFound,
     CreditLineExist,
     InvalidAmount,
-    # InvalidQuotas,
+    InvalidQuotas,
     CreditLineNotFound,
     UidIncorrect,
     CreditLineBlocked,
@@ -37,15 +37,20 @@ class CreditLineHandler:
     def get_credit_line(contact: object,
                         product: object,
                         add_filters=None) -> object:
+
         states = [CreditLineStatus.PAID.value, CreditLineStatus.REJECTED.value]
+
         filters = {
             'contact_id': str(contact),
             'product_id': str(product),
             'deleted_at': None
         }
+
         if add_filters:
             filters.update(add_filters)
+
         credit_line = CreditLinesQuerySet.check_if_exist(filters, states)
+
         return credit_line
 
     @staticmethod
@@ -72,36 +77,49 @@ class CreditLineHandler:
 
         if product_uuid:
             product = ProductsQuerySet.find({'uuid': product_uuid})
+
             if not product:
                 raise ProductNotFound
+
             credit_line = CreditLineHandler \
                 .get_credit_line(contact['id'], product['uuid'])
+
             if not credit_line:
                 raise CreditLineNotFound
+
             data = credit_line_utils.to_api(product['uuid'], credit_line)
+
         elif credit_line_uid:
             if not credit_line_utils.uid_validation(credit_line_uid):
                 raise UidIncorrect
+
             credit_line = CreditLinesQuerySet.get_by_contact_and_line({
                 'uid': credit_line_uid,
                 'contact_id': contact['id'],
                 'deleted_at': None
             })
+
             if not credit_line:
                 raise CreditLineNotFound
+
             data = credit_line_utils \
                 .to_api(credit_line.product_id, credit_line)
+
         else:
             credit_lines = CreditLinesQuerySet \
                 .get_by_contact({'contact_id': contact['id']})
+
             if not credit_lines:
                 raise CreditLineNotFound
+
             all_credit_line = {}
+
             for credit in credit_lines:
                 line = credit_line_utils.to_api(credit.product_id, credit)
                 key_line = first(line.keys())
                 value_line = first(line.values())
                 all_credit_line[key_line] = value_line
+
             data = all_credit_line
 
         if data:
@@ -116,10 +134,12 @@ class CreditLineHandler:
                     DisbursementStatus.COMPLETED.value,
                 ]
             }
+
             disbursments = DisbursementQuerySet.find_all(query)
 
             if disbursments:
                 disbursment = format_mongo_object(disbursments[0])
+
                 cal_config = recursive_get(
                     disbursment,
                     'calculator_config.constants',
@@ -157,16 +177,30 @@ class CreditLineHandler:
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'],
                              params.get('filters', None))
+
         if credit_line:
             raise CreditLineExist
-        if not credit_line_utils.valid_base(data.get('amount'), product):
+
+        base_validator = credit_line_utils.valid_base(
+            data.get('amount'),
+            product['min_loan_value'],
+            product['max_loan_value'])
+
+        if not base_validator:
             raise InvalidAmount
-        '''if not credit_line_utils.valid_quotas(
-                data.get('max_quotas_allowed'), product['max_quotas']):
-            raise InvalidQuotas'''
+
+        quotas_validator = credit_line_utils.valid_quotas(
+                data.get('max_quotas_allowed'),
+                product['min_quotas'],
+                product['max_quotas'])
+
+        if not quotas_validator:
+            raise InvalidQuotas
+
         uids_mongo = CreditLinesQuerySet \
             .filter_records({'is_active': True}, {'uid'})
-        uid = number_luhn.get_number(101, uids_mongo)
+        uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
+
         credit_line_data = {
             'uuid': str(uuid.uuid4()),
             'uid': uid,
@@ -213,12 +247,15 @@ class CreditLineHandler:
             dict
         """
         contact, product, _ = get_base_records(params)
+
         credit_line = CreditLineHandler \
             .get_credit_line(contact['id'], product['uuid'])
+
         if not credit_line:
             raise CreditLineNotFound
         elif credit_line_utils.valid_is_blocked(credit_line):
             raise CreditLineBlocked
+
         data_to_update = {}
         rule_update = CreditLineHandler.rule_validation(data, credit_line)
         data_to_update.update(rule_update)
@@ -230,7 +267,9 @@ class CreditLineHandler:
             return {}
 
         data_to_update['updated_at'] = get_now()
+
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
+
         return {'uid': credit_line.uuid}
 
     @staticmethod
@@ -255,14 +294,19 @@ class CreditLineHandler:
             dict
         """
         credit_line_uid = params['creditLine']
+
         if not credit_line_utils.uid_validation(credit_line_uid):
             raise UidIncorrect
+
         credit_line = CreditLinesQuerySet \
             .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
+
         if not credit_line:
             raise CreditLineNotFound
+
         elif credit_line_utils.valid_is_blocked(credit_line):
             raise CreditLineBlocked
+
         data_to_update = {}
         rule_update = CreditLineHandler.rule_validation(data, credit_line)
         data_to_update.update(rule_update)
@@ -274,7 +318,9 @@ class CreditLineHandler:
             return {}
 
         data_to_update['updated_at'] = get_now()
+
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
+
         return {'uid': credit_line.uuid}
 
     @staticmethod
@@ -300,40 +346,53 @@ class CreditLineHandler:
             'contact_id': contact['id'],
             'deleted_at': None
         })
+
         if not credit_line:
             raise CreditLineNotFound
+
         if credit_line_utils.valid_balance(credit_line):
             raise BalanceNotZero
+
         data = {
             'deleted_at': get_now()
         }
+
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
+
         return {'uid': credit_line.uuid}
 
-    # Max_quotas validation commented,
-    # waiting for field assignment in products_model
     @staticmethod
     def rule_validation(data: dict, credit_line: object) -> dict:
         data_to_update = {}
         payment_day = data.get('payment_day')
-        # max_quotas_allowed = data.get('max_quotas_allowed')
+        max_quotas_allowed = data.get('max_quotas_allowed')
         is_active = data.get('is_active')
 
         if payment_day:
-            if not credit_line_utils.valid_days(payment_day):
+            day_validator = credit_line_utils.valid_days(payment_day)
+
+            if not day_validator:
                 raise PaymentDayInvalid
-            data_to_update['payment_day'] = str(credit_line_utils
-                                                .valid_days(payment_day))
-        '''if max_quotas_allowed:
+
+            data_to_update['payment_day'] = str(day_validator)
+
+        if max_quotas_allowed:
             product = ProductsQuerySet.find({'uuid': credit_line.product_id})
-            if not (credit_line_utils
-                    .valid_quotas(max_quotas_allowed, product.max_quotas)):
+
+            quota_validator = credit_line_utils.valid_quotas(
+                max_quotas_allowed,
+                product.min_quotas,
+                product.max_quotas)
+
+            if not quota_validator:
                 raise InvalidQuotas
-            data_to_update['max_quotas_allowed'] = credit_line_utils \
-                .valid_quotas(max_quotas_allowed, product.max_quotas)'''
+
+            data_to_update['max_quotas_allowed'] = quota_validator
+
         if is_active:
             is_active = True if str(is_active).lower() == 'true' else False
             data_to_update['is_active'] = is_active
+
         return data_to_update
 
     @staticmethod
@@ -344,17 +403,30 @@ class CreditLineHandler:
         product = ProductsQuerySet.find({'uuid': credit_line.product_id})
 
         if amount_allowed:
-            if not credit_line_utils \
-                    .valid_amount_allowed(amount_allowed, product, credit_line):
+            amount_allowed_validator = credit_line_utils.valid_amount_allowed(
+                amount_allowed,
+                product['min_loan_value'],
+                product['max_loan_value'],
+                credit_line)
+
+            if not amount_allowed_validator:
                 raise InvalidAmountAllowed
-            result = credit_line_utils \
-                .valid_amount_allowed(amount_allowed, product, credit_line)
-            data_to_update['amount_allowed'] = result['allowed']
-            data_to_update['amount_enabled'] = result['enabled']
+
+            data_to_update['amount_allowed'] = (
+                amount_allowed_validator['allowed'])
+
+            data_to_update['amount_enabled'] = (
+                amount_allowed_validator['enabled'])
 
         if base:
-            if not credit_line_utils.valid_base(base, product):
+            base_validator = credit_line_utils.valid_base(
+                base,
+                product['min_loan_value'],
+                product['max_loan_value'])
+
+            if not base_validator:
                 raise InvalidBase
-            data_to_update['base'] = credit_line_utils \
-                .valid_base(base, product)
+
+            data_to_update['base'] = base_validator
+
         return data_to_update
