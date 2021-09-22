@@ -10,12 +10,6 @@ class ProductNotFound(Exception):
         self.message = 'product not found'
 
 
-class ProductMissingValue(Exception):
-    def __init__(self, flag):
-        self.code = 200
-        self.message = f'field {flag} not found in product or have null value'
-
-
 class DisbursementNotFound(Exception):
     def __init__(self):
         self.code = 300

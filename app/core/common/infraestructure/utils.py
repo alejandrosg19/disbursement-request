@@ -1,9 +1,6 @@
 import random
 from app.core.common.enums import CreditLineStatus
 from app.core.common import utils
-from app.core.common.exceptions import (
-    ProductMissingValue
-)
 
 
 class credit_line_utils:
@@ -36,23 +33,18 @@ class credit_line_utils:
         return int(incoming_verification_digit) == verification_digit
 
     @staticmethod
-    def valid_base(amount, info_object):
-        field_to_validate = ["min_loan_value", "max_loan_value"]
-        for value in field_to_validate:
-            if value not in dir(info_object) or not info_object[value]:
-                raise ProductMissingValue(value)
-
+    def valid_base(amount, min_value, max_value):
         num_amount = int(amount)
-        if not (num_amount >= info_object[
-                'min_loan_value'] and num_amount <= info_object[
-                    'max_loan_value']):
+        if not (num_amount >= min_value and num_amount <= max_value):
             num_amount = None
         return num_amount
 
     @staticmethod
-    def valid_quotas(quotas, max_quotas):
+    def valid_quotas(quotas, min_quotas, max_quotas):
         num_quotas = int(quotas)
-        if not (num_quotas in range(1, (int(max_quotas) + 1))):
+        max_range = int(max_quotas) + 1
+        min_range = int(min_quotas)
+        if not (num_quotas in range(min_range, max_range)):
             num_quotas = None
         return num_quotas
 
@@ -64,9 +56,9 @@ class credit_line_utils:
         return pay_day
 
     @staticmethod
-    def valid_amount_allowed(amount, product, credit_line):
+    def valid_amount_allowed(amount, min_value, max_value, credit_line):
         allowed_new = int(amount)
-        if not (allowed_new >= product['min_loan_value'] and allowed_new <= product['max_loan_value']):
+        if not (allowed_new >= min_value and allowed_new <= max_value):
             return None
 
         new_enabled = allowed_new - credit_line['balance']
