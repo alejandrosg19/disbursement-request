@@ -173,10 +173,6 @@ class SlugCreditLine(BaseModel):
         None,
         example=10,
         description="Maximum amount of quotas allowed")
-    code: str = Field(
-        None,
-        example="credit-request",
-        description="Code auxiliary of credit line")
     first_application: Optional[Dict[str, str]] = Field(
         None,
         example={"plan_start_date": "22-07-2021"},
@@ -487,6 +483,43 @@ class ContactForms(BaseModel):
 
 
 # Disbursement information
+class InfoDisbursementWithProductVersion(BaseModel):
+    flow_state: str = Field(
+        None,
+        example="request-init",
+        description="State in which the disbursement is located")
+    version: int = Field(
+        None,
+        example=3,
+        description="Version product")
+    period_type: str = Field(
+        None,
+        example="month",
+        description="Payment period")
+    periods: int = Field(
+        None,
+        example=2,
+        description="Amount of quotas")
+    principal: int = Field(
+        None,
+        example=500000,
+        description="Total disbursement value")
+    plan_start_date: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement payment plan start date")
+    plan_finish_date: Optional[str] = Field(
+        None,
+        example="2021-09-22",
+        description="Disbursement payment plan end date")
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="Disbursement status flag")
+    contact_bank: GeneralContactBank
+    contact_forms: Optional[ContactForms]
+
+
 class GeneralInfoDisbursement(BaseModel):
     policies: str = Field(
         None,
@@ -505,7 +538,7 @@ class GeneralInfoDisbursement(BaseModel):
         example="2021-07-22",
         description="Disbursement payment plan start date")
     quotas: Optional[List[InfoQuotas]]
-    calculator_config: CalculatorConfig
+    calculator_config: Optional[CalculatorConfig]
     contact_bank: GeneralContactBank
     contact_forms: Optional[ContactForms]
     concept: Optional[str] = Field(
@@ -1277,17 +1310,17 @@ class DisbursementPrepaidResponseSerializer(BaseModel):
 
 
 class CompaniesDisbursementsResponseSerializer(BaseModel):
-    data: GeneralInfoDisbursement
+    data: List[InfoDisbursementWithProductVersion]
     pagination: InfoPagination
 
 
 class CompaniesDisbursementsByStateCompanyName(BaseModel):
-    company_model: ListMicrocreditoResponseSerializer
+    company_model: Optional[ListMicrocreditoResponseSerializer]
 
 
 class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
-    data: CompaniesDisbursementsByStateCompanyName
-    pagination: InfoPagination
+    data: Optional[CompaniesDisbursementsByStateCompanyName]
+    pagination: InfoPaginationDisbursement
 
 
 class CalculatorDisbursementResponseSerializer(BaseModel):

@@ -261,11 +261,10 @@ class DisbursementHandler:
 
     @staticmethod
     def has_open_applications(product: dict, contact: dict) -> dict:
-        # product_transitions=ProductsQuerySet.get_transitions_config(product)
-        # Here must go the method or query that returns the
-        # states of the product considered open
+        product_transitions = (product['is_open_state']
+                               if 'is_open_state' in product
+                               else ProductsQuerySet.get_is_open_state(product))
 
-        product_transitions = ProductsQuerySet.get_is_open_state(product)
         query_disbursements = {
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid']),
