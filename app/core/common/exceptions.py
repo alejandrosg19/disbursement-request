@@ -280,3 +280,9 @@ class ProductMissingFlags(Exception):
     def __init__(self, flag):
         self.code = 404
         self.message = f"Product missing flag {flag}"
+
+
+class URLNotFound(Exception):
+    def __init__(self, flag):
+        self.code = 404
+        self.message = f"URL {flag} not found"

@@ -3,7 +3,7 @@ import logging
 import traceback
 from os import environ
 from config import settings
-from app.core.common.exceptions import ProductMissingFlags
+from app.core.common.exceptions import ProductMissingFlags, URLNotFound
 from app.core.common.infraestructure.queryset import ProductsQuerySet
 from sentry_sdk import (
     capture_message,
@@ -33,7 +33,11 @@ class ProductsApi:
         Returns:
             [type]: dict
         """
-        url = environ.get('PRODUCT_REQUEST_URL')
+        url = environ.get('PRODUCT_REQUEST_URL', None)
+
+        if not url:
+            raise URLNotFound("product_request")
+
         try:
             response = requests.get(
                 url=url,
@@ -43,10 +47,10 @@ class ProductsApi:
         except requests.exceptions.RequestException as e:
             error = "product request error {}".format(e)
             with configure_scope() as scope:
-                scope.set_extra("errors", str(3))
-                scope.set_extra("back_trace", traceback.format_exc())
-                capture_message(e)
-                logging.error(str(e))
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
             raise RuntimeError(error)
 
     @staticmethod
@@ -76,9 +80,13 @@ class CreditRequestApi:
         Returns:
             [type]: dict
         """
+        credit_request_url = environ.get('CREDIT_REQUEST_URL', None)
+
+        if not credit_request_url:
+            raise URLNotFound("credit_request")
 
         url = "{}{}".format(
-            environ.get('CREDIT_REQUEST_URL', None),
+            credit_request_url,
             code
         )
 
@@ -92,9 +100,9 @@ class CreditRequestApi:
             error = "credit request error {}".format(e)
             with configure_scope() as scope:
                 scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", traceback.format_exc())
-                capture_message(e)
-                logging.error(str(e))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
             raise RuntimeError(error)
 
 
@@ -142,8 +150,8 @@ class ClipApi:
             )
             with configure_scope() as scope:
                 scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                capture_message(e)
+                scope.set_extra('backtrace', str(traceback.format_exc()))
+                capture_message(error)
                 logging.error(str(error))
             raise RuntimeError(error)
 
