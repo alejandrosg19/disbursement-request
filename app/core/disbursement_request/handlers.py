@@ -220,7 +220,7 @@ class DisbursementHandler:
             'contact_forms': {},
             'principal': data.get('principalAmount'),
             'periods': data.get('numberOfPeriods'),
-            'period_type': json.loads(product['period']).get('type', ''),
+            'period_type': credit_configuration['period'].get('type', ''),
             'days_late': 0,
             'is_active': 'true',
             'concept': data.get('concept', None),
@@ -261,9 +261,7 @@ class DisbursementHandler:
 
     @staticmethod
     def has_open_applications(product: dict, contact: dict) -> dict:
-        product_transitions = (product['is_open_state']
-                               if 'is_open_state' in product
-                               else ProductsQuerySet.get_is_open_state(product))
+        product_transitions = ProductsQuerySet.get_is_open_state(product)
 
         query_disbursements = {
             'contact_id': str(contact['id']),
