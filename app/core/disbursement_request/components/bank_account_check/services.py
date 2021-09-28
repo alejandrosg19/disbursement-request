@@ -1,4 +1,5 @@
 from app.core.common.utils import format_mongo_object
+from app.core.common.exceptions import BankInformationNotFound
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     CreditRequestQuerySet,
@@ -10,8 +11,8 @@ class Service:
     @staticmethod
     def run(**kwards):
         disbursement = kwards.get('disbursement')
-        if 'contact_bank' in disbursement and disbursement['contact_bank']:
-            return
+        if not disbursement.contact_bank:
+            raise BankInformationNotFound
         credit_line = CreditLinesQuerySet.find(
             {'id': disbursement['credit_line_id']})
         format_mongo_object(CreditRequestQuerySet.find(

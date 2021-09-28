@@ -132,7 +132,7 @@ class ClipApi:
 
         url = "{}{}{}".format(
             kwargs['host_url'],
-            "loans/preapproval/",
+            "/loans/preapproval/",
             kwargs['pre_approval_id']
         )
 

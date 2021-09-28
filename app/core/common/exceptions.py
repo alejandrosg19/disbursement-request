@@ -265,9 +265,9 @@ class StatusClipNotFound(Exception):
 
 
 class NotDataProducts(Exception):
-    def __init__(self):
+    def __init__(self, flag=''):
         self.code = 404
-        self.message = "No product information"
+        self.message = f"No product information{flag}"
 
 
 class NotDataCreditRequest(Exception):
