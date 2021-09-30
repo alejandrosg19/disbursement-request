@@ -11,6 +11,7 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
+from app.core.products.waldos.process import WaldosProcess
 from .serializers import (
     CreateDisbursementSerializer,
     UpdateCalculatorDisbursementSerializer,
@@ -570,6 +571,24 @@ class FindOrCreateContactView:
             )
             response.status = falcon.HTTP_200
             response.media = info_contact
+        except Exception as e:
+            format_error(e, response)
+
+
+class WaldosView:
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_400=None
+        ), tags=['Contact']
+    )
+    def on_post(self, request, response):
+        data = request.media
+        try:
+            result = WaldosProcess.reverse_of_purchase(data)
+            response.status = falcon.HTTP_200
+            response.media = result
         except Exception as e:
             format_error(e, response)
 
