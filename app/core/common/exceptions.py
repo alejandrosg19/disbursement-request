@@ -292,3 +292,9 @@ class InvalidOtpDatalength(Exception):
     def __init__(self, total):
         self.code = 400
         self.message = f"Only one key is expected, {total} is being received"
+
+
+class DataOtpNotFound(Exception):
+    def __init__(self, code):
+        self.code = 404
+        self.message = f"Info from otp {code} not found"

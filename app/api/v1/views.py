@@ -608,6 +608,23 @@ class WaldosView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
+    def on_post_transaction(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = WaldosProcess.store_transaction(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(

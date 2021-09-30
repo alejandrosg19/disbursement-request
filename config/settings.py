@@ -87,3 +87,4 @@ CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')
 ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"
 PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
+REDIS_OTP_KEY = 'otp_code_'
