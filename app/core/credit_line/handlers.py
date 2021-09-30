@@ -1,5 +1,6 @@
 import uuid
 from first import first
+from config import redis
 from app.core.common.helpers import get_base_records
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import get_now, format_mongo_object
@@ -28,7 +29,8 @@ from app.core.common.exceptions import (
     PaymentDayInvalid,
     InvalidAmountAllowed,
     InvalidBase,
-    BalanceNotZero
+    BalanceNotZero,
+    InvalidOtpDatalength
 )
 
 
@@ -190,9 +192,9 @@ class CreditLineHandler:
             raise InvalidAmount
 
         quotas_validator = credit_line_utils.valid_quotas(
-                data.get('max_quotas_allowed'),
-                product['min_quotas'],
-                product['max_quotas'])
+            data.get('max_quotas_allowed'),
+            product['min_quotas'],
+            product['max_quotas'])
 
         if not quotas_validator:
             raise InvalidQuotas
@@ -430,3 +432,33 @@ class CreditLineHandler:
             data_to_update['base'] = base_validator
 
         return data_to_update
+
+    @staticmethod
+    def store_otp(data: object) -> object:
+        REDIS_OTP_KEY = 'otp_code_{}'
+
+        """[summary]
+
+        Args:
+            data (object): {
+                "code_str": "line_credit_str"
+            }
+        Returns:
+            object: [description]
+        """
+        if len(data) > 1 or not data:
+            raise InvalidOtpDatalength(len(data))
+
+        for code_otp, credit_line in data.items():
+            continue
+
+        # validate in API, if valid
+
+        otp_key = REDIS_OTP_KEY.format(code_otp)
+
+        redis.set(
+            otp_key,
+            str(credit_line)
+        )
+        import pdb
+        pdb.set_trace()

@@ -11,6 +11,8 @@ from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
+from .views import OtpView
+
 
 routes = {
     # health
@@ -111,5 +113,8 @@ routes = {
     'disbursements': CompaniesDisbuersementsView(),
 
     '/api/companies/{companie_uuid}/'
-    'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView()
+    'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView(),
+
+    # Waldo's
+    '/api/v1/otp': OtpView()
 }
