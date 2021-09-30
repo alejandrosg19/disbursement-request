@@ -24,6 +24,7 @@ class Service:
             credit_request = format_mongo_object(CreditRequestQuerySet.find(
                 {'code': credit_line['credit_request_id']}))
 
+            # TODO URL waiting for URL holds
             url = environ.get('CLIP_RETENTION_URL')
             body = {
                 'disbursement_id': disbursement['id'],
@@ -31,15 +32,13 @@ class Service:
                 'credit_line_id': disbursement['credit_line_id'],
                 'credit_request_id': credit_line['credit_request_id'],
                 'meta': credit_request.get('merchant_disbursement', None),
-                'is_active': disbursement['is_active'],
-                'loan_id': None,
-                'refinanced': None,
+                'loan_id': None,  # TODO Validate info loan
                 'creates_at': disbursement.get('created_at', None),
                 'updated_at': disbursement.get('updated_at', None),
                 'deleted_at': disbursement.get('deleted_at', None)
             }
 
-            requests.get(
+            requests.post(
                 url=url,
                 json=body
             )

@@ -1,7 +1,5 @@
 import json
 from operator import itemgetter
-from config import settings
-
 from app.core.common.models.mongo import (
     ProductsModel,
     DisbursementsModel,
@@ -22,7 +20,7 @@ from app.core.common.models.mysql import (
 )
 
 from app.core.common.utils import get_now, format_mongo_object
-from app.core.common.exceptions import CompanyNotFound
+from app.core.common.exceptions import CompanyNotFound, NotDataProducts
 from app.core.common.enums import DisbursementStatus
 
 
@@ -90,16 +88,15 @@ class ProductsQuerySet:
         testing code, in the future the rules will come on
         the product configuration
         '''
-        product_uuid = product['uuid']
-        calculator_steps = None
-        with open(settings.FILE_RULES) as rules:
-            data = json.load(rules)
-        if product_uuid in data:
-            calculator_steps = data[product_uuid]['calculator_config']
-        return calculator_steps
+        calculator_config = getattr(product, 'calculator_config', None)
+
+        if not calculator_config:
+            raise NotDataProducts('calculator_config')
+
+        return calculator_config
 
     @staticmethod
-    def get_transitions_config(product: dict) -> dict:
+    def get_transitions_config(product: object) -> dict:
         """
             Args:
                 product (dict)
@@ -107,26 +104,21 @@ class ProductsQuerySet:
                 dict disbursement_transitions or None
         """
 
-        # TODO testing code
-        ''' testing code, in the future the transitions will
-        come on the product configuration'''
-        product_uuid = product['uuid']
-        disbursement_transitions = None
-        with open(settings.FILE_RULES) as rules:
-            data = json.load(rules)
-        if product_uuid in data:
-            disbursement_transitions = data[product_uuid]['transitions']
-        return disbursement_transitions
+        transitions = getattr(product, 'transitions', None)
+
+        if not transitions:
+            raise NotDataProducts('transitions')
+
+        return transitions
 
     @staticmethod
-    def get_is_open_state(product: dict) -> dict:
-        product_uuid = product['uuid']
-        open_states = None
-        with open(settings.FILE_RULES) as rules:
-            data = json.load(rules)
-        if product_uuid in data:
-            open_states = data[product_uuid]['is_open_state']
-        return open_states
+    def get_is_open_state(product: object) -> dict:
+        open_transitions = getattr(product, 'is_open_state', None)
+
+        if not open_transitions:
+            raise NotDataProducts('is_open_state')
+
+        return open_transitions
 
 
 class ContactQuerySet:

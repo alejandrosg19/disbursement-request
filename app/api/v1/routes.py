@@ -11,8 +11,7 @@ from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
-from .views import OtpView
-
+from .views import WaldosView
 
 routes = {
     # health
@@ -116,5 +115,9 @@ routes = {
     'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView(),
 
     # Waldo's
-    '/api/v1/otp': OtpView()
+    '/api/v1/otp': {
+        'view': WaldosView(),
+        'suffix': 'otp'
+    },
+    '/api/v1/transaction/reverse': WaldosView()
 }
