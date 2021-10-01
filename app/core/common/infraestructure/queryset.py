@@ -270,7 +270,7 @@ class CreditLinesQuerySet:
         historical_data['credit_line_id'] = str(result.id)
         CreditLinesHistoricalModel.save_record(historical_data)
         response = {
-            'uid': str(result.id)
+            'uid': str(result.uid)
         }
         return response
 

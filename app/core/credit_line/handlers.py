@@ -28,8 +28,7 @@ from app.core.common.exceptions import (
     PaymentDayInvalid,
     InvalidAmountAllowed,
     InvalidBase,
-    BalanceNotZero,
-    InvalidOtpDatalength
+    BalanceNotZero
 )
 
 
@@ -431,4 +430,3 @@ class CreditLineHandler:
             data_to_update['base'] = base_validator
 
         return data_to_update
-

@@ -62,3 +62,15 @@ class ClipStates(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, ClipStates))
+
+
+@unique
+class OtpTypes(Enum):
+    """Class for enums of otp types"""
+
+    CREDIT = "credit"
+    RETURN = "return"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, OtpTypes))

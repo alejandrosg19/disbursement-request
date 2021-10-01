@@ -1,5 +1,30 @@
+import uuid
+from config import redis
+from config.settings import REDIS_OTP_KEY
 from .task import validate_and_save_otp
-from app.core.common.exceptions import InvalidOtpDatalength
+from app.core.common.exceptions import (
+    InvalidOtpDatalength,
+    DataOtpNotFound,
+    CreditLineBlocked,
+    CreditLineNotFound,
+    OtpTypeNotFound,
+    IncorrectAmount,
+    CreditLineNotActive,
+    BlockingState,
+    InsufficientFunds
+)
+from app.core.common.enums import OtpTypes, DisbursementStatus
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    CreditRequestQuerySet,
+    DisbursementQuerySet
+)
+from app.core.common.infraestructure.utils import (
+    credit_line_utils
+)
+from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.helpers import get_base_records
+from app.core.common.utils import get_now
 
 
 class WaldosProcess:
@@ -31,10 +56,10 @@ class WaldosProcess:
         }
 
     @staticmethod
-    def store_transaction(data: object) -> object:
+    def store_transaction(info_transaction: object) -> object:
         """[summary]
         Args:
-            data (object): {
+            info_transaction (object): {
                 "code": "string",
                 "pos_transaction_id": "string",
                 "store": "string",
@@ -49,10 +74,128 @@ class WaldosProcess:
                     "total_value": "int",
                     "reference": "string"
                 }
+                }
             }
         """
-        # 1 validate credit line
-        # 2 store products
-        # 3 when create disbursemt asociate otp_code
-        # 4 all prodcuts will be asociated to code and disbursemet
-        # 5 store
+        otp_key = "{}{}".format(
+            REDIS_OTP_KEY,
+            info_transaction.get("code", None)
+        )
+        info_otp = redis.get(otp_key)
+
+        if not info_otp:
+            raise DataOtpNotFound(otp_key)
+
+        data_otp = eval(info_otp)
+        type_transaction = data_otp.get("type", None)
+
+        if type_transaction != OtpTypes.CREDIT.value:
+            raise OtpTypeNotFound
+
+        credit = data_otp.get("reference", None)
+
+        credit_line = CreditLinesQuerySet \
+            .get_by_line({'uid': credit, 'deleted_at': None})
+
+        if not credit_line:
+            raise CreditLineNotFound
+
+        amount = int(info_transaction.get("importe", 0))
+        remaining_funds = WaldosProcess.validate_rules_credit(
+            credit_line,
+            amount
+        )
+
+        DisbursementHandler.take_amount_from_enabled(credit_line,
+                                                     amount)
+
+        credit_configuration = CreditRequestQuerySet \
+            .get_credit_configuration(credit_line)
+
+        contact_id, product_id = (
+            credit_line.contact_id, credit_line.product_id)
+
+        params = {
+            "contactId": contact_id,
+            "productId": product_id
+        }
+
+        contact, product, _ = get_base_records(params)
+        data = {
+            "amount": amount
+        }
+        disbursement = WaldosProcess.create_disbursement(
+            data,
+            credit_configuration,
+            contact,
+            product,
+            credit_line
+        )
+        return {
+            "customer_name": contact.get("name"),
+            "credit_line": credit_line.uid,
+            "purchase_id": disbursement.get("uuid"),
+            "balance": remaining_funds,
+            "status": "approved",
+            "status_code": "01",
+            "created_at": get_now()
+        }
+
+    @staticmethod
+    def validate_rules_credit(credit_line, amount):
+        if not credit_line_utils.valid_is_active(credit_line):
+            raise CreditLineNotActive
+        if not credit_line_utils.valid_state(credit_line):
+            raise BlockingState(credit_line.state)
+        if credit_line_utils.valid_is_blocked(credit_line):
+            raise CreditLineBlocked
+        if amount <= 0:
+            raise IncorrectAmount(amount)
+
+        amount_enabled = int(credit_line.amount_allowed)
+        remaining_funds = amount_enabled - amount
+
+        if remaining_funds < 0:
+            raise InsufficientFunds
+
+        return remaining_funds
+
+    @staticmethod
+    def create_disbursement(
+            data,
+            credit_configuration,
+            contact,
+            product,
+            credit_line):
+
+        disbursement_data = {
+            'uuid': str(uuid.uuid4()),
+            'contact_id': str(contact['id']),
+            'product_id': str(product['uuid']),
+            'credit_line_id': str(credit_line.id),
+            'policies': "we need that products api give us this key",
+            'flow_state': DisbursementStatus.INIT.value,
+            'flow_state_reason': "disbursement request creation",
+            'request_date': get_now(),
+            'plan_start_date': get_now(),
+            'plan_finish_date': None,
+            'quotas': [],
+            'calculator_config': {
+                'constants': credit_configuration['constants'],
+                'period': credit_configuration['period'],
+                'output': credit_configuration['output'],
+            },
+            'contact_bank': {},
+            'contact_forms': {},
+            'principal': data.get('amount'),
+            'periods': 1,  # TODO validate
+            'period_type': credit_configuration['period'].get('type', ''),
+            'days_late': 0,
+            'is_active': 'true',
+            'concept': "Waldos",  # TODO,
+            'created_at': get_now(),
+            'updated_at': get_now(),
+            'deleted_at': None,
+            'closed_at': None
+        }
+        return DisbursementQuerySet.save_record(disbursement_data)

@@ -296,5 +296,11 @@ class InvalidOtpDatalength(Exception):
 
 class DataOtpNotFound(Exception):
     def __init__(self, code):
-        self.code = 404
+        self.code = 400
         self.message = f"Info from otp {code} not found"
+
+
+class OtpTypeNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "Otp type not allowed"

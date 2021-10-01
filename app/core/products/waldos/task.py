@@ -29,5 +29,3 @@ def validate_and_save_otp(otp_code: str, info: str):
                             otp_code
                             )
     redis.set(otp_key, str(info))
-
-    #foo = eval(redis.get(otp_key))

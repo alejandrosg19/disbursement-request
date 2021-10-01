@@ -119,7 +119,7 @@ routes = {
         'view': WaldosView(),
         'suffix': 'otp'
     },
-    '/api/v1/otp/transaction': {
+    '/api/v1/transaction': {
         'view': WaldosView(),
         'suffix': 'transaction'
     },
