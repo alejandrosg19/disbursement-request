@@ -69,6 +69,17 @@
                         }
                     }
                 }
+            },
+            "request-disbursed": {
+                "to": {
+                    "reversed": {
+                        "before": {
+                            "actions": {
+                                "return_capital": []
+                            }
+                        }
+                    }
+                }
             }
         },
         "is_open_state": [

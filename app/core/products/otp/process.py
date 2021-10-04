@@ -2,6 +2,18 @@ import uuid
 from config import redis
 from config.settings import REDIS_OTP_KEY
 from .task import validate_and_save_otp, store_products
+from app.core.common.helpers import get_base_records
+from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    CreditRequestQuerySet,
+    DisbursementQuerySet,
+    ProductsQuerySet,
+    CreditLinesModel
+)
+from app.core.common.infraestructure.utils import (
+    credit_line_utils
+)
 from app.core.common.exceptions import (
     InvalidOtpDatalength,
     DataOtpNotFound,
@@ -11,33 +23,24 @@ from app.core.common.exceptions import (
     IncorrectAmount,
     CreditLineNotActive,
     BlockingState,
-    InsufficientFunds
+    InsufficientFunds,
+    NotDisbursementWithCodeOTP
 )
 from app.core.common.enums import (
     OtpTypes,
     DisbursementStatus,
     WaldosStatusResponse
 )
-from app.core.common.infraestructure.queryset import (
-    CreditLinesQuerySet,
-    CreditRequestQuerySet,
-    DisbursementQuerySet,
-    ProductsQuerySet
-)
-from app.core.common.infraestructure.utils import (
-    credit_line_utils
+from app.core.common.utils import (
+    get_now,
+    parse_date,
+    add_or_substract_time,
+    str_date
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
-from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.helpers import get_base_records
-from app.core.common.utils import get_now
 
 
 class OtpProcess:
-    @staticmethod
-    def reverse_of_purchase(data):
-        # TODO reverse purchase process
-        return data
 
     @staticmethod
     def store_otp(data: object) -> object:
@@ -234,3 +237,57 @@ class OtpProcess:
             'closed_at': None
         }
         return DisbursementQuerySet.save_record(disbursement_data)
+
+    @staticmethod
+    def reverse_of_purchase(data: dict) -> dict:
+
+        # disbursements created in the last 10 min______
+        date_filter = str_date(add_or_substract_time(
+            parse_date(get_now()),
+            {"minutes": 10}))
+
+        # Update disbursement and release capitan of line
+        filter_disbursement = {
+            'otp_code': data.get('code', None),
+            'created_at__gte': date_filter
+        }
+        order_by = '-created_at'
+
+        disbursement = DisbursementQuerySet.find_order(
+            filter_disbursement,
+            order_by)
+
+        if not disbursement:
+            raise NotDisbursementWithCodeOTP
+
+        disbursement = disbursement[0]
+
+        params = {
+            'contactId': disbursement.contact_id,
+            'disbursedId': disbursement.uuid,
+            'state': 'reversed'
+        }
+        data_to_send = {
+            'startDate': get_now()
+        }
+
+        DisbursementHandler.change_state(params, data_to_send)
+
+        # information to return______________________________
+        contact, _, _ = get_base_records(
+            {'contactId': disbursement.contact_id})
+
+        credit_line = CreditLinesModel.find(
+            {'id': disbursement.credit_line_id})
+
+        response = {
+            'customer_name': contact['name'],
+            'credit_line': credit_line.uuid,
+            'purchase_id': disbursement.uuid,
+            'balance': credit_line.balance,
+            'status': 'approved',
+            'status_code': '01',
+            'created_at': get_now()
+        }
+
+        return response

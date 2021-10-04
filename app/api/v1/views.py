@@ -6,12 +6,12 @@ from sentry_sdk import (
     capture_message,
     configure_scope
 )
-
 from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.products.waldos.process import OtpProcess
+from app.core.products.otp.process import OtpProcess
+
 from .serializers import (
     CreateDisbursementSerializer,
     UpdateCalculatorDisbursementSerializer,
@@ -587,7 +587,7 @@ class WaldosView:
             HTTP_400=None
         ), tags=['Contact']
     )
-    def on_post(self, request, response):
+    def on_post_reverse(self, request, response):
         data = request.media
         try:
             result = OtpProcess.reverse_of_purchase(data)

@@ -75,6 +75,7 @@ class DisbursementsModel(BaseDocument, Document):
     otp_code = StringField(required=None)
     disbursement_proof = StringField(required=False)
     closed_at = DateTimeField(required=False)
+    otp_code = StringField()
 
     @staticmethod
     def save_record(data):

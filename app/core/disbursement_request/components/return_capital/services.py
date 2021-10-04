@@ -53,9 +53,8 @@ class Service:
         }
         # ordinary credit line validation according to the product
         product = ProductsQuerySet.find({'uuid': credit_line.product_id})
-        product = format_mongo_object(product)
-        data = ProductsQuerySet.get_calculation_config(product)
-        if data["ordinary_credit"]:
+
+        if product.product_type['slug'] == 'ordinary':
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.REJECTED.value
                 update_credit_line['is_active'] = False
