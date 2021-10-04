@@ -13,15 +13,21 @@ from app.core.common.exceptions import (
     BlockingState,
     InsufficientFunds
 )
-from app.core.common.enums import OtpTypes, DisbursementStatus
+from app.core.common.enums import (
+    OtpTypes,
+    DisbursementStatus,
+    WaldosStatusResponse
+)
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     CreditRequestQuerySet,
-    DisbursementQuerySet
+    DisbursementQuerySet,
+    ProductsQuerySet
 )
 from app.core.common.infraestructure.utils import (
     credit_line_utils
 )
+from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import get_now
@@ -131,12 +137,33 @@ class WaldosProcess:
             product,
             credit_line
         )
+
+        params = {
+            "state": DisbursementStatus.DISBURSED.value
+        }
+        data = {
+            "reason": "Waldos",
+            "startDate": get_now(True)
+        }
+        # TODO this process may be in background task ?
+        product_transitions = ProductsQuerySet.get_transitions_config(product)
+        transition_processor = TransitionProcess(
+            data=data,
+            params=params,
+            disbursement=disbursement,
+            transitions=product_transitions,
+            product=product
+        )
+        result = transition_processor.run()
+
+        redis.delete(otp_key)
+
         return {
             "customer_name": contact.get("name"),
             "credit_line": credit_line.uid,
             "purchase_id": disbursement.get("uuid"),
             "balance": remaining_funds,
-            "status": "approved",
+            "status": WaldosStatusResponse.APPROVED.value,
             "status_code": "01",
             "created_at": get_now()
         }

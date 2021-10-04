@@ -16,6 +16,7 @@ class DisbursementStatus(Enum):
     CONTRACT_SIGN = 'request-contract-sign'
     COMPLETED = "request-completed"
     PAID = "request-paid"
+    DISBURSED = 'request-disbursed'
     BANK_REJECTED = "request-bank-rejected"
 
     @staticmethod
@@ -74,3 +75,15 @@ class OtpTypes(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, OtpTypes))
+
+
+@unique
+class WaldosStatusResponse(Enum):
+    """Class for enums of disbursement status"""
+
+    APPROVED = "approved"
+    DENIED = "denied"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, WaldosStatus))
