@@ -11,7 +11,7 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.products.waldos.process import OtpProcess
+from app.core.products.otp.process import OtpProcess
 from .serializers import (
     CreateDisbursementSerializer,
     UpdateCalculatorDisbursementSerializer,

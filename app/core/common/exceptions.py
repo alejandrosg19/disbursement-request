@@ -297,4 +297,5 @@ class InvalidOtpDatalength(Exception):
 class NotDisbursementWithCodeOTP(Exception):
     def __init__(self):
         self.code = 400
-        self.message = "No disbursement was found with that OTP code created in the last minutes"
+        self.message = ("No disbursement was found with that OTP"
+                        " code created in the last minutes")
