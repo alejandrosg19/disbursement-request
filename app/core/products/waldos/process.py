@@ -17,7 +17,7 @@ from app.core.common.utils import (
 )
 
 
-class WaldosProcess:
+class OtpProcess:
     @staticmethod
     def store_otp(data: object) -> object:
         REDIS_OTP_KEY = 'otp_code_{}'
