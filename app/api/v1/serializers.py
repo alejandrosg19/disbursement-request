@@ -1437,7 +1437,7 @@ class DisbursementProofResponseSerializer(BaseModel):
 
 
 class OtpResponseSerializer(BaseModel):
-    message: Dict[str, str] = Field(
+    message: str = Field(
         None,
         example="code otp will be validated"
     )

@@ -1,5 +1,4 @@
 import math
-from app.core.common.utils import format_mongo_object
 from app.core.common.enums import CreditLineStatus
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
