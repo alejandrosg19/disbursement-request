@@ -579,7 +579,7 @@ class FindOrCreateContactView:
             format_error(e, response)
 
 
-class WaldosView:
+class ExternalIntegrationView:
     @api.validate(
         json=None,
         resp=Response(
