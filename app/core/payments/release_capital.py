@@ -7,8 +7,7 @@ from app.core.common.enums import CreditLineStatus
 from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import (
     get_now, parse_date,
-    bytes_to_json,
-    format_mongo_object
+    bytes_to_json
 )
 from app.core.payments.event_notification import EventNotification
 from app.core.common.infraestructure.queryset import (
@@ -233,10 +232,7 @@ class ReleaseCapital:
         }
         # ordinary credit line validation according to the product
         product = ProductsQuerySet.find({'uuid': self.credit_line.product_id})
-        product = format_mongo_object(product)
-        data = ProductsQuerySet.get_calculation_config(product)
-
-        if data.get("ordinary_credit", None):
+        if product.product_type['slug'] == 'ordinary':
             if balance == 0:
                 update_credit_line['state'] = CreditLineStatus.PAID.value
                 update_credit_line['is_active'] = False

@@ -583,7 +583,7 @@ class WaldosView:
             HTTP_400=None
         ), tags=['Contact']
     )
-    def on_post(self, request, response):
+    def on_post_reverse(self, request, response):
         data = request.media
         try:
             result = WaldosProcess.reverse_of_purchase(data)
@@ -607,6 +607,7 @@ class WaldosView:
             response.media = result
         except Exception as e:
             format_error(e, response)
+
 
 class HealthViews:
     @api.validate(

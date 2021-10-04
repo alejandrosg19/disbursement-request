@@ -34,6 +34,14 @@ def parse_date(date, no_time=None):
     return datetime.datetime.strptime(date, time_format)
 
 
+def str_date(date, no_time=None):
+    time_format = '%Y-%m-%d %H:%M:%S'
+    if no_time is not None:
+        time_format = GENERAL_TIME_FORMAT
+        return datetime.datetime.strftime(date, time_format)
+    return datetime.datetime.strftime(date, time_format)
+
+
 def get_end_current_day():
     return datetime.datetime.combine(
         datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
