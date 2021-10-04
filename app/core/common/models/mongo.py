@@ -72,6 +72,7 @@ class DisbursementsModel(BaseDocument, Document):
     period_type = StringField()
     days_late = IntField()
     is_active = BooleanField()
+    otp_code = StringField(required=None)
     disbursement_proof = StringField(required=False)
     closed_at = DateTimeField(required=False)
 
@@ -342,3 +343,27 @@ class ContactsModel(BaseDocument, Document):
     def find_all():
         records = ContactsModel.objects.all()
         return records
+
+
+class ExternalProducts(DynamicDocument):
+
+    @staticmethod
+    def save_record(data):
+        record = ExternalProducts(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query):
+        record = ExternalProducts.objects.filter(**query)
+        return record[0] if record else []
+
+    @staticmethod
+    def find_all():
+        records = ExternalProducts.objects.all()
+        return json.loads(records.to_json()) if records else {}
+
+    @staticmethod
+    def find_all_query(query):
+        record = ExternalProducts.objects.filter(**query)
+        return record if record else []

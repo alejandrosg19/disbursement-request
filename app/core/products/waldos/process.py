@@ -1,7 +1,7 @@
 import uuid
 from config import redis
 from config.settings import REDIS_OTP_KEY
-from .task import validate_and_save_otp
+from .task import validate_and_save_otp, store_products
 from app.core.common.exceptions import (
     InvalidOtpDatalength,
     DataOtpNotFound,
@@ -33,7 +33,7 @@ from app.core.common.helpers import get_base_records
 from app.core.common.utils import get_now
 
 
-class WaldosProcess:
+class OtpProcess:
     @staticmethod
     def reverse_of_purchase(data):
         # TODO reverse purchase process
@@ -83,14 +83,15 @@ class WaldosProcess:
                 }
             }
         """
-        otp_key = "{}{}".format(
+        otp_code = info_transaction.get("code", None)
+        redis_otp_key = "{}{}".format(
             REDIS_OTP_KEY,
-            info_transaction.get("code", None)
+            otp_code
         )
-        info_otp = redis.get(otp_key)
+        info_otp = redis.get(redis_otp_key)
 
         if not info_otp:
-            raise DataOtpNotFound(otp_key)
+            raise DataOtpNotFound(redis_otp_key)
 
         data_otp = eval(info_otp)
         type_transaction = data_otp.get("type", None)
@@ -107,14 +108,10 @@ class WaldosProcess:
             raise CreditLineNotFound
 
         amount = int(info_transaction.get("importe", 0))
-        remaining_funds = WaldosProcess.validate_rules_credit(
+        remaining_funds = OtpProcess.validate_rules_credit(
             credit_line,
             amount
         )
-
-        DisbursementHandler.take_amount_from_enabled(credit_line,
-                                                     amount)
-
         credit_configuration = CreditRequestQuerySet \
             .get_credit_configuration(credit_line)
 
@@ -126,11 +123,15 @@ class WaldosProcess:
             "productId": product_id
         }
 
+        DisbursementHandler.take_amount_from_enabled(credit_line,
+                                                     amount)
+
         contact, product, _ = get_base_records(params)
         data = {
-            "amount": amount
+            "amount": amount,
+            "otp_code": otp_code
         }
-        disbursement = WaldosProcess.create_disbursement(
+        disbursement = OtpProcess.create_disbursement(
             data,
             credit_configuration,
             contact,
@@ -145,7 +146,7 @@ class WaldosProcess:
             "reason": "Waldos",
             "startDate": get_now(True)
         }
-        # TODO this process may be in background task ?
+
         product_transitions = ProductsQuerySet.get_transitions_config(product)
         transition_processor = TransitionProcess(
             data=data,
@@ -154,9 +155,15 @@ class WaldosProcess:
             transitions=product_transitions,
             product=product
         )
-        result = transition_processor.run()
+        transition_processor.run()
 
-        redis.delete(otp_key)
+        products = info_transaction.get("products", {})
+        store_products.delay(
+            products,
+            str(disbursement["id"])
+        )
+
+        redis.delete(redis_otp_key)
 
         return {
             "customer_name": contact.get("name"),
@@ -220,6 +227,7 @@ class WaldosProcess:
             'days_late': 0,
             'is_active': 'true',
             'concept': "Waldos",  # TODO,
+            'otp_code': data.get("otp_code"),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None,

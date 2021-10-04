@@ -86,4 +86,4 @@ class WaldosStatusResponse(Enum):
 
     @staticmethod
     def values():
-        return list(map(lambda e: e.value, WaldosStatus))
+        return list(map(lambda e: e.value, WaldosStatusResponse))

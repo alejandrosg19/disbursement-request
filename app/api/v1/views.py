@@ -11,7 +11,7 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.products.waldos.process import WaldosProcess
+from app.core.products.waldos.process import OtpProcess
 from .serializers import (
     CreateDisbursementSerializer,
     UpdateCalculatorDisbursementSerializer,
@@ -586,7 +586,7 @@ class WaldosView:
     def on_post(self, request, response):
         data = request.media
         try:
-            result = WaldosProcess.reverse_of_purchase(data)
+            result = OtpProcess.reverse_of_purchase(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -602,7 +602,7 @@ class WaldosView:
     def on_post_otp(self, request, response):
         data = request.media if request.media else {}
         try:
-            result = WaldosProcess.store_otp(data)
+            result = OtpProcess.store_otp(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -618,7 +618,7 @@ class WaldosView:
     def on_post_transaction(self, request, response):
         data = request.media if request.media else {}
         try:
-            result = WaldosProcess.store_transaction(data)
+            result = OtpProcess.store_transaction(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
