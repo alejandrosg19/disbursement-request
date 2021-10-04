@@ -28,7 +28,8 @@ from app.core.common.exceptions import (
     PaymentDayInvalid,
     InvalidAmountAllowed,
     InvalidBase,
-    BalanceNotZero
+    BalanceNotZero,
+    InvalidOtpDatalength
 )
 
 
@@ -190,9 +191,9 @@ class CreditLineHandler:
             raise InvalidAmount
 
         quotas_validator = credit_line_utils.valid_quotas(
-                data.get('max_quotas_allowed'),
-                product['min_quotas'],
-                product['max_quotas'])
+            data.get('max_quotas_allowed'),
+            product['min_quotas'],
+            product['max_quotas'])
 
         if not quotas_validator:
             raise InvalidQuotas
@@ -430,3 +431,4 @@ class CreditLineHandler:
             data_to_update['base'] = base_validator
 
         return data_to_update
+

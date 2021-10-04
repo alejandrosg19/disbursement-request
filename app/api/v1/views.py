@@ -11,6 +11,7 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
+from app.core.products.otp.process import OtpProcess
 from .serializers import (
     CreateDisbursementSerializer,
     UpdateCalculatorDisbursementSerializer,
@@ -570,6 +571,40 @@ class FindOrCreateContactView:
             )
             response.status = falcon.HTTP_200
             response.media = info_contact
+        except Exception as e:
+            format_error(e, response)
+
+
+class WaldosView:
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_400=None
+        ), tags=['Contact']
+    )
+    def on_post_reverse(self, request, response):
+        data = request.media
+        try:
+            result = OtpProcess.reverse_of_purchase(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['api']
+    )
+    def on_post_otp(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = OtpProcess.store_otp(data)
+            response.status = falcon.HTTP_200
+            response.media = result
         except Exception as e:
             format_error(e, response)
 

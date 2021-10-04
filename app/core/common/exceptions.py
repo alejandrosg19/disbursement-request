@@ -267,7 +267,7 @@ class StatusClipNotFound(Exception):
 class NotDataProducts(Exception):
     def __init__(self, flag=''):
         self.code = 404
-        self.message = f"No product information{flag}"
+        self.message = f"No product information {flag}"
 
 
 class NotDataCreditRequest(Exception):
@@ -286,3 +286,16 @@ class URLNotFound(Exception):
     def __init__(self, flag):
         self.code = 404
         self.message = f"URL {flag} not found"
+
+
+class InvalidOtpDatalength(Exception):
+    def __init__(self, total):
+        self.code = 400
+        self.message = f"Only one key is expected, {total} is being received"
+
+
+class NotDisbursementWithCodeOTP(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = ("No disbursement was found with that OTP"
+                        " code created in the last minutes")
