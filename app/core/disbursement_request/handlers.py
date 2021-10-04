@@ -1140,7 +1140,8 @@ class DisbursementHandler:
             created_at = get_date_from_str(get_created_at)
 
             date_from = (
-                created_at[0] if len(created_at) > 0 and validate_date(created_at[0]) else None
+                created_at[0] if len(created_at) > 0 and validate_date(
+                    created_at[0]) else None
             )
             date_to = (
                 created_at[1] if len(created_at) > 1 and validate_date(

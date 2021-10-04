@@ -1253,6 +1253,45 @@ class FindOrCreateContactSerializer(BaseModel):
         description="Contact nationality")
 
 
+class OtpSerializer(BaseModel):
+    str_code_otp: Dict[str, str] = Field(
+        None,
+        example={
+            "type": "credit or return",
+            "reference": "credit_line(credit) or disbursement_id(return)"
+        },
+        description="Otp code to allow transactions")
+
+
+class PurchaseSerializer(BaseModel):
+    code: str = Field(
+        example="121323",
+        description="code otp"
+    )
+    pos_transaction_id: str = Field(example="12123")
+    store: str = Field(example="EDFE2L312")
+    date: str = Field(example="2021-10-01 10:10:00")
+    caja: str = Field(example="2")
+    cajero: str = Field(example="23232")
+    importe: str = Field(example="500000")
+    products: Dict = Field(
+        example={
+            "product_name": {
+                "quantity": "1",
+                "unit_value": "22",
+                "total_value": "2",
+                "reference": "22"
+            },
+            "product_name2": {
+                "quantity": "2",
+                "unit_value": "2",
+                "total_value": "2",
+                "reference": "22"
+            }
+        },
+        description="Info to create products")
+
+
 # API RESPONSE--------------------------------------
 class ApplicationTransitionResponseSerializer(BaseModel):
     id: str = Field(
@@ -1395,3 +1434,41 @@ class FindOrCreateContactResponseSerializer(BaseModel):
 
 class DisbursementProofResponseSerializer(BaseModel):
     path: Optional[str]
+
+
+class OtpResponseSerializer(BaseModel):
+    message: str = Field(
+        None,
+        example="code otp will be validated"
+    )
+
+
+class PurchaseResponseSerializer(BaseModel):
+    customer_name: str = Field(
+        None,
+        example="User name")
+    credit_line: str = Field(
+        None,
+        example="1212221213")
+    purchase_id: str = Field(
+        None,
+        example="532221213",
+        description="Disbursment id"
+    )
+    balance: str = Field(
+        None,
+        example="500000",
+        description="remained credit"
+    )
+    status: str = Field(
+        None,
+        example="approved"
+    )
+    status_code: str = Field(
+        None,
+        example="01"
+    )
+    created_at: str = Field(
+        None,
+        example="22-07-2021"
+    )

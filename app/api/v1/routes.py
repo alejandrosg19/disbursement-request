@@ -11,7 +11,7 @@ from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
-from .views import WaldosView
+from .views import ExternalIntegrationView
 
 routes = {
     # health
@@ -116,12 +116,15 @@ routes = {
 
     # Waldo's
     '/api/v1/otp': {
-        'view': WaldosView(),
+        'view': ExternalIntegrationView(),
         'suffix': 'otp'
     },
-
+    '/api/v1/transaction': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'transaction'
+    },
     '/api/v1/transaction/reverse': {
-        'view': WaldosView(),
+        'view': ExternalIntegrationView(),
         'suffix': 'reverse'
     }
 }

@@ -6,12 +6,12 @@ from sentry_sdk import (
     capture_message,
     configure_scope
 )
-
 from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.products.otp.process import OtpProcess
+
 from .serializers import (
     CreateDisbursementSerializer,
     UpdateCalculatorDisbursementSerializer,
@@ -25,6 +25,8 @@ from .serializers import (
     GeneralContactBank,
     PrepaidSerializer,
     FindOrCreateContactSerializer,
+    OtpSerializer,
+    PurchaseSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -44,7 +46,9 @@ from .serializers import (
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
     ItemsGetDisbursementFilters,
-    InfoSavesuccessfullySave
+    InfoSavesuccessfullySave,
+    OtpResponseSerializer,
+    PurchaseResponseSerializer
 )
 
 
@@ -575,7 +579,7 @@ class FindOrCreateContactView:
             format_error(e, response)
 
 
-class WaldosView:
+class ExternalIntegrationView:
     @api.validate(
         json=None,
         resp=Response(
@@ -593,9 +597,9 @@ class WaldosView:
             format_error(e, response)
 
     @api.validate(
-        json=None,
+        json=OtpSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=OtpResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -603,6 +607,22 @@ class WaldosView:
         data = request.media if request.media else {}
         try:
             result = OtpProcess.store_otp(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=PurchaseSerializer,
+        resp=Response(
+            HTTP_200=PurchaseResponseSerializer,
+            HTTP_403=None
+        ), tags=['api']
+    )
+    def on_post_transaction(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = OtpProcess.store_transaction(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

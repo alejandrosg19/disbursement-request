@@ -9,7 +9,8 @@ from app.core.common.models.mongo import (
     PrepaidsModel,
     CompaniesModel,
     ContactsModel,
-    CreditRequestModel
+    CreditRequestModel,
+    ExternalProducts
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -270,7 +271,7 @@ class CreditLinesQuerySet:
         historical_data['credit_line_id'] = str(result.id)
         CreditLinesHistoricalModel.save_record(historical_data)
         response = {
-            'uid': str(result.id)
+            'uid': str(result.uid)
         }
         return response
 
@@ -397,9 +398,27 @@ class ContactsModelQuerySet:
     def update(query, data):
         return ContactsModel.find_all(query, data)
 
+
+# Products external
+class ExternalProductsQuerySet:
+    @staticmethod
+    def save_record(data):
+        return ExternalProducts.save_record(data)
+
+    @staticmethod
+    def find(query):
+        return ExternalProducts.find(query)
+
+    @staticmethod
+    def find_all():
+        return ExternalProducts.find_all()
+
+    @staticmethod
+    def find_all_query(query):
+        return ExternalProducts.find_all_query(query)
+
+
 # QuerySet Sql --------------------------------
-
-
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):

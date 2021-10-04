@@ -183,3 +183,44 @@ class ClipApi:
             config[value] = conf_retention[value]
 
         return config
+
+
+class OtpServiceApi:
+
+    @staticmethod
+    def get_otp(otp_code):
+        """[summary]
+
+        Args:
+            otp_code ([type]): 11212
+
+        Raises:
+            URLNotFound: [description]
+            RuntimeError: [description]
+
+        Returns:
+            [type]: [description]
+        """
+
+        url = environ.get('OTP_SERVICE_URL', None)
+        if not url:
+            raise URLNotFound("OTP service url")
+
+        return 200, ""
+
+        # TODO SET url from doc
+        try:
+            response = requests.get(
+                url=url,
+            )
+            return response.status_code, response.json()
+
+        except requests.exceptions.RequestException as e:
+            raise e
+
+    @staticmethod
+    def _overwrite_product_data(all_data):
+        ProductsQuerySet.drop_collection()
+
+        for product in all_data['data']:
+            ProductsQuerySet.save_record(product)
