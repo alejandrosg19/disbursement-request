@@ -25,6 +25,8 @@ from .serializers import (
     GeneralContactBank,
     PrepaidSerializer,
     FindOrCreateContactSerializer,
+    OtpSerializer,
+    PurchaseSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -44,7 +46,9 @@ from .serializers import (
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
     ItemsGetDisbursementFilters,
-    InfoSavesuccessfullySave
+    InfoSavesuccessfullySave,
+    OtpResponseSerializer,
+    PurchaseResponseSerializer
 )
 
 
@@ -593,9 +597,9 @@ class WaldosView:
             format_error(e, response)
 
     @api.validate(
-        json=None,
+        json=OtpSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=OtpResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
@@ -609,9 +613,9 @@ class WaldosView:
             format_error(e, response)
 
     @api.validate(
-        json=None,
+        json=PurchaseSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=PurchaseResponseSerializer,
             HTTP_403=None
         ), tags=['api']
     )
