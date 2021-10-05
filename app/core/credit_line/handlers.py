@@ -197,8 +197,12 @@ class CreditLineHandler:
         if not quotas_validator:
             raise InvalidQuotas
 
+        credit_request = CreditProccess.find_and_save_credit_request(
+            data.get('credit_request_id', None))
+
         uids_mongo = CreditLinesQuerySet \
             .filter_records({'is_active': True}, {'uid'})
+
         uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
 
         credit_line_data = {
@@ -215,8 +219,9 @@ class CreditLineHandler:
             'amount_enabled': data.get('amount'),
             'balance': 0,
             'max_quotas_allowed': data.get('max_quotas_allowed'),
-            'credit_request_id': CreditProccess.find_and_save_credit_request(
-                data.get('credit_request_id', None))["code"],
+            'credit_request_id': credit_request["code"],
+            'valid_till': (credit_request.valid_till
+                           if 'valid_till' in credit_request else None),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None
