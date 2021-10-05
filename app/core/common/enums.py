@@ -46,6 +46,7 @@ class StatusToNotifyClip(Enum):
     pending = "pending"
     failure = "failure"
     success = "success"
+    reversed = "reversed"
 
     @staticmethod
     def values():
@@ -56,9 +57,16 @@ class StatusToNotifyClip(Enum):
 class ClipStates(Enum):
     """Class containing clip states"""
 
-    CANCELED = "CANCELED"
-    DISBURSED_FAILED = "DISBURSED_FAILED"
+    IN_ANALYSIS = "IN_ANALYSIS"
+    NOT_APPROVED = "NOT_APPROVED"
+    APPROVED = "APPROVED"
+    FOR_SIGN_OFF = "FOR_SIGN_OFF"
+    SIGNED = "SIGNED"
+    SENT_TO_DISBURSEMENT = "SENT_TO_DISBURSEMENT"
     DISBURSED = "DISBURSED"
+    DISBURSED_FAILED = "DISBURSED_FAILED"
+    RETURNED = "RETURNED"
+    CANCELED = "CANCELED"
 
     @staticmethod
     def values():

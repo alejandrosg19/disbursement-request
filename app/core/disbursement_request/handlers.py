@@ -79,9 +79,9 @@ class DisbursementHandler:
             "plan_start_date": start_date,
             "periods": int(data.get('numberOfPeriods')),
             'calculator_config': {
-                'constants': json.loads(product['constants']),
-                'period': json.loads(product['period']),
-                'output': json.loads(product['output']),
+                'constants': calculations_config['constants'],
+                'period': calculations_config['period'],
+                'output': calculations_config['output'],
             },
             'created_at': start_date
         }

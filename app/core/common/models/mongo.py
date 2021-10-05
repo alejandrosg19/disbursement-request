@@ -166,6 +166,7 @@ class CreditLinesModel(BaseDocument, Document):
     balance = FloatField()
     max_quotas_allowed = IntField()
     credit_request_id = StringField()
+    valid_till = StringField()
 
     @staticmethod
     def save_record(data):

@@ -1,11 +1,12 @@
 import datetime
-from app.core.common.services import ClipApi
 from app.core.common.exceptions import StatusClipNotFound
 from app.core.common.enums import StatusToNotifyClip, ClipStates
+from app.core.common.infraestructure.sns_service_provider import (
+    SNSServiceProvider
+)
 from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet,
-    CreditLinesQuerySet,
-    ProductsQuerySet
+    CreditLinesQuerySet
 )
 
 
@@ -18,19 +19,18 @@ class Service:
         credit_request = CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id})
 
-        product_config = ClipApi.get_info_auth_api_clip(
-            ProductsQuerySet.find({'uuid': credit_line.product_id}))
-
         body = {
-            'status': '',
-            'detail': None,
-            'date': datetime.datetime.now().isoformat()
+            "preapproval_uuid": (
+                credit_request.merchant_disbursement['pre_approval_id']),
+            "status": "",
+            "detail": None,
+            "date": datetime.datetime.now().isoformat()
         }
 
         status = {
-            StatusToNotifyClip.pending.value: ClipStates.CANCELED.value,
+            StatusToNotifyClip.pending.value: ClipStates.IN_ANALYSIS.value,
             StatusToNotifyClip.failure.value: ClipStates.DISBURSED_FAILED.value,
-            StatusToNotifyClip.success.value: ClipStates.CANCELED.value
+            StatusToNotifyClip.success.value: ClipStates.DISBURSED.value
         }
 
         if kwargs['params'][0] in list(status.keys()):
@@ -38,10 +38,5 @@ class Service:
         else:
             raise StatusClipNotFound
 
-        ClipApi.update_prepaid(
-            body=body,
-            pre_approval_id=(
-                credit_request.merchant_disbursement['pre_approval_id']),
-            host_url=product_config['host_url'],
-            api_key=product_config['api_key']
-        )
+        # TODO waiting for 'topic' to send message_____________________________
+        # SNSServiceProvider.publish(topic, body, subject)
