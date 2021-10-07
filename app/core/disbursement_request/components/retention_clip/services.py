@@ -27,7 +27,7 @@ class Service:
             # TODO URL waiting for URL holds
             url = environ.get('CLIP_RETENTION_URL')
 
-            merchant_disbursement = credit_request.get('merchant-disbursement',
+            merchant_disbursement = credit_request.get('merchant_disbursement',
                                                        None)
 
             body = {

@@ -1,9 +1,6 @@
 import datetime
 from app.core.common.exceptions import StatusClipNotFound
 from app.core.common.enums import StatusToNotifyClip, ClipStates
-from app.core.common.infraestructure.sns_service_provider import (
-    SNSServiceProvider
-)
 from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet,
     CreditLinesQuerySet
@@ -19,8 +16,8 @@ class Service:
         credit_request = CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id})
 
-        merchant_disbursement = getattr(
-            credit_request, 'merchant-disbursement', None)
+        merchant_disbursement = credit_request.get('merchant_disbursement',
+                                                   None)
 
         body = {
             "preapproval_uuid": (
