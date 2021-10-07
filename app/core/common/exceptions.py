@@ -52,6 +52,13 @@ class UidIncorrect(Exception):
         self.message = "incorrect uid number"
 
 
+class NotNumericUid(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = ("wrong uid number, must not"
+                        "have alphanumeric characters")
+
+
 class CreditLineBlocked(Exception):
     def __init__(self):
         self.code = 405

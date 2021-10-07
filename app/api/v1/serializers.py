@@ -1,7 +1,7 @@
 from enum import Enum
 from datetime import date
 from pydantic import BaseModel, Field
-from typing import Dict, Optional, List
+from typing import Dict, Optional, List, Any
 
 
 # AUXILIARY CLASSES OF AND RESPONSE BASE CLASSES------------------------------
@@ -70,17 +70,17 @@ class GeneralInfoAmount(BaseModel):
 
 
 class ItemsGetDisbursementFilters(BaseModel):
-    states: Optional[str] = Field(
+    states: Optional[Any] = Field(
         None,
         example=["request-status"],
         description="States to filter by")
-    disbursed: Optional[str] = Field(
+    disbursed: Optional[Any] = Field(
         None,
         example=["AAAA-MM-DD", "AAAA-MM-DD"],
         description="Date filter, Start date to end date")
     perPage: Optional[int] = Field(
         None,
-        example=4,
+        example=1,
         description="Amount per page")
     pageNumber: Optional[int] = Field(
         None,
@@ -133,10 +133,6 @@ class InfoConstants(BaseModel):
         ...,
         example=160000,
         description="Value to pay of the constant administration")
-    tecnologia_constant: Optional[int] = Field(
-        ...,
-        example=800,
-        description="Value to pay of the constant technology")
     seguro_constant: Optional[int] = Field(
         ...,
         example=44.9,
@@ -1104,7 +1100,7 @@ class CreateCreditLineSerializer(BaseModel):
         ge=1)
     credit_request_id: Optional[str] = Field(
         ...,
-        example="1",
+        example="529943761",
         description="identification number of the credit line configuration")
 
 
@@ -1292,6 +1288,14 @@ class PurchaseSerializer(BaseModel):
         description="Info to create products")
 
 
+class ReverseSerializer(BaseModel):
+    code: str = Field(
+        ...,
+        example="121323",
+        description="code otp"
+    )
+
+
 # API RESPONSE--------------------------------------
 class ApplicationTransitionResponseSerializer(BaseModel):
     id: str = Field(
@@ -1471,4 +1475,42 @@ class PurchaseResponseSerializer(BaseModel):
     created_at: str = Field(
         None,
         example="22-07-2021"
+    )
+
+
+class ReverseResponseSerializer(BaseModel):
+    customer_name: str = Field(
+        ...,
+        example='Santiago',
+        description="Remained credit"
+    )
+    credit_line: str = Field(
+        ...,
+        example='44ac94de-36c4-4cb9-a8b0-3e6696eeaeb3',
+        description="Credit line uuid identifier"
+    )
+    purchase_id: str = Field(
+        ...,
+        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
+        description="Disbursement uuid identifier"
+    )
+    balance: float = Field(
+        ...,
+        example=0.0,
+        description="Amount not paid, due"
+    )
+    status: str = Field(
+        ...,
+        example='aproved',
+        description="State of the process"
+    )
+    status_code: str = Field(
+        ...,
+        example='01',
+        description="State code"
+    )
+    created_at: str = Field(
+        ...,
+        example='2021-10-06 18:21:09',
+        description="Date of completion of the process"
     )
