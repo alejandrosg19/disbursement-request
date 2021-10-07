@@ -28,7 +28,8 @@ from app.core.common.exceptions import (
     PaymentDayInvalid,
     InvalidAmountAllowed,
     InvalidBase,
-    BalanceNotZero
+    BalanceNotZero,
+    NotNumericUid
 )
 
 
@@ -299,6 +300,9 @@ class CreditLineHandler:
             dict
         """
         credit_line_uid = params['creditLine']
+
+        if not credit_line_uid.isdigit():
+            raise NotNumericUid
 
         if not credit_line_utils.uid_validation(credit_line_uid):
             raise UidIncorrect

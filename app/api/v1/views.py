@@ -27,6 +27,7 @@ from .serializers import (
     FindOrCreateContactSerializer,
     OtpSerializer,
     PurchaseSerializer,
+    ReverseSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -48,7 +49,8 @@ from .serializers import (
     ItemsGetDisbursementFilters,
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
-    PurchaseResponseSerializer
+    PurchaseResponseSerializer,
+    ReverseResponseSerializer
 )
 
 
@@ -82,7 +84,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=CreateDisbursementResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, product_id):
         data = request.media
@@ -101,7 +103,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=DisbursementIsActiveResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post_is_active(self, request, response, contact_id, product_id):
         params = {
@@ -119,7 +121,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=DisbursementIsOpenResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post_is_open(self, request, response, contact_id, product_id):
         params = {
@@ -138,7 +140,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=CalculatorDisbursementResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post_update_constans(self, request, response, contact_id,
                                 disbursement_id):
@@ -160,7 +162,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=InfoSavesuccessfullySave,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post_forms(self, request, response, contact_id, disbursement_id):
         data = request.media
@@ -175,6 +177,12 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Disbursement']
+    )
     def on_post_proof(self, request, response, contact_id, disbursement_id):
         data = request.get_param('proof')
         params = {
@@ -192,7 +200,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=GetDisbursementFiltersResponseSerializer,
             HTTP_403=None
-        ), tags=['api'],
+        ), tags=['Disbursement'],
         query=ItemsGetDisbursementFilters
     )
     def on_get(self, request, response, contact_id, product_id):
@@ -212,7 +220,7 @@ class DisbursementView:
         resp=Response(
             HTTP_200=CalculatorDisbursementResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_get_calculator(self, request, response, contact_id,
                           disbursement_id):
@@ -236,7 +244,7 @@ class ApplicationPaymentPlanView:
         resp=Response(
             HTTP_200=PaymentPlanResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, product_id):
         data = request.media
@@ -258,7 +266,7 @@ class ApplicationTransitionView:
         resp=Response(
             HTTP_200=ApplicationTransitionResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id, state):
         data = request.media if request.media else {}
@@ -287,7 +295,7 @@ class CreditLineView:
         resp=Response(
             HTTP_200=CreateCreditLineResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Credit Line']
     )
     def on_post_create(self, request, response, contact_id, product_id):
         data = request.media
@@ -307,7 +315,7 @@ class CreditLineView:
         resp=Response(
             HTTP_200=GetCreditLineResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Credit Line']
     )
     def on_get_line_by_contact(self, request, response, contact_id):
         data = request.media
@@ -326,7 +334,7 @@ class CreditLineView:
         resp=Response(
             HTTP_200=CreateCreditLineResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Credit Line']
     )
     def on_put_by_client_product(self, request, response, contact_id,
                                  product_id):
@@ -347,7 +355,7 @@ class CreditLineView:
         resp=Response(
             HTTP_200=CreateCreditLineResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Credit Line']
     )
     def on_put_line(self, request, response, credit_line):
         data = request.media
@@ -365,7 +373,7 @@ class CreditLineView:
         resp=Response(
             HTTP_200=CreateCreditLineResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Credit Line']
     )
     def on_delete(self, request, response, credit_line, contact_id):
         params = {
@@ -385,7 +393,7 @@ class DisbursementPaymentView:
         resp=Response(
             HTTP_200=DisbursementPaymentResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_get(self, request, response, contact_id):
         params = {
@@ -410,7 +418,7 @@ class DisbursementAmountToPayView:
         resp=Response(
             HTTP_200=DisbursementAmountToPayResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media.get("data", {})
@@ -438,7 +446,7 @@ class DisbursementBankInfoView:
         resp=Response(
             HTTP_200=DisbursementBankInfoResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
@@ -465,7 +473,7 @@ class DisbursementPrepaidView:
         resp=Response(
             HTTP_200=DisbursementPrepaidResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.media
@@ -491,7 +499,7 @@ class DisbursementForgiveView:
         resp=Response(
             HTTP_200=DisbursementForgiveResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
         data = request.params
@@ -517,7 +525,7 @@ class CompaniesDisbuersementsView:
         resp=Response(
             HTTP_200=CompaniesDisbursementsResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_get(self, request, response, companie_uuid):
         data = request.params
@@ -540,7 +548,7 @@ class CompaniesDisbuersementsByStateView:
         resp=Response(
             HTTP_200=CompaniesDisbursementsByStateResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Disbursement']
     )
     def on_get(self, request, response, companie_uuid, flow_state):
         data = request.params
@@ -581,11 +589,11 @@ class FindOrCreateContactView:
 
 class ExternalIntegrationView:
     @api.validate(
-        json=None,
+        json=ReverseSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=ReverseResponseSerializer,
             HTTP_400=None
-        ), tags=['Contact']
+        ), tags=['Product']
     )
     def on_post_reverse(self, request, response):
         data = request.media
@@ -601,7 +609,7 @@ class ExternalIntegrationView:
         resp=Response(
             HTTP_200=OtpResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Product']
     )
     def on_post_otp(self, request, response):
         data = request.media if request.media else {}
@@ -617,7 +625,7 @@ class ExternalIntegrationView:
         resp=Response(
             HTTP_200=PurchaseResponseSerializer,
             HTTP_403=None
-        ), tags=['api']
+        ), tags=['Product']
     )
     def on_post_transaction(self, request, response):
         data = request.media if request.media else {}

@@ -26,12 +26,17 @@ class Service:
 
             # TODO URL waiting for URL holds
             url = environ.get('CLIP_RETENTION_URL')
+
+            merchant_disbursement = credit_request.get('merchant_disbursement',
+                                                       None)
+
             body = {
                 'disbursement_id': disbursement['id'],
                 'product_id': disbursement['product_id'],
                 'credit_line_id': disbursement['credit_line_id'],
-                'credit_request_id': credit_line['credit_request_id'],
-                'meta': credit_request.get('merchant_disbursement', None),
+                'credit_request': credit_line['credit_request_id'],
+                'meta': merchant_disbursement,
+                'refinanced_with_line': "0",
                 'loan_id': None,  # TODO Validate info loan
                 'creates_at': disbursement.get('created_at', None),
                 'updated_at': disbursement.get('updated_at', None),
