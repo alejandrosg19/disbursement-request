@@ -19,9 +19,12 @@ class Service:
         credit_request = CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id})
 
+        merchant_disbursement = getattr(
+            credit_request, 'merchant-disbursement', None)
+
         body = {
             "preapproval_uuid": (
-                credit_request.merchant_disbursement['pre_approval_id']),
+                merchant_disbursement['pre_approval_id']),
             "status": "",
             "detail": None,
             "date": datetime.datetime.now().isoformat()
