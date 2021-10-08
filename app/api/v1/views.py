@@ -28,6 +28,7 @@ from .serializers import (
     OtpSerializer,
     PurchaseSerializer,
     ReverseSerializer,
+    ItemReturnSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -50,7 +51,8 @@ from .serializers import (
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
-    ReverseResponseSerializer
+    ReverseResponseSerializer,
+    ItemReturnResponseSerializer
 )
 
 
@@ -631,6 +633,22 @@ class ExternalIntegrationView:
         data = request.media if request.media else {}
         try:
             result = OtpProcess.store_transaction(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=ItemReturnSerializer,
+        resp=Response(
+            HTTP_200=ItemReturnResponseSerializer,
+            HTTP_403=None
+        ), tags=['Product']
+    )
+    def on_post_return(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = OtpProcess.items_return(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

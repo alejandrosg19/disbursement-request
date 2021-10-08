@@ -95,3 +95,14 @@ class WaldosStatusResponse(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, WaldosStatusResponse))
+
+
+@unique
+class WaldosStatusCodeResponse(Enum):
+    """Class for enums of disbursement status"""
+
+    APPROVED = "01"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, WaldosStatusCodeResponse))

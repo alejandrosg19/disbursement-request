@@ -396,7 +396,7 @@ class ContactsModelQuerySet:
 
     @staticmethod
     def update(query, data):
-        return ContactsModel.find_all(query, data)
+        return ContactsModel.update(query, data)
 
 
 # Products external
@@ -417,8 +417,13 @@ class ExternalProductsQuerySet:
     def find_all_query(query):
         return ExternalProducts.find_all_query(query)
 
+    @staticmethod
+    def update(query, data):
+        return ExternalProducts.update(query, data)
 
 # QuerySet Sql --------------------------------
+
+
 class CreditLineSqlQuerySet:
     @staticmethod
     def filter_records(query, fields_to_get={}):
