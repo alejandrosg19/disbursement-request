@@ -219,6 +219,7 @@ class DisbursementHandler:
             'contact_bank': {},
             'contact_forms': {},
             'principal': data.get('principalAmount'),
+            'original_principal': data.get('principalAmount'),
             'periods': data.get('numberOfPeriods'),
             'period_type': credit_configuration['period'].get('type', ''),
             'days_late': 0,

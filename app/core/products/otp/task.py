@@ -5,6 +5,7 @@ from config.celery import celery_app
 from app.core.common.exceptions import DataOtpNotFound
 from app.core.common.services import OtpServiceApi
 from app.core.common.infraestructure.queryset import ExternalProductsQuerySet
+from app.core.common.utils import get_now
 
 
 @celery_app.task(
@@ -33,7 +34,7 @@ def validate_and_save_otp(otp_code: str, info: str):
 
 
 @celery_app.task()
-def store_products(products: dict, disbursement_id: str):
+def store_products(products: dict, disbursement_uuid: str):
     """[summary]
 
     Args:
@@ -52,9 +53,12 @@ def store_products(products: dict, disbursement_id: str):
                 }
             }
     """
-
+    created_at = get_now()
     for key, data in products.items():
         data["name"] = key
-        data["disbursement_id"] = disbursement_id
+        data["created_at"] = created_at
+        data["updated_at"] = created_at
+        data["returned"] = 0
+        data["disbursement_uuid"] = disbursement_uuid
 
         ExternalProductsQuerySet.save_record(data)

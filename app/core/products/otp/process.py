@@ -9,7 +9,8 @@ from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet,
     DisbursementQuerySet,
     ProductsQuerySet,
-    CreditLinesModel
+    CreditLinesModel,
+    ExternalProductsQuerySet
 )
 from app.core.common.infraestructure.utils import (
     credit_line_utils
@@ -24,12 +25,15 @@ from app.core.common.exceptions import (
     CreditLineNotActive,
     BlockingState,
     InsufficientFunds,
-    NotDisbursementWithCodeOTP
+    NotDisbursementWithCodeOTP,
+    DisbursementNotFound,
+    ProductsReturnNotFound
 )
 from app.core.common.enums import (
     OtpTypes,
     DisbursementStatus,
-    WaldosStatusResponse
+    WaldosStatusResponse,
+    WaldosStatusCodeResponse
 )
 from app.core.common.utils import (
     get_now,
@@ -163,7 +167,7 @@ class OtpProcess:
         products = info_transaction.get("products", {})
         store_products.delay(
             products,
-            str(disbursement["id"])
+            str(disbursement["uuid"])
         )
 
         redis.delete(redis_otp_key)
@@ -174,7 +178,7 @@ class OtpProcess:
             "purchase_id": disbursement.get("uuid"),
             "balance": remaining_funds,
             "status": WaldosStatusResponse.APPROVED.value,
-            "status_code": "01",
+            "status_code": WaldosStatusCodeResponse.APPROVED.value,
             "created_at": get_now()
         }
 
@@ -225,6 +229,7 @@ class OtpProcess:
             'contact_bank': {},
             'contact_forms': {},
             'principal': data.get('amount'),
+            'original_principal': data.get('amount'),
             'periods': 1,  # TODO validate
             'period_type': credit_configuration['period'].get('type', ''),
             'days_late': 0,
@@ -291,3 +296,95 @@ class OtpProcess:
         }
 
         return response
+
+    @staticmethod
+    def items_return(data: object) -> dict:
+        """[summary]
+        Args:
+            data (object): {
+                "purchase_id": "string",
+                "products": {
+                    "product_name": {
+                        "quantity": "int",
+                        "reference": "string"
+                    }
+                }
+            }
+
+        Returns:
+            dict: {
+                "credit_line": "string",
+                "purchase_id": "string",
+                "balance": "string",
+                "status": "approved",
+                "status_code": "01",
+                "created_at": "date|yyyy-mm-dd hh:mm:ss"
+            }
+        """
+        purchase_id = data.get("purchase_id", None)
+        query_disbursement = {
+            "uuid": purchase_id
+        }
+        disbursement = DisbursementQuerySet.find(query_disbursement)
+
+        if not disbursement:
+            raise DisbursementNotFound
+
+        products = data.get("products", {})
+        if not products:
+            raise ProductsReturnNotFound
+
+        total_return = 0
+        for _, data_product in products.items():
+
+            query_product = {
+                "disbursement_uuid": purchase_id,
+                "reference": data_product.get("reference", None),
+            }
+            info_product_saved = ExternalProductsQuerySet.find(query_product)
+
+            if info_product_saved:
+                orignal_quantity = int(
+                    getattr(info_product_saved, "quantity", 0))
+
+                quantity = int(data_product.get("quantity", 0))
+
+                data_to_update = {
+                    "updated_at": get_now()
+                }
+
+                if not quantity or (quantity >= orignal_quantity):
+                    data_to_update["returned"] = 1
+                    total_return += int(info_product_saved["total_value"])
+
+                else:
+                    data_to_update["quantity"] = orignal_quantity - quantity
+
+                    total_return += (quantity *
+                                     int(info_product_saved["unit_value"]))
+
+                ExternalProductsQuerySet.update(
+                    query_product,
+                    data_to_update
+                )
+
+        if total_return:
+            data_to_update_disbursement = {
+                "principal": int(disbursement["principal"]) - total_return
+            }
+            DisbursementQuerySet.update(
+                query_disbursement,
+                data_to_update_disbursement
+            )
+
+        credit_line = CreditLinesModel.find(
+            {'id': disbursement.credit_line_id})
+
+        return {
+            "credit_line": credit_line.uid,
+            "purchase_id": purchase_id,
+            "balance": credit_line.amount_enabled,  # TODO validete
+            "status": WaldosStatusResponse.APPROVED.value,
+            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "created_at": str(disbursement.updated_at)
+        }

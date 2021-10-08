@@ -318,3 +318,9 @@ class NotDisbursementWithCodeOTP(Exception):
         self.code = 400
         self.message = ("No disbursement was found with that OTP"
                         " code created in the last minutes")
+
+
+class ProductsReturnNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Not found products to return"

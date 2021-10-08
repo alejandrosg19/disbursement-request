@@ -68,6 +68,7 @@ class DisbursementsModel(BaseDocument, Document):
     contact_forms = DictField(required=False)
     concept = StringField(required=None)
     principal = FloatField()
+    original_principal = FloatField(required=None)
     periods = IntField()
     period_type = StringField()
     days_late = IntField()
@@ -346,6 +347,11 @@ class ContactsModel(BaseDocument, Document):
         records = ContactsModel.objects.all()
         return records
 
+    @staticmethod
+    def update(query, data):
+        record = ContactsModel.objects(**query).modify(**data)
+        return record
+
 
 class ExternalProducts(DynamicDocument):
 
@@ -369,3 +375,8 @@ class ExternalProducts(DynamicDocument):
     def find_all_query(query):
         record = ExternalProducts.objects.filter(**query)
         return record if record else []
+
+    @staticmethod
+    def update(query, data):
+        record = ExternalProducts.objects(**query).modify(**data)
+        return record

@@ -126,5 +126,10 @@ routes = {
     '/api/v1/transaction/reverse': {
         'view': ExternalIntegrationView(),
         'suffix': 'reverse'
+    },
+    '/api/v1/transaction/item-return': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'return'
     }
+
 }
