@@ -326,7 +326,9 @@ class OtpProcess:
             "uuid": purchase_id
         }
         disbursement = DisbursementQuerySet.find(query_disbursement)
-
+        query_credit_line = {
+            'id': disbursement.credit_line_id
+        }
         if not disbursement:
             raise DisbursementNotFound
 
@@ -368,6 +370,7 @@ class OtpProcess:
                     query_product,
                     data_to_update
                 )
+                # TODO update credit line ?
 
         if total_return:
             data_to_update_disbursement = {
@@ -378,8 +381,7 @@ class OtpProcess:
                 data_to_update_disbursement
             )
 
-        credit_line = CreditLinesModel.find(
-            {'id': disbursement.credit_line_id})
+        credit_line = CreditLinesModel.find(query_credit_line)
 
         return {
             "credit_line": credit_line.uid,
