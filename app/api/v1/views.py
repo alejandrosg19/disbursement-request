@@ -28,6 +28,7 @@ from .serializers import (
     OtpSerializer,
     PurchaseSerializer,
     ReverseSerializer,
+    ItemReturnSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -50,7 +51,8 @@ from .serializers import (
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
-    ReverseResponseSerializer
+    ReverseResponseSerializer,
+    ItemReturnResponseSerializer
 )
 
 
@@ -636,11 +638,10 @@ class ExternalIntegrationView:
         except Exception as e:
             format_error(e, response)
 
-
     @api.validate(
-        json=None,
+        json=ItemReturnSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=ItemReturnResponseSerializer,
             HTTP_403=None
         ), tags=['Product']
     )
@@ -652,6 +653,7 @@ class ExternalIntegrationView:
             response.media = result
         except Exception as e:
             format_error(e, response)
+
 
 class HealthViews:
     @api.validate(

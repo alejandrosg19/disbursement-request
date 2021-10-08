@@ -1296,7 +1296,28 @@ class ReverseSerializer(BaseModel):
     )
 
 
+class ItemReturnSerializer(BaseModel):
+    purchase_id: str = Field(
+        example="fa9def75-50cb-422b-b868-edf6b9f66476",
+        description="Disbursment id"
+    )
+
+    products: Dict = Field(
+        example={
+            "product_name": {
+                "quantity": "1",
+                "reference": "22"
+            },
+            "product_name2": {
+                "quantity": "2",
+                "reference": "223"
+            }
+        },
+        description="Info to update products")
+
 # API RESPONSE--------------------------------------
+
+
 class ApplicationTransitionResponseSerializer(BaseModel):
     id: str = Field(
         None,
@@ -1488,6 +1509,38 @@ class ReverseResponseSerializer(BaseModel):
         ...,
         example='44ac94de-36c4-4cb9-a8b0-3e6696eeaeb3',
         description="Credit line uuid identifier"
+    )
+    purchase_id: str = Field(
+        ...,
+        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
+        description="Disbursement uuid identifier"
+    )
+    balance: float = Field(
+        ...,
+        example=0.0,
+        description="Amount not paid, due"
+    )
+    status: str = Field(
+        ...,
+        example='aproved',
+        description="State of the process"
+    )
+    status_code: str = Field(
+        ...,
+        example='01',
+        description="State code"
+    )
+    created_at: str = Field(
+        ...,
+        example='2021-10-06 18:21:09',
+        description="Date of completion of the process"
+    )
+
+
+class ItemReturnResponseSerializer(BaseModel):
+    credit_line: str = Field(
+        ...,
+        example="101913074957"
     )
     purchase_id: str = Field(
         ...,

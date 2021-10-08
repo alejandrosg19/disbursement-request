@@ -115,7 +115,7 @@ class OtpProcess:
             raise CreditLineNotFound
 
         amount = int(info_transaction.get("importe", 0))
-        remaining_funds = OtpProcess.validate_rules_credit(
+        _ = OtpProcess.validate_rules_credit(
             credit_line,
             amount
         )
@@ -340,6 +340,7 @@ class OtpProcess:
             query_product = {
                 "disbursement_uuid": purchase_id,
                 "reference": data_product.get("reference", None),
+                "returned": 0
             }
             info_product_saved = ExternalProductsQuerySet.find(query_product)
 
@@ -360,8 +361,8 @@ class OtpProcess:
                 else:
                     data_to_update["quantity"] = orignal_quantity - quantity
 
-                    total_return += (quantity *
-                                     int(info_product_saved["unit_value"]))
+                    total_return += (quantity * int(info_product_saved[
+                        "unit_value"]))
 
                 ExternalProductsQuerySet.update(
                     query_product,
