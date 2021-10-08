@@ -187,8 +187,8 @@ class DisbursementHandler:
         if disbursements:
             return disbursements
 
-        DisbursementHandler.take_amount_from_enabled(credit_line,
-                                                     principal_amount)
+        _ = DisbursementHandler.take_amount_from_enabled(credit_line,
+                                                         principal_amount)
 
         credit_configuration = CreditRequestQuerySet \
             .get_credit_configuration(credit_line)
@@ -289,11 +289,13 @@ class DisbursementHandler:
         record = {
             'id': credit_line.id
         }
+        balance = int(credit_line.balance) + amount_requested
         data = {
             'amount_enabled': new_amount,
-            'balance': int(credit_line.balance) + amount_requested
+            'balance': balance
         }
         CreditLinesQuerySet.update(record, data)
+        return balance
 
     @staticmethod
     def get_disbursement(params: dict) -> dict:

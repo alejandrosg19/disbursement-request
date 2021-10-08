@@ -130,8 +130,8 @@ class OtpProcess:
             "productId": product_id
         }
 
-        DisbursementHandler.take_amount_from_enabled(credit_line,
-                                                     amount)
+        balance = DisbursementHandler.take_amount_from_enabled(credit_line,
+                                                               amount)
 
         contact, product, _ = get_base_records(params)
         data = {
@@ -176,7 +176,7 @@ class OtpProcess:
             "customer_name": contact.get("name"),
             "credit_line": credit_line.uid,
             "purchase_id": disbursement.get("uuid"),
-            "balance": remaining_funds,
+            "balance": balance,
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             "created_at": get_now()
@@ -290,8 +290,8 @@ class OtpProcess:
             'credit_line': credit_line.uuid,
             'purchase_id': disbursement.uuid,
             'balance': credit_line.balance,
-            'status': 'approved',
-            'status_code': '01',
+            "status": WaldosStatusResponse.APPROVED.value,
+            "status_code": WaldosStatusCodeResponse.APPROVED.value,
             'created_at': get_now()
         }
 
@@ -383,7 +383,7 @@ class OtpProcess:
         return {
             "credit_line": credit_line.uid,
             "purchase_id": purchase_id,
-            "balance": credit_line.amount_enabled,  # TODO validete
+            "balance": credit_line.balance,  # TODO validete
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             "created_at": str(disbursement.updated_at)
