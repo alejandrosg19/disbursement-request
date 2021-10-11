@@ -193,12 +193,19 @@ class DisbursementHandler:
         credit_configuration = CreditRequestQuerySet \
             .get_credit_configuration(credit_line)
 
+        uids_disbursements = DisbursementQuerySet.filter_records(
+            {'is_active': True}, {'uid'})
+
+        uid = disbursement_utils.get_random_number(
+            product['num_prefix'], uids_disbursements)
+
         # TODO cretiline is associated by product_id but productsAPI
         # doesnt have product id so we need that the service gives
         # an id in order to compare creditline rules.
         # in the meantime create an application
 
         disbursement_data = {
+            'uid': uid,
             'uuid': str(uuid.uuid4()),
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid']),

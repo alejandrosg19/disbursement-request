@@ -164,6 +164,25 @@ class disbursement_utils:
 
         return data
 
+    @staticmethod
+    def get_random_number(prefix, uids):
+        is_unique = False
+        uid_candidate = None
+        uids_list = []
+        [uids_list.extend(uid.values()) for uid in uids]
+
+        while(not is_unique):
+            uid_candidate = disbursement_utils.generate_random_number(prefix)
+            is_unique = uid_candidate not in uids_list
+
+        return uid_candidate
+
+    @staticmethod
+    def generate_random_number(prefix):
+        array_nums = [random.randint(0, 9) for i in range(6)]
+        uid_candidate = str(prefix) + ''.join([str(num) for num in array_nums])
+        return uid_candidate
+
 
 class number_luhn:
 

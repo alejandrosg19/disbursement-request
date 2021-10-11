@@ -52,6 +52,7 @@ class ProductsModel(DynamicDocument):
 
 
 class DisbursementsModel(BaseDocument, Document):
+    uid = StringField()
     uuid = StringField()
     contact_id = StringField()
     product_id = StringField()
@@ -76,7 +77,6 @@ class DisbursementsModel(BaseDocument, Document):
     otp_code = StringField(required=None)
     disbursement_proof = StringField(required=False)
     closed_at = DateTimeField(required=False)
-    otp_code = StringField()
 
     @staticmethod
     def save_record(data):
@@ -93,6 +93,14 @@ class DisbursementsModel(BaseDocument, Document):
     def find_all(query):
         record = DisbursementsModel.objects(**query)
         return record
+
+    @staticmethod
+    def filter_records(query, fields_to_get):
+        uids = DisbursementsModel.objects(**query) \
+            .only(*fields_to_get).exclude('id')
+        json_data = uids.to_json()
+        json_load = json.loads(json_data)
+        return json_load
 
     @staticmethod
     def find_and_return_paginator(params_paginator, query) -> dict:

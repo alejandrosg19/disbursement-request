@@ -177,6 +177,10 @@ class DisbursementQuerySet:
         return result
 
     @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return DisbursementsModel.filter_records(query, fields_to_get)
+
+    @staticmethod
     def find_order(query, order):
         return DisbursementsModel.find_order(query, order)
 
