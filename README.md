@@ -13,6 +13,10 @@
     ```shell
     $ deactivate
     ```
+- Flake
+    ```shell
+    $ flake8 --exclude venv/ --ignore=W291 --output-file flake8.txt  --max-line-length 120
+    ```
 
 ## Config
 - Copiar archivo de variables de entorno y editar el nuevo archivo `.env`
