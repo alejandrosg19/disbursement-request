@@ -110,7 +110,7 @@ def create_contact(contact_details: dict) -> dict:
 
 
 def run_automatic_transitions(credit_line_id: dict):
-    credit_line = CreditLinesQuerySet.find({'id': credit_line_id['uid']})
+    credit_line = CreditLinesQuerySet.find({'uid': credit_line_id['uid']})
     credit_request = CreditRequestQuerySet.find(
         {'code': credit_line.credit_request_id})
     credit_request = (format_mongo_object(credit_request)

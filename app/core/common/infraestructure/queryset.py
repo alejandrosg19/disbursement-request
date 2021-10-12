@@ -114,10 +114,10 @@ class ProductsQuerySet:
 
     @staticmethod
     def get_is_open_state(product: object) -> dict:
-        open_transitions = getattr(product, 'is_open_state', None)
+        open_transitions = getattr(product, 'is_open_state', [])
 
-        if not open_transitions:
-            raise NotDataProducts('is_open_state')
+        # if not open_transitions:
+        #     raise NotDataProducts('is_open_state')
 
         return open_transitions
 
@@ -331,7 +331,7 @@ class CreditRequestQuerySet:
 
         if not credit_configuration:
             product = ProductsModel.find({'uuid': credit_line.product_id})
-            credit_configuration = format_mongo_object(product)
+            credit_configuration = format_mongo_object(product)['calculator_config']['calculator_values']
 
         return {
             'constants': credit_configuration['constants'],

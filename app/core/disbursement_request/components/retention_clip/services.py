@@ -1,7 +1,6 @@
 import requests
 import logging
 import traceback
-from os import environ
 from app.core.common.utils import format_mongo_object
 from sentry_sdk import (
     capture_message,
@@ -24,8 +23,8 @@ class Service:
             credit_request = format_mongo_object(CreditRequestQuerySet.find(
                 {'code': credit_line['credit_request_id']}))
 
-            # TODO URL waiting for URL holds
-            url = environ.get('CLIP_RETENTION_URL')
+            url = credit_request['product_config']
+            ['retention_service']['service_url']
 
             merchant_disbursement = credit_request.get('merchant_disbursement',
                                                        None)
