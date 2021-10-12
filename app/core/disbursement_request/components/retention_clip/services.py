@@ -24,11 +24,17 @@ class Service:
             credit_request = format_mongo_object(CreditRequestQuerySet.find(
                 {'code': credit_line['credit_request_id']}))
 
-            # TODO URL waiting for URL holds
-            url = environ.get('CLIP_RETENTION_URL')
+            url = (credit_request['product_config']
+                   ['retention_service']['service_url'])
 
             merchant_disbursement = credit_request.get('merchant_disbursement',
                                                        None)
+
+            merchant_disbursement['provider_loan_id'] = disbursement['id']
+            merchant_disbursement['disbursed_at'] = (
+                disbursement.get('plan_start_date', None))
+            merchant_disbursement['ends_at'] = (
+                disbursement.get('plan_finish_date', None))
 
             body = {
                 'disbursement_id': disbursement['id'],
@@ -47,6 +53,8 @@ class Service:
                 url=url,
                 json=body
             )
+
+            return kwargs['disbursement']
 
         except requests.exceptions.RequestException as e:
             error = 'Retention_clip error: {}'.format(

@@ -45,3 +45,5 @@ class Service:
 
         # TODO waiting for 'topic' to send message_____________________________
         # SNSServiceProvider.publish(topic, json.dumps(body), '')
+
+        return kwargs['disbursement']

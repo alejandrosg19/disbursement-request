@@ -34,7 +34,7 @@ class TransitionProcess:
     def _execute_actions(self, actions):
         for action, params in actions.items():
             module_instance = self._get_module(action)
-            module_instance.run(
+            self.disbursement = module_instance.run(
                 disbursement=self.disbursement,
                 data=self.data,
                 product=self.product,
