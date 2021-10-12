@@ -38,9 +38,13 @@ class ProductsApi:
         if not url:
             raise URLNotFound("product_request")
 
+        params = {
+            "is_current": "true"
+        }
         try:
             response = requests.get(
                 url=url,
+                params=params,
                 headers=ProductsApi.headers
             )
             return response.json()
