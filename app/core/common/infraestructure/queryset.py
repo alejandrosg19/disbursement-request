@@ -335,7 +335,8 @@ class CreditRequestQuerySet:
 
         if not credit_configuration:
             product = ProductsModel.find({'uuid': credit_line.product_id})
-            credit_configuration = format_mongo_object(product)['calculator_config']['calculator_values']
+            credit_configuration = (format_mongo_object(product)
+                                    ['calculator_config']['calculator_values'])
 
         return {
             'constants': credit_configuration['constants'],

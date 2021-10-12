@@ -1,2 +1,0 @@
-./app/core/disbursement_request/components/retention_clip/services.py:4:1: F401 'os.environ' imported but unused
-./app/core/credit_line/tasks.py:134:1: W293 blank line contains whitespace

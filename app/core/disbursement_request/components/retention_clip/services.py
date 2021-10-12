@@ -29,6 +29,12 @@ class Service:
             merchant_disbursement = credit_request.get('merchant_disbursement',
                                                        None)
 
+            merchant_disbursement['provider_loan_id'] = disbursement['id']
+            merchant_disbursement['disbursed_at'] = (
+                disbursement.get('plan_start_date', None))
+            merchant_disbursement['ends_at'] = (
+                disbursement.get('plan_finish_date', None))
+
             body = {
                 'disbursement_id': disbursement['id'],
                 'product_id': disbursement['product_id'],
@@ -46,6 +52,8 @@ class Service:
                 url=url,
                 json=body
             )
+
+            return kwargs['disbursement']
 
         except requests.exceptions.RequestException as e:
             error = 'Retention_clip error: {}'.format(

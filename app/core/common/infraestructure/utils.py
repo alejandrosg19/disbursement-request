@@ -1,6 +1,7 @@
 import random
 from app.core.common.enums import CreditLineStatus
 from app.core.common import utils
+from app.core.common.infraestructure.queryset import DisbursementQuerySet
 
 
 class credit_line_utils:
@@ -165,15 +166,14 @@ class disbursement_utils:
         return data
 
     @staticmethod
-    def get_random_number(prefix, uids):
+    def get_random_number(prefix):
         is_unique = False
         uid_candidate = None
-        uids_list = []
-        [uids_list.extend(uid.values()) for uid in uids]
 
         while(not is_unique):
             uid_candidate = disbursement_utils.generate_random_number(prefix)
-            is_unique = uid_candidate not in uids_list
+            is_unique = (True if DisbursementQuerySet.find(
+                {'uid': uid_candidate}) is None else False)
 
         return uid_candidate
 
