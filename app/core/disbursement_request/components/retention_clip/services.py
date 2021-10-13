@@ -23,8 +23,8 @@ class Service:
             credit_request = format_mongo_object(CreditRequestQuerySet.find(
                 {'code': credit_line['credit_request_id']}))
 
-            url = credit_request['product_config']
-            ['retention_service']['service_url']
+            url = credit_request['product_config'][
+                'retention_service']['service_url']
 
             merchant_disbursement = credit_request.get('merchant_disbursement',
                                                        None)
