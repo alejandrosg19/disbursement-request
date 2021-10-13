@@ -146,7 +146,7 @@ class CalculateProcess:
             logging.error(str(error))
             raise RuntimeError(error)
 
-    # Methods related with the response----------------------------------------
+# Methods related with the response----------------------------------------
 
     def get_quotas(self, formatted=False):
         result = self.result
