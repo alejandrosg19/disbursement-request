@@ -130,6 +130,7 @@ class CalculateProcess:
             if response.status_code == 500:
                 with configure_scope() as scope:
                     scope.set_extra('errors', str(response.text))
+                    scope.set_extra('data send', str(self.calculator_object))
                     capture_message(response.text)
                     logging.error(str(response.text))
                 raise CalculatorError
