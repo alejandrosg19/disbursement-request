@@ -129,7 +129,8 @@ class CalculateProcess:
             )
             if response.status_code == 500:
                 with configure_scope() as scope:
-                    scope.set_extra('calc_conf', str(self.calculator_object))
+                    scope.set_extra('errors', str(response.text))
+                    scope.set_extra('data send', str(self.calculator_object))
                     capture_message(response.text)
                     logging.error(str(response.text))
                 raise CalculatorError
@@ -145,7 +146,7 @@ class CalculateProcess:
             logging.error(str(error))
             raise RuntimeError(error)
 
-    # Methods related with the response----------------------------------------
+# Methods related with the response----------------------------------------
 
     def get_quotas(self, formatted=False):
         result = self.result
