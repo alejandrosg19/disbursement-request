@@ -100,7 +100,7 @@ def create_credit_line(
 def create_contact(contact_details: dict) -> dict:
     data = {
         "uuid": str(uuid.uuid4()),
-        "document": int(contact_details["number"]),
+        "document": contact_details["number"],
         "document_type": contact_details["data_type"],
         "name": "",
         "nationality": "N/A"
