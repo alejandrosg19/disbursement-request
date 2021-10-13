@@ -82,6 +82,7 @@ class DisbursementHandler:
                 'constants': calculations_config['constants'],
                 'period': calculations_config['period'],
                 'output': calculations_config['output'],
+                'product': calculations_config['product']
             },
             'created_at': start_date
         }

@@ -65,13 +65,10 @@ class CalculateProcess:
             'constants': [constants],
             'period': self.disbursement['calculator_config']['period'],
             'output': self.disbursement['calculator_config']['output'],
+            'product': self.disbursement['calculator_config']['product'],
             'user': {
                 'id': self.contact['uuid'],
                 'name': self.contact['name'],
-            },
-            'product': {
-                'id': self.product['uuid'],
-                'name': self.product['name'],
             },
             'applications': [
                 {

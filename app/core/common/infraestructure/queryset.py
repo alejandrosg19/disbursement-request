@@ -341,7 +341,8 @@ class CreditRequestQuerySet:
         return {
             'constants': credit_configuration['constants'],
             'period': credit_configuration['period'],
-            'output': credit_configuration['output']
+            'output': credit_configuration['output'],
+            'product': credit_configuration['product']
         }
 
     @staticmethod
