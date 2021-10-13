@@ -2,7 +2,12 @@ import requests
 import datetime
 import uuid
 import ast
-
+import logging
+import traceback
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date, get_now
 from config import settings
@@ -123,6 +128,10 @@ class CalculateProcess:
                 headers=headers
             )
             if response.status_code == 500:
+                with configure_scope() as scope:
+                    scope.set_extra('errors', str(response.text))
+                    capture_message(response.text)
+                    logging.error(str(response.text))
                 raise CalculatorError
 
             self.result = response.json()
