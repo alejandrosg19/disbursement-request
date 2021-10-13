@@ -129,7 +129,7 @@ class CalculateProcess:
             )
             if response.status_code == 500:
                 with configure_scope() as scope:
-                    scope.set_extra('errors', str(response.text))
+                    scope.set_extra('calc_conf', str(self.calculator_object))
                     capture_message(response.text)
                     logging.error(str(response.text))
                 raise CalculatorError
@@ -138,9 +138,11 @@ class CalculateProcess:
             response.raise_for_status()
 
         except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}'.format(
-                e
+            error = 'calculator error: {}, confi: {}'.format(
+                e,
+                str(self.calculator_object)
             )
+            logging.error(str(error))
             raise RuntimeError(error)
 
     # Methods related with the response----------------------------------------
