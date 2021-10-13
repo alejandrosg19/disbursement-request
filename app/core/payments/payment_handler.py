@@ -94,6 +94,7 @@ class PaymentHandler:
         data = {
             'uuid': str(uuid.uuid4()),
             'from_white_brand': True,
+            'reference': payment_driver.get_payment_reference(),
             'date_to_calculate': payment_driver.get_date(),
             'amount': payment_driver.get_amount(),
             'sign': payment_driver.get_data_signature(),

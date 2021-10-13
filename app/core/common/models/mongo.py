@@ -330,7 +330,7 @@ class CompaniesModel(BaseDocument, Document):
 class ContactsModel(BaseDocument, Document):
     uuid = StringField()
     document_type = StringField()
-    document = IntField()
+    document = StringField()
     email = StringField()
     genre = StringField()  # TODO delete
     name = StringField()

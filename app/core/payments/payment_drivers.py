@@ -21,6 +21,9 @@ class PaymentDriver:
     def get_reference(self):
         return self.driver_data['reference']
 
+    def get_payment_reference(self):
+        return self.driver_data['payment_reference']
+
     def get_full_message(self):
         return self.driver_data['full_message']
 
@@ -101,6 +104,45 @@ class Bancolombia(PaymentDriver):
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
             'reference': incoming_data['reference'],
+            'payment_reference': incoming_data['payment_reference'],
+            'is_debit': False
+        }
+        if 'is_debit' in incoming_data:
+            self.data['is_debit'] = incoming_data['is_debit']
+        super().__init__(self.data, incoming_data, self.__class__.__name__)
+
+    def get_payment_method_id(self):
+        return self.PAYMENT_METHOD_ID
+
+    def get_data_signature(self):
+        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+
+    def valid_signature(self):
+        return True
+
+    def transaction_approved(self):
+        return True
+
+
+class ClipPayments(PaymentDriver):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true'
+        }
+    """
+    PAYMENT_METHOD_ID = 2  # it comes from the database
+    data = {}
+
+    def __init__(self, incoming_data) -> None:
+        self.data = {
+            'date': incoming_data['date'],
+            'amount': incoming_data['amount'],
+            'reference': incoming_data['reference'],
+            'payment_reference': incoming_data['disbursement_id'],
             'is_debit': False
         }
         if 'is_debit' in incoming_data:
@@ -150,7 +192,8 @@ class HipotheticalBank(PaymentDriver):
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
-            'reference': incoming_data['reference']
+            'reference': incoming_data['reference'],
+            'payment_reference': incoming_data['payment_reference']
         }
         super().__init__(self.data, incoming_data, self.__class__.__name__)
 
