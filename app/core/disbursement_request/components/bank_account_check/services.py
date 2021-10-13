@@ -10,7 +10,8 @@ from app.core.common.infraestructure.queryset import (
 class Service:
     @staticmethod
     def run(**kwards):
-        pass
+        return kwards['disbursement']
+
         # disbursement = kwards.get('disbursement')
         # if not disbursement.contact_bank:
         #     raise BankInformationNotFound
