@@ -219,6 +219,7 @@ class DisbursementHandler:
                 'constants': credit_configuration['constants'],
                 'period': credit_configuration['period'],
                 'output': credit_configuration['output'],
+                'product': credit_configuration['product']
             },
             'contact_bank': {},
             'contact_forms': {},
