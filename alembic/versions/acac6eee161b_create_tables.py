@@ -163,35 +163,6 @@ def upgrade():
 
     )
 
-    op.create_table(
-        'credit_lines',
-        sa.Column('id', sa.Integer, primary_key=True,
-                  nullable=False, autoincrement=True),
-        sa.Column('uuid', CHAR(36), nullable=False, unique=True),
-        sa.Column('uid', sa.String(12), nullable=False,
-                  unique=True),  # TODO validate
-        sa.Column('contact_id', sa.String(100), nullable=False),
-        sa.Column('product_id', sa.String(100), nullable=False),
-        sa.Column('is_active', sa.Boolean(),
-                  nullable=False, server_default="1"),
-        sa.Column('is_blocked', sa.Boolean(),
-                  nullable=False, server_default="0"),
-        sa.Column('payment_day', sa.Integer(),
-                  nullable=False, server_default="1"),
-        sa.Column('valid_till', DATE),
-        sa.Column('base', REAL, nullable=False),
-        sa.Column('amount_allowed', REAL, nullable=False),
-        sa.Column('amount_enabled', REAL, nullable=False),
-        sa.Column('balance', REAL, nullable=False, server_default="0"),
-        sa.Column('max_quotas_allowed', sa.Integer(), server_default="1"),
-        sa.Column('created_at', TIMESTAMP),
-        sa.Column('updated_at', TIMESTAMP),
-        sa.Column('deleted_at', TIMESTAMP),
-        sa.Column('created_by', sa.Integer()),
-        sa.Column('updated_by', sa.Integer()),
-        sa.Column('deleted_by', sa.Integer())
-    )
-
 
 def downgrade():
     op.drop_table('payments')
@@ -200,4 +171,3 @@ def downgrade():
     op.drop_table('payment_methods')
     op.drop_table('payment_types')
     op.drop_table('banks')
-    op.drop_table('credit_lines')
