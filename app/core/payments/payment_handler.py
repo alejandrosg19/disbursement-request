@@ -113,7 +113,11 @@ class PaymentHandler:
             'created_at': get_now(),
             'updated_at': get_now()
         }
+        print('data')
+        print(data)
         record = PaymentRequestSqlQuerySet.save_record(data)
+        print('record')
+        print(record)
         PaymentRequestSqlQuerySet.save_meta(
             {'id': record['id']},
             'meta_request',
