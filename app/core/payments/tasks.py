@@ -49,6 +49,8 @@ def listen_incoming_payments():
         return
 
     for message in messages['Messages']:
+        print('body messages')
+        print(message['Body'])
         body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
         store_incoming_payment_request.delay(
@@ -63,6 +65,8 @@ def store_incoming_payment_request(
         receipt_handle,
         incoming_payment_queue
 ):
+    print('single message')
+    print(body_message['Message'])
     message = json.loads(body_message['Message'])
     try:
         PaymentHandler.run(message)
