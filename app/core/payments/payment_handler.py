@@ -26,10 +26,13 @@ class PaymentHandler:
     def run(data):
         if 'provider_id' not in data:
             return
-
+        print("incoming data")
+        print(data)
         query = {
             'uuid': data['provider_id']
         }
+        print("query made to payment methods query set")
+        print(query)
         payment_method_model = PaymentMethodsSqlQuerySet.find(query)
         if not payment_method_model:
             raise PaymentMethodNotFound
