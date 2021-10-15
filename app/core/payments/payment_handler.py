@@ -82,7 +82,7 @@ class PaymentHandler:
         contact_id = None
         if bson.objectid.ObjectId.is_valid(payment_reference):
             disbursement = DisbursementQuerySet.find({'id': payment_reference})
-            application_id = disbursement['id']
+            application_id = str(disbursement['id'])
             credit_line_id = disbursement['credit_line_id']
             contact_id = disbursement['contact_id']
         else:
