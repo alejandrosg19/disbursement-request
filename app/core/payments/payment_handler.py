@@ -26,13 +26,11 @@ class PaymentHandler:
     def run(data):
         if 'provider_id' not in data:
             return
-        print("incoming data")
-        print(data)
+
         query = {
             'uuid': data['provider_id']
         }
-        print("query made to payment methods query set")
-        print(query)
+
         payment_method_model = PaymentMethodsSqlQuerySet.find(query)
         if not payment_method_model:
             raise PaymentMethodNotFound
@@ -113,11 +111,7 @@ class PaymentHandler:
             'created_at': get_now(),
             'updated_at': get_now()
         }
-        print('data')
-        print(data)
         record = PaymentRequestSqlQuerySet.save_record(data)
-        print('record')
-        print(record)
         PaymentRequestSqlQuerySet.save_meta(
             {'id': record['id']},
             'meta_request',
