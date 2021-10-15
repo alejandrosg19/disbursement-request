@@ -41,7 +41,7 @@ class PaymentHandler:
             .get_driver(payment_method_model['name'])
         payment_driver = payment_driver(data)
         PaymentHandler.driver_validation(payment_driver)
-        # PaymentHandler.store_payment_request(payment_driver)
+        PaymentHandler.store_payment_request(payment_driver)
 
     @staticmethod
     def get_driver(driver_name):
