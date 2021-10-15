@@ -262,9 +262,10 @@ class PaymentRequest(Base):
         session = Session()
         session.add(payment_request)
         session.commit()
+        record = session.query(PaymentRequest).filter_by(**data).first()
         session.close()
 
-        return as_dict(payment_request) if payment_request else {}
+        return as_dict(record) if record else {}
 
     @staticmethod
     def get_unprocessed_payments():
