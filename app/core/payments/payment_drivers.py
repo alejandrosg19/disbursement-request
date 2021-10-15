@@ -134,7 +134,7 @@ class ClipPayments(PaymentDriver):
             'is_debit': 'true'
         }
     """
-    PAYMENT_METHOD_ID = 2  # it comes from the database
+    PAYMENT_METHOD_ID = 1  # it comes from the database
     data = {}
 
     def __init__(self, incoming_data) -> None:
