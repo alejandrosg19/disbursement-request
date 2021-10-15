@@ -1,4 +1,4 @@
-import distutils
+from distutils.util import strtobool
 import hashlib
 import json
 
@@ -33,7 +33,7 @@ class PaymentDriver:
     def is_debit(self):
         if ('is_debit' in self.driver_data and self.driver_data['is_debit'] is not None):
             is_debit = self.driver_data['is_debit']
-            return bool(distutils.util.strtobool(is_debit))
+            return bool(strtobool(is_debit))
 
         return False
 
@@ -105,7 +105,7 @@ class Bancolombia(PaymentDriver):
             'amount': incoming_data['amount'],
             'reference': incoming_data['reference'],
             'payment_reference': incoming_data['payment_reference'],
-            'is_debit': False
+            'is_debit': 'False'
         }
         if 'is_debit' in incoming_data:
             self.data['is_debit'] = incoming_data['is_debit']
@@ -143,7 +143,7 @@ class ClipPayments(PaymentDriver):
             'amount': incoming_data['amount'],
             'reference': incoming_data['reference'],
             'payment_reference': incoming_data['disbursement_id'],
-            'is_debit': False
+            'is_debit': 'False'
         }
         if 'is_debit' in incoming_data:
             self.data['is_debit'] = incoming_data['is_debit']
