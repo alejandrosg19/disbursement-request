@@ -39,7 +39,6 @@ class ReleaseCapital:
         if not active_disbursements:
             self.error = DisbursementNotFound().message
             raise DisbursementNotFound
-
         total_capital = 0
         paid_capital = 0
         at_least_one_is_late = False
@@ -136,11 +135,13 @@ class ReleaseCapital:
         value_to_consider_paid = 100
         last_payment_date = last_payments['date_at']
 
-        quotas = list(filter(lambda quota: str(quota['start_date']) <= last_payment_date, disbursement.quotas))
+        quotas = list(filter(lambda quota: str(quota[
+            'start_date']) <= last_payment_date, disbursement.quotas))
+
         update_quotas = []
         for quota in quotas:
             quota = dict(quota)
-            remain = paid_capital - quota['charges']['capital']
+            remain = paid_capital - float(quota['charges']['capital'])
             if quota['is_late'] != 0 and (remain + value_to_consider_paid) > 0:
                 quota = self.set_late(quota, last_payment_date, False)
 
@@ -184,8 +185,9 @@ class ReleaseCapital:
         updated_disbursement = DisbursementQuerySet \
             .find({'id': disbursement.id})
 
-        quotas = list(filter(lambda quota: not quota['deleted_at'] and quota['is_late'] == 1,
-                             updated_disbursement.quotas))
+        quotas = list(filter(lambda quota: not quota['deleted_at'] and quota[
+            'is_late'] == 1, updated_disbursement.quotas))
+
         late_quota = quotas[-1] if quotas else []
 
         if late_quota:

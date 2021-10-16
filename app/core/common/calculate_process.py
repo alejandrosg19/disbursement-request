@@ -3,7 +3,6 @@ import datetime
 import uuid
 import ast
 import logging
-import traceback
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -214,7 +213,7 @@ class CalculateProcess:
 
         result = self._format_details(detail_of_last_payment, 'cascade')
         result['last_quota_capital'] = detail_of_last_payment[
-            'capital']['vencido']
+            'capital'].get('vencido', False)
         result['quota_capital'] = detail_of_last_payment['capital']['cuota']
         result['total_capital'] = detail_of_last_payment['capital']['vigente']
 

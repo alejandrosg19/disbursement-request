@@ -1,8 +1,8 @@
-from app.core.common.utils import get_now
 import importlib
 import bson
 import uuid
 from config import redis, settings
+from app.core.common.utils import get_now, parse_date, meta_date
 from app.core.payments.exceptions import (
     ExtraInformationValidation,
     InvalidSignature,
@@ -98,13 +98,14 @@ class PaymentHandler:
             'uuid': str(uuid.uuid4()),
             'from_white_brand': True,
             'reference': payment_driver.get_payment_reference(),
-            'date_to_calculate': payment_driver.get_date(),
+            'date_to_calculate': meta_date(parse_date(
+                                    payment_driver.get_date()), '%Y-%m-%d'),
             'amount': payment_driver.get_amount(),
             'sign': payment_driver.get_data_signature(),
             'payment_method_id': payment_driver.get_payment_method_id(),
             'is_debit': payment_driver.is_debit(),
             'user_id': payment_driver.get_who_send_payment(),
-            'application_id': application_id,
+            'application_id': str(application_id),
             'credit_line_id': credit_line_id,
             'contact_id': contact_id,
             'amount_applied': 0,
@@ -113,11 +114,7 @@ class PaymentHandler:
             'created_at': get_now(),
             'updated_at': get_now()
         }
-        print('data')
-        print(data)
         record = PaymentRequestSqlQuerySet.save_record(data)
-        print('record')
-        print(record)
         PaymentRequestSqlQuerySet.save_meta(
             {'id': record['id']},
             'meta_request',
