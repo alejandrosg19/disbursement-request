@@ -163,7 +163,10 @@ class StorePayment:
                 "id": self.payment_request.application_id
             }
 
-        query_disbursements["flow_state"] = DisbursementStatus.COMPLETED.value
+        query_disbursements["flow_state__in"] = [
+            DisbursementStatus.COMPLETED.value,
+            DisbursementStatus.DISBURSED.value
+        ]
         query_disbursements["deleted_at"] = False
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
 
