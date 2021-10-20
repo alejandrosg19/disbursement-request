@@ -1222,9 +1222,9 @@ class PrepaidSerializer(BaseModel):
 
 
 class FindOrCreateContactSerializer(BaseModel):
-    document: int = Field(
+    document: str = Field(
         None,
-        example=1233459867,
+        example="1233459867",
         description="User document number")
     document_type: Optional[EnumDocumentType] = Field(
         None,
