@@ -3,7 +3,6 @@ import datetime
 import uuid
 import ast
 import logging
-import traceback
 from sentry_sdk import (
     capture_message,
     configure_scope
