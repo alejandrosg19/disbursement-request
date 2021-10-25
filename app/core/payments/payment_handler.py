@@ -97,7 +97,7 @@ class PaymentHandler:
             'from_white_brand': True,
             'reference': payment_driver.get_payment_reference(),
             'date_to_calculate': meta_date(parse_date(
-                                    payment_driver.get_date()), '%Y-%m-%d'),
+                payment_driver.get_date()), '%Y-%m-%d'),
             'amount': payment_driver.get_amount(),
             'sign': payment_driver.get_data_signature(),
             'payment_method_id': payment_driver.get_payment_method_id(),

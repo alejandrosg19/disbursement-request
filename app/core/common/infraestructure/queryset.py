@@ -1,5 +1,4 @@
 import json
-from operator import itemgetter
 from app.core.common.models.mongo import (
     ProductsModel,
     DisbursementsModel,
@@ -21,7 +20,7 @@ from app.core.common.models.mysql import (
 )
 
 from app.core.common.utils import get_now, format_mongo_object
-from app.core.common.exceptions import CompanyNotFound, NotDataProducts
+from app.core.common.exceptions import NotDataProducts
 from app.core.common.enums import DisbursementStatus
 
 
@@ -50,25 +49,14 @@ class ProductsQuerySet:
         Args:
             companie_uuid (str): companie_uuid
 
-        Raises:
-            CompanyNotFound
-
         Returns:
             list: [list_ uid products]
         """
-
-        company = CompaniesQuerySet.find({
-            "uuid": companie_uuid
+        products = ProductsQuerySet.find_all_query({
+            "company__uuid": companie_uuid
         })
-        if not company:
-            raise CompanyNotFound
 
-        products = ProductsQuerySet.find_all()
-        list_uuid_products = list(map(itemgetter('uuid'), filter(
-            lambda product: product[
-                "company"]["uuid"] == company["uuid"], products)))
-
-        return list_uuid_products
+        return [product.uuid for product in products]
 
     @staticmethod
     def drop_collection():
