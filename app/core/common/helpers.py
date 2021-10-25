@@ -39,7 +39,7 @@ def get_base_records(params) -> tuple:
             contact_id = ObjectId(params['contactId'])
         else:
             key = 'document'
-            contact_id = int(contact_id)
+            contact_id = str(contact_id)
 
         contact = ContactQuerySet.find({key: contact_id})
         if not contact:

@@ -31,7 +31,8 @@ class PaymentDriver:
         return json.dumps(self.driver_data['full_message'])
 
     def is_debit(self):
-        if ('is_debit' in self.driver_data and self.driver_data['is_debit'] is not None):
+        if ('is_debit' in self.driver_data and self.driver_data[
+                'is_debit'] is not None):
             is_debit = self.driver_data['is_debit']
             return bool(strtobool(is_debit))
 
