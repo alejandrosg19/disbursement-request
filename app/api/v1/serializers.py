@@ -1374,8 +1374,8 @@ class DisbursementPrepaidResponseSerializer(BaseModel):
 
 
 class CompaniesDisbursementsResponseSerializer(BaseModel):
-    data: List[InfoDisbursementWithProductVersion]
-    pagination: InfoPagination
+    data: Optional[List[InfoDisbursementWithProductVersion]]
+    pagination: Optional[InfoPagination]
 
 
 class CompaniesDisbursementsByStateCompanyName(BaseModel):
