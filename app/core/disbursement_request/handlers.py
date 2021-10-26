@@ -45,7 +45,8 @@ from app.core.common.exceptions import (
     ProductConfigNotFound,
     DisbursementNotAllowForgiven,
     ExceedsAllowedForgiven,
-    InvalidEmail
+    InvalidEmail,
+    CreditRequestMissingTransitions
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -1326,13 +1327,7 @@ class DisbursementHandler:
             automatic_transitions = credit_request.product_config.get(
                 "automatic_transitions", {})
 
-        return automatic_transitions if automatic_transitions else [
-            {
-                "from": "request-init",
-                "to": "request-ready-to-disburse"
-            },
-            {
-                "from": "request-ready-to-disburse",
-                "to": "request-disbursed"
-            }
-        ]
+        if not automatic_transitions:
+            raise CreditRequestMissingTransitions(credit_request_id)
+
+        return automatic_transitions
