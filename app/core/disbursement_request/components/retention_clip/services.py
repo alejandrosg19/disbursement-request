@@ -1,6 +1,7 @@
 import requests
 import logging
 import traceback
+from app.core.common.exceptions import NotDataCreditRequest
 from app.core.common.utils import format_mongo_object
 from sentry_sdk import (
     capture_message,
@@ -17,9 +18,10 @@ class Service:
     def run(**kwargs):
         try:
             disbursement = format_mongo_object(kwargs['disbursement'])
+            credit_line_id = disbursement['credit_line_id']
 
             credit_line = format_mongo_object(CreditLinesQuerySet.find(
-                {'id': disbursement['credit_line_id']}))
+                {'id': credit_line_id}))
             credit_request = format_mongo_object(CreditRequestQuerySet.find(
                 {'code': credit_line['credit_request_id']}))
 
@@ -28,6 +30,13 @@ class Service:
 
             merchant_disbursement = credit_request.get('merchant_disbursement',
                                                        None)
+
+            if not merchant_disbursement:
+                error = f"""Credit request id:
+                 {credit_line['credit_request_id']},
+                 does not have merchant_disbursement"""
+                logging.error(error)
+                raise NotDataCreditRequest
 
             merchant_disbursement['provider_loan_id'] = disbursement['id']
             merchant_disbursement['disbursed_at'] = (
@@ -38,7 +47,7 @@ class Service:
             body = {
                 'disbursement_id': disbursement['id'],
                 'product_id': disbursement['product_id'],
-                'credit_line_id': disbursement['credit_line_id'],
+                'credit_line_id': credit_line_id,
                 'credit_request': credit_line['credit_request_id'],
                 'meta': merchant_disbursement,
                 'refinanced_with_line': "0",

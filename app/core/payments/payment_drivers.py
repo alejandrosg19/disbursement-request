@@ -142,8 +142,8 @@ class ClipPayments(PaymentDriver):
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
-            'reference': incoming_data['reference'],
-            'payment_reference': incoming_data['disbursement_id'],
+            'reference': incoming_data['disbursement_id'],
+            'payment_reference': incoming_data['reference'],
             'is_debit': 'False'
         }
         if 'is_debit' in incoming_data:
