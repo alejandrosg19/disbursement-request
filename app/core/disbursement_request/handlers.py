@@ -1313,3 +1313,25 @@ class DisbursementHandler:
 
         data_response["data"]["id"] = contact_info["uuid"]
         return data_response
+
+    @staticmethod
+    def get_transitions(credit_request_id: str) -> list:
+        credit_request = CreditRequestQuerySet.find({
+            'code': credit_request_id
+        })
+        automatic_transitions = {}
+
+        if credit_request and credit_request.product_config:
+            automatic_transitions = credit_request.product_config.get(
+                "automatic_transitions", {})
+
+        return automatic_transitions if automatic_transitions else [
+            {
+                "from": "request-init",
+                "to": "request-ready-to-disburse"
+            },
+            {
+                "from": "request-ready-to-disburse",
+                "to": "request-disbursed"
+            }
+        ]

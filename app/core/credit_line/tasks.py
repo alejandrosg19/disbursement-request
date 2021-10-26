@@ -155,26 +155,22 @@ def create_disbursed(credit_line: object) -> dict:
 
 
 def get_transitions(credit_request_id: str) -> dict:
-    credit_request = CreditRequestQuerySet.find({'code': credit_request_id})
+    credit_request = CreditRequestQuerySet.find({
+        'code': credit_request_id
+    })
     automatic_transitions = {}
 
-    if credit_request:
-        automatic_transitions = credit_request \
-            .product_config['automatic_transitions']
-    else:
+    if credit_request and credit_request.product_config:
+        automatic_transitions = credit_request.product_config.get(
+            "automatic_transitions", {})
 
-        # Simulated test of automatic transitions in case the
-        # credit_request model does not exist________________
-
-        automatic_transitions = [
-            {
-                "from": "request-init",
-                "to": "request-ready-to-disburse"
-            },
-            {
-                "from": "request-ready-to-disburse",
-                "to": "request-disbursed"
-            }
-        ]
-
-    return automatic_transitions
+    return automatic_transitions if automatic_transitions else [
+        {
+            "from": "request-init",
+            "to": "request-ready-to-disburse"
+        },
+        {
+            "from": "request-ready-to-disburse",
+            "to": "request-disbursed"
+        }
+    ]

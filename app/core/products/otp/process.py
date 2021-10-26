@@ -8,7 +8,6 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     CreditRequestQuerySet,
     DisbursementQuerySet,
-    ProductsQuerySet,
     CreditLinesModel,
     ExternalProductsQuerySet
 )
@@ -20,7 +19,6 @@ from app.core.common.exceptions import (
     DataOtpNotFound,
     CreditLineBlocked,
     CreditLineNotFound,
-    OtpTypeNotFound,
     IncorrectAmount,
     CreditLineNotActive,
     BlockingState,
@@ -30,7 +28,6 @@ from app.core.common.exceptions import (
     ProductsReturnNotFound
 )
 from app.core.common.enums import (
-    OtpTypes,
     DisbursementStatus,
     WaldosStatusResponse,
     WaldosStatusCodeResponse
@@ -41,7 +38,6 @@ from app.core.common.utils import (
     add_or_substract_time,
     str_date
 )
-from app.core.disbursement_request.transition_process import TransitionProcess
 
 
 class OtpProcess:
@@ -95,21 +91,14 @@ class OtpProcess:
             REDIS_OTP_KEY,
             otp_code
         )
-        info_otp = redis.get(redis_otp_key)
+        redis_otp = redis.get(redis_otp_key)
+        credit_line_code = redis_otp.decode("utf-8") if redis_otp else None
 
-        if not info_otp:
+        if not credit_line_code:
             raise DataOtpNotFound(redis_otp_key)
 
-        data_otp = eval(info_otp)
-        type_transaction = data_otp.get("type", None)
-
-        if type_transaction != OtpTypes.CREDIT.value:
-            raise OtpTypeNotFound
-
-        credit = data_otp.get("reference", None)
-
         credit_line = CreditLinesQuerySet \
-            .get_by_line({'uid': credit, 'deleted_at': None})
+            .get_by_line({'uid': credit_line_code, 'deleted_at': None})
 
         if not credit_line:
             raise CreditLineNotFound
@@ -146,28 +135,28 @@ class OtpProcess:
             credit_line
         )
 
+        automatic_transitions = DisbursementHandler.get_transitions(
+            credit_line.credit_request_id
+        )
+
         params = {
-            "state": DisbursementStatus.DISBURSED.value
+            'contactId': credit_line.contact_id,
+            'disbursedId': disbursement["uuid"],
+            'state': ''
         }
         data = {
-            "reason": "Waldos",
-            "startDate": get_now(True)
+            'startDate': get_now(True),
+            "reason": "Waldos"
         }
 
-        product_transitions = ProductsQuerySet.get_transitions_config(product)
-        transition_processor = TransitionProcess(
-            data=data,
-            params=params,
-            disbursement=disbursement,
-            transitions=product_transitions,
-            product=product
-        )
-        transition_processor.run()
+        for transition in automatic_transitions:
+            params['state'] = transition['to']
+            DisbursementHandler.change_state(params, data)
 
         products = info_transaction.get("products", {})
         store_products.delay(
             products,
-            str(disbursement["uuid"])
+            disbursement["uuid"]
         )
 
         redis.delete(redis_otp_key)
@@ -225,16 +214,17 @@ class OtpProcess:
                 'constants': credit_configuration['constants'],
                 'period': credit_configuration['period'],
                 'output': credit_configuration['output'],
+                'product': credit_configuration['product']
             },
             'contact_bank': {},
             'contact_forms': {},
             'principal': data.get('amount'),
             'original_principal': data.get('amount'),
-            'periods': 1,  # TODO validate
+            'periods': 1,
             'period_type': credit_configuration['period'].get('type', ''),
             'days_late': 0,
             'is_active': 'true',
-            'concept': "Waldos",  # TODO,
+            'concept': "Waldos",
             'otp_code': data.get("otp_code"),
             'created_at': get_now(),
             'updated_at': get_now(),
