@@ -2,7 +2,7 @@ import requests
 import logging
 import traceback
 from app.core.common.exceptions import NotDataCreditRequest
-from app.core.common.utils import format_mongo_object
+from app.core.common.utils import format_mongo_object, format_date_rfc_3339
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -39,10 +39,15 @@ class Service:
                 raise NotDataCreditRequest
 
             merchant_disbursement['provider_loan_id'] = disbursement['id']
-            merchant_disbursement['disbursed_at'] = (
+
+            merchant_disbursement['disbursed_at'] = format_date_rfc_3339(
                 disbursement.get('plan_start_date', None))
-            merchant_disbursement['ends_at'] = (
+
+            merchant_disbursement['ends_at'] = format_date_rfc_3339(
                 disbursement.get('plan_finish_date', None))
+
+            merchant_disbursement["contract_signed_at"] = format_date_rfc_3339(
+                merchant_disbursement["contract_signed_at"])
 
             body = {
                 'disbursement_id': disbursement['id'],
