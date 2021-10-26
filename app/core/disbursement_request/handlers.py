@@ -230,6 +230,7 @@ class DisbursementHandler:
             'days_late': 0,
             'is_active': 'true',
             'concept': data.get('concept', None),
+            'otp_code': data.get("otp_code", None),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None,
