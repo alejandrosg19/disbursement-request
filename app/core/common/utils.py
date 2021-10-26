@@ -3,6 +3,7 @@ import datetime
 import json
 import re
 from os import environ
+from dateutil import parser
 
 environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
 time.tzset()
@@ -150,3 +151,9 @@ def general_info_contact():
         'email',
         'name',
     ]
+
+
+def format_date_rfc_3339(date):
+    if date:
+        return parser.parse(date).isoformat()
+    return date
