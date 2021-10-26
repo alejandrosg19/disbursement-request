@@ -45,7 +45,8 @@ from app.core.common.exceptions import (
     ProductConfigNotFound,
     DisbursementNotAllowForgiven,
     ExceedsAllowedForgiven,
-    InvalidEmail
+    InvalidEmail,
+    CreditRequestMissingTransitions
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -230,6 +231,7 @@ class DisbursementHandler:
             'days_late': 0,
             'is_active': 'true',
             'concept': data.get('concept', None),
+            'otp_code': data.get("otp_code", None),
             'created_at': get_now(),
             'updated_at': get_now(),
             'deleted_at': None,
@@ -1313,3 +1315,19 @@ class DisbursementHandler:
 
         data_response["data"]["id"] = contact_info["uuid"]
         return data_response
+
+    @staticmethod
+    def get_transitions(credit_request_id: str) -> list:
+        credit_request = CreditRequestQuerySet.find({
+            'code': credit_request_id
+        })
+        automatic_transitions = {}
+
+        if credit_request and credit_request.product_config:
+            automatic_transitions = credit_request.product_config.get(
+                "automatic_transitions", {})
+
+        if not automatic_transitions:
+            raise CreditRequestMissingTransitions(credit_request_id)
+
+        return automatic_transitions
