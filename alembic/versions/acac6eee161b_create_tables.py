@@ -136,8 +136,7 @@ def upgrade():
         sa.Column('processed_at', TIMESTAMP),
         sa.Column('created_at', TIMESTAMP),
         sa.Column('updated_at', TIMESTAMP),
-        sa.Column('deleted_at', TIMESTAMP),
-        sa.Column('from_white_brand', sa.Boolean())
+        sa.Column('deleted_at', TIMESTAMP)
 
     )
 

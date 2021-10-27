@@ -84,17 +84,24 @@ class PaymentHandler:
             credit_line_id = disbursement['credit_line_id']
             contact_id = disbursement['contact_id']
         else:
-            credit_line = CreditLinesQuerySet.find({'uid': payment_reference})
-            if not credit_line:
-                raise PaymentRequestReferenceNotFound
-            credit_line_id = credit_line['id']
-            contact_id = credit_line['contact_id']
-            # credit_line_id = 1212
-            # contact_id = 1
+            disbursement = (DisbursementQuerySet.
+                            find({'uid': payment_reference}))
+            if disbursement:
+                application_id = str(disbursement['id'])
+                credit_line_id = disbursement['credit_line_id']
+                contact_id = disbursement['contact_id']
+            else:
+                credit_line = (CreditLinesQuerySet.
+                               find({'uid': payment_reference}))
+                if not credit_line:
+                    raise PaymentRequestReferenceNotFound
+                credit_line_id = credit_line['id']
+                contact_id = credit_line['contact_id']
+                # credit_line_id = 1212
+                # contact_id = 1
 
         data = {
             'uuid': str(uuid.uuid4()),
-            'from_white_brand': True,
             'reference': payment_driver.get_payment_reference(),
             'date_to_calculate': meta_date(parse_date(
                 payment_driver.get_date()), '%Y-%m-%d'),

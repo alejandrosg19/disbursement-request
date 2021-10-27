@@ -166,15 +166,22 @@ class disbursement_utils:
         return data
 
     @staticmethod
-    def get_random_number(prefix):
+    def get_random_number(number_length):
         is_unique = False
         uid_candidate = None
 
         while(not is_unique):
-            uid_candidate = disbursement_utils.generate_random_number(prefix)
+            uid_candidate = (disbursement_utils.
+                             generate_random_number_in_range(number_length))
             is_unique = (True if DisbursementQuerySet.find(
                 {'uid': uid_candidate}) is None else False)
 
+        return uid_candidate
+
+    @staticmethod
+    def generate_random_number_in_range(number_length):
+        array_nums = [random.randint(0, 9) for i in range(number_length)]
+        uid_candidate = ''.join([str(num) for num in array_nums])
         return uid_candidate
 
     @staticmethod

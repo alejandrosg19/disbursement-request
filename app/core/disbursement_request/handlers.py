@@ -195,7 +195,7 @@ class DisbursementHandler:
         credit_configuration = CreditRequestQuerySet \
             .get_credit_configuration(credit_line)
 
-        uid = disbursement_utils.get_random_number(product['num_prefix'])
+        uid = disbursement_utils.get_random_number(9)
 
         # TODO cretiline is associated by product_id but productsAPI
         # doesnt have product id so we need that the service gives
