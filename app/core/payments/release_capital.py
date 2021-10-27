@@ -2,25 +2,27 @@ import os
 import math
 from datetime import timedelta
 from app.core.common.helpers import get_base_records
-from app.core.disbursement_request.transition_process import TransitionProcess
-from app.core.common.enums import CreditLineStatus
 from app.core.common.enums import DisbursementStatus
+from .handling_exceptions import handle_exceptions_payments
+from app.core.payments.event_notification import EventNotification
+from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.utils import (
     get_now, parse_date,
     bytes_to_json
 )
-from app.core.payments.event_notification import EventNotification
+from app.core.common.exceptions import (
+    CreditLineNotFound,
+    DisbursementNotFound
+)
+from app.core.disbursement_request.helpers import (
+    check_ordinary_or_rotative_credit
+)
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
     ProductsQuerySet
 )
-from app.core.common.exceptions import (
-    CreditLineNotFound,
-    DisbursementNotFound
-)
-from .handling_exceptions import handle_exceptions_payments
 
 
 class ReleaseCapital:
@@ -234,10 +236,11 @@ class ReleaseCapital:
         }
         # ordinary credit line validation according to the product
         product = ProductsQuerySet.find({'uuid': self.credit_line.product_id})
-        if product.product_type['slug'] == 'ordinary':
-            if balance == 0:
-                update_credit_line['state'] = CreditLineStatus.PAID.value
-                update_credit_line['is_active'] = False
-        else:
-            update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
+        update_credit_line = check_ordinary_or_rotative_credit(
+            product.allow_capital_reuse,
+            balance,
+            amount_enabled,
+            update_credit_line
+        )
+
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)
