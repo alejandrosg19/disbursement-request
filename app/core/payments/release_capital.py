@@ -81,7 +81,7 @@ class ReleaseCapital:
 
     def get_disbursement_payments(self, disbursement: object) -> object:
         query_payments = {
-            'application_id': str(disbursement.id)
+            'disbursement_id': str(disbursement.id)
         }
         payments = PaymentsQuerySet.find_all(query_payments, not_order=True)
 

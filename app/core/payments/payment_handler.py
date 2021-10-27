@@ -75,12 +75,12 @@ class PaymentHandler:
     @staticmethod
     def store_payment_request(payment_driver):
         payment_reference = payment_driver.get_reference()
-        application_id = None
+        disbursement_id = None
         credit_line_id = None
         contact_id = None
         if bson.objectid.ObjectId.is_valid(payment_reference):
             disbursement = DisbursementQuerySet.find({'id': payment_reference})
-            application_id = str(disbursement['id'])
+            disbursement_id = str(disbursement['id'])
             credit_line_id = disbursement['credit_line_id']
             contact_id = disbursement['contact_id']
         else:
@@ -103,7 +103,7 @@ class PaymentHandler:
             'payment_method_id': payment_driver.get_payment_method_id(),
             'is_debit': payment_driver.is_debit(),
             'user_id': payment_driver.get_who_send_payment(),
-            'application_id': str(application_id),
+            'disbursement_id': str(disbursement_id),
             'credit_line_id': credit_line_id,
             'contact_id': contact_id,
             'amount_applied': 0,
