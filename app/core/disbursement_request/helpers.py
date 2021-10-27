@@ -1,0 +1,28 @@
+import math
+from app.core.common.enums import CreditLineStatus
+
+
+def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
+                                      balance: float,
+                                      amount_enabled: float,
+                                      update_credit_line: dict
+                                      ) -> dict:
+    """[summary]
+
+    Args:
+        allow_capital_reuse (bool): [rotary credit or not]
+        balance (float): [credit balance]
+        amount_enabled (float): [enabled amount of the line]
+        update_credit_line (dict): [information to update the line]
+
+    Returns:
+        dict: [information to update the line]
+    """
+
+    if allow_capital_reuse:
+        update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
+    elif balance == 0:
+        update_credit_line['state'] = CreditLineStatus.PAID.value
+        update_credit_line['is_active'] = False
+
+    return update_credit_line
