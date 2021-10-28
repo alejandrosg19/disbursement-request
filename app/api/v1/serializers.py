@@ -991,10 +991,10 @@ class ListPaymentes(BaseModel):
         None,
         example=27391,
         description="Payment identifier")
-    application: str = Field(
+    disbursement: str = Field(
         None,
         example="60f9da1799c76f89b687bc86",
-        description="Application identifier")
+        description="disbursement identifier")
     pay_at: str = Field(
         None,
         example="2021-07-20",
@@ -1038,7 +1038,7 @@ class DisbursementAmountToPayCredit(BaseModel):
 
 
 class DisbursementAmountToPay(BaseModel):
-    application: Optional[GeneralInfoDisbursement]
+    disbursement: Optional[GeneralInfoDisbursement]
     result: Optional[DisbursementAmountToPayCredit]
 
 
@@ -1431,7 +1431,7 @@ class DisbursementIsOpenResponseSerializer(BaseModel):
 
 
 class GetDisbursementFilters(BaseModel):
-    application: Optional[GeneralInfoDisbursement]
+    disbursement: Optional[GeneralInfoDisbursement]
     paymentOndb: Optional[DisbursementFilterPaymentOndb]
     extra_charges: Optional[List[PrepaidSerializer]]
     paymentPlan: Optional[PaymentPlanResponse]
@@ -1441,7 +1441,7 @@ class GetDisbursementFilters(BaseModel):
 
 
 class GetDisbursementFiltersResponseSerializer(BaseModel):
-    applications: Optional[List[Optional[GetDisbursementFilters]]]
+    disbursements: Optional[List[Optional[GetDisbursementFilters]]]
     resume: Optional[DisbursementFilterResume]
     pagination: Optional[InfoPaginationDisbursement]
 
