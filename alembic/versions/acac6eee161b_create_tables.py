@@ -83,7 +83,7 @@ def upgrade():
                   nullable=False, autoincrement=True),
         sa.Column('uuid', CHAR(36), nullable=False, unique=True),
         sa.Column('payment_request_id', sa.Integer()),
-        sa.Column('application_id', CHAR(36)),
+        sa.Column('disbursement_id', CHAR(36)),
         sa.Column('date_at', DATE, nullable=False),
         sa.Column('original_amount', REAL,
                   nullable=False, server_default="0.00"),
@@ -117,7 +117,7 @@ def upgrade():
         sa.Column('amount', REAL, nullable=False),
         sa.Column('reference', sa.String(100)),
         sa.Column('amount_applied', REAL),
-        sa.Column('application_id', sa.String(100)),
+        sa.Column('disbursement_id', sa.String(100)),
         sa.Column('contact_id', sa.String(100), nullable=False),
 
         sa.Column('payment_id', sa.Integer()),

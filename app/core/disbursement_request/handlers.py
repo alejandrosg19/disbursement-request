@@ -443,7 +443,7 @@ class DisbursementHandler:
                 single_application['application'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
-                query_payments = {'application_id': str(disbursement.id)}
+                query_payments = {'disbursement_id': str(disbursement.id)}
                 payments = PaymentsQuerySet.find_all(query_payments)
                 single_application['paymentsOnDb'] = DisbursementHandler \
                     .get_formatted_payments(payments)
@@ -642,7 +642,7 @@ class DisbursementHandler:
 
             data_payment = {
                 "id": payment["id"],
-                "application": payment["application_id"],
+                "application": payment["disbursement_id"],
                 'pay_at': payment["date_at"],
                 'amount': payment["original_amount"],
                 'capital': payment["capital"],

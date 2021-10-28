@@ -133,13 +133,13 @@ class Payments(Base):
         session = Session()
         if date_from:
             query = session.query(Payments).filter(
-                Payments.application_id.in_(disbursements_ids),
+                Payments.disbursement_id.in_(disbursements_ids),
                 Payments.date_at >= date_from,
                 Payments.date_at <= date_to,
             )
         else:
             query = session.query(Payments).filter(
-                Payments.application_id.in_(disbursements_ids)
+                Payments.disbursement_id.in_(disbursements_ids)
             )
 
         payments = []

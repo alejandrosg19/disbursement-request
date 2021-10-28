@@ -89,7 +89,7 @@ class CalculateProcess:
     def load_payments(self):
         # when the new column is in the mysql db then filter by that column
         query = {
-            'application_id': str(self.disbursement['id'])
+            'disbursement_id': str(self.disbursement['id'])
         }
         payments_created_at = self._end_of_day(self.specific_date)
         payments = PaymentsQuerySet.find(payments_created_at, query)
@@ -368,7 +368,7 @@ class CalculateExceptionDate:
             return dates
 
         payments = PaymentsQuerySet.find_all({
-            "application_id": str(disbursement_before_current.id)
+            "disbursement_id": str(disbursement_before_current.id)
         })
 
         if payments:

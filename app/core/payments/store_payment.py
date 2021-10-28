@@ -146,21 +146,21 @@ class StorePayment:
             self.payment_request_query, True)
 
     def get_disbursements(self):
-        """[Get get_disbursements by application_id or credit_line]
+        """[Get get_disbursements by disbursement_id or credit_line]
         """
 
         query_disbursements = {
             "credit_line_id": str(self.payment_request.credit_line_id)
         }
 
-        if self.payment_request.application_id and str(
-                self.payment_request.application_id) != "None":
+        if self.payment_request.disbursement_id and str(
+                self.payment_request.disbursement_id) != "None":
 
-            if not ObjectId.is_valid(self.payment_request.application_id):
+            if not ObjectId.is_valid(self.payment_request.disbursement_id):
                 raise DisbursementIdInvalid
 
             query_disbursements = {
-                "id": self.payment_request.application_id
+                "id": self.payment_request.disbursement_id
             }
 
         query_disbursements["flow_state__in"] = [
@@ -258,7 +258,7 @@ class StorePayment:
 
         query_payment = {
             "payment_request_id": self.payment_request.id,
-            "application_id": str(disbursement.id),
+            "disbursement_id": str(disbursement.id),
             "date_at": self.payment_request.date_to_calculate,
             "capital": 0,
             "total_charges": 0,
@@ -269,7 +269,7 @@ class StorePayment:
         data_to_save = {
             "uuid": str(uuid.uuid4()),
             "payment_request_id": self.payment_request.id,
-            "application_id": str(disbursement.id),
+            "disbursement_id": str(disbursement.id),
             "date_at": self.payment_request.date_to_calculate,
             "original_amount": single_amortization,
             "created_at": get_now(),
@@ -300,7 +300,7 @@ class StorePayment:
 
         query_payment = {
             "payment_request_id": self.payment_request.id,
-            "application_id": str(disbursement.id),
+            "disbursement_id": str(disbursement.id),
         }
 
         # GET last payment from app -------------------------------------------
