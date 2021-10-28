@@ -440,7 +440,7 @@ class DisbursementHandler:
                     calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
-                single_application['application'] = (
+                single_application['disbursement'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
                 query_payments = {'disbursement_id': str(disbursement.id)}
@@ -496,7 +496,7 @@ class DisbursementHandler:
             resume['meta'] = itemized_charges
 
         response = {
-            'applications': applications_payments,
+            'disbursements': applications_payments,
             'resume': resume,
             'pagination': info_disbursements['pagination']
         }

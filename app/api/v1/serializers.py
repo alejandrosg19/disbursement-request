@@ -217,34 +217,10 @@ class InfoCharges(BaseModel):
         None,
         example=250000,
         description="Capital value of the quota")
-    interes: Optional[float] = Field(
-        None,
-        example=9384.63,
-        description="Cost per interes concept")
-    administracion: Optional[float] = Field(
-        None,
-        example=16000,
-        description="Cost per administration concept")
-    tecnologia: Optional[float] = Field(
-        None,
-        example=24000,
-        description="Cost per technology concept")
-    seguro: Optional[float] = Field(
-        None,
-        example=2245,
-        description="Cost per insurance concept")
-    iva: Optional[float] = Field(
-        None,
-        example=7600,
-        description="Cost per insurance iva")
     cuota: Optional[float] = Field(
         None,
         example=309229,
         description="Total value of the quota")
-    disponible: Optional[float] = Field(
-        None,
-        example=250000,
-        description="Value available for the collection of the quota")
 
 
 class InfoQuotas(BaseModel):
@@ -545,6 +521,10 @@ class GeneralInfoDisbursement(BaseModel):
         None,
         example=500000,
         description="Total disbursement value")
+    original_principal: int = Field(
+        None,
+        example=500000,
+        description="Initial total disbursement amount")
     periods: int = Field(
         None,
         example=2,
@@ -991,10 +971,10 @@ class ListPaymentes(BaseModel):
         None,
         example=27391,
         description="Payment identifier")
-    application: str = Field(
+    disbursement: str = Field(
         None,
         example="60f9da1799c76f89b687bc86",
-        description="Application identifier")
+        description="disbursement identifier")
     pay_at: str = Field(
         None,
         example="2021-07-20",
@@ -1038,7 +1018,7 @@ class DisbursementAmountToPayCredit(BaseModel):
 
 
 class DisbursementAmountToPay(BaseModel):
-    application: Optional[GeneralInfoDisbursement]
+    disbursement: Optional[GeneralInfoDisbursement]
     result: Optional[DisbursementAmountToPayCredit]
 
 
@@ -1431,17 +1411,17 @@ class DisbursementIsOpenResponseSerializer(BaseModel):
 
 
 class GetDisbursementFilters(BaseModel):
-    application: Optional[GeneralInfoDisbursement]
-    paymentOndb: Optional[DisbursementFilterPaymentOndb]
+    disbursement: Optional[GeneralInfoDisbursement]
+    paymentOndb: Optional[List[DisbursementFilterPaymentOndb]]
     extra_charges: Optional[List[PrepaidSerializer]]
     paymentPlan: Optional[PaymentPlanResponse]
-    paymentsDone: Optional[list]
+    paymentsDone: Optional[PaymentPlanResponse]
     todayToPay: Optional[DayPay]
     chargesBeingCharged: Optional[ListConcepts]
 
 
 class GetDisbursementFiltersResponseSerializer(BaseModel):
-    applications: Optional[List[Optional[GetDisbursementFilters]]]
+    disbursements: Optional[List[Optional[GetDisbursementFilters]]]
     resume: Optional[DisbursementFilterResume]
     pagination: Optional[InfoPaginationDisbursement]
 
