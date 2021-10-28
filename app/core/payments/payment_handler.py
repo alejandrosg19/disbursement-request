@@ -87,7 +87,7 @@ class PaymentHandler:
             disbursement = (DisbursementQuerySet.
                             find({'uid': payment_reference}))
             if disbursement:
-                application_id = str(disbursement['id'])
+                disbursement_id = str(disbursement['id'])
                 credit_line_id = disbursement['credit_line_id']
                 contact_id = disbursement['contact_id']
             else:
