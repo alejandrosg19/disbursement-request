@@ -46,7 +46,8 @@ from app.core.common.exceptions import (
     DisbursementNotAllowForgiven,
     ExceedsAllowedForgiven,
     InvalidEmail,
-    CreditRequestMissingTransitions
+    CreditRequestMissingTransitions,
+    ProductNotBelongUuidCompany
 )
 from app.core.common.calculate_process import (
     CalculateProcess,
@@ -365,11 +366,13 @@ class DisbursementHandler:
         if not credit_line:
             raise CreditLineNotFound
 
-        str_state = params.get('params').get('states')
-        disbursed = params.get('params').get('disbursed')
+        params = params.get("params", {})
+        str_state = params.get('states', "")
+        disbursed = params.get('disbursed', "")
+        debt_date = params.get('dabtDate', "")
 
-        with_calculations = params.get('params').get('withCalculations', True)
-        if(with_calculations and str(params.get('params').get('withCalculations'))
+        with_calculations = params.get('withCalculations', True)
+        if(with_calculations and str(params.get('withCalculations'))
            .lower() == "false"):
             with_calculations = False
 
@@ -395,9 +398,8 @@ class DisbursementHandler:
         else:
             disbursed_query['is_active'] = True
 
-        params_paginator = params.get("params", {})
         info_disbursements = DisbursementQuerySet.find_and_return_paginator(
-            params_paginator,
+            params,
             disbursed_query
         )
 
@@ -435,7 +437,7 @@ class DisbursementHandler:
                         product=product,
                         calculations_config=calculations_config,
                         disbursement=disbursement,
-                        specific_date=get_now()
+                        specific_date=debt_date if debt_date else get_now()
                     )
                     calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
@@ -1017,7 +1019,9 @@ class DisbursementHandler:
             'companie_uuid': companie_uuid,
             'params': dict of params: {
                 "Perpage": 1,
-                "page" 1
+                "page" 1,
+                "product" 2647b760-3fa0-4768-a96b-ce8c46a52d8c,
+                "state": request-init
                 },
         }
         Returns:
@@ -1053,17 +1057,28 @@ class DisbursementHandler:
             }
         """
         companie_uuid = request.get("companie_uuid", "")
-        list_uuid_products = ProductsQuerySet.find_product_by_companie(
-            companie_uuid
-        )
-        # Info pagination
-        params_paginator = request.get("params", {})
+        filters = request.get("params", {})
+        product = filters.get("product", "")
+        flow_state = filters.get("state", "request_disbursed")
+
         query = {
-            "product_id__in": list_uuid_products
+            "flow_state": flow_state
         }
 
+        list_uuid_products = ProductsQuerySet.find_product_by_companie(
+                companie_uuid
+            )
+
+        if product and product in list_uuid_products:
+            query["product_id"] = product
+        elif not product:
+            query["product_id__in"] = list_uuid_products
+        else:
+            raise ProductNotBelongUuidCompany
+
+        # Info pagination
         info_disbursements = DisbursementQuerySet.find_and_return_paginator(
-            params_paginator,
+            filters,
             query
         )
         disbursements = info_disbursements.get("disbursements", None)

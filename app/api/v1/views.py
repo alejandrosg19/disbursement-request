@@ -48,6 +48,7 @@ from .serializers import (
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
     ItemsGetDisbursementFilters,
+    ItemsGetDisbursementCompanyFilters,
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
@@ -521,7 +522,8 @@ class CompaniesDisbuersementsView:
         resp=Response(
             HTTP_200=CompaniesDisbursementsResponseSerializer,
             HTTP_403=None
-        ), tags=['Disbursement']
+        ), tags=['Disbursement'],
+        query=ItemsGetDisbursementCompanyFilters
     )
     def on_get(self, request, response, companie_uuid):
         data = request.params

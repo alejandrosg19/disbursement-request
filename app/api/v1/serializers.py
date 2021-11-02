@@ -91,10 +91,33 @@ class ItemsGetDisbursementFilters(BaseModel):
         example="True or False",
         description="True if you want to consult calculator and see payment"
         "plan, payments made and others")
+    dabtDate: Optional[str] = Field(
+        None,
+        example="AAAA-MM-DD",
+        description="Date to where you want to calculate the debt")
     orderBy: Optional[str] = Field(
         None,
         example="asc(ej: created_at) desc(ej: -created_at)",
         description="Organize information ascending or descending")
+
+
+class ItemsGetDisbursementCompanyFilters(BaseModel):
+    perPage: Optional[int] = Field(
+        None,
+        example=1,
+        description="Amount per page")
+    pageNumber: Optional[int] = Field(
+        None,
+        example=1,
+        description="Search page number")
+    state: Optional[Any] = Field(
+        None,
+        example="request-init",
+        description="States to filter by")
+    product: Optional[Any] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter by product")
 
 
 class GeneralInfoConstants(BaseModel):
