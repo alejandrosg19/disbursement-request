@@ -17,8 +17,6 @@ from sentry_sdk.integrations.redis import RedisIntegration
 
 from spectree import SpecTree
 from config import settings
-from config.openapi import PAGES
-from config.openapi import PATH
 from config.openapi import TITLE
 from config.openapi import VERSION
 
@@ -64,10 +62,10 @@ app = falcon.API(
     middleware=[MultipartMiddleware()]
 )
 
+# By default the documentation is shown in apidoc/redoc
+# For some reason the key path from spectree doesnt work
 api = SpecTree(
     'falcon',
     title=TITLE,
-    version=VERSION,
-    path=PATH,
-    page=PAGES["swagger"]
+    version=VERSION
 )

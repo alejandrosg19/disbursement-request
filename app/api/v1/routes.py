@@ -16,6 +16,7 @@ from .views import ExternalIntegrationView
 routes = {
     # health
     '/health': HealthViews(),
+    '/': HealthViews(),
 
     # Contacts
     '/api/contacts/{contact_id}/disbursement'
