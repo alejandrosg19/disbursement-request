@@ -331,3 +331,10 @@ class CreditRequestMissingTransitions(Exception):
         self.code = 414
         self.message = f"Credit request {credit_request} "\
             "missing automatic_transitions"
+
+
+class ProductNotBelongUuidCompany(Exception):
+    def __init__(self):
+        self.code = 415
+        self.message = ("The product does not belong"
+                        "to the company with the uuid sent")
