@@ -417,7 +417,6 @@ class DisbursementHandler:
             "request_date",
             "updated_at",
             "created_at",
-            "uuid",
             "contact_id",
             "product_id",
             "credit_line_id"

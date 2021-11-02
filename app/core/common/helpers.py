@@ -56,7 +56,7 @@ def get_base_records(params) -> tuple:
 
     if 'disbursedId' in params:
         disbursed_id = str(params['disbursedId'])
-        key = 'uuid' if validate_uuid4(disbursed_id) else 'id'
+        key = 'uuid' if validate_uuid4(disbursed_id) else 'uid'
         disbursement = DisbursementQuerySet.find({key: disbursed_id})
         if not disbursement:
             raise DisbursementNotFound
