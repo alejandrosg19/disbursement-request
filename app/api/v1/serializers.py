@@ -516,6 +516,14 @@ class InfoDisbursementWithProductVersion(BaseModel):
 
 
 class GeneralInfoDisbursement(BaseModel):
+    uid: str = Field(
+        None,
+        example="101008982",
+        description="Disbursement identifier")
+    uuid: str = Field(
+        None,
+        example="53c63eb6-d6b2-48e1-aa29-3c2b914d3215",
+        description="Disbursement identifier")
     policies: str = Field(
         None,
         example={'insurance_name': 'panamerican'},
