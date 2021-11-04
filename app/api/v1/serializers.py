@@ -120,6 +120,17 @@ class ItemsGetDisbursementCompanyFilters(BaseModel):
         description="Filter by product")
 
 
+class ItemsGetLineFilters(BaseModel):
+    product: Optional[str] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter to search product")
+    credit_line: Optional[str] = Field(
+        None,
+        example="101449965439",
+        description="Filter to find credit line by uid")
+
+
 class GeneralInfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         None,
@@ -1115,17 +1126,6 @@ class CreateCreditLineSerializer(BaseModel):
         description="identification number of the credit line configuration")
 
 
-class GetCreditLineSerializer(BaseModel):
-    product: Optional[str] = Field(
-        None,
-        example="b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
-        description="Unique product identifier")
-    credit_line: Optional[str] = Field(
-        None,
-        example="101000385134",
-        description="Credit line identifier")
-
-
 class UpdateCreditLineSerializer(BaseModel):
     payment_day: Optional[int] = Field(
         None,
@@ -1578,3 +1578,20 @@ class ItemReturnResponseSerializer(BaseModel):
         example='2021-10-06 18:21:09',
         description="Date of completion of the process"
     )
+
+
+class PaymentMethods(BaseModel):
+    uuid: str = Field(
+        ...,
+        example="cf5c0101-ae05-4bee-8b92-c5f549bc1575",
+        description="Payment method identifier"
+    )
+    name: list = Field(
+        ...,
+        example="Bancolombia - En linea",
+        description="Payment method name"
+    )
+
+
+class PaymentMethodsResponseSerializer(BaseModel):
+    payment_methods: Optional[List[PaymentMethods]]

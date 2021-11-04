@@ -10,6 +10,7 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
+from app.core.payments.handlers import PaymentsHandler
 from app.core.products.otp.process import OtpProcess
 
 from .serializers import (
@@ -18,7 +19,6 @@ from .serializers import (
     UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
     CreateCreditLineSerializer,
-    GetCreditLineSerializer,
     UpdateCreditLineSerializer,
     ApplicationTransitionSerializer,
     DisbursementAmountToPaySerializer,
@@ -49,11 +49,13 @@ from .serializers import (
     FindOrCreateContactResponseSerializer,
     ItemsGetDisbursementFilters,
     ItemsGetDisbursementCompanyFilters,
+    ItemsGetLineFilters,
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
     ReverseResponseSerializer,
-    ItemReturnResponseSerializer
+    ItemReturnResponseSerializer,
+    PaymentMethodsResponseSerializer
 )
 
 
@@ -311,19 +313,19 @@ class CreditLineView:
             format_error(e, response)
 
     @api.validate(
-        json=GetCreditLineSerializer,
         resp=Response(
             HTTP_200=GetCreditLineResponseSerializer,
             HTTP_403=None
-        ), tags=['Credit Line']
+        ), tags=['Credit Line'],
+        query=ItemsGetLineFilters
     )
     def on_get_line_by_contact(self, request, response, contact_id):
-        data = request.media
         params = {
+            'params': request.params,
             'contactId': contact_id,
         }
         try:
-            result = CreditLineHandler.get_line(params, data)
+            result = CreditLineHandler.get_line(params)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -584,6 +586,22 @@ class FindOrCreateContactView:
             )
             response.status = falcon.HTTP_200
             response.media = info_contact
+        except Exception as e:
+            format_error(e, response)
+
+
+class PaymentsView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=PaymentMethodsResponseSerializer,
+            HTTP_400=None
+        ), tags=['Payments']
+    )
+    def on_get(self, request, response):
+        try:
+            payment_methods = PaymentsHandler.get_payment_methods()
+            response.status = falcon.HTTP_200
+            response.media = payment_methods
         except Exception as e:
             format_error(e, response)
 
