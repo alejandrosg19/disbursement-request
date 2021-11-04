@@ -120,6 +120,17 @@ class ItemsGetDisbursementCompanyFilters(BaseModel):
         description="Filter by product")
 
 
+class ItemsGetLineFilters(BaseModel):
+    product: Optional[str] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter to search product")
+    credit_line: Optional[str] = Field(
+        None,
+        example="101449965439",
+        description="Filter to find credit line by uid")
+
+
 class GeneralInfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         None,
@@ -516,6 +527,14 @@ class InfoDisbursementWithProductVersion(BaseModel):
 
 
 class GeneralInfoDisbursement(BaseModel):
+    uid: str = Field(
+        None,
+        example="101008982",
+        description="Disbursement identifier")
+    uuid: str = Field(
+        None,
+        example="53c63eb6-d6b2-48e1-aa29-3c2b914d3215",
+        description="Disbursement identifier")
     policies: str = Field(
         None,
         example={'insurance_name': 'panamerican'},
@@ -1105,17 +1124,6 @@ class CreateCreditLineSerializer(BaseModel):
         ...,
         example="529943761",
         description="identification number of the credit line configuration")
-
-
-class GetCreditLineSerializer(BaseModel):
-    product: Optional[str] = Field(
-        None,
-        example="b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
-        description="Unique product identifier")
-    credit_line: Optional[str] = Field(
-        None,
-        example="101000385134",
-        description="Credit line identifier")
 
 
 class UpdateCreditLineSerializer(BaseModel):

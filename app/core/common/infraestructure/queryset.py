@@ -440,6 +440,11 @@ class PaymentMethodsSqlQuerySet:
         result = PaymentMethods.find(query)
         return result
 
+    @staticmethod
+    def return_all_data():
+        result = PaymentMethods.return_all_data()
+        return result
+
 
 class PaymentRequestSqlQuerySet:
     @staticmethod
