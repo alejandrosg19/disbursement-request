@@ -54,7 +54,8 @@ from .serializers import (
     OtpResponseSerializer,
     PurchaseResponseSerializer,
     ReverseResponseSerializer,
-    ItemReturnResponseSerializer
+    ItemReturnResponseSerializer,
+    PaymentMethodsResponseSerializer
 )
 
 
@@ -591,9 +592,8 @@ class FindOrCreateContactView:
 
 class PaymentsView:
     @api.validate(
-        json=None,
         resp=Response(
-            #HTTP_200=None,
+            HTTP_200=PaymentMethodsResponseSerializer,
             HTTP_400=None
         ), tags=['Payments']
     )

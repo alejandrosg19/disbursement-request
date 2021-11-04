@@ -1578,3 +1578,20 @@ class ItemReturnResponseSerializer(BaseModel):
         example='2021-10-06 18:21:09',
         description="Date of completion of the process"
     )
+
+
+class PaymentMethods(BaseModel):
+    uuid: str = Field(
+        ...,
+        example="cf5c0101-ae05-4bee-8b92-c5f549bc1575",
+        description="Payment method identifier"
+    )
+    name: list = Field(
+        ...,
+        example="Bancolombia - En linea",
+        description="Payment method name"
+    )
+
+
+class PaymentMethodsResponseSerializer(BaseModel):
+    payment_methods: Optional[List[PaymentMethods]]
