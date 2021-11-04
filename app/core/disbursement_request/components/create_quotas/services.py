@@ -22,6 +22,9 @@ class Service:
         if contact is None:
             raise ContactNotFound
 
+        if disbursement['quotas']:
+            return disbursement
+
         disbursement = Service._update_disbursement_start_date(
             data, disbursement['id'])
         calculations_config = ProductsQuerySet.get_calculation_config(product)

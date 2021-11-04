@@ -62,11 +62,12 @@ class Service:
                 'deleted_at': disbursement.get('deleted_at', None)
             }
 
-            requests.post(
+            response = requests.post(
                 url=url,
                 json=body
             )
 
+            response.raise_for_status()
             return kwargs['disbursement']
 
         except requests.exceptions.RequestException as e:
