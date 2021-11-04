@@ -300,6 +300,18 @@ class PaymentMethods(Base):
 
         return as_dict(payment_methods)
 
+    @staticmethod
+    def return_all_data():
+        session = Session()
+        payment_methods = session.query(PaymentMethods).all()
+
+        session.close()
+
+        list_payment_methods = [as_dict(payment_method)
+                                for payment_method in payment_methods]
+
+        return list_payment_methods
+
 
 class PaymentReturns(Base):
     __tablename__ = 'payment_returns'

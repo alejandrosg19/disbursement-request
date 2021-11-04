@@ -11,6 +11,7 @@ from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
 from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
+from .views import PaymentsView
 from .views import ExternalIntegrationView
 
 routes = {
@@ -18,7 +19,7 @@ routes = {
     '/health': HealthViews(),
     '/': HealthViews(),
 
-    # Contacts
+    # Disbursements
     '/api/contacts/{contact_id}/disbursement'
     '/{disbursement_id}/change-state/{state}': ApplicationTransitionView(),
 
@@ -76,6 +77,7 @@ routes = {
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'forgive': DisbursementForgiveView(),
 
+    # Contacts
     '/api/contacts/find_or_create': FindOrCreateContactView(),
 
     # Credit line
@@ -114,6 +116,9 @@ routes = {
 
     '/api/companies/{companie_uuid}/'
     'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView(),
+
+    # payments
+    '/api/payments/methods': PaymentsView(),
 
     # Waldo's
     '/api/v1/otp': {
