@@ -164,7 +164,6 @@ class StorePayment:
             }
 
         query_disbursements["flow_state__in"] = [
-            DisbursementStatus.COMPLETED.value,
             DisbursementStatus.DISBURSED.value
         ]
         query_disbursements["deleted_at"] = False
