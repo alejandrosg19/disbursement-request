@@ -66,7 +66,10 @@ class Service:
             print(body)
             response = requests.post(
                 url=url,
-                json=body
+                json=body,
+                headers={
+                    'Content-Type': 'application/json'
+                }
             )
 
             response.raise_for_status()
@@ -83,3 +86,7 @@ class Service:
                 capture_message(e)
                 logging.error(str(error))
             raise RuntimeError(error)
+response = requests.post(
+    url='https://retention-service.sg-centeo.mx/api/v1/disbursement',
+    json={}
+)
