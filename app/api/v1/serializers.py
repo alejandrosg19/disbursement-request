@@ -1238,10 +1238,6 @@ class FindOrCreateContactSerializer(BaseModel):
         None,
         example="1233459867",
         description="User document number")
-    document_type: Optional[EnumDocumentType] = Field(
-        None,
-        example="CC",
-        description="Document type")
     email: str = Field(
         None,
         example="camilo@gmail.com",
@@ -1251,14 +1247,6 @@ class FindOrCreateContactSerializer(BaseModel):
         None,
         example="Santiago Gonzalez",
         description="Contact name")
-    custom_identifier: Optional[str] = Field(
-        None,
-        example="test",
-        description="Custom identifier")
-    nationality: Optional[str] = Field(
-        None,
-        example="Colombia",
-        description="Contact nationality")
 
 
 class OtpSerializer(BaseModel):

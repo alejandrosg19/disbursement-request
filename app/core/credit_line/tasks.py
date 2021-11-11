@@ -6,6 +6,7 @@ from app.core.common.utils import format_mongo_object
 from config.settings import CREDIT_LINE_CREATION_QUEUE
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.exceptions import MissingParametersToCreateCreditLine
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
 )
@@ -55,22 +56,27 @@ def create_credit_line(
     #        "contact": {
     #            "document": {
     #                "number": "123456",
-    #                "data_type": "tipo de documento"
     #            }
     #        },
     #        "approve_amount": 500000,
-    #        "product": "b3f5c7ac-3482-41f6-a997-e89f3e1a9726",
+    #        "product": "2647b760-3fa0-4768-a96b-ce8c46a52d8c",
     #        "installments": 3,
     #        "credit_request_id": "529943761"
     #    }
     # }
-    data = json.loads(body_message['Message'])
-    contact_details = data["contact"]["document"]
     try:
+        data = json.loads(body_message['Message'])
+        missing_paramater = validate_body(data)
+
+        if missing_paramater:
+            raise MissingParametersToCreateCreditLine(missing_paramater)
+
+        contact_details = data["contact"]["document"]
+
         search_query = {
-            "document": contact_details["number"],
-            "document_type": contact_details["data_type"]
+            "document": contact_details["number"]
         }
+
         contact = ContactsModelQuerySet.find(search_query)
         if not contact:
             contact = create_contact(contact_details)
@@ -84,8 +90,8 @@ def create_credit_line(
             'filters': filters
         }
         data_create_line = {
-            'amount': data["approve_amount"],
-            'max_quotas_allowed': data["installments"],
+            'amount': data.get("approve_amount", 0),
+            'max_quotas_allowed': data.get("installments", 0),
             'credit_request_id': data.get('credit_request_id', None),
         }
         credit_line_id = CreditLineHandler.create(params, data_create_line)
@@ -97,13 +103,32 @@ def create_credit_line(
         )
 
 
+def validate_body(body: dict) -> str:
+    params = [
+        "contact",
+        "approve_amount",
+        "product",
+        "installments",
+        "credit_request_id",
+    ]
+
+    missing_paramater = [param for param in params if param not in body]
+
+    if missing_paramater:
+        return missing_paramater[0]
+
+    if ("document" not in body["contact"] or
+            "number" not in body["contact"]["document"]):
+        return '{"contact": {"document": {"number": "123"}}}'
+
+    return None
+
+
 def create_contact(contact_details: dict) -> dict:
     data = {
         "uuid": str(uuid.uuid4()),
         "document": contact_details["number"],
-        "document_type": contact_details["data_type"],
-        "name": "",
-        "nationality": "N/A"
+        "name": ""
     }
     save_record = ContactsModelQuerySet.save_record(data)
     return format_mongo_object(save_record)

@@ -259,6 +259,13 @@ class BankInformationNotFound(Exception):
         self.message = "Bank information required"
 
 
+class EmptyFieldsInBankInformation(Exception):
+    def __init__(self, fields):
+        self.code = 404
+        self.message = (f"The following fields '{fields}' are empty "
+                        "in the disbursement bank information")
+
+
 class NoBankInformation(Exception):
     def __init__(self):
         self.code = 404
@@ -338,3 +345,10 @@ class ProductNotBelongUuidCompany(Exception):
         self.code = 415
         self.message = ("The product does not belong"
                         "to the company with the uuid sent")
+
+
+class MissingParametersToCreateCreditLine(Exception):
+    def __init__(self, missing_parameter):
+        self.code = 415
+        self.message = (f"The following parameter '{missing_parameter}' "
+                        "is required to create the credit line")
