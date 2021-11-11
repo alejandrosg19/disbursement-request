@@ -68,7 +68,7 @@ class Service:
                 url=url,
                 json=body,
                 headers={
-                    'Content-Type': 'application/json'
+                    "Content-Type": "application/json"
                 }
             )
 
@@ -76,17 +76,13 @@ class Service:
             return kwargs['disbursement']
 
         except requests.exceptions.RequestException as e:
-            error = 'Retention_clip error: {}'.format(
-                e
+            error = 'Retention_clip error {}, code: {}, reason: {}, text: {}'.format(
+                e, response.status_code, response.reason, response.text
             )
-            print(traceback.format_exc())
+            print(error)
             with configure_scope() as scope:
                 scope.set_extra('errors', str(error))
                 scope.set_extra('backtrace', traceback.format_exc())
                 capture_message(e)
                 logging.error(str(error))
             raise RuntimeError(error)
-response = requests.post(
-    url='https://retention-service.sg-centeo.mx/api/v1/disbursement',
-    json={}
-)
