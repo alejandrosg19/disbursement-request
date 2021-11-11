@@ -13,6 +13,7 @@ class EnumDocumentType(str, Enum):
     ti = "TI"
     ce = "CE"
     pa = "PA"
+    nit = "NIT"
 
 
 # GENERAL RESPONSE----------------
