@@ -1,5 +1,19 @@
 import math
 from app.core.common.enums import CreditLineStatus
+from app.core.common.infraestructure.queryset import PaymentsQuerySet
+
+
+def get_disbursement_payments(disbursement: object) -> object:
+    query_payments = {
+        'disbursement_id': str(disbursement.id)
+    }
+    payments = PaymentsQuerySet.find_all(query_payments, not_order=True)
+
+    return payments
+
+
+def get_capital_paid(payments: object) -> float:
+    return sum(float(pay['capital']) for pay in payments)
 
 
 def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,

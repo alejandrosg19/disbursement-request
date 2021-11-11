@@ -15,7 +15,9 @@ from app.core.common.exceptions import (
     DisbursementNotFound
 )
 from app.core.disbursement_request.helpers import (
-    check_ordinary_or_rotative_credit
+    check_ordinary_or_rotative_credit,
+    get_disbursement_payments,
+    get_capital_paid
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -47,10 +49,10 @@ class ReleaseCapital:
         late_quota = None
         for disbursement in active_disbursements:
             total_capital += disbursement.principal
-            payments = self.get_disbursement_payments(disbursement)
+            payments = get_disbursement_payments(disbursement)
             if not payments:
                 continue
-            paid_capital += self.get_capital_paid(payments)
+            paid_capital += get_capital_paid(payments)
             last_payments = payments[-1]
             self.close_disbursement_if_apply(disbursement, last_payments)
             self.update_disbursement_quotas(disbursement, last_payments,
@@ -80,17 +82,6 @@ class ReleaseCapital:
             .find_order(query_active_disbursements, order_by)
 
         return active_disbursements
-
-    def get_disbursement_payments(self, disbursement: object) -> object:
-        query_payments = {
-            'disbursement_id': str(disbursement.id)
-        }
-        payments = PaymentsQuerySet.find_all(query_payments, not_order=True)
-
-        return payments
-
-    def get_capital_paid(self, payments: object) -> float:
-        return sum(float(pay['capital']) for pay in payments)
 
     def close_disbursement_if_apply(self, disbursement: object,
                                     last_payments: dict):

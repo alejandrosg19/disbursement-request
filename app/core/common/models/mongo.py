@@ -329,13 +329,9 @@ class CompaniesModel(BaseDocument, Document):
 
 class ContactsModel(BaseDocument, Document):
     uuid = StringField()
-    document_type = StringField()
     document = StringField()
     email = StringField()
-    genre = StringField()  # TODO delete
     name = StringField()
-    custom_identifier = StringField(default=None)
-    nationality = StringField()
     deleted_at = DateTimeField(default=None)
 
     @staticmethod
