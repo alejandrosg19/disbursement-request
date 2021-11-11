@@ -76,7 +76,7 @@ class Service:
             error = 'Retention_clip error: {}'.format(
                 e
             )
-            print(error)
+            print(traceback.format_exc())
             with configure_scope() as scope:
                 scope.set_extra('errors', str(error))
                 scope.set_extra('backtrace', traceback.format_exc())
