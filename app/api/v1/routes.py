@@ -13,11 +13,15 @@ from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
 from .views import PaymentsView
 from .views import ExternalIntegrationView
+from .views import CommandsView
 
 routes = {
     # health
     '/health': HealthViews(),
     '/': HealthViews(),
+
+    # Commands
+    '/api/v1/migrate_products': CommandsView(),
 
     # Disbursements
     '/api/contacts/{contact_id}/disbursement'

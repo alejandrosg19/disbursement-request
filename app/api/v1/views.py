@@ -10,6 +10,7 @@ from spectree import Response
 from config import api
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
+from app.core.commands.handlers import CommandsHandler
 from app.core.payments.handlers import PaymentsHandler
 from app.core.products.otp.process import OtpProcess
 
@@ -671,6 +672,21 @@ class ExternalIntegrationView:
         except Exception as e:
             format_error(e, response)
 
+class CommandsView:
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Commands']
+    )
+    def on_post(self, request, response):
+        try:
+            result = CommandsHandler.migrate_products()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 class HealthViews:
     @api.validate(
