@@ -32,14 +32,15 @@ class TransitionProcess:
         return update_result
 
     def _execute_actions(self, actions):
-        for action, params in actions.items():
-            module_instance = self._get_module(action)
-            self.disbursement = module_instance.run(
-                disbursement=self.disbursement,
-                data=self.data,
-                product=self.product,
-                params=params
-            )
+        if actions:
+            for action, params in actions.items():
+                module_instance = self._get_module(action)
+                self.disbursement = module_instance.run(
+                    disbursement=self.disbursement,
+                    data=self.data,
+                    product=self.product,
+                    params=params
+                )
 
     def _get_module(self, action):
         service_location = settings.DISBURSEMENTS_COMPONENTS.format(action)
