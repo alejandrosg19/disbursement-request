@@ -125,7 +125,7 @@ class ReleaseCapital:
 
     def update_disbursement_quotas(self, disbursement: object,
                                    last_payments: dict, paid_capital: float):
-        value_to_consider_paid = 100
+        value_to_consider_paid = 5  # this is because mexico handles pesos
         last_payment_date = last_payments['date_at']
 
         quotas = list(filter(lambda quota: str(quota[

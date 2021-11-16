@@ -1065,8 +1065,8 @@ class DisbursementHandler:
         }
 
         list_uuid_products = ProductsQuerySet.find_product_by_companie(
-                companie_uuid
-            )
+            companie_uuid
+        )
 
         if product and product in list_uuid_products:
             query["product_id"] = product
