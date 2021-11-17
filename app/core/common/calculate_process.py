@@ -183,11 +183,13 @@ class CalculateProcess:
         if not formatted:
             return accumulated_till_now
 
-        result = self._format_details(accumulated_till_now, 'accumulated')
-        result['last_quota_capital'] = accumulated_till_now[
-            'capital']['vencido']
-        result['quota_capital'] = accumulated_till_now['capital']['cuota']
-        result['total_capital'] = accumulated_till_now['capital']['vigente']
+        accumulated = self._format_details(accumulated_till_now, 'accumulated')
+        result = {}
+        capital_key = accumulated_till_now['capital']
+        result['last_quota_capital'] = capital_key.get('vencido', 0)
+        result['quota_capital'] = capital_key['cuota']
+        result['total_capital'] = capital_key['vigente']
+        result['readable_charges'] = accumulated['readable_charges']
 
         return result
 
@@ -229,12 +231,14 @@ class CalculateProcess:
             return charges
 
         charges_detail = []
+        readable_charges = {}
         charges_total = 0
         taxes_total = 0
         for charge_name, values in charges.items():
             if charge_name not in charges_configuration:
                 continue
 
+            readable_charges[charge_name] = {}
             charge_resume = {
                 'code': charge_name,
                 'name': charges_configuration[charge_name]['name'],
@@ -247,6 +251,7 @@ class CalculateProcess:
                 'total': values[accumulated_or_cascade],
                 'taxes': []
             }
+            readable_charges[charge_name]['value'] = charge_resume['total']
 
             for tax in taxes_types:
                 has_iva = charges_configuration[charge_name]['has_iva']
@@ -263,6 +268,8 @@ class CalculateProcess:
                     charge_resume['total_taxes'] += tax_object['val']
                     charge_resume['total'] += tax_object['val']
 
+            readable_charges[charge_name]['taxes'] = charge_resume['total_taxes']
+            readable_charges[charge_name]['total'] = charge_resume['total']
             taxes_total += charge_resume['total_taxes']
             charges_total += charge_resume['total']
             charges_detail.append(charge_resume)
@@ -270,7 +277,8 @@ class CalculateProcess:
         final_object = {
             'charges_total': charges_total,
             'charges_detail': charges_detail,
-            'taxes_total': taxes_total
+            'taxes_total': taxes_total,
+            'readable_charges': readable_charges
         }
 
         return final_object
