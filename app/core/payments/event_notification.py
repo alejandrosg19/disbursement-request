@@ -1,16 +1,21 @@
 from os import environ
 import json
+from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import get_now
-import uuid
+
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet,
-    ContactQuerySet
+    ContactQuerySet,
+    ProductsQuerySet,
+    PaymentRequestSqlQuerySet,
 )
 from app.core.common.exceptions import (
     PaymentsNotFound,
     DisbursementNotFound,
-    ContactNotFound
+    ContactNotFound,
+    ProductNotFound,
+    PaymentRequestNotFound
 )
 from app.core.common.infraestructure.sns_service_provider import SNSServiceProvider
 
@@ -48,6 +53,14 @@ class EventNotification:
 
     @staticmethod
     def notify_billing_payment(payment_request_id: str):
+
+        payment_request = PaymentRequestSqlQuerySet.find({
+            "id": payment_request_id
+        }, True)
+
+        if not payment_request:
+            raise PaymentRequestNotFound
+
         payments = PaymentsQuerySet.find_all({
             "payment_request_id": payment_request_id
         })
@@ -73,17 +86,28 @@ class EventNotification:
         if not contact:
             raise ContactNotFound
 
+        product = ProductsQuerySet.find({"uuid": disbursement.product_id})
+        if not product:
+            raise ProductNotFound
+
+        rule_uuid = recursive_get(product.billing_rules,
+                                  'payment_process.rule_id',
+                                  default=False
+                                  )
+        slug = recursive_get(product.billing_rules,
+                             'payment_process.slug',
+                             default=False
+                             )
         data = {
-            "rule_uuid": environ.get("BILLING_RULE_PAYMENTS",
-                                     "00f3a1f1-192b-41ed-91c3-faada080cf3"),
+            "rule_uuid": rule_uuid,
             "product_uuid": disbursement.product_id,
             "applications": applications,
-            "reference_uuid": str(uuid.uuid4()),
-            "reference_type": "payment",
+            "reference_uuid": payment_request.uuid,
+            "reference_type": slug,
             "date_at": get_now(),
             "contact_dni": contact["document"]
         }
 
         topic = environ.get("BUS_BILLING_TOPIC_ARN", None)
         SNSServiceProvider.publish(
-            topic, json.dumps(data), 'BILLING PAYMENT')
+            topic, json.dumps(data), slug)
