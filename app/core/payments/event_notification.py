@@ -90,14 +90,21 @@ class EventNotification:
         if not product:
             raise ProductNotFound
 
-        rule_uuid = recursive_get(product.billing_rules,
-                                  'payment_process.rule_id',
-                                  default=False
-                                  )
-        slug = recursive_get(product.billing_rules,
-                             'payment_process.slug',
-                             default=False
-                             )
+        rule_uuid = None
+        slug = None
+
+        if "billing_rules" in dir(product):
+            rule_uuid = recursive_get(
+                product.billing_rules,
+                'payment_process.rule_id',
+                default=False
+            )
+            slug = recursive_get(
+                product.billing_rules,
+                'payment_process.slug',
+                default=False
+            )
+
         data = {
             "rule_uuid": rule_uuid,
             "product_uuid": disbursement.product_id,
@@ -110,4 +117,4 @@ class EventNotification:
 
         topic = environ.get("BUS_BILLING_TOPIC_ARN", None)
         SNSServiceProvider.publish(
-            topic, json.dumps(data), slug)
+            topic, json.dumps(data), "payment")
