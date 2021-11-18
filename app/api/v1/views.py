@@ -674,6 +674,7 @@ class ExternalIntegrationView:
         except Exception as e:
             format_error(e, response)
 
+
 class CommandsView:
     @api.validate(
         json=None,
@@ -689,6 +690,7 @@ class CommandsView:
             response.media = result
         except Exception as e:
             format_error(e, response)
+
 
 class HealthViews:
     @api.validate(

@@ -7,10 +7,11 @@ class PaymentDriver:
     driver_data = {}
     child_class_name = ''
 
-    def __init__(self, driver_data, incoming_data, child_class_name) -> None:
+    def __init__(self, driver_data, incoming_data, child_class_name, payment_method_id) -> None:
         self.driver_data = driver_data
         self.driver_data['full_message'] = incoming_data
         self.child_class_name = child_class_name
+        self.payment_method_id = payment_method_id
 
     def get_date(self):
         return self.driver_data['date']
@@ -39,7 +40,10 @@ class PaymentDriver:
         return False
 
     def get_who_send_payment(self):
-        return 0
+        user_id = 0
+        if 'user' in self.driver_data['full_message']:
+            user_id = self.driver_data['full_message']['user']
+        return user_id
 
     def get_child_class_name(self):
         return self.child_class_name
@@ -72,7 +76,7 @@ class PaymentDriver:
                 raise ValueError(error)
 
     def get_payment_method_id(self):
-        raise NotImplementedError
+        return self.payment_method_id
 
     def get_data_signature(self):
         raise NotImplementedError
@@ -94,13 +98,13 @@ class Bancolombia(PaymentDriver):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'is_debit': 'true'
+            'is_debit': 'true',
+            'user': '2423'
         }
     """
-    PAYMENT_METHOD_ID = 2  # it comes from the database
     data = {}
 
-    def __init__(self, incoming_data) -> None:
+    def __init__(self, incoming_data, payment_method_id) -> None:
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
@@ -110,7 +114,7 @@ class Bancolombia(PaymentDriver):
         }
         if 'is_debit' in incoming_data:
             self.data['is_debit'] = incoming_data['is_debit']
-        super().__init__(self.data, incoming_data, self.__class__.__name__)
+        super().__init__(self.data, incoming_data, self.__class__.__name__, payment_method_id)
 
     def get_payment_method_id(self):
         return self.PAYMENT_METHOD_ID
@@ -125,20 +129,21 @@ class Bancolombia(PaymentDriver):
         return True
 
 
-class ClipPayments(PaymentDriver):
+class CommonManual(PaymentDriver):
     """[summary]
         'Driver example'
         {
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'is_debit': 'true'
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
         }
     """
-    PAYMENT_METHOD_ID = 1  # it comes from the database
     data = {}
 
-    def __init__(self, incoming_data) -> None:
+    def __init__(self, incoming_data, child_class_name, payment_method_id) -> None:
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
@@ -148,10 +153,7 @@ class ClipPayments(PaymentDriver):
         }
         if 'is_debit' in incoming_data:
             self.data['is_debit'] = incoming_data['is_debit']
-        super().__init__(self.data, incoming_data, self.__class__.__name__)
-
-    def get_payment_method_id(self):
-        return self.PAYMENT_METHOD_ID
+        super().__init__(self.data, incoming_data, child_class_name, payment_method_id)
 
     def get_data_signature(self):
         return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
@@ -163,6 +165,41 @@ class ClipPayments(PaymentDriver):
         return True
 
 
+class ClipPayments(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+class BancolombiaManual(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+
 class HipotheticalBank(PaymentDriver):
     """[summary]
         'Driver example'
@@ -170,9 +207,7 @@ class HipotheticalBank(PaymentDriver):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'disbursement_proof': 'image in base64, only the string, no
-                                    data:image/png;base64 prefix',
-            'file_name': 'desembolso.png',
+            'disbursement_proof': 's3 path to file',
             'bank_info': {
                 'destination_account_owner_name': 'str',
                 'destination_bank_key': 'str',
@@ -186,20 +221,16 @@ class HipotheticalBank(PaymentDriver):
             'more data........'
         }
     """
-    PAYMENT_METHOD_ID = 2  # it comes from the database
     data = {}
 
-    def __init__(self, incoming_data) -> None:
+    def __init__(self, incoming_data, payment_method_id) -> None:
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
             'reference': incoming_data['reference'],
             'payment_reference': incoming_data['payment_reference']
         }
-        super().__init__(self.data, incoming_data, self.__class__.__name__)
-
-    def get_payment_method_id(self):
-        return self.PAYMENT_METHOD_ID
+        super().__init__(self.data, incoming_data, self.__class__.__name__, payment_method_id)
 
     def get_data_signature(self):
         return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()

@@ -4,6 +4,7 @@ app/__pycache__
 app/api/__pycache__
 app/api/v1/__pycache__
 app/core/__pycache__
+app/core/commands/__pycache__
 app/core/disbursement_request/__pycache__
 app/core/disbursement_request/components/__pycache__
 app/core/disbursement_request/components/return_capital/__pycache__

@@ -37,7 +37,7 @@ class PaymentHandler:
 
         payment_driver = PaymentHandler \
             .get_driver(payment_method_model['name'])
-        payment_driver = payment_driver(data)
+        payment_driver = payment_driver(data, payment_method_model['id'])
         PaymentHandler.driver_validation(payment_driver)
         PaymentHandler.store_payment_request(payment_driver)
 

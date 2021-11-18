@@ -461,7 +461,7 @@ class DisbursementHandler:
                     .to_pay_at_date() if calculate_instance else {}
                 single_application[
                     'chargesBeingCharged'] = calculate_instance \
-                    .accumulated() if calculate_instance else {}
+                    .accumulated(formatted=True) if calculate_instance else {}
 
                 if single_application['chargesBeingCharged']:
                     for key, value in single_application[
@@ -1065,8 +1065,8 @@ class DisbursementHandler:
         }
 
         list_uuid_products = ProductsQuerySet.find_product_by_companie(
-                companie_uuid
-            )
+            companie_uuid
+        )
 
         if product and product in list_uuid_products:
             query["product_id"] = product
