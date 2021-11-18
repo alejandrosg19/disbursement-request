@@ -461,7 +461,7 @@ class DisbursementHandler:
                     .to_pay_at_date() if calculate_instance else {}
                 single_application[
                     'chargesBeingCharged'] = calculate_instance \
-                    .accumulated() if calculate_instance else {}
+                    .accumulated(formatted=True) if calculate_instance else {}
 
                 if single_application['chargesBeingCharged']:
                     for key, value in single_application[
