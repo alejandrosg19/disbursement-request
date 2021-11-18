@@ -78,15 +78,12 @@ class EventNotification:
                                      "00f3a1f1-192b-41ed-91c3-faada080cf3"),
             "product_uuid": disbursement.product_id,
             "applications": applications,
-            "reference_uid": str(uuid.uuid4()),
-            "reference_type": "BILLING PAYMENT",
+            "reference_uuid": str(uuid.uuid4()),
+            "reference_type": "payment",
             "date_at": get_now(),
-            "contact": {
-                "dni": contact["document"],
-                "dni_type": "CC",
-                "country": environ.get("BILLING_COUNTRY", None),
-            }
+            "contact_dni": contact["document"]
         }
+
         topic = environ.get("BUS_BILLING_TOPIC_ARN", None)
         SNSServiceProvider.publish(
             topic, json.dumps(data), 'BILLING PAYMENT')
