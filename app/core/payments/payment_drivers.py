@@ -40,7 +40,10 @@ class PaymentDriver:
         return False
 
     def get_who_send_payment(self):
-        return 0
+        user_id = 0
+        if 'user' in self.driver_data['full_message']:
+            user_id = self.driver_data['full_message']['user']
+        return user_id
 
     def get_child_class_name(self):
         return self.child_class_name
@@ -95,7 +98,8 @@ class Bancolombia(PaymentDriver):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'is_debit': 'true'
+            'is_debit': 'true',
+            'user': '2423'
         }
     """
     data = {}
@@ -132,7 +136,9 @@ class CommonManual(PaymentDriver):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'is_debit': 'true'
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
         }
     """
     data = {}
@@ -166,7 +172,9 @@ class ClipPayments(CommonManual):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'is_debit': 'true'
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
         }
     """
     data = {}
@@ -181,7 +189,9 @@ class BancolombiaManual(CommonManual):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'is_debit': 'true'
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
         }
     """
     data = {}
@@ -197,9 +207,7 @@ class HipotheticalBank(PaymentDriver):
             'date': '2021-02-02',
             'amount': '230000',
             'reference': 103383758017,
-            'disbursement_proof': 'image in base64, only the string, no
-                                    data:image/png;base64 prefix',
-            'file_name': 'desembolso.png',
+            'disbursement_proof': 's3 path to file',
             'bank_info': {
                 'destination_account_owner_name': 'str',
                 'destination_bank_key': 'str',
