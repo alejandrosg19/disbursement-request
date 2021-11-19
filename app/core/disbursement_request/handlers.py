@@ -1337,7 +1337,7 @@ class DisbursementHandler:
         })
         automatic_transitions = {}
 
-        if credit_request and credit_request.product_config:
+        if credit_request and "product_config" in dir(credit_request):
             automatic_transitions = credit_request.product_config.get(
                 "automatic_transitions", {})
 

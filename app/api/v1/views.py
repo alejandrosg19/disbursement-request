@@ -614,7 +614,11 @@ class ExternalIntegrationView:
         json=ReverseSerializer,
         resp=Response(
             HTTP_200=ReverseResponseSerializer,
-            HTTP_400=None
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
         ), tags=['Product']
     )
     def on_post_reverse(self, request, response):
@@ -630,7 +634,11 @@ class ExternalIntegrationView:
         json=OtpSerializer,
         resp=Response(
             HTTP_200=OtpResponseSerializer,
-            HTTP_403=None
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
         ), tags=['Product']
     )
     def on_post_otp(self, request, response):
@@ -646,7 +654,11 @@ class ExternalIntegrationView:
         json=PurchaseSerializer,
         resp=Response(
             HTTP_200=PurchaseResponseSerializer,
-            HTTP_403=None
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
         ), tags=['Product']
     )
     def on_post_transaction(self, request, response):
@@ -662,7 +674,11 @@ class ExternalIntegrationView:
         json=ItemReturnSerializer,
         resp=Response(
             HTTP_200=ItemReturnResponseSerializer,
-            HTTP_403=None
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
         ), tags=['Product']
     )
     def on_post_return(self, request, response):

@@ -1466,6 +1466,10 @@ class OtpResponseSerializer(BaseModel):
         None,
         example="code otp will be validated"
     )
+    status_code: str = Field(
+        None,
+        example="2000"
+    )
 
 
 class PurchaseResponseSerializer(BaseModel):
