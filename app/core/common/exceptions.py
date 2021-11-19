@@ -128,8 +128,8 @@ class IncorrectAmount(Exception):
 
 class InsufficientFunds(Exception):
     def __init__(self):
-        self.code = 415
-        self.message = "User does not have enough funds for this transaction"
+        self.code = 2001
+        self.message = "no_credit"
 
 
 class IncorrectNumberPeriods(Exception):
@@ -203,6 +203,10 @@ class PaymentRequestNotFound(Exception):
         self.code = 407
         self.message = "payment requests not found"
 
+class PaymentsNotFound(Exception):
+    def __init__(self):
+        self.code = 407
+        self.message = "payments not found"
 
 class DisbursementIdInvalid(Exception):
     def __init__(self):

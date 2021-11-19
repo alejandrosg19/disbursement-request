@@ -8,6 +8,7 @@ from sentry_sdk import (
 )
 from spectree import Response
 from config import api
+from app.core.common.utils import get_now
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
@@ -66,8 +67,9 @@ def _handle_exception(error, back_trace):
     if hasattr(error, 'code'):
         message = error.message if "message" in dir(error) else str(error)
         message = {
-            'code': error.code,
-            'message': message
+            'status_code': error.code,
+            'message': message,
+            'date': get_now()
         }
         server_error: False
     else:
