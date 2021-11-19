@@ -17,6 +17,7 @@ class DisbursementStatus(Enum):
     COMPLETED = "request-completed"
     PAID = "request-paid"
     DISBURSED = 'request-disbursed'
+    REVERSED = 'request-reversed'
     BANK_REJECTED = "request-bank-rejected"
 
     @staticmethod
@@ -90,7 +91,7 @@ class WaldosStatusResponse(Enum):
     """Class for enums of disbursement status"""
 
     APPROVED = "approved"
-    DENIED = "denied"
+    REJECTED = "rejected"
 
     @staticmethod
     def values():
@@ -101,7 +102,21 @@ class WaldosStatusResponse(Enum):
 class WaldosStatusCodeResponse(Enum):
     """Class for enums of disbursement status"""
 
-    APPROVED = "01"
+    APPROVED = "2000"
+    NO_CREDIT = "2001"
+    REJECTED = "2003"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, WaldosStatusCodeResponse))
+
+@unique
+class WaldosOtpStatusCodeResponse(Enum):
+    """Class for enums of disbursement status"""
+
+    VALIDE_CODE = "1000"
+    INVALID_CODE = "1001"
+    INACTIVE_CUSTOMER = "1002 "
 
     @staticmethod
     def values():

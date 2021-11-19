@@ -11,7 +11,7 @@ from app.core.common.infraestructure.queryset import (
 )
 
 from app.core.common.exceptions import (
-    InvalidOtpDatalength,
+    InvalidOtp,
     DataOtpNotFound,
     CreditLineNotFound,
     NotDisbursementWithCodeOTP,
@@ -20,7 +20,9 @@ from app.core.common.exceptions import (
 )
 from app.core.common.enums import (
     WaldosStatusResponse,
-    WaldosStatusCodeResponse
+    WaldosStatusCodeResponse,
+    WaldosOtpStatusCodeResponse,
+    DisbursementStatus
 )
 from app.core.common.utils import (
     get_now,
@@ -43,7 +45,7 @@ class OtpProcess:
         Returns: 200
         """
         if len(data) > 1 or not data:
-            raise InvalidOtpDatalength(len(data))
+            raise InvalidOtp
 
         for code_otp, otp_info in data.items():
             continue
@@ -51,7 +53,8 @@ class OtpProcess:
         validate_and_save_otp.delay(code_otp, otp_info)
 
         return {
-            "message": "code otp will be validated"
+            "message": "code otp will be validated",
+            "status_code": WaldosOtpStatusCodeResponse.VALIDE_CODE.value
         }
 
     @staticmethod
@@ -135,11 +138,15 @@ class OtpProcess:
         }
 
         contact, _, _ = get_base_records(params)
+
+        credit_line = CreditLinesQuerySet \
+            .get_by_line({'uid': credit_line_code, 'deleted_at': None})
+
         return {
             "customer_name": contact.get("name"),
             "credit_line": credit_line.uid,
             "purchase_id": disbursement_uuid,
-            "balance": credit_line.balance,
+            "balance": credit_line.amount_enabled,
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             "created_at": get_now()
@@ -202,7 +209,7 @@ class OtpProcess:
         params = {
             'contactId': disbursement.contact_id,
             'disbursedId': disbursement.uuid,
-            'state': 'reversed'
+            'state': DisbursementStatus.REVERSED.value
         }
         data_to_send = {
             'startDate': get_now()
@@ -221,7 +228,7 @@ class OtpProcess:
             'customer_name': contact['name'],
             'credit_line': credit_line.uuid,
             'purchase_id': disbursement.uuid,
-            'balance': credit_line.balance,
+            'balance': credit_line.amount_enabled,
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             'created_at': get_now()
@@ -258,11 +265,12 @@ class OtpProcess:
             "uuid": purchase_id
         }
         disbursement = DisbursementQuerySet.find(query_disbursement)
+        if not disbursement:
+            raise DisbursementNotFound
+
         query_credit_line = {
             'id': disbursement.credit_line_id
         }
-        if not disbursement:
-            raise DisbursementNotFound
 
         products = data.get("products", {})
         if not products:
@@ -302,7 +310,6 @@ class OtpProcess:
                     query_product,
                     data_to_update
                 )
-                # TODO update credit line ?
 
         if total_return:
             data_to_update_disbursement = {
@@ -313,12 +320,22 @@ class OtpProcess:
                 data_to_update_disbursement
             )
 
+            credit_line = CreditLinesModel.find(query_credit_line)
+            data_to_update_credit_line = {
+                "amount_enabled": int(credit_line.amount_enabled) + total_return,
+                "balance": int(credit_line.balance) - total_return
+            }
+            CreditLinesQuerySet.update(
+                query_credit_line,
+                data_to_update_credit_line
+            )
+
         credit_line = CreditLinesModel.find(query_credit_line)
 
         return {
             "credit_line": credit_line.uid,
             "purchase_id": purchase_id,
-            "balance": credit_line.balance,  # TODO validete
+            "balance": credit_line.amount_enabled,
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             "created_at": str(disbursement.updated_at)

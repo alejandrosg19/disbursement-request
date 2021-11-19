@@ -12,13 +12,13 @@ class ProductNotFound(Exception):
 
 class DisbursementNotFound(Exception):
     def __init__(self):
-        self.code = 300
+        self.code = 2003
         self.message = 'disbursement not found'
 
 
 class DisbursementNotBelong(Exception):
     def __init__(self):
-        self.code = 300
+        self.code = 2003
         self.message = 'disbursement does not belong to this contact'
 
 
@@ -306,21 +306,21 @@ class URLNotFound(Exception):
         self.message = f"URL {flag} not found"
 
 
-class InvalidOtpDatalength(Exception):
-    def __init__(self, total):
-        self.code = 400
-        self.message = f"Only one key is expected, {total} is being received"
+class InvalidOtp(Exception):
+    def __init__(self):
+        self.code = 1001
+        self.message = "invalid_code"
 
 
 class DataOtpNotFound(Exception):
     def __init__(self, code):
-        self.code = 400
+        self.code = 1001
         self.message = f"Info from otp {code} not found"
 
 
 class OtpTypeNotFound(Exception):
     def __init__(self):
-        self.code = 400
+        self.code = 1001
         self.message = "Otp type not allowed"
 
 
