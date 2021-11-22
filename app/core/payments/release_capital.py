@@ -96,7 +96,6 @@ class ReleaseCapital:
             'id': disbursement.id
         }
         data_to_update = {
-            'flow_state': DisbursementStatus.PAID.value,
             'is_active': False,
             'updated_at': get_now(),
             'closed_at': last_payments['date_at']
