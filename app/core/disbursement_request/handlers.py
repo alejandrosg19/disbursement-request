@@ -177,6 +177,8 @@ class DisbursementHandler:
         Returns:
             dict
         """
+        print('incoming create disbursement data')
+        print(data)
         contact, product, _ = get_base_records(params)
         principal_amount = int(data.get('principalAmount'))
         number_periods = int(data.get('numberOfPeriods'))
@@ -212,8 +214,7 @@ class DisbursementHandler:
             'policies': "we need that products api give us this key",
             'flow_state': DisbursementStatus.INIT.value,
             'flow_state_reason': "disbursement request creation",
-            'request_date': str(parse_date(data.get('startDate').split(" ")[0],
-                                           True)),
+            'request_date': data.get('startDate'),
             'plan_start_date': data.get('startDate'),
             'plan_finish_date': None,
             'quotas': [],
@@ -239,6 +240,8 @@ class DisbursementHandler:
             'closed_at': None
         }
 
+        print('disbursement data')
+        print(disbursement_data)
         result = DisbursementQuerySet.save_record(disbursement_data)
         return {disbursement_data["uuid"]: disbursement_utils
                 .clear_information(result)}
