@@ -110,6 +110,7 @@ class WaldosStatusCodeResponse(Enum):
     def values():
         return list(map(lambda e: e.value, WaldosStatusCodeResponse))
 
+
 @unique
 class WaldosOtpStatusCodeResponse(Enum):
     """Class for enums of disbursement status"""

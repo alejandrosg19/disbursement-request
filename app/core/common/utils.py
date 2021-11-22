@@ -5,7 +5,7 @@ import re
 from os import environ
 from dateutil import parser
 
-environ['TZ'] = environ.get('TIMEZONE', 'America/Bogota')
+environ['TZ'] = environ.get('TIMEZONE', 'UTC')
 time.tzset()
 GENERAL_TIME_FORMAT = '%Y-%m-%d'
 GENERAL_DATE_FORMAT = "$date"

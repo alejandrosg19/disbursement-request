@@ -61,9 +61,7 @@ class Service:
                 'updated_at': disbursement.get('updated_at', None),
                 'deleted_at': disbursement.get('deleted_at', None)
             }
-            print('data before to be send to clip')
-            print(url)
-            print(body)
+
             response = requests.post(
                 url=url,
                 json=body,

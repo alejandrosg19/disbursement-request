@@ -142,6 +142,18 @@ class CalculateProcess:
             logging.error(str(error))
             raise RuntimeError(error)
 
+        except ValueError as e:
+            error = 'Calculator error {}, code: {}, reason: {}, text: {}'.format(
+                e, response.status_code, response.reason, response.text
+            )
+            print(error)
+            with configure_scope() as scope:
+                scope.set_extra('errors', str(response.text))
+                scope.set_extra('data send', str(self.calculator_object))
+                capture_message(response.text)
+                logging.error(str(response.text))
+            raise CalculatorError
+
 # Methods related with the response----------------------------------------
 
     def get_quotas(self, formatted=False):

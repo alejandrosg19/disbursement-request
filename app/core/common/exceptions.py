@@ -203,10 +203,12 @@ class PaymentRequestNotFound(Exception):
         self.code = 407
         self.message = "payment requests not found"
 
+
 class PaymentsNotFound(Exception):
     def __init__(self):
         self.code = 407
         self.message = "payments not found"
+
 
 class DisbursementIdInvalid(Exception):
     def __init__(self):

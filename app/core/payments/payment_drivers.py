@@ -182,6 +182,7 @@ class ClipPayments(CommonManual):
     def __init__(self, incoming_data, payment_method_id) -> None:
         super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
+
 class BancolombiaManual(CommonManual):
     """[summary]
         'Driver example'
