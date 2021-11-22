@@ -112,12 +112,27 @@ def format_mongo_object(object_mongo: object,
         "plan_start_date", {}).get(GENERAL_DATE_FORMAT, None)
     plan_finish_date = dictionary.get(
         "plan_finish_date", {}).get(GENERAL_DATE_FORMAT, None)
+    request_date = dictionary.get(
+        "request_date", {}).get(GENERAL_DATE_FORMAT, None)
+    created_at = dictionary.get(
+        "created_at", {}).get(GENERAL_DATE_FORMAT, None)
+    updated_at = dictionary.get(
+        "updated_at", {}).get(GENERAL_DATE_FORMAT, None)
 
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
 
     if plan_finish_date:
         dictionary["plan_finish_date"] = str(object_mongo.plan_finish_date)
+
+    if request_date:
+        dictionary["request_date"] = str(object_mongo.request_date)
+
+    if created_at:
+        dictionary["created_at"] = str(object_mongo.created_at)
+
+    if updated_at:
+        dictionary["updated_at"] = str(object_mongo.updated_at)
 
     if items_to_exclude and type(items_to_exclude) == list:
         for item in items_to_exclude:
