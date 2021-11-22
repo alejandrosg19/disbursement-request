@@ -177,8 +177,7 @@ class DisbursementHandler:
         Returns:
             dict
         """
-        print('incoming create disbursement data')
-        print(data)
+
         contact, product, _ = get_base_records(params)
         principal_amount = int(data.get('principalAmount'))
         number_periods = int(data.get('numberOfPeriods'))
@@ -240,8 +239,6 @@ class DisbursementHandler:
             'closed_at': None
         }
 
-        print('disbursement data')
-        print(disbursement_data)
         result = DisbursementQuerySet.save_record(disbursement_data)
         return {disbursement_data["uuid"]: disbursement_utils
                 .clear_information(result)}

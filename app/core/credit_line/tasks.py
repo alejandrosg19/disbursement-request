@@ -156,7 +156,7 @@ def run_automatic_transitions(credit_line_id: dict):
         'state': ''
     }
     data = {
-        'startDate': get_now(True),
+        'startDate': get_now(),
     }
 
     for transition in automatic_transitions:
