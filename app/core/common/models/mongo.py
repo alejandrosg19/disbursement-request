@@ -264,8 +264,8 @@ class CreditLinesModel(BaseDocument, Document):
 class CreditRequestModel(DynamicDocument):
     @staticmethod
     def find(query):
-        record = CreditRequestModel.objects.filter(**query)
-        return record[0] if record else []
+        record = CreditRequestModel.objects.filter(**query).first()
+        return record
 
     @staticmethod
     def save_data(data):
