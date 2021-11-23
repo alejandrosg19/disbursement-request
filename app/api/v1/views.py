@@ -63,19 +63,19 @@ from .serializers import (
 
 def _handle_exception(error, back_trace):
     server_error = None
-    message = None
+    message = {
+        'date': get_now()
+    }
     if hasattr(error, 'code'):
-        message = error.message if "message" in dir(error) else str(error)
-        message = {
-            'status_code': error.code,
-            'message': message,
-            'date': get_now()
-        }
+        incoming_message = error.message if "message" in dir(
+            error) else str(error)
+        message["status_code"] = error.code
+        message["message"] = incoming_message
         server_error: False
     else:
-        message = {
-            'message': str(back_trace)
-        }
+        message["status_code"] = 500
+        message["message"] = "Server error"
+        message["info_error"] = str(back_trace)
         server_error: True
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))

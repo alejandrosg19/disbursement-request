@@ -1,4 +1,5 @@
 import uuid
+import json
 from bson import ObjectId
 
 from constants_and_utils.utils.helpers import recursive_get
@@ -31,6 +32,7 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     DisbursementQuerySet
 )
+from app.core.payments.event_notification import EventNotification
 
 
 class StorePayment:
@@ -117,7 +119,7 @@ class StorePayment:
         # 4* Validate and store  ----------------------------------------------
         self.validate_and_save_disbursements_and_paymets()
 
-        # 5*TODO Send EventNotifications
+        EventNotification.notify_billing_payment(self.payment_request_id)
 
         return self.payment_request_id
 
@@ -324,6 +326,7 @@ class StorePayment:
 
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
+        payment.debt_left = json.dumps(charges_detail)
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
         charges_detail['lastPaidToCapital'] = info_paymet['capital']["cascade"]
         payment.capital = charges_detail['lastPaidToCapital']

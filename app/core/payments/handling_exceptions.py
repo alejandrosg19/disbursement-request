@@ -17,9 +17,6 @@ def handle_exceptions_payments(function):
                 if self.session:
                     self.session.rollback()
                 redis.delete(self.key_process)
-            # TODO notify erros
-            print(e)
-            print(self.error)
             with configure_scope() as scope:
                 scope.set_extra('errors', str(e))
                 scope.set_extra('additional_information', str(self.error))

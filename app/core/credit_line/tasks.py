@@ -117,8 +117,8 @@ def validate_body(body: dict) -> str:
     if missing_paramater:
         return missing_paramater[0]
 
-    if ("document" not in body["contact"] or
-            "number" not in body["contact"]["document"]):
+    if ("document" not in body["contact"] or "number" not in body[
+            "contact"]["document"]):
         return '{"contact": {"document": {"number": "123"}}}'
 
     return None
