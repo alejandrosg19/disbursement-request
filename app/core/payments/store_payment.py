@@ -326,7 +326,7 @@ class StorePayment:
 
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
-        payment.debt_left = json.dumps(charges_detail)
+        payment.debt_left = json.dumps(calculator_info_obj.accumulated(True))
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
         charges_detail['lastPaidToCapital'] = info_paymet['capital']["cascade"]
         payment.capital = charges_detail['lastPaidToCapital']
