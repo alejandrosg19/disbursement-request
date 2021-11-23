@@ -118,3 +118,5 @@ class EventNotification:
         topic = environ.get("BUS_BILLING_TOPIC_ARN", None)
         SNSServiceProvider.publish(
             topic, json.dumps(data), "payment")
+
+        return "Success published"
