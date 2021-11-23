@@ -73,13 +73,13 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 TOLERANCE_VALUES = {
     'applicationTolerance': environ.get(
-        'APPLICATION_TOLERANCE_VALUE', 100),
+        'APPLICATION_TOLERANCE_VALUE', 5),
 
-    'balanceTolerance': environ.get('BALANCE_TOLERANCE_VALUE', 100),
+    'balanceTolerance': environ.get('BALANCE_TOLERANCE_VALUE', 5),
 
     'loanForgiveTolerance': environ.get(
-        'LOAN_FORGIVE_TOLERANCE_VALUE', 3000),
-    'minValueReturn': environ.get("MIN_VALUE_TO_RETURN", 3000)
+        'LOAN_FORGIVE_TOLERANCE_VALUE', 5),
+    'minValueReturn': environ.get("MIN_VALUE_TO_RETURN", 5)
 }
 
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')

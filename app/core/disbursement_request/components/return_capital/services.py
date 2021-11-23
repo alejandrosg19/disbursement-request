@@ -1,4 +1,5 @@
 import math
+from app.core.common.utils import get_now
 from app.core.disbursement_request.helpers import (
     check_ordinary_or_rotative_credit
 )
@@ -37,6 +38,7 @@ class Service:
         }
         data_to_update = {
             'is_active': False,
+            'close_at': get_now()
         }
 
         return DisbursementQuerySet.update(record, data_to_update)

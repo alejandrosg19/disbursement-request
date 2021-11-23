@@ -13,7 +13,10 @@ def get_disbursement_payments(disbursement: object) -> object:
 
 
 def get_capital_paid(payments: object) -> float:
-    return sum(float(pay['capital']) for pay in payments)
+    capital_paid = 0
+    if payments:
+        capital_paid = sum(float(pay['capital']) for pay in payments)
+    return capital_paid
 
 
 def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
@@ -35,7 +38,7 @@ def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
 
     if allow_capital_reuse:
         update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
-    elif balance == 0:
+    elif balance < 2:
         update_credit_line['state'] = CreditLineStatus.PAID.value
         update_credit_line['is_active'] = False
 

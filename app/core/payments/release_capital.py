@@ -1,8 +1,11 @@
 import os
 import math
 from datetime import timedelta
+
+from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records
 from app.core.common.enums import DisbursementStatus
+from config import settings
 from .handling_exceptions import handle_exceptions_payments
 from app.core.payments.event_notification import EventNotification
 from app.core.disbursement_request.transition_process import TransitionProcess
@@ -101,7 +104,7 @@ class ReleaseCapital:
             'closed_at': last_payments['date_at']
         }
 
-        DisbursementQuerySet.update(record, data_to_update)
+        disbursement = DisbursementQuerySet.update(record, data_to_update)
 
         data = {
             'reason': 'payments completed'
@@ -214,9 +217,14 @@ class ReleaseCapital:
         balance = total_capital - paid_capital
         amount_enabled = amount_allowed - balance
         amount_enabled = 0 if amount_enabled < 0 else amount_enabled
-        if balance <= int(os.environ.get("BALANCE_TOLERANCE_VALUE", 1000)):
+
+        balance_tolerance_value = recursive_get(
+            settings.TOLERANCE_VALUES,
+            'balanceTolerance'
+        )
+
+        if balance <= balance_tolerance_value:
             balance = 0
-            amount_enabled = amount_allowed
 
         record_credit_line = {
             'id': self.credit_line.id
