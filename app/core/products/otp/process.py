@@ -44,13 +44,15 @@ class OtpProcess:
             }
         Returns: 200
         """
+        ttl = data.pop("ttl", 0)
+
         if len(data) > 1 or not data:
             raise InvalidOtp
 
         for code_otp, otp_info in data.items():
             continue
 
-        validate_and_save_otp.delay(code_otp, otp_info)
+        validate_and_save_otp.delay(code_otp, otp_info, ttl=ttl)
 
         return {
             "message": "code otp will be validated",

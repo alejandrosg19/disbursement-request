@@ -1250,13 +1250,15 @@ class FindOrCreateContactSerializer(BaseModel):
 
 
 class OtpSerializer(BaseModel):
-    str_code_otp: Dict[str, str] = Field(
+    code_otp: str = Field(
         None,
-        example={
-            "type": "credit or return",
-            "reference": "credit_line(credit) or disbursement_id(return)"
-        },
-        description="Otp code to allow transactions")
+        example="reference"
+    )
+    ttl: str = Field(
+        None,
+        example=5,
+        description="time in seconds"
+    )
 
 
 class PurchaseSerializer(BaseModel):
