@@ -44,6 +44,10 @@ SOURCES = {
         "get_products": '{}/client/graphql'.format(environ.get(
             'PRODUCTS_API_URL')),
         "login": '{}/login'.format(environ.get('PRODUCTS_API_URL'))
+    },
+    "OTP_API": {
+        "get_code": '{}api/v1/otp/{}/validate'.format(
+            environ.get('OTP_SERVICE_URL'), "code_otp")
     }
 }
 

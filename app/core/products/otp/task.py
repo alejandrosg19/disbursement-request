@@ -1,4 +1,5 @@
 from config import redis
+from os import environ
 from config.settings import REDIS_OTP_KEY
 from config.celery import celery_app
 
@@ -12,25 +13,31 @@ from app.core.common.utils import get_now
     name='app.core.products.waldos.tasks.validate_and_save_otp',
     queue="celery",
     autoretry_for=(DataOtpNotFound,),
-    default_retry_delay=3,  # retry in 5 seconds
+    default_retry_delay=3,  # retry in 3 seconds
     retry_kwargs={'max_retries': 3}
 )
-def validate_and_save_otp(otp_code: str, info: str):
+def validate_and_save_otp(otp_code: str, info: str, ttl: int):
     """[summary]
 
     Args:
         otp_code (str): 1222
         info (str):1111
+        ttl: 12
     """
-    code, data = OtpServiceApi.get_otp(otp_code)
+    # code, data = OtpServiceApi.get_otp(otp_code)
 
-    if code not in [200, 400]:
-        raise DataOtpNotFound(otp_code)
+    # if code not in [200, 400]:
+    #     raise DataOtpNotFound(otp_code)
+
+    # TODO validate data {'is_valid': True, 'status_code': 200}
+
+    ttl = ttl if ttl else int(environ.get('DEFAULT_TTL_OTP', 300))
 
     otp_key = "{}{}".format(REDIS_OTP_KEY,
                             otp_code
                             )
-    redis.set(otp_key, str(info))
+
+    redis.set(otp_key, str(info), ex=ttl)
 
 
 @celery_app.task()
