@@ -223,7 +223,7 @@ class ReleaseCapital:
             'balanceTolerance'
         )
 
-        if balance <= balance_tolerance_value:
+        if balance <= float(balance_tolerance_value):
             balance = 0
 
         record_credit_line = {

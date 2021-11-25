@@ -1154,7 +1154,7 @@ class UpdateCreditLineSerializer(BaseModel):
 
 
 class ApplicationTransitionSerializer(BaseModel):
-    startDate: Optional[date] = Field(
+    startDate: Optional[str] = Field(
         None,
         example="2021-07-22",
         description="Disbursement start date")
