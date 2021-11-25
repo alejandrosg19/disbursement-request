@@ -3,6 +3,7 @@ from app.core.disbursement_request.helpers import (
     get_capital_paid
 )
 
+
 class Service:
     @staticmethod
     def run(**kwargs):

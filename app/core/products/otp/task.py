@@ -4,7 +4,7 @@ from config.settings import REDIS_OTP_KEY
 from config.celery import celery_app
 
 from app.core.common.exceptions import DataOtpNotFound
-from app.core.common.services import OtpServiceApi
+# from app.core.common.services import OtpServiceApi
 from app.core.common.infraestructure.queryset import ExternalProductsQuerySet
 from app.core.common.utils import get_now
 
