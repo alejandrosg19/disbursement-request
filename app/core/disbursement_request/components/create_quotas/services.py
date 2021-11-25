@@ -43,7 +43,13 @@ class Service:
     def _update_disbursement_start_date(data, disbursement_id):
         plan_start_date = get_now()
         if 'startDate' in data:
-            plan_start_date = parse_date(data['startDate']).isoformat()
+            start_date = (
+                data['startDate'] + ' 00:00:00'
+                if len(data['startDate'].split(" ")) == 1
+                else data['startDate']
+            )
+
+            plan_start_date = parse_date(start_date).isoformat()
 
         data_to_update = {
             'plan_start_date': plan_start_date
