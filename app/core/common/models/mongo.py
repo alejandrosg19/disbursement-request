@@ -68,6 +68,7 @@ class DisbursementsModel(BaseDocument, Document):
     contact_bank = DictField(required=False)
     contact_forms = DictField(required=False)
     concept = StringField(required=None)
+    meta_info = DictField(required=False)
     principal = FloatField()
     original_principal = FloatField(required=None)
     periods = IntField()
@@ -193,8 +194,8 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def get_by_line(query):
-        line = CreditLinesModel.objects(**query)
-        return line[0] if line else []
+        line = CreditLinesModel.objects(**query).first()
+        return line
 
     @staticmethod
     def filter_records(query, fields_to_get):

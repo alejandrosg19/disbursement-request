@@ -171,7 +171,8 @@ class DisbursementHandler:
                 'startDate': '2021-03-26',
                 'principalAmount': '1000000',
                 'numberOfPeriods': '10'
-                'concept': Optional str
+                'concept': Optional str,
+                'metaInfo': Optional str,
             }
 
         Returns:
@@ -232,6 +233,7 @@ class DisbursementHandler:
             'days_late': 0,
             'is_active': 'true',
             'concept': data.get('concept', None),
+            'meta_info': data.get('metaInfo', None),
             'otp_code': data.get("otp_code", None),
             'created_at': get_now(),
             'updated_at': get_now(),

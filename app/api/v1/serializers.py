@@ -1252,7 +1252,11 @@ class FindOrCreateContactSerializer(BaseModel):
 class OtpSerializer(BaseModel):
     code_otp: str = Field(
         None,
-        example="reference"
+        example="123123"
+    )
+    otp_info: str = Field(
+        None,
+        example="credit line ref"
     )
     ttl: str = Field(
         None,
