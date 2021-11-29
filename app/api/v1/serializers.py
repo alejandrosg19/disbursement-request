@@ -1035,7 +1035,7 @@ class ListMeta(BaseModel):
         example=500000.0,
         description="Total to pay to capital"
     )
-    redeable_charges: RedeableCharges
+    redeable_charges: Optional[RedeableCharges]
 
 
 class DisbursementFilterResume(BaseModel):
@@ -1051,7 +1051,7 @@ class DisbursementFilterResume(BaseModel):
         None,
         example=500000.0,
         description="Value payable to date")
-    meta: ListMeta
+    meta: Optional[ListMeta]
 
 
 class ListPaymentes(BaseModel):
