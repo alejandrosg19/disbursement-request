@@ -1,6 +1,9 @@
+from pydoc import doc
 import time
 import datetime
 import json
+from bson import json_util
+import ast
 import re
 from os import environ
 from dateutil import parser
@@ -8,6 +11,7 @@ from dateutil import parser
 environ['TZ'] = environ.get('TIMEZONE', 'UTC')
 time.tzset()
 GENERAL_TIME_FORMAT = '%Y-%m-%d'
+GENERAL_FULL_TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 GENERAL_DATE_FORMAT = "$date"
 
 
@@ -76,6 +80,12 @@ def validate_date(date):
         return None
 
 
+def validate_full_date(date):
+    try:
+        return datetime.datetime.strptime(date, GENERAL_FULL_TIME_FORMAT)
+    except Exception:
+        return None
+
 def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     """[summary]
     Args:
@@ -123,7 +133,7 @@ def format_mongo_object(object_mongo: object,
         updated_at = dictionary.get(
             "updated_at", {}).get(GENERAL_DATE_FORMAT, None)
     except AttributeError:
-        pass 
+        pass
 
     if plan_start_date:
         dictionary["plan_start_date"] = str(object_mongo.plan_start_date)
@@ -178,3 +188,13 @@ def format_date_rfc_3339(date):
     if date:
         return parser.parse(date).isoformat()
     return date
+
+
+def dict_to_redis_format(dict: dict) -> str:
+    return ast.literal_eval(json.dumps(dict))
+
+
+def bites_to_dict(data: bytes) -> dict:
+    json_data = json.dumps(json.loads(data))
+    return json.loads(
+        json_data, object_hook=json_util.object_hook)

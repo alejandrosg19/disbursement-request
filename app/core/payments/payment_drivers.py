@@ -1,6 +1,26 @@
 from distutils.util import strtobool
+from dataclasses import dataclass
 import hashlib
 import json
+
+
+@dataclass
+class GeneralPaymentInfo:
+    date: str
+    amount: int
+    reference: str
+    payment_reference: int
+    is_debit: bool
+
+
+@dataclass
+class GeneralCommonPayment:
+    date: str
+    amount: int
+    reference: str
+    disbursement_id: int
+    is_debit: bool
+    user: str
 
 
 class PaymentDriver:
@@ -114,7 +134,8 @@ class Bancolombia(PaymentDriver):
         }
         if 'is_debit' in incoming_data:
             self.data['is_debit'] = incoming_data['is_debit']
-        super().__init__(self.data, incoming_data, self.__class__.__name__, payment_method_id)
+        super().__init__(self.data, incoming_data,
+                         self.__class__.__name__, payment_method_id)
 
     def get_payment_method_id(self):
         return self.PAYMENT_METHOD_ID
@@ -201,6 +222,31 @@ class BancolombiaManual(CommonManual):
         super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
 
+class DataLogicManual(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'folio': '23423423', # credit line uid 
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop("folio")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
 class HipotheticalBank(PaymentDriver):
     """[summary]
         'Driver example'
@@ -231,7 +277,8 @@ class HipotheticalBank(PaymentDriver):
             'reference': incoming_data['reference'],
             'payment_reference': incoming_data['payment_reference']
         }
-        super().__init__(self.data, incoming_data, self.__class__.__name__, payment_method_id)
+        super().__init__(self.data, incoming_data,
+                         self.__class__.__name__, payment_method_id)
 
     def get_data_signature(self):
         return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()

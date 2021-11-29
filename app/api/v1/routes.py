@@ -140,6 +140,18 @@ routes = {
     '/api/v1/transaction/item-return': {
         'view': ExternalIntegrationView(),
         'suffix': 'return'
+    },
+    # DataLogic and external
+
+    # TODO change names resource
+    '/api/v1/info/{contact_id}': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'information'
+    },
+    # TODO change names resource
+    '/api/v1/payment': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'payment'
     }
 
 }

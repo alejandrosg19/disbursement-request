@@ -1505,37 +1505,37 @@ class PurchaseResponseSerializer(BaseModel):
 
 class ReverseResponseSerializer(BaseModel):
     customer_name: str = Field(
-        ...,
+        None,
         example='Santiago',
         description="Remained credit"
     )
     credit_line: str = Field(
-        ...,
+        None,
         example='44ac94de-36c4-4cb9-a8b0-3e6696eeaeb3',
         description="Credit line uuid identifier"
     )
     purchase_id: str = Field(
-        ...,
+        None,
         example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
         description="Disbursement uuid identifier"
     )
     balance: float = Field(
-        ...,
+        None,
         example=0.0,
         description="Amount not paid, due"
     )
     status: str = Field(
-        ...,
+        None,
         example='aproved',
         description="State of the process"
     )
     status_code: str = Field(
-        ...,
+        None,
         example='01',
         description="State code"
     )
     created_at: str = Field(
-        ...,
+        None,
         example='2021-10-06 18:21:09',
         description="Date of completion of the process"
     )
@@ -1543,35 +1543,65 @@ class ReverseResponseSerializer(BaseModel):
 
 class ItemReturnResponseSerializer(BaseModel):
     credit_line: str = Field(
-        ...,
+        None,
         example="101913074957"
     )
     purchase_id: str = Field(
-        ...,
+        None,
         example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
         description="Disbursement uuid identifier"
     )
     balance: float = Field(
-        ...,
+        None,
         example=0.0,
         description="Amount not paid, due"
     )
     status: str = Field(
-        ...,
+        None,
         example='aproved',
         description="State of the process"
     )
     status_code: str = Field(
-        ...,
+        None,
         example='01',
         description="State code"
     )
     created_at: str = Field(
-        ...,
+        None,
         example='2021-10-06 18:21:09',
         description="Date of completion of the process"
     )
 
+class CreditInfoResponseSerializer(BaseModel):
+    credit_line: str = Field(
+        None,
+        example="101913074957"
+    )
+    purchase_id: str = Field(
+        None,
+        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
+        description="Disbursement uuid identifier"
+    )
+    balance: float = Field(
+        None,
+        example=0.0,
+        description="Amount not paid, due"
+    )
+    status: str = Field(
+        None,
+        example='aproved',
+        description="State of the process"
+    )
+    status_code: str = Field(
+        None,
+        example='01',
+        description="State code"
+    )
+    created_at: str = Field(
+        None,
+        example='2021-10-06 18:21:09',
+        description="Date of completion of the process"
+    )
 
 class PaymentMethods(BaseModel):
     uuid: str = Field(

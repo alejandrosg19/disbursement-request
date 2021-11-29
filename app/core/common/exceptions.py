@@ -358,3 +358,9 @@ class MissingParametersToCreateCreditLine(Exception):
         self.code = 415
         self.message = (f"The following parameter '{missing_parameter}' "
                         "is required to create the credit line")
+
+
+class InvalidFormatDate(Exception):
+    def __init__(self):
+        self.code = 2003
+        self.message = 'does not match format %Y-%m-%d %H:%M:%S'

@@ -14,6 +14,7 @@ from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
 from app.core.payments.handlers import PaymentsHandler
 from app.core.products.otp.process import OtpProcess
+from app.core.products.purchase.process import PurchaseProcess
 
 from .serializers import (
     CreateDisbursementSerializer,
@@ -57,7 +58,8 @@ from .serializers import (
     PurchaseResponseSerializer,
     ReverseResponseSerializer,
     ItemReturnResponseSerializer,
-    PaymentMethodsResponseSerializer
+    PaymentMethodsResponseSerializer,
+    CreditInfoResponseSerializer
 )
 
 
@@ -685,6 +687,45 @@ class ExternalIntegrationView:
         data = request.media if request.media else {}
         try:
             result = OtpProcess.items_return(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=CreditInfoResponseSerializer,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
+    def on_get_information(self, request, response, contact_id):
+        try:
+            result = PurchaseProcess.get_info(contact_id)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
+    def on_post_payment(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = PurchaseProcess.make_payment(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
