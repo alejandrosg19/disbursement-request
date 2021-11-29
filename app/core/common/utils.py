@@ -43,6 +43,14 @@ def str_date(date, no_time=None):
     return datetime.datetime.strftime(date, time_format)
 
 
+def long_date(date):
+    return date + ' 00:00:00' if len(date.split(" ")) == 1 else date
+
+
+def short_date(date):
+    return date if len(date.split(" ")) == 1 else date.split(" ")[0]
+
+
 def get_end_current_day():
     return datetime.datetime.combine(
         datetime.datetime.today(), datetime.time(23, 59, 59, 999999))
