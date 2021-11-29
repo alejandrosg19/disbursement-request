@@ -436,7 +436,7 @@ class DisbursementHandler:
                         product=product,
                         calculations_config=calculations_config,
                         disbursement=disbursement,
-                        specific_date=debt_date if debt_date else get_now()
+                        specific_date=debt_date if debt_date else get_now(True)
                     )
                     calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
