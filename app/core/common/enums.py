@@ -91,6 +91,8 @@ class WaldosStatusResponse(Enum):
     """Class for enums of disbursement status"""
 
     APPROVED = "approved"
+    PROCESSING = "processing payment"
+    REVERSED_PAYMENT = "reversed payment"
     REJECTED = "rejected"
 
     @staticmethod

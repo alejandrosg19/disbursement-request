@@ -13,6 +13,7 @@ from app.core.common.models.mongo import (
 )
 from app.core.common.models.mysql import (
     Payments,
+    PaymentReturns,
     CreditLines,
     PaymentRequest,
     PaymentMethods,
@@ -254,6 +255,11 @@ class PaymentsQuerySet:
         result = Payments.save_meta(query, column, json.dumps(data))
         return result
 
+    @staticmethod
+    def update(query, data):
+        result = Payments.update(query, data)
+        return result
+
 
 class CreditLinesQuerySet:
     @staticmethod
@@ -471,3 +477,22 @@ class PaymentRequestSqlQuerySet:
     def get_unprocessed_payments():
         result = PaymentRequest.get_unprocessed_payments()
         return result
+
+    @staticmethod
+    def update(query, data):
+        result = PaymentRequest.update(query, data)
+        return result
+
+
+class PaymentsReturnQuerySet:
+    @staticmethod
+    def find(query):
+        return PaymentReturns.find(query)
+
+    @staticmethod
+    def find_all(query, not_order=None):
+        return PaymentReturns.find_all(query, not_order)
+
+    @staticmethod
+    def update(query, data):
+        return PaymentReturns.update(query, data)

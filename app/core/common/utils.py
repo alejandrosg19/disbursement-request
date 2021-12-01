@@ -86,6 +86,7 @@ def validate_full_date(date):
     except Exception:
         return None
 
+
 def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     """[summary]
     Args:
@@ -194,7 +195,11 @@ def dict_to_redis_format(dict: dict) -> str:
     return ast.literal_eval(json.dumps(dict))
 
 
-def bites_to_dict(data: bytes) -> dict:
+def bytes_to_dict(data: bytes) -> dict:
     json_data = json.dumps(json.loads(data))
     return json.loads(
         json_data, object_hook=json_util.object_hook)
+
+
+def current_milli_time():
+    return round(time.time() * 1000)

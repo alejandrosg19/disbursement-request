@@ -731,6 +731,14 @@ class ExternalIntegrationView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_payment_reverse(self, request, response, reference):
+        try:
+            result = PurchaseProcess.make_reverse(reference)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class CommandsView:
     @api.validate(

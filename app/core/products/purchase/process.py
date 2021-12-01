@@ -1,45 +1,47 @@
-from bson import json_util
-import ast
-import json
+from http.client import IM_USED
+from re import I
 from sqlalchemy.orm import query
 from config import redis
-from config.settings import REDIS_OTP_KEY
 from bson.objectid import ObjectId
+
+from config.settings import REDIS_TIME_OUT_REVERSE
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import (
     validate_full_date,
     dict_to_redis_format,
-    bites_to_dict
+    bytes_to_dict,
+    get_now,
+    current_milli_time
 )
 
-from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet,
+    PaymentsReturnQuerySet,
     DisbursementQuerySet,
-    CreditLinesModel,
-    ExternalProductsQuerySet
+    CreditLinesModel
 )
 
 from app.core.common.exceptions import (
-    CreditLineExist,
+    CreditLineNotFound,
     InvalidFormatDate,
     PaymentRequestNotFound
 )
 from app.core.common.enums import (
     WaldosStatusResponse,
     WaldosStatusCodeResponse,
-    WaldosOtpStatusCodeResponse,
     DisbursementStatus
 )
-from app.core.common.utils import (
-    get_now,
-    parse_date,
-    add_or_substract_time,
-    str_date
-)
 from app.core.payments.payment_handler import PaymentHandler
+
+
+REDIS_REVERSE_PAYMENT_REFERENCE = (
+    "payment_reference_{}_date_stored_{}")
+
+REDIS_FIND_REVERSE_PAYMENT_REFERENCE = (
+    "payment_reference_{}_date_stored_"
+)
 
 
 class PurchaseProcess:
@@ -62,17 +64,15 @@ class PurchaseProcess:
             'is_active': True
         })
 
-        response = {
+        return {
             'customer_name': contact['name'],
-            'folio': credit_line.uuid if credit_line else None,
-            # TODO validate status to return
-            'purchase_id': "disbursement.uuid",
+            'folio': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
                         credit_line else None),
+            "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             'created_at': get_now()
         }
-        return response
 
     @staticmethod
     def make_payment(data: dict) -> dict:
@@ -94,25 +94,50 @@ class PurchaseProcess:
         if not validate_full_date(data.get("date", None)):
             raise InvalidFormatDate
 
-        PurchaseProcess.store_previus_data(
-            data.get("reference", None)
+        credit_line, disbursements = PurchaseProcess.get_previus_data(
+            data.get("folio", None)
         )
-
         _, payment = PaymentHandler.run(data)
 
-    @staticmethod
-    def make_reverse():
-        pass
+        reference = data.get("reference", None)
 
-    @staticmethod
-    def store_previus_data(payment_request_refence):
-        payment_request = PaymentRequestSqlQuerySet.find({
-            "reference": payment_request_refence
+        PurchaseProcess.store_previus_data(
+            credit_line,
+            disbursements,
+            reference
+        )
+
+        contact, _, _ = get_base_records(
+            {'contactId': payment["contact_id"]})
+
+        credit_line = CreditLinesModel.find({
+            'id': payment["credit_line_id"],
+            'is_active': True
         })
-        if not payment_request:
-            raise PaymentRequestNotFound
 
-        credit_line_id = payment_request.get("credit_line_id", None)
+        return {
+            'customer_name': contact['name'],
+            'folio': credit_line.uuid if credit_line else None,
+            'balance': (credit_line.amount_enabled if
+                        credit_line else None),
+            "status": WaldosStatusResponse.PROCESSING.value,
+            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            'created_at': get_now()
+        }
+
+    @staticmethod
+    def make_reverse(payment_request_refence):
+        PurchaseProcess.reverse_previus_data_from_reference(
+            payment_request_refence
+        )
+        return {
+            "status": WaldosStatusResponse.REVERSED_PAYMENT.value,
+            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            'created_at': get_now()
+        }
+
+    @staticmethod
+    def get_previus_data(credit_line_id):
         query_credit_line = {
             "uid": credit_line_id
         }
@@ -123,32 +148,132 @@ class PurchaseProcess:
 
         credit_line = CreditLinesQuerySet.find(query_credit_line)
         if not credit_line:
-            raise CreditLineExist
+            raise CreditLineNotFound
 
         query_disbursements = {
-            "credit_line_id": str(credit_line.id)
+            "credit_line_id": str(credit_line.id),
+            "flow_state": DisbursementStatus.DISBURSED.value
         }
-        data_redis = {
-            "credit_line": credit_line.to_json(),
-            "disbursements": []
-        }
-        disbursements = DisbursementQuerySet.find_all(query_disbursements)
+        disbursements = DisbursementQuerySet.find_all(
+            query_disbursements
+        )
 
-        for disbursement in disbursements:
-            data_redis["disbursements"].append(disbursement.to_json())
-
-        data_redis = dict_to_redis_format(data_redis)
-        redis.set(1, data_redis)
+        return credit_line, disbursements
 
     @staticmethod
-    def reverse_previus_data(payment_request_refence):
+    def store_previus_data(credit_line: object,
+                           disbursements: list,
+                           reference: str):
 
-        payment_request = PaymentRequestSqlQuerySet.find({
-            "reference": payment_request_refence
-        })
+        data_credit_to_redis = dict_to_redis_format(
+            credit_line.to_json())
+
+        key_redis = REDIS_REVERSE_PAYMENT_REFERENCE.format(
+            reference,
+            str(current_milli_time()))
+
+        redis.set(
+            key_redis,
+            data_credit_to_redis,
+            ex=int(REDIS_TIME_OUT_REVERSE)
+        )
+
+        for disbursement in disbursements:
+            key_redis = REDIS_REVERSE_PAYMENT_REFERENCE.format(
+                reference,
+                str(current_milli_time()))
+
+            data_disbursment_to_redis = dict_to_redis_format(
+                disbursement.to_json())
+
+            redis.set(
+                key_redis,
+                data_disbursment_to_redis,
+                ex=int(REDIS_TIME_OUT_REVERSE)
+            )
+
+    @staticmethod
+    def reverse_previus_data_from_reference(
+            payment_request_refence):
+
+        query_payment_request = {
+            "reference": payment_request_refence,
+            "deleted_at": None
+        }
+        payment_request = PaymentRequestSqlQuerySet.find(
+            query_payment_request
+        )
 
         if not payment_request:
             raise PaymentRequestNotFound
-        payments = PaymentsQuerySet.find_all({
-            "payment_request_id": payment_request_id
-        })
+
+        key_to_find = REDIS_FIND_REVERSE_PAYMENT_REFERENCE.format(
+            payment_request_refence
+        )
+
+        keys_to_maps = redis.keys(pattern='{}*'.format(key_to_find))
+
+        for key_found in keys_to_maps:
+            data_bytes = redis.get(key_found)
+
+            if data_bytes:
+                data_to_json = bytes_to_dict(data_bytes)
+
+                id_data_base = data_to_json.pop("_id", None)
+                query = {"id": ObjectId(id_data_base)}
+
+                credit_line = CreditLinesQuerySet.find(query)
+                if credit_line:
+                    CreditLinesQuerySet.update(query, data_to_json)
+
+                disbursement = DisbursementQuerySet.find(query)
+                if disbursement:
+                    DisbursementQuerySet.update(query, data_to_json)
+
+                redis.delete(key_found)
+
+        # Update Mysql tables
+        date = get_now()
+        data_payment_request_to_update = {
+            "deleted_at": date,
+            "updated_at": date
+        }
+        PaymentRequestSqlQuerySet.update(
+            query_payment_request,
+            data_payment_request_to_update
+        )
+        query_set_payment = {
+            "payment_request_id": payment_request["id"]
+        }
+
+        payments = PaymentsQuerySet.find_all(query_set_payment)
+        for payment in payments:
+            query_payment = {
+                "id": payment["id"]
+            }
+            date = get_now()
+            data_payment_to_update = {
+                "deleted_at": date,
+                "updated_at": date,
+            }
+            PaymentsQuerySet.update(
+                query_payment,
+                data_payment_to_update
+            )
+
+        payments_return = PaymentsReturnQuerySet.find_all(
+            query_set_payment
+        )
+        for payment_return in payments_return:
+            query_payment = {
+                "id": payment_return["id"]
+            }
+            date = get_now()
+            data_payment_to_update = {
+                "deleted_at": date,
+                "updated_at": date,
+            }
+            PaymentsReturnQuerySet.update(
+                query_payment,
+                data_payment_to_update
+            )

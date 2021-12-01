@@ -143,8 +143,8 @@ routes = {
     },
     # DataLogic and external
 
-    # TODO change names resource
-    '/api/v1/info/{contact_id}': {
+    # TODO change names resources
+    '/api/v1/credit/{contact_id}': {
         'view': ExternalIntegrationView(),
         'suffix': 'information'
     },
@@ -152,6 +152,10 @@ routes = {
     '/api/v1/payment': {
         'view': ExternalIntegrationView(),
         'suffix': 'payment'
+    },
+    # TODO change names resource
+    '/api/v1/payment/{reference}/reverse': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'payment_reverse'
     }
-
 }

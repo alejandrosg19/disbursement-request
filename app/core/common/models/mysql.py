@@ -204,6 +204,17 @@ class Payments(Base):
 
         return record
 
+    @staticmethod
+    def update(query, data):
+        session = Session()
+        record = session.query(Payments).filter_by(**query).first()
+        data["updated_at"] = get_now()
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        session.close()
+        return record
+
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
@@ -268,6 +279,18 @@ class PaymentRequest(Base):
         return as_dict(record) if record else {}
 
     @staticmethod
+    def update(query, data):
+        session = Session()
+        record = session.query(
+            PaymentRequest).filter_by(**query).first()
+        data["updated_at"] = get_now()
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        session.close()
+        return record
+
+    @staticmethod
     def get_unprocessed_payments():
         query = """
         select * from (
@@ -328,6 +351,33 @@ class PaymentReturns(Base):
         session.close()
 
         return as_dict(payment_returns)
+
+    @staticmethod
+    def update(query, data):
+        session = Session()
+        record = session.query(
+            PaymentReturns).filter_by(**query).first()
+        data["updated_at"] = get_now()
+
+        for key, value in data.items():
+            setattr(record, key, value)
+
+        session.commit()
+        session.close()
+        return record
+
+    @staticmethod
+    def find_all(query, not_order=None):
+        session = Session()
+        payments_return = session.query(PaymentReturns).filter_by(
+            **query).order_by(desc(PaymentReturns.created_at)).all()
+
+        if not_order:
+            payments_return = session.query(
+                PaymentReturns).filter_by(**query).all()
+
+        session.close()
+        return [as_dict(pay) for pay in payments_return]
 
 
 class ApplicationFreezes(Base):
