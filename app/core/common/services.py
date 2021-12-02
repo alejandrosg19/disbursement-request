@@ -3,6 +3,7 @@ import logging
 import traceback
 from os import environ
 from config import settings
+from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.exceptions import ProductMissingFlags, URLNotFound
 from app.core.common.infraestructure.queryset import ProductsQuerySet
 from sentry_sdk import (
@@ -206,16 +207,15 @@ class OtpServiceApi:
             [type]: [description]
         """
 
-        url = environ.get('OTP_SERVICE_URL', None)
-        if not url:
-            raise URLNotFound("OTP service url")
+        url = recursive_get(settings.SOURCES,
+                            'OTP_API.get_code',
+                            default=False
+                            )
+        source = url.replace("code_otp", otp_code)
 
-        return 200, ""
-
-        # TODO SET url from doc
         try:
             response = requests.get(
-                url=url,
+                url=source,
             )
             return response.status_code, response.json()
 

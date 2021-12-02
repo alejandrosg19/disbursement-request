@@ -40,17 +40,20 @@ class OtpProcess:
 
         Args:
             data (object): {
-                "code_str": "line_credit_str"
+                "otp_info": "credit line reference"
+                "code_otp": "otp code"
             }
         Returns: 200
         """
-        if len(data) > 1 or not data:
+        ttl = data.pop("ttl", 0)
+
+        if len(data) < 2 or not data:
             raise InvalidOtp
 
-        for code_otp, otp_info in data.items():
-            continue
+        code_otp = data.get("code_otp", None)
+        otp_info = data.get("otp_info", None)
 
-        validate_and_save_otp.delay(code_otp, otp_info)
+        validate_and_save_otp.delay(code_otp, otp_info, ttl=ttl)
 
         return {
             "message": "code otp will be validated",
@@ -85,13 +88,13 @@ class OtpProcess:
             otp_code
         )
         redis_otp = redis.get(redis_otp_key)
-        credit_line_code = redis_otp.decode("utf-8") if redis_otp else None
+        credit_line_uid = redis_otp.decode("utf-8") if redis_otp else None
 
-        if not credit_line_code:
+        if not credit_line_uid:
             raise DataOtpNotFound(redis_otp_key)
 
         credit_line = CreditLinesQuerySet \
-            .get_by_line({'uid': credit_line_code, 'deleted_at': None})
+            .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
 
         if not credit_line:
             raise CreditLineNotFound
@@ -100,7 +103,14 @@ class OtpProcess:
 
         data = {
             "amount": amount,
-            "otp_code": otp_code
+            "otp_code": otp_code,
+            "concept": "POS SYSTEM BUY",
+            "metaInfo": {
+                "post_transaction_id": info_transaction.get("pos_transaction_id", None),
+                "store": info_transaction.get("store", None),
+                "caja": info_transaction.get("caja", None),
+                "cajero": info_transaction.get("cajero", None),
+            }
         }
         disbursement = OtpProcess.create_disbursement(credit_line, data)
 
@@ -140,7 +150,7 @@ class OtpProcess:
         contact, _, _ = get_base_records(params)
 
         credit_line = CreditLinesQuerySet \
-            .get_by_line({'uid': credit_line_code, 'deleted_at': None})
+            .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
 
         return {
             "customer_name": contact.get("name"),
@@ -175,6 +185,8 @@ class OtpProcess:
             "numberOfPeriods": credit_line.max_quotas_allowed,
             "otp_code": data.get("otp_code", None),
             "startDate": get_now(),
+            "concept": data.get("concept", None),
+            "metaInfo": data.get("metaInfo", None)
         }
 
         return DisbursementHandler.create_disbursement(

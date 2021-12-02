@@ -1008,6 +1008,51 @@ class DisbursementFilterPaymentOndb(BaseModel):
         description="Payment method")
 
 
+class GeneralInformationRedeableCharges(BaseModel):
+    value: float = Field(
+        None,
+        example=0.0,
+        description="Charge for the charge"
+    )
+    taxes: float = Field(
+        None,
+        example=0.0,
+        description="Tax for the charge"
+    )
+    total: float = Field(
+        None,
+        example=0.0,
+        description="Total to pay per charge"
+    )
+
+
+class RedeableCharges(BaseModel):
+    mora: GeneralInformationRedeableCharges
+    seguro: GeneralInformationRedeableCharges
+    interes: GeneralInformationRedeableCharges
+    admonitracion: GeneralInformationRedeableCharges
+    tecnologia: GeneralInformationRedeableCharges
+
+
+class ListMeta(BaseModel):
+    last_quota_capital: float = Field(
+        None,
+        example=0.0,
+        description="Last installment paid to capital"
+    )
+    quota_capital: float = Field(
+        None,
+        example=500000.0,
+        description="Amount to pay current fee"
+    )
+    total_capital: float = Field(
+        None,
+        example=500000.0,
+        description="Total to pay to capital"
+    )
+    redeable_charges: Optional[RedeableCharges]
+
+
 class DisbursementFilterResume(BaseModel):
     last_quota: float = Field(
         None,
@@ -1015,13 +1060,13 @@ class DisbursementFilterResume(BaseModel):
         description="Value in arrears")
     total: float = Field(
         None,
-        example=521285.0,
+        example=500000.0,
         description="Total value to be paid")
     value: float = Field(
         None,
-        example=21285.0,
+        example=500000.0,
         description="Value payable to date")
-    meta: ListConcepts
+    meta: Optional[ListMeta]
 
 
 class ListPaymentes(BaseModel):
@@ -1169,7 +1214,7 @@ class UpdateCreditLineSerializer(BaseModel):
 
 
 class ApplicationTransitionSerializer(BaseModel):
-    startDate: Optional[date] = Field(
+    startDate: Optional[str] = Field(
         None,
         example="2021-07-22",
         description="Disbursement start date")
@@ -1265,13 +1310,19 @@ class FindOrCreateContactSerializer(BaseModel):
 
 
 class OtpSerializer(BaseModel):
-    str_code_otp: Dict[str, str] = Field(
+    code_otp: str = Field(
         None,
-        example={
-            "type": "credit or return",
-            "reference": "credit_line(credit) or disbursement_id(return)"
-        },
-        description="Otp code to allow transactions")
+        example="123123"
+    )
+    otp_info: str = Field(
+        None,
+        example="credit line ref"
+    )
+    ttl: str = Field(
+        None,
+        example=5,
+        description="time in seconds"
+    )
 
 
 class PurchaseSerializer(BaseModel):

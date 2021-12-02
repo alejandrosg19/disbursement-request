@@ -8,6 +8,8 @@ from app.core.common.exceptions import ContactNotFound
 from app.core.common.utils import (
     get_now,
     parse_date,
+    long_date,
+    short_date
 )
 
 
@@ -28,11 +30,18 @@ class Service:
         disbursement = Service._update_disbursement_start_date(
             data, disbursement['id'])
         calculations_config = ProductsQuerySet.get_calculation_config(product)
+        specific_date = (
+            short_date(data['startDate'])
+            if 'startDate' in data
+            else None
+        )
+
         calculate_instance = CalculateProcess(
             contact=contact,
             product=product,
             calculations_config=calculations_config,
-            disbursement=disbursement
+            disbursement=disbursement,
+            specific_date=specific_date
         )
 
         calculate_instance.process()
@@ -41,13 +50,16 @@ class Service:
 
     @staticmethod
     def _update_disbursement_start_date(data, disbursement_id):
-        plan_start_date = get_now()
-        if 'startDate' in data:
-            plan_start_date = parse_date(data['startDate']).isoformat()
+        plan_start_date = (
+            parse_date(long_date(data['startDate'])).isoformat()
+            if 'startDate' in data
+            else get_now()
+        )
 
         data_to_update = {
             'plan_start_date': plan_start_date
         }
+
         return DisbursementQuerySet.update(
             {'id': disbursement_id}, data_to_update
         )

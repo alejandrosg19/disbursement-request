@@ -80,7 +80,7 @@ class CalculateProcess:
             ]
         }
         if self.specific_date:
-            self.calculator_object['specific_date'] = self.specific_date
+            self.calculator_object['specificDate'] = self.specific_date
             current_payments = self.load_payments()
             if current_payments:
                 self.calculator_object['payments'] = current_payments
