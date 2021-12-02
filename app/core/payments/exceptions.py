@@ -12,13 +12,13 @@ class InvalidSignature(Exception):
 
 class PaymentNotApproved(Exception):
     def __init__(self):
-        self.code = 404
+        self.code = 2003
         self.message = 'payment was not approved'
 
 
 class PaymentRequestProcessDuplication(Exception):
     def __init__(self):
-        self.code = 404
+        self.code = 2003
         self.message = 'payment request was already calculated'
 
 

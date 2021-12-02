@@ -36,6 +36,21 @@ class InfoPagination(BaseModel):
         description="Page number")
 
 
+class BadRequestSerializer(BaseModel):
+    date: str = Field(
+        None,
+        example="2021-12-02 10:10:02"
+    )
+    status_code: str = Field(
+        None,
+        example="403"
+    )
+    message: str = Field(
+        None,
+        example="credit line not found"
+    )
+
+
 class InfoSavesuccessfullySave(BaseModel):
     message: str = Field(
         None,
@@ -1572,15 +1587,15 @@ class ItemReturnResponseSerializer(BaseModel):
         description="Date of completion of the process"
     )
 
+
 class CreditInfoResponseSerializer(BaseModel):
     credit_line: str = Field(
         None,
         example="101913074957"
     )
-    purchase_id: str = Field(
+    customer_name: str = Field(
         None,
-        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
-        description="Disbursement uuid identifier"
+        example='Customer name'
     )
     balance: float = Field(
         None,
@@ -1600,8 +1615,9 @@ class CreditInfoResponseSerializer(BaseModel):
     created_at: str = Field(
         None,
         example='2021-10-06 18:21:09',
-        description="Date of completion of the process"
+        description="Creation date of the credit line"
     )
+
 
 class PaymentMethods(BaseModel):
     uuid: str = Field(
@@ -1618,3 +1634,57 @@ class PaymentMethods(BaseModel):
 
 class PaymentMethodsResponseSerializer(BaseModel):
     payment_methods: Optional[List[PaymentMethods]]
+
+
+{
+    "date": "2021-10-10 10:10:10",
+            "amount": "230001",
+            "reference": "12132132",
+            "is_debit": "true",
+            "provider_id": 1,
+            "folio": "12859936242"
+}
+
+
+class CreatePaymentSerializer(BaseModel):
+    date: str = Field(
+        example="2021-10-10 10:10:10",
+        description="Creation date of payment"
+    )
+    amount: str = Field(
+        example='230001'
+    )
+    reference: str = Field(
+        example="3CD4L3DME",
+        description="Unique id that identifies the payment"
+    )
+    is_debit: str = Field(
+        example='true',
+        description="Vale that identify if is debit"
+    )
+    provider_id: str = Field(
+        example='223323213',
+        description="Unique ID to identify which provider sends the payment"
+    )
+    folio: str = Field(
+        example='223323213',
+        description="Credit line uid"
+    )
+
+
+class PaymentReverseSerializer(BaseModel):
+    status: str = Field(
+        None,
+        example="reversed payment",
+        description="Transaction status"
+    )
+    status_code: str = Field(
+        None,
+        example="2000",
+        description="Transaction code"
+    )
+    created_at: str = Field(
+        None,
+        example="2021-12-02 10:10:02",
+        description="Date the request was made"
+    )

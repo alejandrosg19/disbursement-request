@@ -32,6 +32,7 @@ from .serializers import (
     PurchaseSerializer,
     ReverseSerializer,
     ItemReturnSerializer,
+    CreatePaymentSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -59,7 +60,9 @@ from .serializers import (
     ReverseResponseSerializer,
     ItemReturnResponseSerializer,
     PaymentMethodsResponseSerializer,
-    CreditInfoResponseSerializer
+    CreditInfoResponseSerializer,
+    BadRequestSerializer,
+    PaymentReverseSerializer
 )
 
 
@@ -616,6 +619,7 @@ class ExternalIntegrationView:
         json=ReverseSerializer,
         resp=Response(
             HTTP_200=ReverseResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -636,6 +640,7 @@ class ExternalIntegrationView:
         json=OtpSerializer,
         resp=Response(
             HTTP_200=OtpResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -656,6 +661,7 @@ class ExternalIntegrationView:
         json=PurchaseSerializer,
         resp=Response(
             HTTP_200=PurchaseResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -676,6 +682,7 @@ class ExternalIntegrationView:
         json=ItemReturnSerializer,
         resp=Response(
             HTTP_200=ItemReturnResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -696,6 +703,7 @@ class ExternalIntegrationView:
         json=None,
         resp=Response(
             HTTP_200=CreditInfoResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -703,18 +711,19 @@ class ExternalIntegrationView:
             HTTP_500=None
         ), tags=['Product']
     )
-    def on_get_information(self, request, response, contact_id):
+    def on_get_information(self, request, response, credit_line_uid):
         try:
-            result = PurchaseProcess.get_info(contact_id)
+            result = PurchaseProcess.get_info(credit_line_uid)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
             format_error(e, response)
 
     @api.validate(
-        json=None,
+        json=CreatePaymentSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=CreditInfoResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -731,6 +740,18 @@ class ExternalIntegrationView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=PaymentReverseSerializer,
+            HTTP_400=BadRequestSerializer,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
     def on_post_payment_reverse(self, request, response, reference):
         try:
             result = PurchaseProcess.make_reverse(reference)

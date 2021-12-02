@@ -24,6 +24,7 @@ from app.core.common.infraestructure.queryset import (
 )
 
 from app.core.common.exceptions import (
+    ContactNotFound,
     CreditLineNotFound,
     InvalidFormatDate,
     PaymentRequestNotFound
@@ -47,31 +48,37 @@ REDIS_FIND_REVERSE_PAYMENT_REFERENCE = (
 class PurchaseProcess:
 
     @staticmethod
-    def get_info(contact_id: str) -> dict:
+    def get_info(credit_line_uid: str) -> dict:
         """[summary]
 
         Args:
-            contact_id: str
+            credit_line_uid: str
         Returns:
-            dict: [disbursement]
+            dict
         """
-
-        contact, _, _ = get_base_records(
-            {'contactId': contact_id})
-
         credit_line = CreditLinesModel.find({
-            'contact_id': contact_id,
+            'uid': credit_line_uid,
             'is_active': True
         })
 
+        if not credit_line:
+            raise CreditLineNotFound
+
+        contact, _, _ = get_base_records(
+            {'contactId': credit_line.contact_id})
+
+        if not contact:
+            raise ContactNotFound
+
         return {
-            'customer_name': contact['name'],
+            'customer_name': contact.get("name", None),
             'folio': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
                         credit_line else None),
+            'created_at': (str(credit_line.created_at) if
+                           credit_line else None),
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
-            'created_at': get_now()
         }
 
     @staticmethod
@@ -86,7 +93,6 @@ class PurchaseProcess:
             'is_debit': 'true',
             'provider_id': 1,
             'folio': '645724010', #credit_line (uid)
-            'user': str: optional
         }
         Returns:
             dict: [description]
@@ -116,13 +122,14 @@ class PurchaseProcess:
         })
 
         return {
-            'customer_name': contact['name'],
-            'folio': credit_line.uuid if credit_line else None,
+            'customer_name': contact.get("name", None),
+            'folio': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
                         credit_line else None),
-            "status": WaldosStatusResponse.PROCESSING.value,
+            'created_at': (str(credit_line.created_at) if
+                           credit_line else None),
+            "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
-            'created_at': get_now()
         }
 
     @staticmethod
