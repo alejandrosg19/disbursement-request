@@ -204,11 +204,6 @@ class SlugCreditLine(BaseModel):
         None,
         example=10,
         description="Maximum amount of quotas allowed")
-    first_application: Optional[Dict[str, str]] = Field(
-        None,
-        example={"plan_start_date": "22-07-2021"},
-        description="Start date of the plan of the first disbursement"
-        "associated with the line of credit")
 
 
 class GeneralContactBank(BaseModel):
