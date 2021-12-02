@@ -128,7 +128,7 @@ class PurchaseProcess:
                         credit_line else None),
             'created_at': (str(credit_line.created_at) if
                            credit_line else None),
-            "status": WaldosStatusResponse.APPROVED.value,
+            "status": WaldosStatusResponse.PROCESSING.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
         }
 
@@ -228,7 +228,8 @@ class PurchaseProcess:
 
         disbursements_afected_info = eval(
             disbursements_afected).keys(
-        ) if disbursements_afected else []
+        ) if disbursements_afected and \
+            disbursements_afected != "None" else []
 
         keys_to_maps = redis.keys(pattern='{}*'.format(key_to_find))
         for key_found in keys_to_maps:
