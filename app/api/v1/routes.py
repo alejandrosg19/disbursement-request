@@ -141,8 +141,8 @@ routes = {
         'view': ExternalIntegrationView(),
         'suffix': 'return'
     },
-    # DataLogic and external
 
+    # DataLogic and external
     '/api/v1/credit/{credit_line_uid}': {
         'view': ExternalIntegrationView(),
         'suffix': 'information'

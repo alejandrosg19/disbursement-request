@@ -211,15 +211,26 @@ class PurchaseProcess:
             query_payment_request
         )
 
-        if not payment_request:
-            raise PaymentRequestNotFound
-
         key_to_find = REDIS_FIND_REVERSE_PAYMENT_REFERENCE.format(
             payment_request_refence
         )
-
         keys_to_maps = redis.keys(pattern='{}*'.format(key_to_find))
 
+        disbursements_afected = payment_request.get(
+            "application_amount", {})
+
+        if not payment_request:
+            _ = [redis.delete(key) for key in keys_to_maps]
+            raise PaymentRequestNotFound
+
+        if not disbursements_afected:
+            _ = [redis.delete(key) for key in keys_to_maps]
+
+        disbursements_afected_info = eval(
+            disbursements_afected).keys(
+        ) if disbursements_afected else []
+
+        keys_to_maps = redis.keys(pattern='{}*'.format(key_to_find))
         for key_found in keys_to_maps:
             data_bytes = redis.get(key_found)
 
@@ -234,7 +245,9 @@ class PurchaseProcess:
                     CreditLinesQuerySet.update(query, data_to_json)
 
                 disbursement = DisbursementQuerySet.find(query)
-                if disbursement:
+
+                if disbursement and str(
+                        id_data_base) in disbursements_afected_info:
                     DisbursementQuerySet.update(query, data_to_json)
 
                 redis.delete(key_found)
