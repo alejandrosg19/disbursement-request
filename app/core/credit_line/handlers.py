@@ -123,35 +123,6 @@ class CreditLineHandler:
 
             data = all_credit_line
 
-        if data:
-            key = [key for key in data.keys()][0]
-            data[key]["first_application"] = {}
-            data[key]["first_application"]["plan_start_date"] = ""
-
-            query = {
-                'contact_id': contact['id'],
-                'flow_state__in': [
-                    DisbursementStatus.PAID.value,
-                    DisbursementStatus.COMPLETED.value,
-                ]
-            }
-
-            disbursments = DisbursementQuerySet.find_all(query)
-
-            if disbursments:
-                disbursment = format_mongo_object(disbursments[0])
-
-                cal_config = recursive_get(
-                    disbursment,
-                    'calculator_config.constants',
-                    default={}
-                )
-
-                data[key]["first_application"]["plan_start_date"] = str(
-                    disbursment.get("plan_start_date", ""))
-
-                data[key]["product_constants"] = cal_config
-
         return data
 
     @staticmethod
