@@ -92,3 +92,4 @@ ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"
 PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
 REDIS_OTP_KEY = 'otp_code_'
+REDIS_TIME_OUT_REVERSE = environ.get('REDIS_TIME_OUT_REVERSE', 300)

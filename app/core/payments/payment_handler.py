@@ -30,7 +30,6 @@ class PaymentHandler:
         query = {
             'uuid': data['provider_id']
         }
-
         payment_method_model = PaymentMethodsSqlQuerySet.find(query)
         if not payment_method_model:
             raise PaymentMethodNotFound
@@ -39,7 +38,9 @@ class PaymentHandler:
             .get_driver(payment_method_model['name'])
         payment_driver = payment_driver(data, payment_method_model['id'])
         PaymentHandler.driver_validation(payment_driver)
-        PaymentHandler.store_payment_request(payment_driver)
+        payment_request = PaymentHandler.store_payment_request(
+            payment_driver)
+        return payment_driver, payment_request
 
     @staticmethod
     def get_driver(driver_name):
@@ -81,7 +82,7 @@ class PaymentHandler:
         if bson.objectid.ObjectId.is_valid(payment_reference):
             disbursement = DisbursementQuerySet.find({'id': payment_reference})
             disbursement_id = str(disbursement['id'])
-            credit_line_id = disbursement['credit_line_id']
+            credit_line_id = str(disbursement['credit_line_id'])
             contact_id = disbursement['contact_id']
         else:
             disbursement = (DisbursementQuerySet.
@@ -97,8 +98,6 @@ class PaymentHandler:
                     raise PaymentRequestReferenceNotFound
                 credit_line_id = credit_line['id']
                 contact_id = credit_line['contact_id']
-                # credit_line_id = 1212
-                # contact_id = 1
 
         data = {
             'uuid': str(uuid.uuid4()),
@@ -110,8 +109,10 @@ class PaymentHandler:
             'payment_method_id': payment_driver.get_payment_method_id(),
             'is_debit': payment_driver.is_debit(),
             'user_id': payment_driver.get_who_send_payment(),
-            'disbursement_id': str(disbursement_id),
-            'credit_line_id': credit_line_id,
+            'disbursement_id': str(
+                disbursement_id) if disbursement_id else None,
+            'credit_line_id': str(
+                credit_line_id) if credit_line_id else None,
             'contact_id': contact_id,
             'amount_applied': 0,
             'meta_request': '/tmp',
@@ -125,3 +126,4 @@ class PaymentHandler:
             'meta_request',
             payment_driver.get_full_message()
         )
+        return record

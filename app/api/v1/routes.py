@@ -140,6 +140,19 @@ routes = {
     '/api/v1/transaction/item-return': {
         'view': ExternalIntegrationView(),
         'suffix': 'return'
-    }
+    },
 
+    # DataLogic and external
+    '/api/v1/credit/{credit_line_uid}': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'information'
+    },
+    '/api/v1/payment': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'payment'
+    },
+    '/api/v1/payment/{reference}/reverse': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'payment_reverse'
+    }
 }

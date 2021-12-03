@@ -14,6 +14,7 @@ from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
 from app.core.payments.handlers import PaymentsHandler
 from app.core.products.otp.process import OtpProcess
+from app.core.products.purchase.process import PurchaseProcess
 
 from .serializers import (
     CreateDisbursementSerializer,
@@ -31,6 +32,7 @@ from .serializers import (
     PurchaseSerializer,
     ReverseSerializer,
     ItemReturnSerializer,
+    CreatePaymentSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -57,7 +59,10 @@ from .serializers import (
     PurchaseResponseSerializer,
     ReverseResponseSerializer,
     ItemReturnResponseSerializer,
-    PaymentMethodsResponseSerializer
+    PaymentMethodsResponseSerializer,
+    CreditInfoResponseSerializer,
+    BadRequestSerializer,
+    PaymentReverseSerializer
 )
 
 
@@ -614,6 +619,7 @@ class ExternalIntegrationView:
         json=ReverseSerializer,
         resp=Response(
             HTTP_200=ReverseResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -634,6 +640,7 @@ class ExternalIntegrationView:
         json=OtpSerializer,
         resp=Response(
             HTTP_200=OtpResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -654,6 +661,7 @@ class ExternalIntegrationView:
         json=PurchaseSerializer,
         resp=Response(
             HTTP_200=PurchaseResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -674,6 +682,7 @@ class ExternalIntegrationView:
         json=ItemReturnSerializer,
         resp=Response(
             HTTP_200=ItemReturnResponseSerializer,
+            HTTP_400=BadRequestSerializer,
             HTTP_401=None,
             HTTP_403=None,
             HTTP_404=None,
@@ -685,6 +694,67 @@ class ExternalIntegrationView:
         data = request.media if request.media else {}
         try:
             result = OtpProcess.items_return(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=CreditInfoResponseSerializer,
+            HTTP_400=BadRequestSerializer,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
+    def on_get_information(self, request, response, credit_line_uid):
+        try:
+            result = PurchaseProcess.get_info(credit_line_uid)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=CreatePaymentSerializer,
+        resp=Response(
+            HTTP_200=CreditInfoResponseSerializer,
+            HTTP_400=BadRequestSerializer,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
+    def on_post_payment(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = PurchaseProcess.make_payment(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=PaymentReverseSerializer,
+            HTTP_400=BadRequestSerializer,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
+    def on_post_payment_reverse(self, request, response, reference):
+        try:
+            result = PurchaseProcess.make_reverse(reference)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
