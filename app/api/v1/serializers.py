@@ -1687,16 +1687,6 @@ class PaymentMethodsResponseSerializer(BaseModel):
     payment_methods: Optional[List[PaymentMethods]]
 
 
-{
-    "date": "2021-10-10 10:10:10",
-            "amount": "230001",
-            "reference": "12132132",
-            "is_debit": "true",
-            "provider_id": 1,
-            "folio": "12859936242"
-}
-
-
 class CreatePaymentSerializer(BaseModel):
     date: str = Field(
         example="2021-10-10 10:10:10",
@@ -1717,7 +1707,7 @@ class CreatePaymentSerializer(BaseModel):
         example='223323213',
         description="Unique ID to identify which provider sends the payment"
     )
-    folio: str = Field(
+    credit_reference: str = Field(
         example='223323213',
         description="Credit line uid"
     )

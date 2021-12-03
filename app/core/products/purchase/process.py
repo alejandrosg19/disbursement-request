@@ -72,7 +72,7 @@ class PurchaseProcess:
 
         return {
             'customer_name': contact.get("name", None),
-            'folio': credit_line.uid if credit_line else None,
+            'credit_reference': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
                         credit_line else None),
             'created_at': (str(credit_line.created_at) if
@@ -92,7 +92,7 @@ class PurchaseProcess:
             'reference': "payment_renference",
             'is_debit': 'true',
             'provider_id': 1,
-            'folio': '645724010', #credit_line (uid)
+            'credit_reference': '645724010', #credit_line (uid)
         }
         Returns:
             dict: [description]
@@ -100,14 +100,14 @@ class PurchaseProcess:
         if not validate_full_date(data.get("date", None)):
             raise InvalidFormatDate
 
-        credit_line, disbursements = PurchaseProcess.get_previus_data(
-            data.get("folio", None)
+        credit_line, disbursements = PurchaseProcess.get_previous_data(
+            data.get("credit_reference", None)
         )
         _, payment = PaymentHandler.run(data)
 
         reference = data.get("reference", None)
 
-        PurchaseProcess.store_previus_data(
+        PurchaseProcess.store_previous_data(
             credit_line,
             disbursements,
             reference
@@ -123,7 +123,7 @@ class PurchaseProcess:
 
         return {
             'customer_name': contact.get("name", None),
-            'folio': credit_line.uid if credit_line else None,
+            'credit_reference': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
                         credit_line else None),
             'created_at': (str(credit_line.created_at) if
@@ -134,7 +134,7 @@ class PurchaseProcess:
 
     @staticmethod
     def make_reverse(payment_request_refence):
-        PurchaseProcess.reverse_previus_data_from_reference(
+        PurchaseProcess.reverse_previous_data_from_reference(
             payment_request_refence
         )
         return {
@@ -144,7 +144,7 @@ class PurchaseProcess:
         }
 
     @staticmethod
-    def get_previus_data(credit_line_id):
+    def get_previous_data(credit_line_id):
         query_credit_line = {
             "uid": credit_line_id
         }
@@ -168,7 +168,7 @@ class PurchaseProcess:
         return credit_line, disbursements
 
     @staticmethod
-    def store_previus_data(credit_line: object,
+    def store_previous_data(credit_line: object,
                            disbursements: list,
                            reference: str):
 
@@ -200,7 +200,7 @@ class PurchaseProcess:
             )
 
     @staticmethod
-    def reverse_previus_data_from_reference(
+    def reverse_previous_data_from_reference(
             payment_request_refence):
 
         query_payment_request = {

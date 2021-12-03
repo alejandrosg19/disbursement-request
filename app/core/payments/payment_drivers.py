@@ -230,7 +230,7 @@ class DataLogicManual(CommonManual):
             'amount': '230000',
             'reference': reference_payment,
             'is_debit': 'true',
-            'folio': '23423423', # credit line uid 
+            'credit_reference': '23423423', # credit line uid 
             'user': '2423'
         }
     """
@@ -239,7 +239,8 @@ class DataLogicManual(CommonManual):
                  incoming_data: GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
-        incoming_data["disbursement_id"] = incoming_data.pop("folio")
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
 
         super().__init__(incoming_data,
                          self.__class__.__name__,
