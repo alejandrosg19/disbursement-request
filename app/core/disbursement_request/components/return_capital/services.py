@@ -38,7 +38,7 @@ class Service:
         }
         data_to_update = {
             'is_active': False,
-            'close_at': get_now()
+            'closed_at': get_now()
         }
 
         return DisbursementQuerySet.update(record, data_to_update)
