@@ -196,6 +196,23 @@ class OtpProcess:
 
     @staticmethod
     def reverse_of_purchase(data: dict) -> dict:
+        """[summary]
+
+        Args:
+            data (dict): {
+                "code" 123,
+            }
+        Returns:
+            dict: {
+                'customer_name': string,
+                'credit_line': string,
+                'purchase_id': string,
+                'balance': float,
+                "status": string,
+                "status_code": int,
+                'created_at': string
+            }
+        """
 
         # disbursements created in the last 10 min______
         date_filter = str_date(add_or_substract_time(
@@ -228,6 +245,18 @@ class OtpProcess:
         }
 
         DisbursementHandler.change_state(params, data_to_send)
+
+        # reversing products__________________________________
+        query_products = {
+            "disbursement_uuid": disbursement.uuid,
+            "returned": 0
+        }
+        data_update = {
+            "returned": 1,
+            "updated_at": get_now()
+        }
+
+        ExternalProductsQuerySet.update_all(query_products, data_update)
 
         # information to return______________________________
         contact, _, _ = get_base_records(

@@ -385,3 +385,8 @@ class ExternalProducts(DynamicDocument):
     def update(query, data):
         record = ExternalProducts.objects(**query).modify(**data)
         return record
+
+    @staticmethod
+    def update_all(query, data):
+        record = ExternalProducts.objects(**query).update(**data)
+        return record
