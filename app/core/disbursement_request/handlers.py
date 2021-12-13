@@ -1094,10 +1094,13 @@ class DisbursementHandler:
             product_id = disbursement.get("product_id", {})
             info_product = ProductsQuerySet.find({"uuid": product_id})
 
+            contact_id = disbursement.get("contact_id", {})
+            info_contact = ContactsModelQuerySet.find({"id": contact_id})
+
             list_disbursement.append({
-                "id": disbursement.get("uuid"),
-                "uid": disbursement.get("id"),
-                "contact_id": disbursement.get("contact_id"),
+                "uid": disbursement.get("uid"),
+                "created_at": disbursement.get("created_at"),
+                "contact_document": info_contact.get("document"),
                 "product_id": disbursement.get("product_id"),
                 "flow_state": disbursement.get("flow_state"),
                 "version": (info_product.version if info_product else None),
