@@ -501,7 +501,7 @@ class ContactForms(BaseModel):
 
 # Disbursement information
 class InfoDisbursementWithProductVersion(BaseModel):
-    id: str = Field(
+    uid: str = Field(
         None,
         example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
         description="Disbursement identifier")
@@ -509,10 +509,6 @@ class InfoDisbursementWithProductVersion(BaseModel):
         None,
         example="2021-10-10",
         description="Disbursement creation date")
-    contact_id: str = Field(
-        None,
-        example="61b26a9e5ea8fa3eda991716",
-        description="Customer identifier")
     contact_document: str = Field(
         None,
         example="12334895675",

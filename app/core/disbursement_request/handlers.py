@@ -1098,10 +1098,8 @@ class DisbursementHandler:
             info_contact = ContactsModelQuerySet.find({"id": contact_id})
 
             list_disbursement.append({
-                "id": disbursement.get("uuid"),
                 "uid": disbursement.get("uid"),
                 "created_at": disbursement.get("created_at"),
-                "contact_id": disbursement.get("contact_id"),
                 "contact_document": info_contact.get("document"),
                 "product_id": disbursement.get("product_id"),
                 "flow_state": disbursement.get("flow_state"),
