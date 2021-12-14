@@ -503,7 +503,7 @@ class ContactForms(BaseModel):
 class InfoDisbursementWithProductVersion(BaseModel):
     uid: str = Field(
         None,
-        example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
+        example="361292011",
         description="Disbursement identifier")
     uuid: str = Field(
         None,
