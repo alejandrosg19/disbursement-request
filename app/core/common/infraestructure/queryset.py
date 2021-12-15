@@ -422,8 +422,13 @@ class ExternalProductsQuerySet:
     def update(query, data):
         return ExternalProducts.update(query, data)
 
+    @staticmethod
+    def update_all(query, data):
+        return ExternalProducts.update_all(query, data)
 
 # Products external
+
+
 class ReverseModelQuerySet:
     @staticmethod
     def save_record(data):

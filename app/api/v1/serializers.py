@@ -501,6 +501,26 @@ class ContactForms(BaseModel):
 
 # Disbursement information
 class InfoDisbursementWithProductVersion(BaseModel):
+    uid: str = Field(
+        None,
+        example="361292011",
+        description="Disbursement identifier")
+    uuid: str = Field(
+        None,
+        example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
+        description="Disbursement uuid identifier")
+    created_at: str = Field(
+        None,
+        example="2021-10-10",
+        description="Disbursement creation date")
+    contact_document: str = Field(
+        None,
+        example="12334895675",
+        description="Contact identification number")
+    product_id: str = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Product identifier")
     flow_state: str = Field(
         None,
         example="request-init",

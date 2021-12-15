@@ -43,4 +43,4 @@ alembic/__pycache__/env.cpython-*
 alembic/versions/__pycache__/acac6eee161b_create_tables.*
 app/core/products/otp/__pycache__
 app/core/commands/__pycache__/handlers.cpython-36.pyc
-app/core/products/purchase/__pycache__/process.cpython-36.pyc
+app/core/products/purchase/__pycache__
