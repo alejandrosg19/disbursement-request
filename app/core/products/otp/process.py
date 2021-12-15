@@ -21,7 +21,9 @@ from app.core.common.exceptions import (
     GeneralMissingParameter,
     ExternalProductNotAllowedReturn,
     ExternalProductNotFound,
-    ReverseAlreadyApplied
+    ReverseAlreadyApplied,
+    ReverseNotFound,
+    ReverseNotLast
 )
 from app.core.common.enums import (
     WaldosStatusResponse,
@@ -393,7 +395,6 @@ class OtpProcess:
         purchase_id = data.get("purchase_id", None)
         reverse_reference = data.get("reverse_reference", None)
         news_products = data.get("products", [])
-        purchase_id = data.get("purchase_id", None)
 
         query_disbursement = {
             "uuid": purchase_id
@@ -411,7 +412,7 @@ class OtpProcess:
 
         data_reverse = {
             "products": [],
-            "disbursements": [],
+            "disbursement": [],
             "credit_lines": []
         }
 
@@ -434,8 +435,67 @@ class OtpProcess:
 
             data_reverse["products"].append(old_product.to_mongo())
 
-        data_reverse["disbursements"].append(disbursement.to_mongo())
+        data_reverse["disbursement"].append(disbursement.to_mongo())
         data_reverse["credit_lines"].append(credit_line.to_mongo())
         data_reverse["reference"] = reverse_reference
+        data_reverse["disbursement_id"] = str(disbursement.id)
 
         ReverseModelQuerySet.save_record(data_reverse)
+
+    @staticmethod
+    def restore_info_reverse(data: dict):
+        """[summary]
+
+        Args:
+            request (dict): {
+                "purchase_id": "12212",
+                "reverse_reference": DF34212
+            }
+
+        Returns:
+            dict
+        """
+        purchase_id = data.get("purchase_id", None)
+        reverse_reference = data.get("reverse_reference", None)
+
+        query_disbursement = {
+            "uuid": purchase_id
+        }
+        disbursement = DisbursementQuerySet.find(query_disbursement)
+        if not disbursement:
+            raise DisbursementNotFound
+
+        reverses = ReverseModelQuerySet.find_all_query({
+            "disbursement_id": str(disbursement.id)
+        })
+        if not reverses:
+            raise ReverseNotFound(reverse_reference)
+
+        *_, last_reverse = reverses
+
+        if last_reverse.reference != reverse_reference:
+            raise ReverseNotLast(reverse_reference)
+
+        # Restore information
+        info_restore = (
+            last_reverse.products +
+            last_reverse.disbursement +
+            last_reverse.credit_lines
+        )
+
+        for data in info_restore:
+            query = {"id": data.pop("_id")}
+            if ExternalProductsQuerySet.find(query):
+                ExternalProductsQuerySet.update(query, data)
+
+            if CreditLinesQuerySet.find(query):
+                CreditLinesQuerySet.update(query, data)
+
+            if DisbursementQuerySet.find(query):
+                ExternalProductsQuerySet.update(query, data)
+
+        return {
+            "message": f"data restored from reference {reverse_reference}",
+            "status": WaldosStatusResponse.APPROVED.value,
+            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+        }

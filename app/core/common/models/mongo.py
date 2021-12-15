@@ -391,8 +391,9 @@ class ExternalProducts(DynamicDocument):
 class ReverseModel(BaseDocument, Document):
     reference = StringField(unique=True)
     credit_lines = ListField(required=False)
-    disbursements = ListField(required=False)
+    disbursement = ListField(required=False)
     products = ListField(required=False)
+    disbursement_id = StringField(required=False)
 
     @staticmethod
     def save_record(data):
@@ -415,3 +416,8 @@ class ReverseModel(BaseDocument, Document):
     def update(query, data):
         record = ReverseModel.objects(**query).modify(**data)
         return record
+
+    @staticmethod
+    def find_all_query(query):
+        record = ReverseModel.objects.filter(**query)
+        return record if record else []

@@ -438,6 +438,10 @@ class ReverseModelQuerySet:
         return ReverseModel.find_all()
 
     @staticmethod
+    def find_all_query(query):
+        return ReverseModel.find_all_query(query)
+
+    @staticmethod
     def update(query, data):
         return ReverseModel.update(query, data)
 

@@ -1,3 +1,4 @@
+from datetime import date
 import falcon
 import traceback
 import os
@@ -755,6 +756,35 @@ class ExternalIntegrationView:
     def on_post_payment_reverse(self, request, response, reference):
         try:
             result = PurchaseProcess.make_reverse(reference)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_400=BadRequestSerializer,
+            HTTP_401=None,
+            HTTP_403=None,
+            HTTP_404=None,
+            HTTP_405=None,
+            HTTP_500=None
+        ), tags=['Product']
+    )
+    def on_post_reverse_item_return(self,
+                                    request,
+                                    response,
+                                    reverse_reference,
+                                    purchase_id,
+                                    ):
+        data = {
+            "purchase_id": purchase_id,
+            "reverse_reference": reverse_reference
+        }
+        try:
+            result = OtpProcess.restore_info_reverse(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

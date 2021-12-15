@@ -393,3 +393,15 @@ class ReverseAlreadyApplied(Exception):
     def __init__(self, reference):
         self.code = 404
         self.message = f"The reverse {reference} has already been applied"
+
+
+class ReverseNotFound(Exception):
+    def __init__(self, reference):
+        self.code = 404
+        self.message = f"Reverse {reference} was not found"
+
+
+class ReverseNotLast(Exception):
+    def __init__(self, reference):
+        self.code = 404
+        self.message = f"Reverse {reference} is not the last reverse available"
