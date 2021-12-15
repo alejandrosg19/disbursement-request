@@ -352,7 +352,7 @@ class OtpProcess:
             info_product_saved = ExternalProductsQuerySet.find(query_product)
 
             if info_product_saved:
-                orignal_quantity = int(
+                orignal_quantity = float(
                     getattr(info_product_saved, "quantity", 0))
 
                 quantity = int(data_product.get("quantity", 0))
@@ -363,12 +363,12 @@ class OtpProcess:
 
                 if not quantity or (quantity >= orignal_quantity):
                     data_to_update["returned"] = 1
-                    total_return += int(info_product_saved["total_value"])
+                    total_return += float(info_product_saved["total_value"])
 
                 else:
                     data_to_update["quantity"] = orignal_quantity - quantity
 
-                    total_return += (quantity * int(info_product_saved[
+                    total_return += (quantity * float(info_product_saved[
                         "unit_value"]))
 
                 ExternalProductsQuerySet.update(
@@ -378,7 +378,7 @@ class OtpProcess:
 
         if total_return:
             data_to_update_disbursement = {
-                "principal": int(disbursement["principal"]) - total_return,
+                "principal": float(disbursement["principal"]) - total_return,
                 "last_reverse_applied": reverse_reference
             }
             DisbursementQuerySet.update(
@@ -388,8 +388,8 @@ class OtpProcess:
 
             credit_line = CreditLinesModel.find(query_credit_line)
             data_to_update_credit_line = {
-                "amount_enabled": int(credit_line.amount_enabled) + total_return,
-                "balance": int(credit_line.balance) - total_return
+                "amount_enabled": float(credit_line.amount_enabled) + total_return,
+                "balance": float(credit_line.balance) - total_return
             }
             CreditLinesQuerySet.update(
                 query_credit_line,
