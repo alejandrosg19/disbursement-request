@@ -78,6 +78,7 @@ class DisbursementsModel(BaseDocument, Document):
     otp_code = StringField(required=None)
     disbursement_proof = StringField(required=False)
     closed_at = DateTimeField(required=False)
+    last_reverse_applied = StringField(required=None)
 
     @staticmethod
     def save_record(data):
@@ -384,4 +385,33 @@ class ExternalProducts(DynamicDocument):
     @staticmethod
     def update(query, data):
         record = ExternalProducts.objects(**query).modify(**data)
+        return record
+
+
+class ReverseModel(BaseDocument, Document):
+    reference = StringField(unique=True)
+    credit_lines = ListField(required=False)
+    disbursements = ListField(required=False)
+    products = ListField(required=False)
+
+    @staticmethod
+    def save_record(data):
+        record = ReverseModel(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query):
+        query['deleted_at'] = None
+        record = ReverseModel.objects.filter(**query).first()
+        return format_mongo_object(record) if record else None
+
+    @staticmethod
+    def find_all():
+        records = ReverseModel.objects.all()
+        return records
+
+    @staticmethod
+    def update(query, data):
+        record = ReverseModel.objects(**query).modify(**data)
         return record

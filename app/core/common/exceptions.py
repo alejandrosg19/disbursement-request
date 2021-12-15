@@ -375,7 +375,9 @@ class GeneralMissingParameter(Exception):
 class ExternalProductNotFound(Exception):
     def __init__(self, reference):
         self.code = 2003
-        self.message = f'Product with reference {reference} not found'
+        self.message = (
+            f'Product with reference {reference} not '
+            'found or is it in a returned state')
 
 
 class ExternalProductNotAllowedReturn(Exception):
@@ -385,3 +387,9 @@ class ExternalProductNotAllowedReturn(Exception):
             f'product with reference {reference} exceeds '
             'the maximum number of items to return'
         )
+
+
+class ReverseAlreadyApplied(Exception):
+    def __init__(self, reference):
+        self.code = 404
+        self.message = f"The reverse {reference} has already been applied"

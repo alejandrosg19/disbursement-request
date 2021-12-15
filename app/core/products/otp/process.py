@@ -7,7 +7,8 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     CreditLinesModel,
-    ExternalProductsQuerySet
+    ExternalProductsQuerySet,
+    ReverseModelQuerySet
 )
 
 from app.core.common.exceptions import (
@@ -19,7 +20,8 @@ from app.core.common.exceptions import (
     ProductsReturnNotFound,
     GeneralMissingParameter,
     ExternalProductNotAllowedReturn,
-    ExternalProductNotFound
+    ExternalProductNotFound,
+    ReverseAlreadyApplied
 )
 from app.core.common.enums import (
     WaldosStatusResponse,
@@ -296,9 +298,16 @@ class OtpProcess:
         if not reverse_reference:
             raise GeneralMissingParameter("reverse_reference")
 
-        OtpProcess.validate_info_reverse({
+        reverse = ReverseModelQuerySet.find({
+            "reference": reverse_reference
+        })
+        if reverse:
+            raise ReverseAlreadyApplied(reverse_reference)
+
+        OtpProcess.validate_and_save_info_reverse({
             "products": products,
-            "purchase_id": purchase_id
+            "purchase_id": purchase_id,
+            "reverse_reference": reverse_reference
         })
 
         total_return = 0
@@ -338,7 +347,8 @@ class OtpProcess:
 
         if total_return:
             data_to_update_disbursement = {
-                "principal": int(disbursement["principal"]) - total_return
+                "principal": int(disbursement["principal"]) - total_return,
+                "last_reverse_applied": reverse_reference
             }
             DisbursementQuerySet.update(
                 query_disbursement,
@@ -367,29 +377,43 @@ class OtpProcess:
         }
 
     @staticmethod
-    def validate_info_reverse(data: dict):
+    def validate_and_save_info_reverse(data: dict):
         """[summary]
 
         Args:
             request (dict): {
                 "purchase_id": "12212",
-                "products: []
+                "products: [],
+                "reverse_reference": DF34212
             }
 
         Returns:
             dict: [description]
         """
         purchase_id = data.get("purchase_id", None)
+        reverse_reference = data.get("reverse_reference", None)
         news_products = data.get("products", [])
-
         purchase_id = data.get("purchase_id", None)
+
         query_disbursement = {
             "uuid": purchase_id
         }
-
         disbursement = DisbursementQuerySet.find(query_disbursement)
         if not disbursement:
             raise DisbursementNotFound
+
+        query_credit_line = {
+            'id': disbursement.credit_line_id
+        }
+        credit_line = CreditLinesModel.find(query_credit_line)
+        if not credit_line:
+            raise CreditLineNotFound
+
+        data_reverse = {
+            "products": [],
+            "disbursements": [],
+            "credit_lines": []
+        }
 
         for new_product in news_products:
             reference = new_product.get("reference", None)
@@ -407,3 +431,11 @@ class OtpProcess:
 
             if int(new_quantity) > int(old_quantity):
                 raise ExternalProductNotAllowedReturn(reference)
+
+            data_reverse["products"].append(old_product.to_mongo())
+
+        data_reverse["disbursements"].append(disbursement.to_mongo())
+        data_reverse["credit_lines"].append(credit_line.to_mongo())
+        data_reverse["reference"] = reverse_reference
+
+        ReverseModelQuerySet.save_record(data_reverse)

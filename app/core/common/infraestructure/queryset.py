@@ -9,7 +9,8 @@ from app.core.common.models.mongo import (
     CompaniesModel,
     ContactsModel,
     CreditRequestModel,
-    ExternalProducts
+    ExternalProducts,
+    ReverseModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -420,6 +421,25 @@ class ExternalProductsQuerySet:
     @staticmethod
     def update(query, data):
         return ExternalProducts.update(query, data)
+
+
+# Products external
+class ReverseModelQuerySet:
+    @staticmethod
+    def save_record(data):
+        return ReverseModel.save_record(data)
+
+    @staticmethod
+    def find(query):
+        return ReverseModel.find(query)
+
+    @staticmethod
+    def find_all():
+        return ReverseModel.find_all()
+
+    @staticmethod
+    def update(query, data):
+        return ReverseModel.update(query, data)
 
 # QuerySet Sql --------------------------------
 
