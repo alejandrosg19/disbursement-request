@@ -1099,6 +1099,7 @@ class DisbursementHandler:
 
             list_disbursement.append({
                 "uid": disbursement.get("uid"),
+                "uuid": disbursement.get("uuid"),
                 "created_at": disbursement.get("created_at"),
                 "contact_document": info_contact.get("document"),
                 "product_id": disbursement.get("product_id"),
