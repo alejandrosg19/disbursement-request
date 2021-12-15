@@ -1,6 +1,3 @@
-from http.client import IM_USED
-from re import I
-from sqlalchemy.orm import query
 from config import redis
 from bson.objectid import ObjectId
 
@@ -169,8 +166,8 @@ class PurchaseProcess:
 
     @staticmethod
     def store_previous_data(credit_line: object,
-                           disbursements: list,
-                           reference: str):
+                            disbursements: list,
+                            reference: str):
 
         data_credit_to_redis = dict_to_redis_format(
             credit_line.to_json())

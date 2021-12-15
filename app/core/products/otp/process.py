@@ -16,7 +16,10 @@ from app.core.common.exceptions import (
     CreditLineNotFound,
     NotDisbursementWithCodeOTP,
     DisbursementNotFound,
-    ProductsReturnNotFound
+    ProductsReturnNotFound,
+    GeneralMissingParameter,
+    ExternalProductNotAllowedReturn,
+    ExternalProductNotFound
 )
 from app.core.common.enums import (
     WaldosStatusResponse,
@@ -106,7 +109,8 @@ class OtpProcess:
             "otp_code": otp_code,
             "concept": "POS SYSTEM BUY",
             "metaInfo": {
-                "post_transaction_id": info_transaction.get("pos_transaction_id", None),
+                "post_transaction_id": info_transaction.get(
+                    "pos_transaction_id", None),
                 "store": info_transaction.get("store", None),
                 "caja": info_transaction.get("caja", None),
                 "cajero": info_transaction.get("cajero", None),
@@ -135,7 +139,7 @@ class OtpProcess:
             params['state'] = transition['to']
             DisbursementHandler.change_state(params, data)
 
-        products = info_transaction.get("products", {})
+        products = info_transaction.get("products", [])
         store_products.delay(
             products,
             disbursement_uuid
@@ -284,12 +288,21 @@ class OtpProcess:
             'id': disbursement.credit_line_id
         }
 
-        products = data.get("products", {})
+        products = data.get("products", [])
         if not products:
             raise ProductsReturnNotFound
 
+        reverse_reference = data.get("reverse_reference", {})
+        if not reverse_reference:
+            raise GeneralMissingParameter("reverse_reference")
+
+        OtpProcess.validate_info_reverse({
+            "products": products,
+            "purchase_id": purchase_id
+        })
+
         total_return = 0
-        for _, data_product in products.items():
+        for data_product in products:
 
             query_product = {
                 "disbursement_uuid": purchase_id,
@@ -352,3 +365,45 @@ class OtpProcess:
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
             "created_at": str(disbursement.updated_at)
         }
+
+    @staticmethod
+    def validate_info_reverse(data: dict):
+        """[summary]
+
+        Args:
+            request (dict): {
+                "purchase_id": "12212",
+                "products: []
+            }
+
+        Returns:
+            dict: [description]
+        """
+        purchase_id = data.get("purchase_id", None)
+        news_products = data.get("products", [])
+
+        purchase_id = data.get("purchase_id", None)
+        query_disbursement = {
+            "uuid": purchase_id
+        }
+
+        disbursement = DisbursementQuerySet.find(query_disbursement)
+        if not disbursement:
+            raise DisbursementNotFound
+
+        for new_product in news_products:
+            reference = new_product.get("reference", None)
+            query_product = {
+                "disbursement_uuid": purchase_id,
+                "reference": reference,
+                "returned": 0
+            }
+            old_product = ExternalProductsQuerySet.find(query_product)
+            if not old_product:
+                raise ExternalProductNotFound(reference)
+
+            old_quantity = old_product["quantity"]
+            new_quantity = new_product.get("quantity", 0)
+
+            if int(new_quantity) > int(old_quantity):
+                raise ExternalProductNotAllowedReturn(reference)
