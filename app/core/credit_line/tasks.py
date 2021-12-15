@@ -141,9 +141,9 @@ def run_automatic_transitions(credit_line_id: dict):
     credit_request = (format_mongo_object(credit_request)
                       if credit_request else [])
 
-    if not (credit_request
-            and 'automatic_transitions' in credit_request['product_config']
-            and credit_request['product_config']['automatic_transitions']):
+    if not (credit_request and 'automatic_transitions' in credit_request[
+        'product_config'] and credit_request[
+            'product_config']['automatic_transitions']):
         return
 
     disbursement = create_disbursed(credit_line)

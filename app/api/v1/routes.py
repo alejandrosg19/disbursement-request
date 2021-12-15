@@ -141,6 +141,11 @@ routes = {
         'view': ExternalIntegrationView(),
         'suffix': 'return'
     },
+    '/api/v1/reverse/reference/{reverse_reference}/'
+    'purchase/{purchase_id}': {
+        'view': ExternalIntegrationView(),
+        'suffix': 'reverse_item_return'
+    },
 
     # DataLogic and external
     '/api/v1/credit/{credit_line_uid}': {

@@ -1,12 +1,10 @@
 import uuid
 from first import first
 from app.core.common.helpers import get_base_records
-from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.utils import get_now, format_mongo_object
+from app.core.common.utils import get_now
 from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
-    CreditLineStatus,
-    DisbursementStatus
+    CreditLineStatus
 )
 from app.core.common.infraestructure.utils import (
     number_luhn,
@@ -14,8 +12,7 @@ from app.core.common.infraestructure.utils import (
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
-    ProductsQuerySet,
-    DisbursementQuerySet
+    ProductsQuerySet
 )
 from app.core.common.exceptions import (
     ProductNotFound,

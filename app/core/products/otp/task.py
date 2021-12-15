@@ -41,7 +41,7 @@ def validate_and_save_otp(otp_code: str, info: str, ttl: int):
 
 
 @celery_app.task()
-def store_products(products: dict, disbursement_uuid: str):
+def store_products(products: list, disbursement_uuid: str):
     """[summary]
 
     Args:
@@ -61,8 +61,7 @@ def store_products(products: dict, disbursement_uuid: str):
             }
     """
     created_at = get_now()
-    for key, data in products.items():
-        data["name"] = key
+    for data in products:
         data["created_at"] = created_at
         data["updated_at"] = created_at
         data["returned"] = 0

@@ -364,3 +364,44 @@ class InvalidFormatDate(Exception):
     def __init__(self):
         self.code = 2003
         self.message = 'does not match format %Y-%m-%d %H:%M:%S'
+
+
+class GeneralMissingParameter(Exception):
+    def __init__(self, field):
+        self.code = 2003
+        self.message = f'{field} not found'
+
+
+class ExternalProductNotFound(Exception):
+    def __init__(self, reference):
+        self.code = 2003
+        self.message = (
+            f'Product with reference {reference} not '
+            'found or is it in a returned state')
+
+
+class ExternalProductNotAllowedReturn(Exception):
+    def __init__(self, reference):
+        self.code = 2003
+        self.message = (
+            f'product with reference {reference} exceeds '
+            'the maximum number of items to return'
+        )
+
+
+class ReverseAlreadyApplied(Exception):
+    def __init__(self, reference):
+        self.code = 404
+        self.message = f"The reverse {reference} has already been applied"
+
+
+class ReverseNotFound(Exception):
+    def __init__(self, reference):
+        self.code = 404
+        self.message = f"Reverse {reference} was not found"
+
+
+class ReverseNotLast(Exception):
+    def __init__(self, reference):
+        self.code = 404
+        self.message = f"Reverse {reference} is not the last reverse available"

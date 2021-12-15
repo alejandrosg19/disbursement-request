@@ -1351,21 +1351,16 @@ class PurchaseSerializer(BaseModel):
     caja: str = Field(example="2")
     cajero: str = Field(example="23232")
     importe: str = Field(example="500000")
-    products: Dict = Field(
-        example={
-            "product_name": {
+    products: List = Field(
+        example=[
+            {
                 "quantity": "1",
-                "unit_value": "22",
-                "total_value": "2",
-                "reference": "22"
-            },
-            "product_name2": {
-                "quantity": "2",
-                "unit_value": "2",
-                "total_value": "2",
-                "reference": "22"
+                "unit_value": "100000",
+                "total_value": "100000",
+                "reference": "1",
+                "product_name": "name"
             }
-        },
+        ],
         description="Info to create products")
 
 
@@ -1382,18 +1377,17 @@ class ItemReturnSerializer(BaseModel):
         example="fa9def75-50cb-422b-b868-edf6b9f66476",
         description="Disbursment id"
     )
-
-    products: Dict = Field(
-        example={
-            "product_name": {
+    reverse_reference: str = Field(
+        example="fa9def75-50cb-422b-b868-edf6b9f66476",
+        description="reference that identifies that return"
+    )
+    products: List = Field(
+        example=[
+            {
                 "quantity": "1",
-                "reference": "22"
-            },
-            "product_name2": {
-                "quantity": "2",
-                "reference": "223"
+                "reference": "1",
             }
-        },
+        ],
         description="Info to update products")
 
 # API RESPONSE--------------------------------------
