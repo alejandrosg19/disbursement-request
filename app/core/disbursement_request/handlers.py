@@ -1090,8 +1090,12 @@ class DisbursementHandler:
             query
         )
         disbursements = info_disbursements.get("disbursements", None)
+
         if not disbursements:
-            return info_disbursements
+            return {
+                "data": [],
+                "pagination": info_disbursements["pagination"],
+            }
 
         # Data return --------------------------------------------------------
         list_disbursement = []

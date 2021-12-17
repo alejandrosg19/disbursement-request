@@ -555,6 +555,10 @@ class InfoDisbursementWithProductVersion(BaseModel):
         description="Disbursement status flag")
     contact_bank: GeneralContactBank
     contact_forms: Optional[ContactForms]
+    credit_request_code: str = Field(
+        None,
+        example="2319244433",
+        description="Credit application identification code")
 
 
 class GeneralInfoDisbursement(BaseModel):
