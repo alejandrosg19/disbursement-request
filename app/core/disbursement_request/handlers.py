@@ -1002,8 +1002,8 @@ class DisbursementHandler:
         erros, info_prepaid = validate_keys_in_dict(
             data,
             list_keys,
+            True,
             optional_keys,
-            True
         )
 
         if erros:
@@ -1097,6 +1097,9 @@ class DisbursementHandler:
         list_disbursement = []
         for disbursement in disbursements:
             disbursement = format_mongo_object(disbursement)
+            credit_line = CreditLinesQuerySet.find(
+                {'id': disbursement['credit_line_id']}
+            )
 
             product_id = disbursement.get("product_id", {})
             info_product = ProductsQuerySet.find({"uuid": product_id})
@@ -1121,6 +1124,7 @@ class DisbursementHandler:
                 "is_active": int(disbursement.get("is_active")),
                 "contact_bank": disbursement.get("contact_bank", None),
                 "contact_form": disbursement.get("contact_form", None),
+                "credit_request_code": credit_line.credit_request_id
             })
         return {
             "data": list_disbursement,

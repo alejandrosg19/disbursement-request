@@ -72,7 +72,7 @@ def validate_uuid4(uuid_string):
     return True
 
 
-def validate_keys_in_dict(dictionary, list_keys, optional_keys, format_data=False):
+def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_keys=[]):
     erros = []
     data = {}
 
