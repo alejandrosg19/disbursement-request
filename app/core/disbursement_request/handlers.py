@@ -986,6 +986,8 @@ class DisbursementHandler:
         """
 
         contact, _, disbursement = get_base_records(params)
+        optional_keys = params.get('optional_keys', [])
+
         if str(disbursement.contact_id) != str(contact['id']):
             raise DisbursementNotBelong
 
@@ -997,7 +999,12 @@ class DisbursementHandler:
                      "description", "code",
                      "binded_to", "meta_info"]
 
-        erros, info_prepaid = validate_keys_in_dict(data, list_keys, True)
+        erros, info_prepaid = validate_keys_in_dict(
+            data,
+            list_keys,
+            optional_keys,
+            True
+        )
 
         if erros:
             raise DataRequredPrepaid

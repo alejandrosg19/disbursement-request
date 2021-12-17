@@ -72,7 +72,7 @@ def validate_uuid4(uuid_string):
     return True
 
 
-def validate_keys_in_dict(dictionary, list_keys, format_data=False):
+def validate_keys_in_dict(dictionary, list_keys, optional_keys, format_data=False):
     erros = []
     data = {}
 
@@ -81,6 +81,10 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False):
             erros.append(key)
 
         elif format_data:
+            data[key] = dictionary[key]
+
+    for key in optional_keys:
+        if key in dictionary:
             data[key] = dictionary[key]
 
     return erros, data
