@@ -104,9 +104,9 @@ class WaldosStatusResponse(Enum):
 class WaldosStatusCodeResponse(Enum):
     """Class for enums of disbursement status"""
 
-    APPROVED = "2000"
-    NO_CREDIT = "2001"
-    REJECTED = "2003"
+    APPROVED = 2000
+    NO_CREDIT = 2001
+    REJECTED = 2003
 
     @staticmethod
     def values():

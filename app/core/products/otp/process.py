@@ -521,7 +521,7 @@ class OtpProcess:
                 CreditLinesQuerySet.update(query, data)
 
             if DisbursementQuerySet.find(query):
-                ExternalProductsQuerySet.update(query, data)
+                DisbursementQuerySet.update(query, data)
 
         return {
             "message": f"data restored from reference {reverse_reference}",
