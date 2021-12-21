@@ -57,6 +57,7 @@ class CreditLines(Base):
     @staticmethod
     def filter_records(query, fields_to_get):
         session = Session()
+        query['deleted_at'] = None
         uids = session.query(CreditLines) \
             .options(load_only(*fields_to_get)) \
             .filter_by(**query) \
@@ -208,6 +209,7 @@ class Payments(Base):
     @staticmethod
     def update(query, data):
         session = Session()
+        query['deleted_at'] = None
         record = session.query(Payments).filter_by(**query).first()
         data["updated_at"] = get_now()
         for key, value in data.items():
@@ -226,6 +228,7 @@ class PaymentRequest(Base):
     @staticmethod
     def find(query, get_obj=None):
         session = Session()
+        query['deleted_at'] = None
         payment_request = session.query(
             PaymentRequest).filter_by(**query).first()
 
@@ -282,6 +285,7 @@ class PaymentRequest(Base):
     @staticmethod
     def update(query, data):
         session = Session()
+        query['deleted_at'] = None
         record = session.query(
             PaymentRequest).filter_by(**query).first()
         data["updated_at"] = get_now()
@@ -317,6 +321,7 @@ class PaymentMethods(Base):
     @staticmethod
     def find(query):
         session = Session()
+        query['deleted_at'] = None
         payment_methods = session.query(
             PaymentMethods).filter_by(**query).first()
 
@@ -346,6 +351,7 @@ class PaymentReturns(Base):
     @staticmethod
     def find(query):
         session = Session()
+        query['deleted_at'] = None
         payment_returns = session.query(
             PaymentReturns).filter_by(**query).first()
 
@@ -356,6 +362,7 @@ class PaymentReturns(Base):
     @staticmethod
     def update(query, data):
         session = Session()
+        query['deleted_at'] = None
         record = session.query(
             PaymentReturns).filter_by(**query).first()
         data["updated_at"] = get_now()
@@ -370,6 +377,7 @@ class PaymentReturns(Base):
     @staticmethod
     def find_all(query, not_order=None):
         session = Session()
+        query['deleted_at'] = None
         payments_return = session.query(PaymentReturns).filter_by(
             **query).order_by(desc(PaymentReturns.created_at)).all()
 
@@ -410,6 +418,7 @@ class Prepaids(Base):
         date = date if date else ''
 
         session = Session()
+        query['deleted_at'] = None
         prepaid = session.query(Prepaids).filter_by(
             **query).filter(Prepaids.created_at >= date).first()
 
@@ -440,6 +449,7 @@ class Prepaids(Base):
         data["updated_at"] = get_now()
 
         session = Session()
+        query['deleted_at'] = None
         user_query = session.query(Prepaids).filter_by(**query).first()
 
         for key, value in data.items():
