@@ -62,7 +62,8 @@ class EventNotification:
             raise PaymentRequestNotFound
 
         payments = PaymentsQuerySet.find_all({
-            "payment_request_id": payment_request_id
+            "payment_request_id": payment_request_id,
+            "deleted_at": None
         })
         if not payments:
             raise PaymentsNotFound
