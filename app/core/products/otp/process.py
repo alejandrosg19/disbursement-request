@@ -106,7 +106,7 @@ class OtpProcess:
         if not credit_line:
             raise CreditLineNotFound
 
-        amount = int(info_transaction.get("importe", 0))
+        amount = float(info_transaction.get("importe", 0))
 
         data = {
             "amount": amount,

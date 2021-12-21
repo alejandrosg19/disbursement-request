@@ -19,7 +19,6 @@ from app.core.common.exceptions import (
 )
 from app.core.disbursement_request.helpers import (
     check_ordinary_or_rotative_credit,
-    get_disbursement_payments,
     get_capital_paid
 )
 from app.core.common.infraestructure.queryset import (
@@ -52,7 +51,7 @@ class ReleaseCapital:
         late_quota = None
         for disbursement in active_disbursements:
             total_capital += disbursement.principal
-            payments = get_disbursement_payments(disbursement)
+            payments = self.get_disbursement_payments(disbursement)
             if not payments:
                 continue
             paid_capital += get_capital_paid(payments)
@@ -85,6 +84,14 @@ class ReleaseCapital:
             .find_order(query_active_disbursements, order_by)
 
         return active_disbursements
+
+    def get_disbursement_payments(self, disbursement: object) -> object:
+        query_payments = {
+            'disbursement_id': str(disbursement.id)
+        }
+        payments = PaymentsQuerySet.find_all(query_payments, not_order=True)
+
+        return payments
 
     def close_disbursement_if_apply(self, disbursement: object,
                                     last_payments: dict):
