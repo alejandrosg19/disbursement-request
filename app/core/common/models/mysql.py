@@ -169,6 +169,7 @@ class Payments(Base):
 
     @staticmethod
     def find_all(query, not_order=None):
+        query['deleted_at'] = None
         session = Session()
         payments = session.query(Payments).filter_by(
             **query).order_by(desc(Payments.date_at)).all()
