@@ -134,6 +134,10 @@ class ItemsGetDisbursementCompanyFilters(BaseModel):
         None,
         example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
         description="Filter by product")
+    orderBy: Optional[str] = Field(
+        None,
+        example="asc(ej: created_at) desc(ej: -created_at)",
+        description="Organize information ascending or descending")
 
 
 class ItemsGetLineFilters(BaseModel):
