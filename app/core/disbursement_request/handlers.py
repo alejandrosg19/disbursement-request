@@ -525,9 +525,9 @@ class DisbursementHandler:
             data = {
                 'id': pay['id'],
                 'pay_at': str(pay['date_at']),
-                'amount': pay['original_amount'],
-                'capital': pay['capital'],
-                'total_charges': pay['total_charges'],
+                'amount': round(float(pay['original_amount']), 2),
+                'capital': round(float(pay['capital']), 2),
+                'total_charges': round(float(pay['total_charges']), 2),
                 'charges_detail': meta_charges,
                 'balance': (meta_calculate['todayToPay']['total']
                             if 'total' in meta_calculate['todayToPay'] else 0),
