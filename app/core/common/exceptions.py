@@ -205,9 +205,11 @@ class PaymentRequestNotFound(Exception):
 
 
 class PaymentsNotFound(Exception):
-    def __init__(self):
+    def __init__(self, value):
         self.code = 407
-        self.message = "payments not found"
+        self.message = (
+            f"payments not found for payment_request_id: {value}"
+        )
 
 
 class DisbursementIdInvalid(Exception):

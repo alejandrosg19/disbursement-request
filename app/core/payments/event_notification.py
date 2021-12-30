@@ -65,7 +65,7 @@ class EventNotification:
             "payment_request_id": payment_request_id
         })
         if not payments:
-            raise PaymentsNotFound
+            raise PaymentsNotFound(payment_request_id)
 
         applications = []
 
