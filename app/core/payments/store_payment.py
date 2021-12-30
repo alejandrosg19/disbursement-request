@@ -312,6 +312,7 @@ class StorePayment:
 
         if not payment:
             self.error = "Payment not found"
+            self.extra = calculator_info_obj.calculator_object
             raise ValueError
 
         # GET calculate and compare values ------------------------------------
