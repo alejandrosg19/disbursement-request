@@ -18,8 +18,8 @@ def handle_exceptions_payments(function):
                     self.session.rollback()
                 redis.delete(self.key_process)
             with configure_scope() as scope:
-                scope.set_extra('errors', str(e))
-                scope.set_extra('additional_information', str(self.error))
+                scope.set_extra('errors', str(self.error))
+                scope.set_extra('additional_information', str(self.extra))
                 capture_message(e)
                 logging.error(str(e))
     return wrapper

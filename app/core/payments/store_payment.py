@@ -59,6 +59,7 @@ class StorePayment:
         self.session = None
         self.make_return = False
         self.error = None
+        self.extra = None
 
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
@@ -322,6 +323,7 @@ class StorePayment:
 
         if not info_paymet:
             self.error = "Payment not found in payment calculate"
+            self.extra = calculator_info_obj.calculator_object
             raise ValueError
 
         # GET calculate and compare values ------------------------------------
