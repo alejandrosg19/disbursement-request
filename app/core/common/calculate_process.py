@@ -230,6 +230,7 @@ class CalculateProcess:
             'capital'].get('vencido', False)
         result['quota_capital'] = detail_of_last_payment['capital']['cuota']
         result['total_capital'] = detail_of_last_payment['capital']['vigente']
+        result['capital_paid'] = detail_of_last_payment['capital']['cascade']
 
         return result
 

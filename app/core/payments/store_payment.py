@@ -303,6 +303,7 @@ class StorePayment:
         query_payment = {
             "payment_request_id": self.payment_request.id,
             "disbursement_id": str(disbursement.id),
+            "deleted_at": None
         }
 
         # GET last payment from app -------------------------------------------
@@ -313,24 +314,11 @@ class StorePayment:
             self.error = "Payment not found"
             raise ValueError
 
-        disbursement_uuid = str(disbursement.uuid)
-        payment_uuid = payment.uuid
-
-        # GET INFO specific payment from calculate ---------------------------
-        all_result = calculator_info_obj.result
-        info_paymet = recursive_get(
-            all_result, f"data.payment.{disbursement_uuid}.{payment_uuid}")
-
-        if not info_paymet:
-            self.error = "Payment not found in payment calculate"
-            self.extra = calculator_info_obj.calculator_object
-            raise ValueError
-
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
         payment.debt_left = json.dumps(calculator_info_obj.accumulated(True))
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
-        charges_detail['lastPaidToCapital'] = info_paymet['capital']["cascade"]
+        charges_detail['lastPaidToCapital'] = charges_detail.get("capital_paid", 0)
         payment.capital = charges_detail['lastPaidToCapital']
 
         # Store in AWS --------------------------------------------------------
