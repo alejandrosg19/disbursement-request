@@ -1,5 +1,4 @@
 from app.core.disbursement_request.helpers import (
-    get_disbursement_payments,
     get_capital_paid
 )
 from app.core.common.infraestructure.queryset import PaymentsQuerySet
