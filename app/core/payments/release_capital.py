@@ -32,6 +32,7 @@ from app.core.common.infraestructure.queryset import (
 class ReleaseCapital:
     def __init__(self):
         self.error = None
+        self.extra = None
 
     @handle_exceptions_payments
     def execute(self, credit_line_id: object):

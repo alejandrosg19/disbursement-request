@@ -63,6 +63,8 @@ class StorePayment:
 
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
+        if not self.payment_request:
+            raise PaymentRequestNotFound
 
         self.key_process = "payment_requests_{}".format(
             self.payment_request_id
@@ -78,9 +80,6 @@ class StorePayment:
         )
 
         self.get_disbursements()
-        if not self.payment_request:
-            raise PaymentRequestNotFound
-
         if not self.disbursements:
             self.update_payment_request_and_make_return()
             return DisbursementNotFound
@@ -153,7 +152,11 @@ class StorePayment:
         """
 
         query_disbursements = {
-            "credit_line_id": str(self.payment_request.credit_line_id)
+            "credit_line_id": str(self.payment_request.credit_line_id),
+            "deleted_at": None,
+            "flow_state__in": [
+                DisbursementStatus.DISBURSED.value
+            ]
         }
 
         if self.payment_request.disbursement_id and str(
@@ -162,14 +165,8 @@ class StorePayment:
             if not ObjectId.is_valid(self.payment_request.disbursement_id):
                 raise DisbursementIdInvalid
 
-            query_disbursements = {
-                "id": self.payment_request.disbursement_id
-            }
+            query_disbursements["id"] = self.payment_request.disbursement_id
 
-        query_disbursements["flow_state__in"] = [
-            DisbursementStatus.DISBURSED.value
-        ]
-        query_disbursements["deleted_at"] = False
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
 
     def get_values_to_pay(self,
@@ -429,7 +426,6 @@ class StorePayment:
             **self.payment_request_query).first()
 
         obj_to_update = self.get_object_default_payment_request()
-        obj_to_update["amount_applied"] = self.payment_request.amount
 
         for key, value in obj_to_update.items():
             setattr(payment_request, key, value)
