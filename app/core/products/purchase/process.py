@@ -17,9 +17,12 @@ from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet,
     PaymentsReturnQuerySet,
     DisbursementQuerySet,
-    CreditLinesModel
+    CreditLinesModel,
+    ProductsQuerySet
 )
-
+from app.core.common.calculate_process import (
+    CalculateProcess
+)
 from app.core.common.exceptions import (
     ContactNotFound,
     CreditLineNotFound,
@@ -61,17 +64,61 @@ class PurchaseProcess:
         if not credit_line:
             raise CreditLineNotFound
 
-        contact, _, _ = get_base_records(
-            {'contactId': credit_line.contact_id})
+        contact, product, _ = get_base_records({
+            'contactId': credit_line.contact_id,
+            'productId': credit_line.product_id
+        })
 
         if not contact:
             raise ContactNotFound
+
+        disbursements = DisbursementQuerySet.find_all({
+            'credit_line_id': str(credit_line.id),
+            'flow_state': DisbursementStatus.DISBURSED.value,
+            'is_active': True
+        })
+
+        data_disbursements = []
+        resume = {
+            'last_quota': 0,
+            'total': 0,
+            'value': 0,
+        }
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
+
+        for app in disbursements:
+            single_application = {}
+
+            calculate_instance = CalculateProcess(
+                contact=contact,
+                product=product,
+                calculations_config=calculations_config,
+                disbursement=app,
+                specific_date=get_now(True)
+            )
+            calculate_instance.process()
+            today_to_pay = calculate_instance.to_pay_at_date()
+
+            single_application[app['uid']] = {
+                'todayToPay': today_to_pay
+            }
+
+            resume['total'] += (0 if 'total'not in today_to_pay
+                                else today_to_pay['total'])
+            resume['value'] += (0 if 'value' not in today_to_pay
+                                else today_to_pay['value'])
+            resume['last_quota'] += (0 if 'last_quota' not in today_to_pay
+                                     else today_to_pay['last_quota'])
+
+            data_disbursements.append(single_application)
 
         return {
             'customer_name': contact.get("name", None),
             'credit_reference': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
                         credit_line else None),
+            "disbursements": data_disbursements,
+            "resume": resume,
             'created_at': (str(credit_line.created_at) if
                            credit_line else None),
             "status": WaldosStatusResponse.APPROVED.value,
@@ -87,7 +134,6 @@ class PurchaseProcess:
             'date': "%Y-%m-%d %H:%M:%S",
             'amount': 250000,
             'reference': "payment_renference",
-            'is_debit': 'true',
             'provider_id': 1,
             'credit_reference': '645724010', #credit_line (uid)
         }
@@ -100,6 +146,8 @@ class PurchaseProcess:
         credit_line, disbursements = PurchaseProcess.get_previous_data(
             data.get("credit_reference", None)
         )
+
+        data['is_debit'] = "true"
         _, payment = PaymentHandler.run(data)
 
         reference = data.get("reference", None)

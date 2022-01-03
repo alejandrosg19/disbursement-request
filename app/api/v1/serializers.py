@@ -1716,10 +1716,6 @@ class CreatePaymentSerializer(BaseModel):
         example="3CD4L3DME",
         description="Unique id that identifies the payment"
     )
-    is_debit: str = Field(
-        example='true',
-        description="Vale that identify if is debit"
-    )
     provider_id: str = Field(
         example='223323213',
         description="Unique ID to identify which provider sends the payment"
