@@ -479,10 +479,14 @@ class DisbursementHandler:
                             itemized_charges[key] = {}
 
                         for charge, amount in value.items():
-                            if charge not in itemized_charges[key]:
-                                itemized_charges[key][charge] = amount
-                            else:
-                                itemized_charges[key][charge] += amount
+                            for concept, value in amount.items():
+                                if charge not in itemized_charges[key]:
+                                    itemized_charges[key][charge] = {}
+                                if concept not in itemized_charges[key][charge]:
+                                    itemized_charges[key][charge][concept] = value
+                                
+                                else:
+                                    itemized_charges[key][charge][concept] += value
 
                 today_to_pay = (single_application['todayToPay']
                                 if single_application['todayToPay'] else {})
