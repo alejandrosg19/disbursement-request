@@ -124,6 +124,10 @@ class CalculateProcess:
                 headers=headers
             )
             if response.status_code == 500:
+                print('calculator error')
+                print(response.text)
+                print('calculatr object')
+                print(self.calculator_object)
                 with configure_scope() as scope:
                     scope.set_extra('errors', str(response.text))
                     scope.set_extra('data send', str(self.calculator_object))

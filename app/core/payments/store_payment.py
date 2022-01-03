@@ -54,6 +54,7 @@ class StorePayment:
         # 1* Default values ---------------------------------------------------
         self.payment_request_id = payment_request_id
         self.payment_request = None
+        self.payment_request_date = None
         self.values_to_pay = []
 
         self.session = None
@@ -64,7 +65,10 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
         if not self.payment_request:
+            print("no payment request found")
             raise PaymentRequestNotFound
+        
+        self.payment_request_date = str(self.payment_request.date_to_calculate)
 
         self.key_process = "payment_requests_{}".format(
             self.payment_request_id
@@ -72,7 +76,8 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            return "Payment is already being processed"
+            print('Payment is already being processed')
+            return False
 
         redis.set(
             self.key_process,
@@ -81,12 +86,11 @@ class StorePayment:
 
         self.get_disbursements()
         if not self.disbursements:
+            print('no disbursements')
             self.update_payment_request_and_make_return()
-            return DisbursementNotFound
+            return True
 
         # 3* Calculate amortization and store base payment --------------------
-        self.payment_request_date = str(self.payment_request.date_to_calculate)
-
         self.get_values_to_pay(self.disbursements,
                                self.payment_request_date,
                                self.payment_request
@@ -101,7 +105,7 @@ class StorePayment:
         self.values_to_pay.append({
             'calculations_remain': self.amortization["remain"]
         })
-
+        
         # Create or update base payment --------------------------------------
         list_disbursement_processed = []
         for disbursement in self.disbursements:
@@ -154,6 +158,7 @@ class StorePayment:
         query_disbursements = {
             "credit_line_id": str(self.payment_request.credit_line_id),
             "deleted_at": None,
+            "plan_start_date__lte": self.payment_request_date,
             "flow_state__in": [
                 DisbursementStatus.DISBURSED.value
             ]
@@ -261,7 +266,8 @@ class StorePayment:
             "date_at": self.payment_request.date_to_calculate,
             "capital": 0,
             "total_charges": 0,
-            "updated_at": None
+            "updated_at": None,
+            "deleted_at": None
         }
 
         record = session_payment.query(Payments).filter_by(**query_payment)

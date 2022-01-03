@@ -80,7 +80,7 @@ class ReleaseCapital:
             'credit_line_id': str(self.credit_line.id),
             'is_active': True
         }
-        order_by = '-created_at'
+        order_by = '+created_at'
         active_disbursements = DisbursementQuerySet \
             .find_order(query_active_disbursements, order_by)
 
