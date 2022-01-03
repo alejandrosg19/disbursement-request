@@ -80,12 +80,12 @@ class OtpProcess:
                 "cajero": "string",
                 "importe": "string",
                 "products": {
-                "product_name": {
-                    "quantity": "int",
-                    "unit_value": "int",
-                    "total_value": "int",
-                    "reference": "string"
-                }
+                    "product_name": {
+                        "quantity": "int",
+                        "unit_value": "int",
+                        "total_value": "int",
+                        "reference": "string"
+                    }
                 }
             }
         """
@@ -122,7 +122,8 @@ class OtpProcess:
         }
         disbursement = OtpProcess.create_disbursement(credit_line, data)
 
-        for disbursement_uuid, _ in disbursement.items():
+        for disbursement_uuid, app in disbursement.items():
+            disbursement_uid = app.get('uid', None)
             continue
 
         automatic_transitions = DisbursementHandler.get_transitions(
@@ -163,7 +164,7 @@ class OtpProcess:
         return {
             "customer_name": contact.get("name"),
             "credit_line": credit_line.uid,
-            "purchase_id": disbursement_uuid,
+            "purchase_id": disbursement_uid,
             "balance": credit_line.amount_enabled,
             "status": WaldosStatusResponse.APPROVED.value,
             "status_code": WaldosStatusCodeResponse.APPROVED.value,
