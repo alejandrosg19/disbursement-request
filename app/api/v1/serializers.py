@@ -1318,16 +1318,16 @@ class PrepaidSerializer(BaseModel):
 
 class FindOrCreateContactSerializer(BaseModel):
     document: str = Field(
-        None,
+        ...,
         example="1233459867",
         description="User document number")
     email: str = Field(
-        None,
+        ...,
         example="camilo@gmail.com",
         description="Contact email",
         regex=".*?[@]")
     name: Optional[str] = Field(
-        None,
+        ...,
         example="Santiago Gonzalez",
         description="Contact name")
 
