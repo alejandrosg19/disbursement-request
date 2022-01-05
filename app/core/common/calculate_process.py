@@ -412,9 +412,18 @@ class CalculateExceptionDate:
             finish_date = disbursement.plan_finish_date
 
             if not finish_date:
-                key = f"{disbursement.period_type}.days"
-                periods_to_days = disbursement.periods * recursive_get(
-                    settings.PERIODICITY, key)
+                periods_to_days = 0
+
+                if disbursement.period_type == "custom":
+                    period_length = (
+                        disbursement.calculator_config.get('constants')
+                        .get('period_length_constant', 0))
+
+                    periods_to_days = period_length * disbursement.periods
+                else:
+                    key = f"{disbursement.period_type}.days"
+                    periods_to_days = disbursement.periods * recursive_get(
+                        settings.PERIODICITY, key)
 
                 finish_date = parse_date(
                     str(disbursement.plan_start_date)
