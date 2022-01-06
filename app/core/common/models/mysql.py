@@ -170,14 +170,18 @@ class Payments(Base):
         }
 
     @staticmethod
-    def find_all(query, not_order=None):
+    def find_all(query, order=None):
         query['deleted_at'] = None
         session = Session()
-        payments = session.query(Payments).filter_by(
-            **query).order_by(desc(Payments.date_at)).all()
+        subQuery = session.query(Payments) \
+            .filter_by(**query) \
+            .filter(Payments.updated_at.isnot(None))
 
-        if not_order:
-            payments = session.query(Payments).filter_by(**query).all()
+        if order:
+            subQuery = subQuery \
+                .order_by(desc(Payments.date_at))
+        
+        payments = subQuery.all()
 
         session.close()
 
