@@ -87,7 +87,6 @@ class CalculateProcess:
                 self.calculator_object['output']['filters'].append('payment')
 
     def load_payments(self):
-        # when the new column is in the mysql db then filter by that column
         query = {
             'disbursement_id': str(self.disbursement['id'])
         }

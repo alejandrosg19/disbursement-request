@@ -105,6 +105,7 @@ class Payments(Base):
         payments = session.query(Payments) \
             .filter_by(**query) \
             .filter(Payments.date_at <= date) \
+            .filter(Payments.updated_at.isnot(None)) \
             .all()
         session.close()
 
