@@ -507,9 +507,10 @@ class StorePayment:
             amort_pos += 1
 
         # To avoid the creation of payments with zero values
-        list_keys = [key for key, value in amount_by_app.items() if value == 0]
-        if list_keys:
-            map(amount_by_app.pop, list_keys)
+        amount_by_app_copy = amount_by_app.copy()
+        [amount_by_app.pop(key) for key, value in amount_by_app_copy.items() if value == 0]
+        # To release memory
+        amount_by_app_copy = None
 
         return {
             "remain": round(amount_remain, 2),
