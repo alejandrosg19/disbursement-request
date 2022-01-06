@@ -71,7 +71,7 @@ class StorePayment:
         self.payment_request_date = str(self.payment_request.date_to_calculate)
 
         self.key_process = "payment_requests_{}".format(
-            self.payment_request_id
+            self.payment_request.sign
         )
 
         procces_payment_request_id = redis.get(self.key_process)
