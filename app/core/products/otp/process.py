@@ -312,7 +312,7 @@ class OtpProcess:
         """
         purchase_id = data.get("purchase_id", None)
         query_disbursement = {
-            "uuid": purchase_id
+            "uid": purchase_id
         }
         disbursement = DisbursementQuerySet.find(query_disbursement)
         if not disbursement:
