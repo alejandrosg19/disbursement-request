@@ -312,7 +312,10 @@ class OtpProcess:
         """
         purchase_id = data.get("purchase_id", None)
         query_disbursement = {
-            "uid": purchase_id
+            "uid": purchase_id,
+            "flow_state__in": [
+                DisbursementStatus.DISBURSED.value
+            ]
         }
         disbursement = DisbursementQuerySet.find(query_disbursement)
         if not disbursement:
