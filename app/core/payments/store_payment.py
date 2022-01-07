@@ -113,25 +113,29 @@ class StorePayment:
             single_amortization = self.amortization.get(
                 "amount_by_app", {}).get(str(disbursement.id))
 
+            if single_amortization is None:
+                # it means there is no payment for the disbursement
+                continue
+
             self.create_or_update_base_payment(
                 disbursement,
                 single_amortization
             )
 
-            list_disbursement_processed.append(str(disbursement.id))
+            list_disbursement_processed.append(disbursement)
 
         # 4* Validate and store  ----------------------------------------------
-        self.validate_and_save_disbursements_and_paymets()
+        self.validate_and_save_disbursements_and_paymets(list_disbursement_processed)
 
         EventNotification.notify_billing_payment(self.payment_request_id)
 
         return self.payment_request_id
 
     @handle_exceptions_payments
-    def validate_and_save_disbursements_and_paymets(self):
+    def validate_and_save_disbursements_and_paymets(self, disbursement_processed):
         self.session = Session()
 
-        for disbursement in self.disbursements:
+        for disbursement in disbursement_processed:
             self.update_payment(disbursement)
 
         self.update_payment_request(self.amortization)
@@ -266,7 +270,6 @@ class StorePayment:
             "date_at": self.payment_request.date_to_calculate,
             "capital": 0,
             "total_charges": 0,
-            "updated_at": None,
             "deleted_at": None
         }
 
@@ -320,7 +323,10 @@ class StorePayment:
 
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
-        payment.debt_left = json.dumps(calculator_info_obj.accumulated(True))
+        meta_calculate = calculator_info_obj.get_info_meta_calculate()
+        debt_left = calculator_info_obj.accumulated(True)
+        debt_left['todayToPay'] = meta_calculate['todayToPay']
+        payment.debt_left = json.dumps(debt_left)
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
         charges_detail['lastPaidToCapital'] = charges_detail.get("capital_paid", 0)
         payment.capital = charges_detail['lastPaidToCapital']
@@ -329,7 +335,7 @@ class StorePayment:
         query_payment = {
             "id": payment.id
         }
-        meta_calculate = calculator_info_obj.get_info_meta_calculate()
+
         PaymentsQuerySet.save_meta(
             query_payment,
             'meta_calculate',
@@ -387,9 +393,9 @@ class StorePayment:
         min_value_return = recursive_get(
             settings.TOLERANCE_VALUES,
             'minValueReturn',
-            default=3000
+            default=1
         )
-        if self.amortization["remain"] > float(min_value_return):
+        if self.amortization["remain"] >= float(min_value_return):
             self.make_return = True
 
     def make_return_if_exists(self, amount):
