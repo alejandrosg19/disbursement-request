@@ -539,7 +539,7 @@ class OtpProcess:
         # Restore information
         info_restore = (
             last_reverse.products +
-            last_reverse.disbursement +
+            last_reverse.disbursement + 
             last_reverse.credit_lines
         )
 

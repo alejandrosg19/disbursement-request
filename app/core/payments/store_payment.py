@@ -17,8 +17,7 @@ from app.core.common.models.mysql import (
 from app.core.common.exceptions import (
     PaymentRequestNotFound,
     DisbursementIdInvalid,
-    ErrorPaymentRequestCalculate,
-    DisbursementNotFound
+    ErrorPaymentRequestCalculate
 )
 from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import (
@@ -32,7 +31,6 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     DisbursementQuerySet
 )
-from app.core.payments.event_notification import EventNotification
 
 
 class StorePayment:
@@ -67,7 +65,7 @@ class StorePayment:
         if not self.payment_request:
             print("no payment request found")
             raise PaymentRequestNotFound
-        
+
         self.payment_request_date = str(self.payment_request.date_to_calculate)
 
         self.key_process = "payment_requests_{}".format(
@@ -104,8 +102,7 @@ class StorePayment:
         # Info to save in meta_calculator
         self.values_to_pay.append({
             'calculations_remain': self.amortization["remain"]
-        })
-        
+        })        
         # Create or update base payment --------------------------------------
         list_disbursement_processed = []
         for disbursement in self.disbursements:
@@ -126,8 +123,6 @@ class StorePayment:
 
         # 4* Validate and store  ----------------------------------------------
         self.validate_and_save_disbursements_and_paymets(list_disbursement_processed)
-
-        EventNotification.notify_billing_payment(self.payment_request_id)
 
         return self.payment_request_id
 

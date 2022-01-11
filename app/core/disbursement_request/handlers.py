@@ -483,8 +483,7 @@ class DisbursementHandler:
                                 if charge not in itemized_charges[key]:
                                     itemized_charges[key][charge] = {}
                                 if concept not in itemized_charges[key][charge]:
-                                    itemized_charges[key][charge][concept] = value
-                                
+                                    itemized_charges[key][charge][concept] = value                                
                                 else:
                                     itemized_charges[key][charge][concept] += value
 

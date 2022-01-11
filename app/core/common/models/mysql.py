@@ -179,7 +179,7 @@ class Payments(Base):
         if order:
             subQuery = subQuery \
                 .order_by(desc(Payments.date_at))
-        
+
         payments = subQuery.all()
 
         session.close()

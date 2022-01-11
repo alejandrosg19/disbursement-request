@@ -7,7 +7,7 @@ class PrepaidCharges():
         amount = disbursement['principal']
 
         constants = disbursement.get(
-                        'calculator_config', []).get('constants', [])
+            'calculator_config', []).get('constants', [])
         commission = constants.get(constant, [])
 
         if not commission:
@@ -31,7 +31,7 @@ class PrepaidCharges():
         microcredit_commision = {
             'name': 'COMISION_MICROCREDITO',
             'value': commission,
-            'amount':  commission_value,
+            'amount': commission_value,
             'description': 'Comisión microcrédito',
             'code': 'MICROCREDIT_COMMISSION'
         }
@@ -97,7 +97,7 @@ class PrepaidCharges():
         amount = disbursement['principal']
 
         constants = disbursement.get(
-                        'calculator_config', []).get('constants', [])
+            'calculator_config', []).get('constants', [])
         fng_type = constants.get('fng_type', [])
         fng_percentage = constants.get('fng_value', 0)
         fng_iva_percentage = constants.get('fng_iva_constant', 0)
