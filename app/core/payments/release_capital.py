@@ -90,7 +90,7 @@ class ReleaseCapital:
         query_payments = {
             'disbursement_id': str(disbursement.id)
         }
-        payments = PaymentsQuerySet.find_all(query_payments, not_order=True)
+        payments = PaymentsQuerySet.find_all(query_payments, not_order=False)
 
         return payments
 
