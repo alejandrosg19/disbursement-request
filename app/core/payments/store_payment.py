@@ -362,7 +362,7 @@ class StorePayment:
         margin_to_pay = recursive_get(
             settings.TOLERANCE_VALUES,
             "APPLICATION_TOLERANCE_VALUE",
-            default=100
+            default=1
         )
 
         if payment.applied_amount > (payment.original_amount + margin_to_pay):
