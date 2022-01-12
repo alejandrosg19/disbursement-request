@@ -387,8 +387,8 @@ class DisbursementHandler:
             array_dates = (json.loads(disbursed)
                            if type(disbursed) == str else disbursed)
             init_date = array_dates[0]
-            end_date = (array_dates[1] if len(array_dates) > 1
-                        else get_now())
+            end_date = (debt_date if debt_date else array_dates[1]
+                        if len(array_dates) > 1 else get_now())
             disbursed_query['plan_start_date__gte'] = init_date
             disbursed_query['plan_start_date__lte'] = end_date
 
