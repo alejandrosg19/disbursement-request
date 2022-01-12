@@ -118,7 +118,7 @@ class CalculateProcess:
                 json=self.calculator_object,
                 headers=headers
             )
-            if response.status_code == 500:
+            if response.status_code == 500 or response.status_code == 400:
                 print('calculator error')
                 print(response.text)
                 print('calculatr object')
