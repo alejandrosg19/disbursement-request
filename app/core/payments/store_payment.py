@@ -322,11 +322,18 @@ class StorePayment:
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
         meta_calculate = calculator_info_obj.get_info_meta_calculate()
+        last_paid_to_capital = charges_detail.get("capital_paid", 0)
+        # GET capital paid till last full updated payment in db and quotas covered by 
+        # that last payment
+        quotas_and_payments_capital_sum = calculator_info_obj.quotas_capital_and_payments_capital()
+        capital_paid_total = quotas_and_payments_capital_sum['capital_paid_till_now'] + last_paid_to_capital
+        capital_paid_in_advance = capital_paid_total - quotas_and_payments_capital_sum['covered_quotas_capital']
         debt_left = calculator_info_obj.accumulated(True)
-        debt_left['todayToPay'] = meta_calculate['todayToPay']
+        debt_left['today_to_pay'] = meta_calculate['todayToPay']
+        debt_left['capital_paid_in_advance'] = 0 if capital_paid_in_advance <= 0 else capital_paid_in_advance
         payment.debt_left = json.dumps(debt_left)
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
-        charges_detail['lastPaidToCapital'] = charges_detail.get("capital_paid", 0)
+        charges_detail['lastPaidToCapital'] = last_paid_to_capital
         payment.capital = charges_detail['lastPaidToCapital']
 
         # Store in AWS --------------------------------------------------------

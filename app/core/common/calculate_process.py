@@ -87,11 +87,7 @@ class CalculateProcess:
                 self.calculator_object['output']['filters'].append('payment')
 
     def load_payments(self):
-        query = {
-            'disbursement_id': str(self.disbursement['id'])
-        }
-        payments_created_at = self._end_of_day(self.specific_date)
-        payments = PaymentsQuerySet.find(payments_created_at, query)
+        payments = self._amortized_payments()
         if not payments:
             return
         current_payments = []
@@ -156,6 +152,14 @@ class CalculateProcess:
                 capture_message(response.text)
                 logging.error(str(response.text))
             raise CalculatorError
+
+    def _amortized_payments(self):
+        query = {
+            'disbursement_id': str(self.disbursement['id'])
+        }
+        payments_created_at = self._end_of_day(self.specific_date)
+        payments = PaymentsQuerySet.find(payments_created_at, query)
+        return payments
 
 # Methods related with the response----------------------------------------
 
@@ -319,6 +323,31 @@ class CalculateProcess:
     def to_pay_at_date(self):
         result = self.result
         return result['data']['total']['0']['daypay']
+
+    def quotas_capital_and_payments_capital(self):
+        data = {
+            'capital_paid_till_now': 0,
+            'covered_quotas_capital': 0
+        }
+        current_payments = self._amortized_payments()
+        if not current_payments:
+            raise data
+
+        saved_quotas = self.disbursement.quotas
+        if not saved_quotas:
+            raise data
+
+        last_payment = current_payments[-1]
+        last_payment_date = last_payment['date_at']
+
+        total_capital_paid = sum(float(payment['capital']) for payment in current_payments)
+        capital_till_last_payment = sum(float(quota['charges']['capital']) 
+            for quota in self.disbursement.quotas if quota['start_date'] <= last_payment_date)
+        
+        data['capital_paid_till_now'] = total_capital_paid
+        data['covered_quotas_capital'] = capital_till_last_payment
+
+        return data
 
     # Custom methods defined by product----------------------------------------
 
