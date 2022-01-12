@@ -182,7 +182,7 @@ class CreditLineHandler:
             'is_active': True,
             'is_blocked': False,
             'state': CreditLineStatus.ALLOWED.value,
-            'payment_day': 'comes from products',
+            'payment_day': 1,
             'base': data.get('amount'),
             'amount_allowed': data.get('amount'),
             'amount_enabled': data.get('amount'),
