@@ -392,6 +392,9 @@ class DisbursementHandler:
             disbursed_query['plan_start_date__gte'] = init_date
             disbursed_query['plan_start_date__lte'] = end_date
 
+        elif debt_date:
+            disbursed_query['plan_start_date__lte'] = debt_date
+
         array_states = {}
         if str_state:
             array_states = (json.loads(str_state)
