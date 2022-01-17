@@ -170,7 +170,7 @@ class CreditLinesModel(BaseDocument, Document):
     is_active = BooleanField()
     is_blocked = BooleanField()
     state = StringField()
-    payment_day = StringField()
+    payment_day = IntField()
     base = FloatField()
     amount_allowed = FloatField()
     amount_enabled = FloatField()
