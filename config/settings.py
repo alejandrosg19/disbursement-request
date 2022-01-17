@@ -86,6 +86,11 @@ TOLERANCE_VALUES = {
     'minValueReturn': environ.get("MIN_VALUE_TO_RETURN", 5)
 }
 
+START_AND_END_TIME = {
+    'inicialTime': '00:00:00',
+    'endTime': '23:59:59'
+}
+
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
 CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')
 ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
