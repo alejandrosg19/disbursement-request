@@ -389,11 +389,21 @@ class DisbursementHandler:
             init_date = array_dates[0]
             end_date = (debt_date if debt_date else array_dates[1]
                         if len(array_dates) > 1 else get_now())
-            disbursed_query['plan_start_date__gte'] = init_date
-            disbursed_query['plan_start_date__lte'] = end_date
+
+            disbursed_query['plan_start_date__gte'] = '{} {}'.format(
+                init_date,
+                recursive_get(settings.START_AND_END_TIME, 'inicialTime')
+            )
+            disbursed_query['plan_start_date__lte'] = '{} {}'.format(
+                end_date,
+                recursive_get(settings.START_AND_END_TIME, 'endTime')
+            )
 
         elif debt_date:
-            disbursed_query['plan_start_date__lte'] = debt_date
+            disbursed_query['plan_start_date__lte'] = '{} {}'.format(
+                debt_date,
+                recursive_get(settings.START_AND_END_TIME, 'endTime')
+            )
 
         array_states = {}
         if str_state:
