@@ -1,7 +1,7 @@
 from config import redis
 from config.settings import REDIS_OTP_KEY
+from app.core.common.enums import OtpTypes
 from app.core.common.helpers import get_base_records
-from .task import validate_and_save_otp, store_products
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.disbursement_request.helpers import get_capital_paid
 from app.core.disbursement_request.handlers import DisbursementHandler
@@ -39,6 +39,11 @@ from app.core.common.utils import (
     parse_date,
     add_or_substract_time,
     str_date
+)
+from .task import (
+    update_otp_code_status,
+    validate_and_save_otp,
+    store_products,
 )
 
 
@@ -124,6 +129,9 @@ class OtpProcess:
             }
         }
         disbursement = OtpProcess.create_disbursement(credit_line, data)
+
+        # updating otp code status to used ______________________________
+        update_otp_code_status.delay(otp_code, OtpTypes.USED.value)
 
         for disbursement_uuid, app in disbursement.items():
             disbursement_uid = app.get('uid', None)
