@@ -223,6 +223,37 @@ class OtpServiceApi:
             raise e
 
     @staticmethod
+    def post_otp(otp_code: str, body: dict):
+        """[summary]
+
+        Args:
+            otp_code ([type]): 11212
+
+        Raises:
+            URLNotFound: [description]
+            RuntimeError: [description]
+
+        Returns:
+            [type]: [description]
+        """
+
+        url = recursive_get(settings.SOURCES,
+                            'OTP_API.update_code',
+                            default=False
+                            )
+        source = url.replace("code_otp", otp_code)
+
+        try:
+            response = requests.post(
+                url=source,
+                json=body
+            )
+            return response.status_code, response.json()
+
+        except requests.exceptions.RequestException as e:
+            raise e
+
+    @staticmethod
     def _overwrite_product_data(all_data):
         ProductsQuerySet.drop_collection()
 
