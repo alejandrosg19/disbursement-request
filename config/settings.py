@@ -46,9 +46,9 @@ SOURCES = {
         "login": '{}/login'.format(environ.get('PRODUCTS_API_URL'))
     },
     "OTP_API": {
-        "get_code": '{}/otp/{}/validate'.format(
+        "get_code": '{}/api/v1/otp/{}/validate'.format(
             environ.get('OTP_SERVICE_URL'), "code_otp"),
-        "update_code": '{}/otp/{}/update'.format(
+        "update_code": '{}/api/v1/otp/{}/update'.format(
             environ.get('OTP_SERVICE_URL'), "code_otp")
     }
 }
