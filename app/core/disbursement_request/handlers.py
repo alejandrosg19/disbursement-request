@@ -1406,7 +1406,7 @@ class DisbursementHandler:
                            date_to: 2021-06,
                            exact_date: 2021-05,
                            type_transactions: payments,
-                           number_disbursements: 121,
+                           disbursement_numbers: 121,
                            disbursement_states: "init, completed",
                            perPage (int): Maximum records per page
                            pageNumber (int): page required,
@@ -1425,12 +1425,12 @@ class DisbursementHandler:
             "params", {}).get("type_transactions", "").split(",")
         disbursement_state = params.get("params", {}).get(
             "disbursement_state", [])
-        number_disbursement = params.get("params", {}).get(
-            "number_disbursement", [])
+        disbursement_number = params.get("params", {}).get(
+            "disbursement_number", [])
         # -----------------------------------------------------------------
         query_disbursements = {}
 
-        if not number_disbursement:
+        if not disbursement_number:
             query_disbursements[
                 "flow_state__in"] = [
                     disbursement_state] if disbursement_state else [
@@ -1448,7 +1448,7 @@ class DisbursementHandler:
         day_to = "31"
         payment_date_at = []
 
-        if exact_date and not number_disbursement:
+        if exact_date and not disbursement_number:
             validate_format_date(exact_date)
             query_disbursements[
                 "plan_start_date__gte"] = "{}-{}".format(
@@ -1462,7 +1462,7 @@ class DisbursementHandler:
             payment_date_at.append("{}-{}".format(
                 exact_date, day_to))
 
-        elif date_from and date_to and not number_disbursement:
+        elif date_from and date_to and not disbursement_number:
             validate_format_date(date_from)
             validate_format_date(date_to)
 
@@ -1486,10 +1486,10 @@ class DisbursementHandler:
         )
         query_disbursements["contact_id"] = contact.get("id")
 
-        if number_disbursement:
+        if disbursement_number:
             query_disbursements.pop("contact_id", {})
             query_disbursements.pop("plan_start_date", {})
-            query_disbursements["uid"] = number_disbursement
+            query_disbursements["uid"] = disbursement_number
 
         disbursements_items_to_keep = [
             "id",
@@ -1516,7 +1516,7 @@ class DisbursementHandler:
 
         disbursements = (
             disbursements if type_disbursement in
-            type_transactions or number_disbursement
+            type_transactions or disbursement_number
             else [])
 
         # 3 - Build response --------------------------------------------------
@@ -1528,7 +1528,7 @@ class DisbursementHandler:
             }
         }
 
-        if number_disbursement:
+        if disbursement_number:
             params_payments["params"].pop("paid_at", {})
 
         payments_items_to_keep = [
