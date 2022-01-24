@@ -636,7 +636,7 @@ class DisbursementHandler:
             query_disbursements
         )
         disbursements_ids = [str(
-            dusbursement.id) for dusbursement in disbursements]
+            disbursement.id) for disbursement in disbursements]
 
         # 3 - Build response --------------------------------------------------
         params["disbursements_ids"] = disbursements_ids
@@ -1405,7 +1405,9 @@ class DisbursementHandler:
                            date_from: 2021-02,
                            date_to: 2021-06,
                            exact_date: 2021-05,
-                           disbursements_states: ["init"],
+                           type_transactions: payments,
+                           number_disbursements: 121,
+                           disbursement_states: "init, completed",
                            perPage (int): Maximum records per page
                            pageNumber (int): page required,
                         }
@@ -1413,18 +1415,28 @@ class DisbursementHandler:
             Returns:
                 Dict with response or error
         """
+        # GE params -----------------------------------------------------
         per_page = int(params.get("params", {}).get("perPage", 10))
         page_number = int(params.get("params", {}).get("pageNumber", 1))
         date_from = params.get("params", {}).get("date_from", None)
         date_to = params.get("params", {}).get("date_to", None)
         exact_date = params.get("params", {}).get("exact_date", None)
-        disbursements_state = params.get(
-            "params", {}).get(
-                "disbursements_state", DisbursementStatus.COMPLETED.value)
-
+        type_transactions = params.get(
+            "params", {}).get("type_transactions", "").split(",")
+        disbursement_state = params.get("params", {}).get(
+            "disbursement_state", [])
+        number_disbursement = params.get("params", {}).get(
+            "number_disbursement", [])
+        # -----------------------------------------------------------------
         query_disbursements = {}
-        query_disbursements["flow_state"] = disbursements_state
-        payment_date_at = []
+
+        if not number_disbursement:
+            query_disbursements[
+                "flow_state__in"] = [
+                    disbursement_state] if disbursement_state else [
+                        DisbursementStatus.DISBURSED.value,
+                        DisbursementStatus.COMPLETED.value
+            ]
 
         if exact_date and (date_from or date_to):
             raise DateCombinationError
@@ -1434,8 +1446,9 @@ class DisbursementHandler:
 
         day_from = "01"
         day_to = "31"
+        payment_date_at = []
 
-        if exact_date:
+        if exact_date and not number_disbursement:
             validate_format_date(exact_date)
             query_disbursements[
                 "plan_start_date__gte"] = "{}-{}".format(
@@ -1449,7 +1462,7 @@ class DisbursementHandler:
             payment_date_at.append("{}-{}".format(
                 exact_date, day_to))
 
-        else:
+        elif date_from and date_to and not number_disbursement:
             validate_format_date(date_from)
             validate_format_date(date_to)
 
@@ -1465,15 +1478,19 @@ class DisbursementHandler:
             payment_date_at.append("{}-{}".format(
                 date_to, day_to))
 
-        # 1 - Find contact ----------------------------------------------------
+        # 1-2  Find disbursement  by contact_id  ----------------------------
         contact, _, _ = get_base_records(
             {
                 'contactId': params.get("contactId", "")
             }
         )
-
-        # 2 - Find applications (disbursement) by contact_id  -----------------
         query_disbursements["contact_id"] = contact.get("id")
+
+        if number_disbursement:
+            query_disbursements.pop("contact_id", {})
+            query_disbursements.pop("plan_start_date", {})
+            query_disbursements["uid"] = number_disbursement
+
         disbursements_items_to_keep = [
             "id",
             "uid",
@@ -1482,13 +1499,25 @@ class DisbursementHandler:
             "periods"
             # Validar que es cuenta destino
         ]
+
+        type_payment = "payment"
+        type_disbursement = "disbursement"
+
+        disbursements = []
+        disbursements_ids = []
+
         disbursements = [format_mongo_object(
             disbursemet,
             items_to_keep=disbursements_items_to_keep) for disbursemet in
             DisbursementQuerySet.find_all(query_disbursements)]
 
         disbursements_ids = [str(
-            dusbursement["id"]) for dusbursement in disbursements]
+            disbursement["id"]) for disbursement in disbursements]
+
+        disbursements = (
+            disbursements if type_disbursement in
+            type_transactions or number_disbursement
+            else [])
 
         # 3 - Build response --------------------------------------------------
         params_payments = {
@@ -1498,6 +1527,10 @@ class DisbursementHandler:
                 "paid_at": payment_date_at
             }
         }
+
+        if number_disbursement:
+            params_payments["params"].pop("paid_at", {})
+
         payments_items_to_keep = [
             "uuid",
             "date_at",
@@ -1505,31 +1538,32 @@ class DisbursementHandler:
             "description",  # TODO
             "disbursement_id",
             "cuotas",  # TODO
-            "capital",  # TODO
-            "FNG",  # TODO
-            "Seg",  # TODO
-            "EA IVA",  # TODO
+            "capital",
+            "FNG",  # TODO get from Cal
+            "Seg",  # TODO get from Cal
+            "EA IVA",  # TODO get from Cal
         ]
-        info_payments = [format_mongo_object(
-            payment,
-            items_to_keep=payments_items_to_keep) for payment in
-            PaymentsQuerySet.find_payments_by_disbursements_ids(
-                params_payments).get("payments", [])]
+        info_payments = []
+        if type_payment in type_transactions:
+            info_payments = [format_mongo_object(
+                payment,
+                items_to_keep=payments_items_to_keep) for payment in
+                PaymentsQuerySet.find_payments_by_disbursements_ids(
+                    params_payments).get("payments", [])]
 
-        # 4 - Clean data ------------------------------------------------------
+        # 4 - Clean data -----------------------------------------
         key_to_add_and_rename = "date"
-
         list_disbursment = rename_and_add_key_in_list_of_dict(
             items=disbursements,
             old_key="plan_start_date",
             new_key=key_to_add_and_rename,
-            add_new_key={"type": "dusbursement"}
+            add_new_key={"type": type_disbursement}
         )
         list_payments = rename_and_add_key_in_list_of_dict(
             items=info_payments,
             old_key="date_at",
             new_key=key_to_add_and_rename,
-            add_new_key={"type": "payment"}
+            add_new_key={"type": type_payment}
         )
         transactions = Paginator(
             object_list=list_disbursment + list_payments,
@@ -1540,6 +1574,11 @@ class DisbursementHandler:
         for transaction in transactions.get_page(page_number):
             date_format = transaction[key_to_add_and_rename].split(" ")[0]
 
+            # Update/Add info payments/disbursements
+            if transaction["type"] == type_disbursement:
+                transaction["destination_account"] = "transaction"
+
+            # Data grouping by date
             if date_format in transactions_history:
                 transactions_history[
                     date_format].append(transaction)
@@ -1549,8 +1588,8 @@ class DisbursementHandler:
 
         return {
             "transactions": transactions_history,
-            "total_record": transactions.count(),
+            "records": transactions.count(),
             "total_pages": transactions.num_pages(),
             "per_page": per_page,
-            "page_number": page_number,
+            "page": page_number,
         }
