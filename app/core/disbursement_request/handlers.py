@@ -1413,17 +1413,17 @@ class DisbursementHandler:
             Returns:
                 Dict with response or error
         """
-        per_page = params.get("params", {}).get("perPage", 10)
-        page_number = params.get("params", {}).get("pageNumber", 1)
+        per_page = int(params.get("params", {}).get("perPage", 10))
+        page_number = int(params.get("params", {}).get("pageNumber", 1))
         date_from = params.get("params", {}).get("date_from", None)
         date_to = params.get("params", {}).get("date_to", None)
         exact_date = params.get("params", {}).get("exact_date", None)
-        disbursements_states = params.get(
+        disbursements_state = params.get(
             "params", {}).get(
-                "disbursements_states", DisbursementStatus.COMPLETED.value)
+                "disbursements_state", DisbursementStatus.COMPLETED.value)
 
         query_disbursements = {}
-        query_disbursements["flow_state"] = disbursements_states
+        query_disbursements["flow_state"] = disbursements_state
         payment_date_at = []
 
         if exact_date and (date_from or date_to):
@@ -1450,8 +1450,8 @@ class DisbursementHandler:
                 exact_date, day_to))
 
         else:
-            date_from = validate_format_date(date_from)
-            date_to = validate_format_date(date_to)
+            validate_format_date(date_from)
+            validate_format_date(date_to)
 
             query_disbursements[
                 "plan_start_date__gte"] = "{}-{}".format(
@@ -1547,4 +1547,10 @@ class DisbursementHandler:
                 transactions_history[date_format] = []
                 transactions_history[date_format].append(transaction)
 
-        return transactions_history
+        return {
+            "transactions": transactions_history,
+            "total_record": transactions.count(),
+            "total_pages": transactions.num_pages(),
+            "per_page": per_page,
+            "page_number": page_number,
+        }
