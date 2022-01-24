@@ -407,3 +407,14 @@ class ReverseNotLast(Exception):
     def __init__(self, reference):
         self.code = 404
         self.message = f"Reverse {reference} is not the last reverse available"
+
+
+class DateCombinationError(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Cannot combine exact_date with date_from or date_to"
+
+class RangeNeeded(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "Range date_from and date_to is needed"

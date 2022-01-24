@@ -421,6 +421,21 @@ class DisbursementPaymentView:
         except Exception as e:
             format_error(e, response)
 
+    def on_get_transactions(self, request, response, contact_id):
+        params = {
+            'params': request.params,
+            'contactId': contact_id
+        }
+        try:
+            payments = DisbursementHandler.get_transactions_by_client(
+                params
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": payments,
+            }
+        except Exception as e:
+            format_error(e, response)
 
 class DisbursementAmountToPayView:
     @api.validate(

@@ -1,3 +1,4 @@
+from operator import le
 import uuid
 import json
 import os
@@ -47,14 +48,23 @@ from app.core.common.exceptions import (
     ExceedsAllowedForgiven,
     InvalidEmail,
     CreditRequestMissingTransitions,
-    ProductNotBelongUuidCompany
+    ProductNotBelongUuidCompany,
+    DateCombinationError,
+    RangeNeeded
 )
+from app.core.disbursement_request.helpers import (
+    validate_format_date,
+    rename_and_add_key_in_list_of_dict,
+    Paginator
+)
+
 from app.core.common.calculate_process import (
     CalculateProcess,
     CreateOrUpdatePrepaidItem
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
+from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
@@ -169,7 +179,7 @@ class DisbursementHandler:
                 }
             data (dict): Example{
                 'startDate': '2021-03-26',
-                'principalAmount': '1000000',
+                'principalAmount': '1010101',
                 'numberOfPeriods': '10'
                 'concept': Optional str,
                 'metaInfo': Optional str,
@@ -496,7 +506,7 @@ class DisbursementHandler:
                                 if charge not in itemized_charges[key]:
                                     itemized_charges[key][charge] = {}
                                 if concept not in itemized_charges[key][charge]:
-                                    itemized_charges[key][charge][concept] = value                                
+                                    itemized_charges[key][charge][concept] = value
                                 else:
                                     itemized_charges[key][charge][concept] += value
 
@@ -1059,7 +1069,7 @@ class DisbursementHandler:
                         "version": 13,
                         "value": "null",
                         "periods": 2,
-                        "principal": 1000000.0,
+                        "principal": 1010101.0,
                         "plan_finish_date": "",
                         "plan_start_date": "2021-03-16",
                         "is_active": 1,
@@ -1382,3 +1392,159 @@ class DisbursementHandler:
             raise CreditRequestMissingTransitions(credit_request_id)
 
         return automatic_transitions
+
+    @staticmethod
+    def get_transactions_by_client(params: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'contactId': '111',
+                        'params' (dict): {
+                           date_from: 2021-02,
+                           date_to: 2021-06,
+                           exact_date: 2021-05,
+                           disbursements_states: ["init"],
+                           perPage (int): Maximum records per page
+                           pageNumber (int): page required,
+                        }
+                    }
+            Returns:
+                Dict with response or error
+        """
+        per_page = params.get("params", {}).get("perPage", 10)
+        page_number = params.get("params", {}).get("pageNumber", 1)
+        date_from = params.get("params", {}).get("date_from", None)
+        date_to = params.get("params", {}).get("date_to", None)
+        exact_date = params.get("params", {}).get("exact_date", None)
+        disbursements_states = params.get(
+            "params", {}).get(
+                "disbursements_states", DisbursementStatus.COMPLETED.value)
+
+        query_disbursements = {}
+        query_disbursements["flow_state"] = disbursements_states
+        payment_date_at = []
+
+        if exact_date and (date_from or date_to):
+            raise DateCombinationError
+
+        if not exact_date and (not date_from or not date_to):
+            raise RangeNeeded
+
+        day_from = "01"
+        day_to = "31"
+
+        if exact_date:
+            validate_format_date(exact_date)
+            query_disbursements[
+                "plan_start_date__gte"] = "{}-{}".format(
+                    exact_date, day_from)
+            query_disbursements[
+                "plan_start_date__lte"] = "{}-{}".format(
+                    exact_date, day_to)
+
+            payment_date_at.append("{}-{}".format(
+                exact_date, day_from))
+            payment_date_at.append("{}-{}".format(
+                exact_date, day_to))
+
+        else:
+            date_from = validate_format_date(date_from)
+            date_to = validate_format_date(date_to)
+
+            query_disbursements[
+                "plan_start_date__gte"] = "{}-{}".format(
+                    date_from, day_from)
+            query_disbursements[
+                "plan_start_date__lte"] = "{}-{}".format(
+                    date_to, day_to)
+
+            payment_date_at.append("{}-{}".format(
+                date_from, day_from))
+            payment_date_at.append("{}-{}".format(
+                date_to, day_to))
+
+        # 1 - Find contact ----------------------------------------------------
+        contact, _, _ = get_base_records(
+            {
+                'contactId': params.get("contactId", "")
+            }
+        )
+
+        # 2 - Find applications (disbursement) by contact_id  -----------------
+        query_disbursements["contact_id"] = contact.get("id")
+        disbursements_items_to_keep = [
+            "id",
+            "uid",
+            "plan_start_date",
+            "principal",
+            "periods"
+            # Validar que es cuenta destino
+        ]
+        disbursements = [format_mongo_object(
+            disbursemet,
+            items_to_keep=disbursements_items_to_keep) for disbursemet in
+            DisbursementQuerySet.find_all(query_disbursements)]
+
+        disbursements_ids = [str(
+            dusbursement["id"]) for dusbursement in disbursements]
+
+        # 3 - Build response --------------------------------------------------
+        params_payments = {
+            "disbursements_ids": disbursements_ids,
+            "params": {
+                "perPage": 100,
+                "paid_at": payment_date_at
+            }
+        }
+        payments_items_to_keep = [
+            "uuid",
+            "date_at",
+            "orignal_amount",
+            "description",  # TODO
+            "disbursement_id",
+            "cuotas",  # TODO
+            "capital",  # TODO
+            "FNG",  # TODO
+            "Seg",  # TODO
+            "EA IVA",  # TODO
+        ]
+        info_payments = [format_mongo_object(
+            payment,
+            items_to_keep=payments_items_to_keep) for payment in
+            PaymentsQuerySet.find_payments_by_disbursements_ids(
+                params_payments).get("payments", [])]
+
+        # 4 - Clean data ------------------------------------------------------
+        key_to_add_and_rename = "date"
+
+        list_disbursment = rename_and_add_key_in_list_of_dict(
+            items=disbursements,
+            old_key="plan_start_date",
+            new_key=key_to_add_and_rename,
+            add_new_key={"type": "dusbursement"}
+        )
+        list_payments = rename_and_add_key_in_list_of_dict(
+            items=info_payments,
+            old_key="date_at",
+            new_key=key_to_add_and_rename,
+            add_new_key={"type": "payment"}
+        )
+        transactions = Paginator(
+            object_list=list_disbursment + list_payments,
+            per_page=per_page,
+            order_by=key_to_add_and_rename)
+
+        transactions_history = {}
+        for transaction in transactions.get_page(page_number):
+            date_format = transaction[key_to_add_and_rename].split(" ")[0]
+
+            if date_format in transactions_history:
+                transactions_history[
+                    date_format].append(transaction)
+            else:
+                transactions_history[date_format] = []
+                transactions_history[date_format].append(transaction)
+
+        return transactions_history
