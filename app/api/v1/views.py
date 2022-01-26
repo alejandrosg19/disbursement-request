@@ -426,7 +426,7 @@ class DisbursementPaymentView:
         resp=Response(
             HTTP_200=TransactionsResponseSerializer,
             HTTP_403=None
-        ), tags=['Disbursement2']
+        ), tags=['Disbursement']
     )
     def on_get_transactions(self, request, response):
         try:
