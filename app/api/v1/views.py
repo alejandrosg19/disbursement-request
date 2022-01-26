@@ -62,7 +62,8 @@ from .serializers import (
     PaymentMethodsResponseSerializer,
     CreditInfoResponseSerializer,
     BadRequestSerializer,
-    PaymentReverseSerializer
+    PaymentReverseSerializer,
+    TransactionsResponseSerializer
 )
 
 
@@ -421,6 +422,12 @@ class DisbursementPaymentView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=TransactionsResponseSerializer,
+            HTTP_403=None
+        ), tags=['Disbursement2']
+    )
     def on_get_transactions(self, request, response, contact_id):
         params = {
             'params': request.params,

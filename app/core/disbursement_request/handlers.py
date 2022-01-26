@@ -1496,32 +1496,25 @@ class DisbursementHandler:
             "uid",
             "plan_start_date",
             "principal",
-            "periods"
-            # Validar que es cuenta destino
+            "periods",
+            "contact_bank"
         ]
 
         type_payment = "payment"
         type_disbursement = "disbursement"
-
-        disbursements = []
-        disbursements_ids = []
 
         disbursements = [format_mongo_object(
             disbursemet,
             items_to_keep=disbursements_items_to_keep) for disbursemet in
             DisbursementQuerySet.find_all(query_disbursements)]
 
-        disbursements_ids = [str(
-            disbursement["id"]) for disbursement in disbursements]
-
-        disbursements = (
-            disbursements if type_disbursement in
-            type_transactions or disbursement_number
-            else [])
+        data_disbursements = {
+            k: v for e in disbursements for (k, v) in e.items()}
 
         # 3 - Build response --------------------------------------------------
         params_payments = {
-            "disbursements_ids": disbursements_ids,
+            "disbursements_ids": [str(
+                disbursement["id"]) for disbursement in disbursements],
             "params": {
                 "perPage": 100,
                 "paid_at": payment_date_at
@@ -1535,14 +1528,11 @@ class DisbursementHandler:
             "uuid",
             "date_at",
             "orignal_amount",
-            "description",  # TODO
             "disbursement_id",
-            "cuotas",  # TODO
             "capital",
-            "FNG",  # TODO get from Cal
-            "Seg",  # TODO get from Cal
-            "EA IVA",  # TODO get from Cal
+            "debt_left"
         ]
+
         info_payments = []
         if type_payment in type_transactions:
             info_payments = [format_mongo_object(
@@ -1554,7 +1544,8 @@ class DisbursementHandler:
         # 4 - Clean data -----------------------------------------
         key_to_add_and_rename = "date"
         list_disbursment = rename_and_add_key_in_list_of_dict(
-            items=disbursements,
+            items=(disbursements if type_disbursement
+                   in type_transactions or disbursement_number else []),
             old_key="plan_start_date",
             new_key=key_to_add_and_rename,
             add_new_key={"type": type_disbursement}
@@ -1575,8 +1566,24 @@ class DisbursementHandler:
             date_format = transaction[key_to_add_and_rename].split(" ")[0]
 
             # Update/Add info payments/disbursements
-            if transaction["type"] == type_disbursement:
-                transaction["destination_account"] = "transaction"
+            if transaction.get("type", None) == type_disbursement:
+                transaction.update(
+                    DisbursementHandler.extra_data_disbursement(
+                        transaction
+                    )
+                )
+
+            if transaction.get("type", None) == type_payment:
+                actual_info_disbursement = list(filter(
+                    lambda d: d['id'] == transaction[
+                        "disbursement_id"], disbursements))[0]
+
+                transaction.update(
+                    DisbursementHandler.extra_data_payment(
+                        transaction,
+                        actual_info_disbursement
+                    )
+                )
 
             # Data grouping by date
             if date_format in transactions_history:
@@ -1587,9 +1594,40 @@ class DisbursementHandler:
                 transactions_history[date_format].append(transaction)
 
         return {
-            "transactions": transactions_history,
+            "transactions": transactions_history if transactions_history else [],
             "records": transactions.count(),
             "total_pages": transactions.num_pages(),
             "per_page": per_page,
             "page": page_number,
         }
+
+    @staticmethod
+    def extra_data_disbursement(disbursement: dict) -> dict:
+        extra_data = {}
+        extra_data["destination_account"] = disbursement.pop(
+            "contact_bank", {}).get(
+                "destination_account_num", "")
+
+        disbursement.pop("id", None)
+        return extra_data
+
+    @staticmethod
+    def extra_data_payment(payment: dict, disbusement: dict) -> dict:
+        extra_data = {}
+
+        debt_left = payment.pop("debt_left", {})
+        if debt_left:
+            debt_left = json.loads(debt_left)
+
+        extra_data["capital"] = float(payment.get("capital", 0))
+        extra_data["disbursement_id"] = disbusement.get(
+            "uid", extra_data.get("disbursement_id", ""))
+
+        extra_data["origin_payment"] = ""
+        extra_data["quotas"] = 0  # TODO
+        extra_data["fng"] = 0  # TODO
+        extra_data["seg"] = 0  # TODO
+        extra_data["ea_iva"] = 0  # TODO
+        extra_data["payment_capital"] = 0  # TODO
+        extra_data["payment_charges"] = 0  # TODO
+        return extra_data

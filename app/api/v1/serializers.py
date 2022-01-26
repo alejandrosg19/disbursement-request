@@ -1742,3 +1742,37 @@ class PaymentReverseSerializer(BaseModel):
         example="2021-12-02 10:10:02",
         description="Date the request was made"
     )
+
+
+class TransactionsResponseSerializer(BaseModel):
+    data: Optional[dict] = Field(
+        None,
+        example={
+            "transactions": {
+                "2022-01-22": [
+                    {
+                        "uuid": "transaccion number",
+                        "date": "date of transactaction",
+                        "capital": "amount",
+                        "origin_payment": "description of payment",
+                        "disbursement_id": "disbursement number",
+                        "type": "payment - (type of transaction)",
+                        "quotas": "installments covered with that payment",
+                        "fng": 0,
+                        "seg": 0,
+                        "ea_iva": 0,
+                        "payment_capital": "payment to capital",
+                        "payment_charges": "payment to charges"
+                    },
+                    {
+                        "uid": "disbursement number",
+                        "principal": "disbursement amount",
+                        "periods": "disbursement installments",
+                        "date": "disbursement start_date",
+                        "type": "disbursement - (type of transaction)",
+                        "destination_account": "destination account"
+                    }
+                ]
+            }
+        }
+    )
