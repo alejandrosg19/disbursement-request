@@ -162,7 +162,7 @@ routes = {
     },
 
     # Transactions
-    '/api/v1/transactions/{contact_id}': {
+    '/api/v1/transactions': {
         'view': DisbursementPaymentView(),
         'suffix': 'transactions'
     }

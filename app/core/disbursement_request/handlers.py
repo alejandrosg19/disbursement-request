@@ -50,7 +50,8 @@ from app.core.common.exceptions import (
     CreditRequestMissingTransitions,
     ProductNotBelongUuidCompany,
     DateCombinationError,
-    RangeNeeded
+    RangeNeeded,
+    QueryRequiredParams
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -1400,7 +1401,6 @@ class DisbursementHandler:
                 params (dict): Example
                     ::
                         {
-                        'contactId': '111',
                         'params' (dict): {
                            date_from: 2021-02,
                            date_to: 2021-06,
@@ -1410,25 +1410,64 @@ class DisbursementHandler:
                            disbursement_states: "init, completed",
                            perPage (int): Maximum records per page
                            pageNumber (int): page required,
+                           contact_id: 1,
+                           product_id: 1,
+                           credit_line_uid: 1
                         }
                     }
             Returns:
                 Dict with response or error
         """
         # GE params -----------------------------------------------------
-        per_page = int(params.get("params", {}).get("perPage", 10))
-        page_number = int(params.get("params", {}).get("pageNumber", 1))
-        date_from = params.get("params", {}).get("date_from", None)
-        date_to = params.get("params", {}).get("date_to", None)
-        exact_date = params.get("params", {}).get("exact_date", None)
-        type_transactions = params.get(
-            "params", {}).get("type_transactions", "").split(",")
-        disbursement_state = params.get("params", {}).get(
+        per_page = int(params.get("perPage", 10))
+        page_number = int(params.get("pageNumber", 1))
+        date_from = params.get("date_from", None)
+        date_to = params.get("date_to", None)
+        exact_date = params.get("exact_date", None)
+
+        # Filters transactions
+        type_transactions = params.get("type_transactions", "").split(",")
+        disbursement_state = params.get(
             "disbursement_state", [])
-        disbursement_number = params.get("params", {}).get(
+        disbursement_number = params.get(
             "disbursement_number", [])
+
+        contact_id = params.get("contact_id", None)
+        product_uuid = params.get("product_uuid", None)
+        credit_line_uid = params.get("credit_line_uid", None)
         # -----------------------------------------------------------------
         query_disbursements = {}
+        if contact_id:
+            contact, _, _ = get_base_records(
+                {
+                    'contactId': params.get("contactId", contact_id)
+                }
+            )
+            query_disbursements["contact_id"] = contact.get("id")
+
+        if product_uuid:
+            query_disbursements["product_id"] = product_uuid
+
+        if credit_line_uid:
+            credit_line = CreditLinesQuerySet.get_by_line({
+                'uid': credit_line_uid,
+                "is_active": True,
+                'deleted_at': None
+            })
+
+            if not credit_line:
+                raise CreditLineNotFound
+            query_disbursements["credit_line_id"] = str(credit_line.id)
+
+        if not query_disbursements and not disbursement_number:
+            raise QueryRequiredParams
+
+        if exact_date and (date_from or date_to):
+            raise DateCombinationError
+
+        if not exact_date and (not date_from or not date_to
+                               ) and not query_disbursements:
+            raise RangeNeeded
 
         if not disbursement_number:
             query_disbursements[
@@ -1437,12 +1476,6 @@ class DisbursementHandler:
                         DisbursementStatus.DISBURSED.value,
                         DisbursementStatus.COMPLETED.value
             ]
-
-        if exact_date and (date_from or date_to):
-            raise DateCombinationError
-
-        if not exact_date and (not date_from or not date_to):
-            raise RangeNeeded
 
         day_from = "01"
         day_to = "31"
@@ -1478,17 +1511,12 @@ class DisbursementHandler:
             payment_date_at.append("{}-{}".format(
                 date_to, day_to))
 
-        # 1-2  Find disbursement  by contact_id  ----------------------------
-        contact, _, _ = get_base_records(
-            {
-                'contactId': params.get("contactId", "")
-            }
-        )
-        query_disbursements["contact_id"] = contact.get("id")
-
         if disbursement_number:
             query_disbursements.pop("contact_id", {})
+            query_disbursements.pop("product_id", {})
+            query_disbursements.pop("credit_line_id", {})
             query_disbursements.pop("plan_start_date", {})
+
             query_disbursements["uid"] = disbursement_number
 
         disbursements_items_to_keep = [
@@ -1507,9 +1535,6 @@ class DisbursementHandler:
             disbursemet,
             items_to_keep=disbursements_items_to_keep) for disbursemet in
             DisbursementQuerySet.find_all(query_disbursements)]
-
-        data_disbursements = {
-            k: v for e in disbursements for (k, v) in e.items()}
 
         # 3 - Build response --------------------------------------------------
         params_payments = {
@@ -1556,6 +1581,7 @@ class DisbursementHandler:
             new_key=key_to_add_and_rename,
             add_new_key={"type": type_payment}
         )
+
         transactions = Paginator(
             object_list=list_disbursment + list_payments,
             per_page=per_page,
@@ -1563,8 +1589,11 @@ class DisbursementHandler:
 
         transactions_history = {}
         for transaction in transactions.get_page(page_number):
-            date_format = transaction[key_to_add_and_rename].split(" ")[0]
-
+            data_split = transaction[key_to_add_and_rename].split("-")
+            date_format = "{}-{}".format(
+                data_split[0],
+                data_split[1]
+            )
             # Update/Add info payments/disbursements
             if transaction.get("type", None) == type_disbursement:
                 transaction.update(
@@ -1608,7 +1637,6 @@ class DisbursementHandler:
             "contact_bank", {}).get(
                 "destination_account_num", "")
 
-        disbursement.pop("id", None)
         return extra_data
 
     @staticmethod

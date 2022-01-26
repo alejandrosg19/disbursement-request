@@ -428,14 +428,10 @@ class DisbursementPaymentView:
             HTTP_403=None
         ), tags=['Disbursement2']
     )
-    def on_get_transactions(self, request, response, contact_id):
-        params = {
-            'params': request.params,
-            'contactId': contact_id
-        }
+    def on_get_transactions(self, request, response):
         try:
             payments = DisbursementHandler.get_transactions_by_client(
-                params
+                params=request.params
             )
             response.status = falcon.HTTP_200
             response.media = {
