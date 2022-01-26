@@ -80,6 +80,7 @@ class OtpTypes(Enum):
 
     CREDIT = "credit"
     RETURN = "return"
+    USED = "used"
 
     @staticmethod
     def values():

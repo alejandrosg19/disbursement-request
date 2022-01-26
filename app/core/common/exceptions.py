@@ -328,6 +328,12 @@ class OtpTypeNotFound(Exception):
         self.message = "Otp type not allowed"
 
 
+class CouldNotUpdateOtp(Exception):
+    def __init__(self, code):
+        self.code = 1001
+        self.mesage = f"Could not update otp code {code}"
+
+
 class NotDisbursementWithCodeOTP(Exception):
     def __init__(self):
         self.code = 400
