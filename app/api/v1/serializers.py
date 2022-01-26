@@ -1749,7 +1749,7 @@ class TransactionsResponseSerializer(BaseModel):
         None,
         example={
             "transactions": {
-                "2022-01-22": [
+                "AAAA-MM-DD": [
                     {
                         "uuid": "transaccion number",
                         "date": "date of transactaction",
