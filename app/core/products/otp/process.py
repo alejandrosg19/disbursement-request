@@ -5,6 +5,9 @@ from app.core.common.helpers import get_base_records
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.disbursement_request.helpers import get_capital_paid
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.disbursement_request.components.send_sms.services import (
+    Service as notify_sms
+)
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
@@ -38,7 +41,8 @@ from app.core.common.utils import (
     get_now,
     parse_date,
     add_or_substract_time,
-    str_date
+    str_date,
+    format_mongo_object
 )
 from .task import (
     update_otp_code_status,
@@ -137,6 +141,8 @@ class OtpProcess:
             disbursement_uid = app.get('uid', None)
             continue
 
+        disbursement = disbursement[disbursement_uuid]
+
         automatic_transitions = DisbursementHandler.get_transitions(
             credit_line.credit_request_id
         )
@@ -171,6 +177,24 @@ class OtpProcess:
 
         credit_line = CreditLinesQuerySet \
             .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
+
+        # notifying disbursement creation
+        # TODO validate information to send and eplace component call by class
+        data_to_send = {
+            "customer_name": contact.get("name"),
+            "credit_line": credit_line.uid,
+            "purchase_id": disbursement_uid,
+            "buy": disbursement['principal'],
+            "balance": credit_line.amount_enabled,
+            "date": get_now()
+        }
+
+        notify_sms.run(
+            disbursement=disbursement,
+            params={
+                "data_to_send": data_to_send
+            }
+        )
 
         return {
             "customer_name": contact.get("name"),
@@ -434,6 +458,25 @@ class OtpProcess:
                     query_credit_line,
                     data_to_update_credit_line
                 )
+
+            # notifying disbursement creation
+            # TODO validate information to send and eplace component call by class
+            credit_line_updated = CreditLinesModel.find(query_credit_line)
+
+            data_to_send = {
+                "credit_line": credit_line.uid,
+                "purchase_id": purchase_id,
+                "return_value": total_return,
+                "balance": credit_line_updated.amount_enabled,
+                "date": get_now()
+            }
+
+            notify_sms.run(
+                disbursement=format_mongo_object(disbursement),
+                params={
+                    "data_to_send": data_to_send
+                }
+            )
 
         credit_line = CreditLinesModel.find(query_credit_line)
 
