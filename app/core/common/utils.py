@@ -111,7 +111,8 @@ def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
 
 
 def format_mongo_object(object_mongo: object,
-                        items_to_exclude: list = None) -> dict:
+                        items_to_exclude: list = None,
+                        items_to_keep: list = []) -> dict:
     """[summary]
 
     Args:
@@ -120,7 +121,8 @@ def format_mongo_object(object_mongo: object,
     Returns:
         dict: [description]
     """
-    dictionary = json.loads(object_mongo.to_json())
+    dictionary = json.loads(object_mongo.to_json(
+    )) if type(object_mongo) != dict else object_mongo
 
     if "_id" in dictionary:
         dictionary["id"] = dictionary["_id"]["$oid"]
@@ -162,6 +164,9 @@ def format_mongo_object(object_mongo: object,
         for item in items_to_exclude:
             dictionary.pop(item, None)
 
+    if items_to_keep:
+        dictionary = {key: value for key, value in dictionary.items(
+        ) if key in items_to_keep}
     return dictionary
 
 

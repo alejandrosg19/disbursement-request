@@ -159,5 +159,11 @@ routes = {
     '/api/v1/payment/{reference}/reverse': {
         'view': ExternalIntegrationView(),
         'suffix': 'payment_reverse'
+    },
+
+    # Transactions
+    '/api/v1/transactions': {
+        'view': DisbursementPaymentView(),
+        'suffix': 'transactions'
     }
 }

@@ -62,7 +62,8 @@ from .serializers import (
     PaymentMethodsResponseSerializer,
     CreditInfoResponseSerializer,
     BadRequestSerializer,
-    PaymentReverseSerializer
+    PaymentReverseSerializer,
+    TransactionsResponseSerializer
 )
 
 
@@ -421,6 +422,23 @@ class DisbursementPaymentView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=TransactionsResponseSerializer,
+            HTTP_403=None
+        ), tags=['Disbursement']
+    )
+    def on_get_transactions(self, request, response):
+        try:
+            payments = DisbursementHandler.get_transactions_by_client(
+                params=request.params
+            )
+            response.status = falcon.HTTP_200
+            response.media = {
+                "data": payments,
+            }
+        except Exception as e:
+            format_error(e, response)
 
 class DisbursementAmountToPayView:
     @api.validate(

@@ -1,3 +1,4 @@
+from operator import le
 import uuid
 import json
 import os
@@ -47,14 +48,24 @@ from app.core.common.exceptions import (
     ExceedsAllowedForgiven,
     InvalidEmail,
     CreditRequestMissingTransitions,
-    ProductNotBelongUuidCompany
+    ProductNotBelongUuidCompany,
+    DateCombinationError,
+    RangeNeeded,
+    QueryRequiredParams
 )
+from app.core.disbursement_request.helpers import (
+    validate_format_date,
+    rename_and_add_key_in_list_of_dict,
+    Paginator
+)
+
 from app.core.common.calculate_process import (
     CalculateProcess,
     CreateOrUpdatePrepaidItem
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
+from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
@@ -169,7 +180,7 @@ class DisbursementHandler:
                 }
             data (dict): Example{
                 'startDate': '2021-03-26',
-                'principalAmount': '1000000',
+                'principalAmount': '1010101',
                 'numberOfPeriods': '10'
                 'concept': Optional str,
                 'metaInfo': Optional str,
@@ -496,7 +507,7 @@ class DisbursementHandler:
                                 if charge not in itemized_charges[key]:
                                     itemized_charges[key][charge] = {}
                                 if concept not in itemized_charges[key][charge]:
-                                    itemized_charges[key][charge][concept] = value                                
+                                    itemized_charges[key][charge][concept] = value
                                 else:
                                     itemized_charges[key][charge][concept] += value
 
@@ -626,7 +637,7 @@ class DisbursementHandler:
             query_disbursements
         )
         disbursements_ids = [str(
-            dusbursement.id) for dusbursement in disbursements]
+            disbursement.id) for disbursement in disbursements]
 
         # 3 - Build response --------------------------------------------------
         params["disbursements_ids"] = disbursements_ids
@@ -1059,7 +1070,7 @@ class DisbursementHandler:
                         "version": 13,
                         "value": "null",
                         "periods": 2,
-                        "principal": 1000000.0,
+                        "principal": 1010101.0,
                         "plan_finish_date": "",
                         "plan_start_date": "2021-03-16",
                         "is_active": 1,
@@ -1382,3 +1393,269 @@ class DisbursementHandler:
             raise CreditRequestMissingTransitions(credit_request_id)
 
         return automatic_transitions
+
+    @staticmethod
+    def get_transactions_by_client(params: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'params' (dict): {
+                           date_from: 2021-02,
+                           date_to: 2021-06,
+                           exact_date: 2021-05,
+                           type_transactions: payments,
+                           disbursement_numbers: 121,
+                           disbursement_states: "init, completed",
+                           perPage (int): Maximum records per page
+                           pageNumber (int): page required,
+                           contact_id: 1,
+                           product_id: 1,
+                           credit_line_uid: 1
+                        }
+                    }
+            Returns:
+                Dict with response or error
+        """
+        # GE params -----------------------------------------------------
+        per_page = int(params.get("perPage", 10))
+        page_number = int(params.get("pageNumber", 1))
+        date_from = params.get("date_from", None)
+        date_to = params.get("date_to", None)
+        exact_date = params.get("exact_date", None)
+
+        # Filters transactions
+        type_transactions = params.get("type_transactions", "").split(",")
+        disbursement_state = params.get(
+            "disbursement_state", [])
+        disbursement_number = params.get(
+            "disbursement_number", [])
+
+        contact_id = params.get("contact_id", None)
+        product_uuid = params.get("product_uuid", None)
+        credit_line_uid = params.get("credit_line_uid", None)
+        # -----------------------------------------------------------------
+        query_disbursements = {}
+        if contact_id:
+            contact, _, _ = get_base_records(
+                {
+                    'contactId': params.get("contactId", contact_id)
+                }
+            )
+            query_disbursements["contact_id"] = contact.get("id")
+
+        if product_uuid:
+            query_disbursements["product_id"] = product_uuid
+
+        if credit_line_uid:
+            credit_line = CreditLinesQuerySet.get_by_line({
+                'uid': credit_line_uid,
+                "is_active": True,
+                'deleted_at': None
+            })
+
+            if not credit_line:
+                raise CreditLineNotFound
+            query_disbursements["credit_line_id"] = str(credit_line.id)
+
+        if not query_disbursements and not disbursement_number:
+            raise QueryRequiredParams
+
+        if exact_date and (date_from or date_to):
+            raise DateCombinationError
+
+        if not exact_date and (not date_from or not date_to
+                               ) and not query_disbursements:
+            raise RangeNeeded
+
+        if not disbursement_number:
+            query_disbursements[
+                "flow_state__in"] = [
+                    disbursement_state] if disbursement_state else [
+                        DisbursementStatus.DISBURSED.value,
+                        DisbursementStatus.COMPLETED.value
+            ]
+
+        day_from = "01"
+        day_to = "31"
+        payment_date_at = []
+
+        if exact_date and not disbursement_number:
+            validate_format_date(exact_date)
+            query_disbursements[
+                "plan_start_date__gte"] = "{}-{}".format(
+                    exact_date, day_from)
+            query_disbursements[
+                "plan_start_date__lte"] = "{}-{}".format(
+                    exact_date, day_to)
+
+            payment_date_at.append("{}-{}".format(
+                exact_date, day_from))
+            payment_date_at.append("{}-{}".format(
+                exact_date, day_to))
+
+        elif date_from and date_to and not disbursement_number:
+            validate_format_date(date_from)
+            validate_format_date(date_to)
+
+            query_disbursements[
+                "plan_start_date__gte"] = "{}-{}".format(
+                    date_from, day_from)
+            query_disbursements[
+                "plan_start_date__lte"] = "{}-{}".format(
+                    date_to, day_to)
+
+            payment_date_at.append("{}-{}".format(
+                date_from, day_from))
+            payment_date_at.append("{}-{}".format(
+                date_to, day_to))
+
+        if disbursement_number:
+            query_disbursements.pop("contact_id", {})
+            query_disbursements.pop("product_id", {})
+            query_disbursements.pop("credit_line_id", {})
+            query_disbursements.pop("plan_start_date", {})
+
+            query_disbursements["uid"] = disbursement_number
+
+        disbursements_items_to_keep = [
+            "id",
+            "uid",
+            "plan_start_date",
+            "principal",
+            "periods",
+            "contact_bank"
+        ]
+
+        type_payment = "payment"
+        type_disbursement = "disbursement"
+
+        disbursements = [format_mongo_object(
+            disbursemet,
+            items_to_keep=disbursements_items_to_keep) for disbursemet in
+            DisbursementQuerySet.find_all(query_disbursements)]
+
+        # 3 - Build response --------------------------------------------------
+        params_payments = {
+            "disbursements_ids": [str(
+                disbursement["id"]) for disbursement in disbursements],
+            "params": {
+                "perPage": 100,
+                "paid_at": payment_date_at
+            }
+        }
+
+        if disbursement_number:
+            params_payments["params"].pop("paid_at", {})
+
+        payments_items_to_keep = [
+            "uuid",
+            "date_at",
+            "orignal_amount",
+            "disbursement_id",
+            "capital",
+            "debt_left"
+        ]
+
+        info_payments = []
+        if type_payment in type_transactions:
+            info_payments = [format_mongo_object(
+                payment,
+                items_to_keep=payments_items_to_keep) for payment in
+                PaymentsQuerySet.find_payments_by_disbursements_ids(
+                    params_payments).get("payments", [])]
+
+        # 4 - Clean data -----------------------------------------
+        key_to_add_and_rename = "date"
+        list_disbursment = rename_and_add_key_in_list_of_dict(
+            items=(disbursements if type_disbursement
+                   in type_transactions or disbursement_number else []),
+            old_key="plan_start_date",
+            new_key=key_to_add_and_rename,
+            add_new_key={"type": type_disbursement}
+        )
+        list_payments = rename_and_add_key_in_list_of_dict(
+            items=info_payments,
+            old_key="date_at",
+            new_key=key_to_add_and_rename,
+            add_new_key={"type": type_payment}
+        )
+
+        transactions = Paginator(
+            object_list=list_disbursment + list_payments,
+            per_page=per_page,
+            order_by=key_to_add_and_rename)
+
+        transactions_history = {}
+        for transaction in transactions.get_page(page_number):
+            data_split = transaction[key_to_add_and_rename].split("-")
+            date_format = "{}-{}".format(
+                data_split[0],
+                data_split[1]
+            )
+            # Update/Add info payments/disbursements
+            if transaction.get("type", None) == type_disbursement:
+                transaction.update(
+                    DisbursementHandler.extra_data_disbursement(
+                        transaction
+                    )
+                )
+
+            if transaction.get("type", None) == type_payment:
+                actual_info_disbursement = list(filter(
+                    lambda d: d['id'] == transaction[
+                        "disbursement_id"], disbursements))[0]
+
+                transaction.update(
+                    DisbursementHandler.extra_data_payment(
+                        transaction,
+                        actual_info_disbursement
+                    )
+                )
+
+            # Data grouping by date
+            if date_format in transactions_history:
+                transactions_history[
+                    date_format].append(transaction)
+            else:
+                transactions_history[date_format] = []
+                transactions_history[date_format].append(transaction)
+
+        return {
+            "transactions": transactions_history if transactions_history else [],
+            "records": transactions.count(),
+            "total_pages": transactions.num_pages(),
+            "per_page": per_page,
+            "page": page_number,
+        }
+
+    @staticmethod
+    def extra_data_disbursement(disbursement: dict) -> dict:
+        extra_data = {}
+        extra_data["destination_account"] = disbursement.pop(
+            "contact_bank", {}).get(
+                "destination_account_num", "")
+
+        return extra_data
+
+    @staticmethod
+    def extra_data_payment(payment: dict, disbusement: dict) -> dict:
+        extra_data = {}
+
+        debt_left = payment.pop("debt_left", {})
+        if debt_left:
+            debt_left = json.loads(debt_left)
+
+        extra_data["capital"] = float(payment.get("capital", 0))
+        extra_data["disbursement_id"] = disbusement.get(
+            "uid", extra_data.get("disbursement_id", ""))
+
+        extra_data["origin_payment"] = ""
+        extra_data["quotas"] = 0  # TODO
+        extra_data["fng"] = 0  # TODO
+        extra_data["seg"] = 0  # TODO
+        extra_data["ea_iva"] = 0  # TODO
+        extra_data["payment_capital"] = 0  # TODO
+        extra_data["payment_charges"] = 0  # TODO
+        return extra_data

@@ -1,5 +1,9 @@
 import math
+import datetime
+from math import ceil
+from operator import itemgetter
 from app.core.common.enums import CreditLineStatus
+from app.core.disbursement_request.exceptions import IncorrectDateFormat
 
 
 def get_capital_paid(payments: object) -> float:
@@ -33,3 +37,74 @@ def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
         update_credit_line['is_active'] = False
 
     return update_credit_line
+
+
+def validate_format_date(date_string):
+    try:
+        datetime.datetime.strptime(date_string, "%Y-%m")
+    except ValueError:
+        raise IncorrectDateFormat(date_string)
+
+
+def rename_and_add_key_in_list_of_dict(
+        items: list,
+        old_key: str,
+        new_key: str,
+        add_new_key: dict) -> list:
+
+    name_new_key = list(add_new_key.keys())[0]
+    value_new_value = list(add_new_key.values())[0]
+
+    for item in items:
+        if old_key in item:
+            item[new_key] = item.pop(old_key)
+
+        if add_new_key:
+            item[name_new_key] = value_new_value
+
+    return items
+
+
+class Paginator:
+    def __init__(self,
+                 object_list: list,
+                 per_page: int,
+                 order_by: tuple = 1):
+
+        self.object_list = object_list
+        self._sort_list(order_by)
+
+        self.per_page = int(per_page)
+
+        self.orphans = 0
+        self.allow_empty_first_page = True
+
+    def validate_number(self, number):
+        """Validate the given 1-based page number."""
+        return number
+
+    def get_page(self, number):
+        """Return a Page object for the given 1-based page number."""
+        number = self.validate_number(number)
+        bottom = (number - 1) * self.per_page
+        top = bottom + self.per_page
+        if top + self.orphans >= self.count():
+            top = self.count()
+
+        return self.object_list[bottom:top]
+
+    def count(self):
+        """Return the total number of objects, across all pages."""
+        return len(self.object_list)
+
+    def num_pages(self):
+        """Return the total number of pages."""
+        if self.count == 0 and not self.allow_empty_first_page:
+            return 0
+        hits = max(1, self.count() - self.orphans)
+        return ceil(hits / self.per_page)
+
+    def _sort_list(self, order_by: str):
+        if order_by:
+            self.object_list = sorted(
+                self.object_list, key=itemgetter(order_by))
