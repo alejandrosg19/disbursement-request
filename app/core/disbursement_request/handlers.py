@@ -1,4 +1,3 @@
-from operator import le
 import uuid
 import json
 import os
@@ -25,7 +24,8 @@ from app.core.common.utils import (
     format_mongo_object,
     check_email,
     parse_date,
-    format_quotas
+    format_quotas,
+    last_day_month
 )
 from app.core.common.exceptions import (
     DisbursementState,
@@ -1478,7 +1478,9 @@ class DisbursementHandler:
             ]
 
         day_from = "01"
-        day_to = "31"
+        day_to = last_day_month(
+            date_to if date_to else None if not exact_date else exact_date
+        )
         payment_date_at = []
 
         if exact_date and not disbursement_number:
