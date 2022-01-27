@@ -1,11 +1,12 @@
 import time
 import datetime
 import json
-from bson import json_util
 import ast
 import re
 from os import environ
+from bson import json_util
 from dateutil import parser
+from datetime import timedelta
 
 environ['TZ'] = environ.get('TIMEZONE', 'UTC')
 time.tzset()
@@ -215,3 +216,27 @@ def bytes_to_dict(data: bytes) -> dict:
 
 def current_milli_time():
     return round(time.time() * 1000)
+
+
+def last_day_month(date: str = None, year: str = None, month: str = None):
+    if date:
+        year = date.split('-')[0]
+        month = date.split('-')[1]
+
+    if not year:
+        year = datetime.datetime.now().strftime('%Y')
+
+    if not month:
+        month = datetime.datetime.now().strftime('%m')
+
+    year = int(year)
+    month = int(month)
+
+    month = 1 if month == 12 else month
+
+    last_day = datetime.date(year, month, 1).replace(
+        day=1,
+        month=datetime.date(year, month, 1).month + 1
+    ) - timedelta(days=1)
+
+    return str(last_day).split('-')[2]
