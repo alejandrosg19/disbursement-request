@@ -31,7 +31,6 @@ def listen_incoming_create_credit_line():
     )
 
     if 'Messages' not in messages.keys():
-        print('no messages from credit line')
         return
 
     for message in messages['Messages']:

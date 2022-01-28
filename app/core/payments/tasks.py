@@ -52,7 +52,6 @@ def listen_incoming_payments():
     )
 
     if 'Messages' not in messages.keys():
-        print('no messages from incoming payments')
         return
 
     for message in messages['Messages']:
