@@ -57,7 +57,8 @@ SOURCES = {
 DISBURSEMENTS_COMPONENTS = "app.core.disbursement_request.components"\
     ".{}.services"
 PAYMENT_DRIVER_LOCATION = "app.core.payments.payment_drivers"
-
+DISBURSEMENTS_COMPONENTS_TASKS = "app.core.disbursement_request.components"\
+    ".handler"
 # Locals Files
 FILE_RULES = "{}{}".format(
     os.getcwd(),
