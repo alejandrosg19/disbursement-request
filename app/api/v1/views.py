@@ -54,6 +54,7 @@ from .serializers import (
     ItemsGetDisbursementFilters,
     ItemsGetDisbursementCompanyFilters,
     ItemsGetLineFilters,
+    ItemsGetTransactionFilters,
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
@@ -426,7 +427,8 @@ class DisbursementPaymentView:
         resp=Response(
             HTTP_200=TransactionsResponseSerializer,
             HTTP_403=None
-        ), tags=['Disbursement']
+        ), tags=['Disbursement'],
+        query=ItemsGetTransactionFilters
     )
     def on_get_transactions(self, request, response):
         try:

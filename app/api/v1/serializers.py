@@ -151,6 +151,52 @@ class ItemsGetLineFilters(BaseModel):
         description="Filter to find credit line by uid")
 
 
+class ItemsGetTransactionFilters(BaseModel):
+    date_from: Optional[str] = Field(
+        None,
+        example="AAAA-MM",
+        description="Filter date from")
+    date_to: Optional[str] = Field(
+        None,
+        example="AAAA-MM",
+        description="Filter date to")
+
+    type_transactions: Optional[str] = Field(
+        None,
+        example="payment,disbursement",
+        description="Filter to find type of transaction")
+
+    disbursement_number: Optional[str] = Field(
+        None,
+        example="11212121",
+        description="Filter by disbursement number")
+
+    product_uuid: Optional[str] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter to search product")
+
+    contact_id: Optional[str] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter to search contact")
+
+    credit_line_uid: Optional[str] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter to search credit_line")
+
+    exact_date: Optional[str] = Field(
+        None,
+        example="AAAA-MM",
+        description="Filter by exact_date")
+
+    disbursement_state: Optional[str] = Field(
+        None,
+        example="AAAA-MM",
+        description="Filter by disbursement_state")
+
+
 class GeneralInfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         None,
@@ -1773,6 +1819,10 @@ class TransactionsResponseSerializer(BaseModel):
                         "destination_account": "destination account"
                     }
                 ]
-            }
+            },
+            "records": "total of records",
+            "total_pages": "total of pages",
+            "per_page": "items per page",
+            "page": "actual page"
         }
     )

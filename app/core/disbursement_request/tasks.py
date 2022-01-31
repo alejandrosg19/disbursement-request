@@ -2,11 +2,17 @@ from datetime import timedelta
 from bson.objectid import ObjectId
 
 from celery import shared_task
-
-from app.core.common.utils import parse_date, get_now
+from app.core.common.helpers import get_base_records
+from app.core.common.utils import parse_date, get_now, format_mongo_object
 from app.core.common.models.mongo import (
-    DisbursementsModel, CreditLinesModel
+    DisbursementsModel, CreditLinesModel, ProductsModel
 )
+from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.infraestructure.queryset import (
+    DisbursementQuerySet,
+    CreditLinesQuerySet
+)
+from app.core.common.exceptions import CreditLineNotFound
 
 
 @shared_task
@@ -59,3 +65,120 @@ def check_late_quotas() -> dict:
         )
 
     return quota_info._UpdateResult__raw_result
+
+
+@shared_task
+def generate_extract_information_by_products() -> dict:
+    products = ProductsModel._get_collection().find({
+        "is_active": True,
+        "is_current": True,
+        "days_before_billing": {"$exists": True}
+    },
+        {
+            "days_before_billing": 1,
+            "_id": 0
+    })
+    days_before_billing = [
+        int(product["days_before_billing"]) for product in products]
+
+    generate_extract_information.delay(
+        days_before_billing=days_before_billing
+    )
+
+
+@shared_task
+def generate_extract_information(**kwargs: dict) -> dict:
+    """[Find all the Quotas that are in arrears as of yesterday]
+
+    Returns:
+        {
+            'updatedExisting': True
+        }
+    """
+    days_before_billing = kwargs.get("days_before_billing", [])
+
+    # Delete repeat
+    days_before_billing = list({
+        day: day for day in days_before_billing
+    })
+    for day_before_billing in days_before_billing:
+        days = str(
+            parse_date(get_now(False), False) + timedelta(
+                days=int(day_before_billing))
+        )
+        # GET credit_lines to update before update is_late
+        disbursements = DisbursementsModel._get_collection().find({
+            "quotas.payment_date": days,
+            "quotas.is_late": None
+        },
+            {
+                "credit_line_id": 1,
+                "_id": 0
+        })
+        # Get credit_lines ------------------------------------------------
+        credit_lines_list = [quota["credit_line_id"]for quota in disbursements]
+        # Delete repeat
+        credit_lines = list({
+            credit_line: credit_line for credit_line in credit_lines_list
+        })
+
+        disbursed_query = {}
+        disbursed_query['is_active'] = True
+
+        for credit_line in credit_lines:
+            disbursed_query["credit_line_id"] = credit_line
+            build_and_send_extract_information.delay(
+                credit_line_id=credit_line,
+                disbursed_query=disbursed_query,
+                with_calculations=True
+            )
+
+
+@shared_task(
+    autoretry_for=(RuntimeError,),
+    default_retry_delay=60,
+    retry_kwargs={'max_retries': 3}
+)
+def build_and_send_extract_information(**kwargs: dict) -> dict:
+    params = {'perPage': '100', 'pageNumber': '1'}
+    disbursed_query = kwargs.get("disbursed_query", {})
+    credit_line_id = kwargs.get("credit_line_id", None)
+
+    info_disbursements = DisbursementQuerySet.find_and_return_paginator(
+        params,
+        disbursed_query
+    )
+    credit_line = CreditLinesQuerySet.find({
+        "id": ObjectId(credit_line_id)
+    })
+    if not credit_line:
+        raise CreditLineNotFound
+
+    contact, product, _ = get_base_records({
+        "contactId": credit_line.contact_id,
+        "productId": credit_line.product_id
+    })
+    disbursements = DisbursementHandler.add_additional_information(
+        info_disbursements=info_disbursements,
+        product=product,
+        with_calculations=True,
+        contact=contact
+    )
+    for disbursement in disbursements.get("disbursements", []):
+        disbursement["credit_information"] = {}
+        # Credit Information
+        disbursement["credit_information"] = format_mongo_object(
+            credit_line)
+
+        # add info Payments
+        for payment in disbursement.get("paymentsDone", []):
+            payment["date"] = "",  # TODO date payment
+            payment["uuid"] = "",  # TODO payment uud
+            payment["disbursement_id"] = "",  # TODO
+            payment["origin_payment"] = "",  # TODO
+            payment["quotas"] = "",  # Cuotas aplicadas al pago
+            payment["capital"] = "",  # TODO abono del pago a capital
+            payment["charges"] = "",  # TODO
+            payment["amount"] = "",  # valor pagado
+
+    # SEND DATA
