@@ -428,6 +428,20 @@ class DisbursementHandler:
             params,
             disbursed_query
         )
+        return DisbursementHandler.add_additional_information(
+            info_disbursements=info_disbursements,
+            product=product,
+            with_calculations=with_calculations,
+            contact=contact
+        )
+
+    @staticmethod
+    def add_additional_information(**kwargs):
+        info_disbursements = kwargs.get("info_disbursements", None)
+        product = kwargs.get("product", None)
+        with_calculations = kwargs.get("with_calculations", None)
+        contact = kwargs.get("contact", None)
+        debt_date = kwargs.get("debt_date", None)
 
         applications_payments = []
         itemized_charges = {}
@@ -1649,7 +1663,8 @@ class DisbursementHandler:
         if debt_left:
             debt_left = json.loads(debt_left)
 
-        extra_data["capital"] = float(payment.get("capital", 0))
+        extra_data["capital"] = float(
+            payment.get("capital", 0))  # TODO validate
         extra_data["disbursement_id"] = disbusement.get(
             "uid", extra_data.get("disbursement_id", ""))
 
