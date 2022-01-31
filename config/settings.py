@@ -20,7 +20,8 @@ AWS = {
     'aws_secret_access_key': environ.get('AWS_SECRET_ACCESS_KEY'),
     'region_name': environ.get('AWS_REGION'),
     'payment_bucket': environ.get('AWS_PAYMENT_BUCKET'),
-    'disbursement_bucket': environ.get('AWS_DISBURSEMENT_BUCKET')
+    'disbursement_bucket': environ.get('AWS_DISBURSEMENT_BUCKET'),
+    'event_bus_name': environ.get('AWS_EVENT_BUS_NAME'),
 }
 
 

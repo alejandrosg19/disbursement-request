@@ -65,7 +65,6 @@ from app.core.common.calculate_process import (
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
-from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils

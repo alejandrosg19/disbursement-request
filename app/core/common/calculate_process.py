@@ -342,8 +342,9 @@ class CalculateProcess:
 
         total_capital_paid = sum(float(payment['capital']) for payment in current_payments)
         capital_till_last_payment = sum(float(quota['charges']['capital']) 
-            for quota in self.disbursement.quotas if quota['start_date'] <= last_payment_date)
-        
+                                        for quota in self.disbursement.quotas
+                                        if quota['start_date'] <= last_payment_date)
+
         data['capital_paid_till_now'] = total_capital_paid
         data['covered_quotas_capital'] = capital_till_last_payment
 

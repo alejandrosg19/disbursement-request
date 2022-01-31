@@ -48,6 +48,7 @@ class StatusToNotifyClip(Enum):
     failure = "failure"
     success = "success"
     reversed = "reversed"
+    payed = "payed"
 
     @staticmethod
     def values():
@@ -67,7 +68,8 @@ class ClipStates(Enum):
     DISBURSED = "DISBURSED"
     DISBURSED_FAILED = "DISBURSED_FAILED"
     RETURNED = "RETURNED"
-    CANCELED = "CANCELED"
+    CANCELED = "CANCELED",
+    PAYED = "PAYED"
 
     @staticmethod
     def values():

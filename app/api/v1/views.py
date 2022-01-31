@@ -440,6 +440,7 @@ class DisbursementPaymentView:
         except Exception as e:
             format_error(e, response)
 
+
 class DisbursementAmountToPayView:
     @api.validate(
         json=DisbursementAmountToPaySerializer,
