@@ -1663,7 +1663,8 @@ class DisbursementHandler:
         if debt_left:
             debt_left = json.loads(debt_left)
 
-        extra_data["capital"] = float(payment.get("capital", 0))
+        extra_data["capital"] = float(
+            payment.get("capital", 0))  # TODO validate
         extra_data["disbursement_id"] = disbusement.get(
             "uid", extra_data.get("disbursement_id", ""))
 
