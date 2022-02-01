@@ -1,5 +1,6 @@
 import os
 import math
+from operator import itemgetter
 from datetime import timedelta
 
 from constants_and_utils.utils.helpers import recursive_get
@@ -191,7 +192,11 @@ class ReleaseCapital:
         quotas = list(filter(lambda quota: not quota['deleted_at'] and quota[
             'is_late'] == 1, updated_disbursement.quotas))
 
-        late_quota = quotas[-1] if quotas else []
+        late_quota = []
+
+        # Order ascending
+        if quotas:
+            late_quota = sorted(quotas, key=itemgetter('quota_number'))[0]
 
         if late_quota:
             days = (today - parse_date(late_quota['payment_date'], False))

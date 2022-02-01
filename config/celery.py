@@ -41,6 +41,10 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.disbursement_request.tasks.check_late_quotas',
         'schedule': crontab(hour=0, minute=10)
     },
+    'update-days-lates': {
+        'task': 'app.core.disbursement_request.tasks.update_days_lates',
+        'schedule': crontab(hour=0, minute=20)
+    },
     'check-incoming-credit-line-creation': {
         'task': 'app.core.credit_line.tasks.listen_incoming_create_credit_line',
         'schedule': crontab()
