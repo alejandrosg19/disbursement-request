@@ -209,9 +209,9 @@ def update_days_lates() -> dict:
         quotas_late = [quota for quota in quotas if quota['is_late'] == 1]
 
         if quotas_late:
-            last_quota = sorted(quotas_late,
+            first_quota = sorted(quotas_late,
                                 key=itemgetter('quota_number'))[0]
-            first_quota_payment_day = last_quota.get("payment_date", None)
+            first_quota_payment_day = first_quota.get("payment_date", None)
 
             if first_quota_payment_day:
                 first_quota_payment_day = parse_date(
