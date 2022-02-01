@@ -211,12 +211,12 @@ def update_days_lates() -> dict:
         if quotas_late:
             last_quota = sorted(quotas_late,
                                 key=itemgetter('quota_number'))[0]
-            last_quota_payment_day = last_quota.get("payment_date", None)
+            first_quota_payment_day = last_quota.get("payment_date", None)
 
-            if last_quota_payment_day:
-                last_quota_payment_day = parse_date(
-                    last_quota_payment_day, False)
-                days_late = date_now - last_quota_payment_day
+            if first_quota_payment_day:
+                first_quota_payment_day = parse_date(
+                    first_quota_payment_day, False)
+                days_late = date_now - first_quota_payment_day
                 record = {
                     'id': disbursement["_id"]
                 }
