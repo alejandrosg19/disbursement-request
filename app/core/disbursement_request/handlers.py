@@ -51,7 +51,9 @@ from app.core.common.exceptions import (
     ProductNotBelongUuidCompany,
     DateCombinationError,
     RangeNeeded,
-    QueryRequiredParams
+    QueryRequiredParams,
+    FutureDatedDisbursement,
+    DisbursementDatePriorOneAlreadyActive
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -193,15 +195,29 @@ class DisbursementHandler:
         contact, product, _ = get_base_records(params)
         principal_amount = int(data.get('principalAmount'))
         number_periods = int(data.get('numberOfPeriods'))
-        credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['uuid'])
-        DisbursementHandler \
-            .check_product_rules(credit_line, principal_amount, number_periods)
-        disbursements = DisbursementHandler \
-            .has_open_applications(product, contact)
+
+        credit_line = CreditLineHandler.get_credit_line(
+            contact['id'],
+            product['uuid']
+        )
+        DisbursementHandler.check_product_rules(
+            credit_line,
+            principal_amount,
+            number_periods
+        )
+        disbursements = DisbursementHandler.has_open_applications(
+            product,
+            contact
+        )
 
         if disbursements:
             return disbursements
+
+        start_date = DisbursementHandler.check_disbursement_start_date(
+            product,
+            contact,
+            data.get('startDate')
+        )
 
         _ = DisbursementHandler.take_amount_from_enabled(credit_line,
                                                          principal_amount)
@@ -225,8 +241,8 @@ class DisbursementHandler:
             'policies': "we need that products api give us this key",
             'flow_state': DisbursementStatus.INIT.value,
             'flow_state_reason': "disbursement request creation",
-            'request_date': data.get('startDate'),
-            'plan_start_date': data.get('startDate'),
+            'request_date': start_date,
+            'plan_start_date': start_date,
             'plan_finish_date': None,
             'quotas': [],
             'calculator_config': {
@@ -255,6 +271,36 @@ class DisbursementHandler:
         result = DisbursementQuerySet.save_record(disbursement_data)
         return {disbursement_data["uuid"]: disbursement_utils
                 .clear_information(result)}
+
+    @staticmethod
+    def check_disbursement_start_date(product: dict, contact: dict, start_date: str) -> str:
+        if not start_date:
+            start_date = get_now()
+
+        if start_date > get_now():
+            raise FutureDatedDisbursement
+
+        allowed_states = [
+            DisbursementStatus.INIT.value,
+            DisbursementStatus.REJECTED.value
+        ]
+
+        query_disbursements = {
+            'contact_id': str(contact['id']),
+            'product_id': str(product['uuid']),
+            'is_active': True,
+            'flow_state__nin': allowed_states
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_disbursements, order_by)
+
+        for disbursement in disbursements:
+            disbursement = format_mongo_object(disbursement)
+            if start_date < disbursement['plan_start_date'].split(' ')[0]:
+                raise DisbursementDatePriorOneAlreadyActive
+
+        return start_date
 
     @staticmethod
     def check_product_rules(credit_line: object, principal_amount: float,

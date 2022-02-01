@@ -40,6 +40,20 @@ class InvalidQuotas(Exception):
         self.message = "invalid number of quotas, check product configuration"
 
 
+class FutureDatedDisbursement(Exception):
+    def __init__(self):
+        self.code = 402
+        self.message = ("The disbursement date cannot be greater "
+                        "than the current date")
+
+
+class DisbursementDatePriorOneAlreadyActive(Exception):
+    def __init__(self):
+        self.code = 402
+        self.message = ("The disbursement start date is prior to the"
+                        "date of one that is already active and disbursed")
+
+
 class CreditLineNotFound(Exception):
     def __init__(self):
         self.code = 403
