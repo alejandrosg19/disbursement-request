@@ -1,3 +1,4 @@
+from operator import itemgetter
 from datetime import timedelta
 from bson.objectid import ObjectId
 
@@ -13,6 +14,7 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet
 )
 from app.core.common.exceptions import CreditLineNotFound
+from app.core.common.enums import DisbursementStatus
 
 
 @shared_task
@@ -35,6 +37,7 @@ def check_late_quotas() -> dict:
     # GET credit_lines to update before update is_late
     disbursements = DisbursementsModel._get_collection().find({
         "quotas.payment_date": yesterday,
+        "flow_state": DisbursementStatus.DISBURSED.value,
         "quotas.is_late": None
     },
         {
@@ -182,3 +185,42 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
             payment["amount"] = "",  # valor pagado
 
     # SEND DATA
+
+
+@shared_task
+def update_days_lates() -> dict:
+    """[Update days lates]
+
+    Returns:
+        None
+    """
+    disbursements = DisbursementsModel._get_collection().find({
+        "flow_state": DisbursementStatus.DISBURSED.value,
+        "quotas.is_late": 1
+    }, {
+        "_id": 1,
+        "quotas": 1
+    })
+
+    # Update days_late ---------------------------------------------------
+    date_now = parse_date(get_now(False), False)
+    for disbursement in disbursements:
+        quotas = disbursement.get("quotas", [])
+        quotas_late = [quota for quota in quotas if quota['is_late'] == 1]
+
+        if quotas_late:
+            last_quota = sorted(quotas_late,
+                                key=itemgetter('quota_number'))[0]
+            last_quota_payment_day = last_quota.get("payment_date", None)
+
+            if last_quota_payment_day:
+                last_quota_payment_day = parse_date(
+                    last_quota_payment_day, False)
+                days_late = date_now - last_quota_payment_day
+                record = {
+                    'id': disbursement["_id"]
+                }
+                data_to_update = {
+                    'days_late': days_late.days
+                }
+                DisbursementQuerySet.update(record, data_to_update)
