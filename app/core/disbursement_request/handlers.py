@@ -273,7 +273,8 @@ class DisbursementHandler:
                 .clear_information(result)}
 
     @staticmethod
-    def check_disbursement_start_date(product: dict, contact: dict, start_date: str) -> str:
+    def check_disbursement_start_date(product: dict, contact: dict,
+                                      start_date: str = None) -> str:
         if not start_date:
             start_date = get_now()
 
@@ -292,8 +293,11 @@ class DisbursementHandler:
             'flow_state__nin': allowed_states
         }
         order_by = '-created_at'
-        disbursements = DisbursementQuerySet \
-            .find_order(query_disbursements, order_by)
+
+        disbursements = DisbursementQuerySet.find_order(
+            query_disbursements,
+            order_by
+        )
 
         for disbursement in disbursements:
             disbursement = format_mongo_object(disbursement)
