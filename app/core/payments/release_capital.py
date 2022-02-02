@@ -1,4 +1,5 @@
 import os
+import json
 import math
 from operator import itemgetter
 from datetime import timedelta
@@ -143,14 +144,19 @@ class ReleaseCapital:
             'start_date']) <= last_payment_date, disbursement.quotas))
 
         update_quotas = []
+        quotas_paid = []
+
         for quota in quotas:
             quota = dict(quota)
             remain = paid_capital - float(quota['charges']['capital'])
             if quota['is_late'] != 0 and (remain + value_to_consider_paid) > 0:
                 quota = self.set_late(quota, last_payment_date, False)
+                quotas_paid.append(quota)
 
             paid_capital = remain
             update_quotas.append(quota)
+
+        self.all_quotas_paid_to_payment(quotas_paid, last_payments)
 
         if update_quotas:
             merge_quotas = self.merge_quotas(disbursement.quotas,
@@ -163,6 +169,24 @@ class ReleaseCapital:
             'quotas': merge_quotas if update_quotas else quotas
         }
         DisbursementQuerySet.update(record, data)
+
+    def all_quotas_paid_to_payment(self, quotas: list, payment: dict):
+        debt_left = json.loads(payment['debt_left'])
+        debt_left['quotas_paid'] = quotas
+
+        query_payment = {
+            "id": payment["id"]
+        }
+
+        data_payment_to_update = {
+            "debt_left": json.dumps(debt_left),
+            "updated_at": get_now()
+        }
+
+        PaymentsQuerySet.update(
+            query_payment,
+            data_payment_to_update
+        )
 
     def merge_quotas(self, quotas: list, quotas_updated: list) -> list:
         for indice, quota in enumerate(quotas):
