@@ -1,21 +1,29 @@
-import importlib
 import bson
 import uuid
-from config import redis, settings
-from app.core.common.utils import get_now, parse_date, meta_date
+import logging
+import importlib
+import traceback
+from config import redis, settings, Session
+from app.core.common.models.mysql import PaymentRequest
+from app.core.common.utils import get_now, parse_date, meta_date, as_dict
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    DisbursementQuerySet,
+    PaymentMethodsSqlQuerySet,
+    PaymentRequestSqlQuerySet
+)
 from app.core.payments.exceptions import (
     ExtraInformationValidation,
     InvalidSignature,
     PaymentMethodNotFound,
     PaymentNotApproved,
     PaymentRequestProcessDuplication,
-    PaymentRequestReferenceNotFound
+    PaymentRequestReferenceNotFound,
+    PreviousPaymentRequestsExist
 )
-from app.core.common.infraestructure.queryset import (
-    CreditLinesQuerySet,
-    DisbursementQuerySet,
-    PaymentMethodsSqlQuerySet,
-    PaymentRequestSqlQuerySet
+from sentry_sdk import (
+    capture_message,
+    configure_scope
 )
 
 
@@ -99,11 +107,25 @@ class PaymentHandler:
                 credit_line_id = credit_line['id']
                 contact_id = credit_line['contact_id']
 
+        date = meta_date(parse_date(payment_driver.get_date()), '%Y-%m-%d')
+
+        error, error_information = (
+            PaymentHandler.validate_previous_payments(date, credit_line_id)
+        )
+
+        if error:
+            with configure_scope() as scope:
+                scope.set_extra('errors', error)
+                scope.set_extra('error information', error_information)
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(error)
+                raise PreviousPaymentRequestsExist
+
         data = {
             'uuid': str(uuid.uuid4()),
             'reference': payment_driver.get_payment_reference(),
-            'date_to_calculate': meta_date(parse_date(
-                payment_driver.get_date()), '%Y-%m-%d'),
+            'date_to_calculate': date,
             'amount': payment_driver.get_amount(),
             'sign': payment_driver.get_data_signature(),
             'payment_method_id': payment_driver.get_payment_method_id(),
@@ -127,3 +149,27 @@ class PaymentHandler:
             payment_driver.get_full_message()
         )
         return record
+
+    @staticmethod
+    def validate_previous_payments(date, credit_line):
+        session_payment = Session()
+        error = None
+        error_information = None
+
+        last_payment_request = as_dict(
+            session_payment.query(PaymentRequest)
+            .filter(PaymentRequest.credit_line_id == credit_line)
+            .order_by(PaymentRequest.id.desc()).first()
+        )
+
+        date_payment_request = last_payment_request['date_to_calculate']
+
+        if (last_payment_request and date < date_payment_request):
+            error = ("Error it is not possible to amortize a payment "
+                     "with a date prior to an existing one")
+            error_information = {
+                "Payment date": date,
+                "Date last payment": last_payment_request['date_to_calculate']
+            }
+
+        return (error, error_information)
