@@ -34,3 +34,10 @@ class ExtraInformationValidation(Exception):
         self.message = (
             f"extra information validation error: {value}"
         )
+
+
+class PreviousPaymentRequestsExist(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = ("It is not possible to amortize a payment "
+                        "with a date prior to an existing one")

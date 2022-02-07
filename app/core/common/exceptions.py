@@ -50,7 +50,7 @@ class FutureDatedDisbursement(Exception):
 class DisbursementDatePriorOneAlreadyActive(Exception):
     def __init__(self):
         self.code = 402
-        self.message = ("The disbursement start date is prior to the"
+        self.message = ("The disbursement start date is prior to the "
                         "date of one that is already active and disbursed")
 
 
@@ -69,7 +69,7 @@ class UidIncorrect(Exception):
 class NotNumericUid(Exception):
     def __init__(self):
         self.code = 404
-        self.message = ("wrong uid number, must not"
+        self.message = ("wrong uid number, must not "
                         "have alphanumeric characters")
 
 
@@ -130,7 +130,7 @@ class DisbursementState(Exception):
 class KeysNotMatch(Exception):
     def __init__(self):
         self.code = 413
-        self.message = 'The data keys does not match with any key'
+        self.message = 'The data keys does not match with any key '
         'of the application product version'
 
 
@@ -371,7 +371,7 @@ class CreditRequestMissingTransitions(Exception):
 class ProductNotBelongUuidCompany(Exception):
     def __init__(self):
         self.code = 415
-        self.message = ("The product does not belong"
+        self.message = ("The product does not belong "
                         "to the company with the uuid sent")
 
 
