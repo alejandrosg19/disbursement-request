@@ -66,7 +66,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         disbursements = DisbursementsModel._get_collection().find({
             'is_active': True,
-            'flow_state': DisbursementStatus.COMPLETED.value,
+            'flow_state': DisbursementStatus.DISBURSED.value,
             'quotas.payment_date': {"$in": only_dates},
         })
 
