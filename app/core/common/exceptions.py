@@ -155,7 +155,7 @@ class IncorrectNumberPeriods(Exception):
 class IncorrectRequestPeriods(Exception):
     def __init__(self, value):
         self.code = 416
-        self.message = "Unable to request that number of periods"
+        self.message = f"Unable to request that number of periods {value}"
 
 
 class DataRequiredBank(Exception):
