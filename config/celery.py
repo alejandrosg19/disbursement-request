@@ -55,7 +55,7 @@ celery_app.conf.beat_schedule = {
         'schedule': crontab(hour=2, minute=0)
     },
     # Executes every month(1)
-    'tod': {
+    'todo': {
         'task': 'tasks.add',
         'schedule': crontab(0, 0, day_of_month='1')
     }

@@ -37,25 +37,29 @@ class EventNotification:
             calculate_instance.to_pay_at_date().get('value', '')
             if calculate_instance else ''
         )
+        name = contact.get("name", '')
+        email = contact.get("email", '')
 
         message = {
             'dia_vencimiento': array_date[2],
             'mes_vencimiento': array_date[1],
             'ano_vencimiento': array_date[0],
             'valor_a_pagar': amount_to_paid,
-            'nombre': (contact['name'] if 'name' in contact else '')
+            'nombre': name
         }
 
         # bus data publication
         data_to_send = {
             "detail": {
                 "params": {
+                    "snipett": "Prográmate. Tu pago está próximo a vencer.",
+                    "slug": "se-acerca-tu-fecha-de-pago",
                     "email": "-1",
                     "data": {
                         "body": message
                     },
                     "to": {
-                        contact['name']: contact['email']
+                        name: email
                     },
                     "appendToSubject": "Se acerca tu fecha de pago"
                 }
@@ -69,7 +73,8 @@ class EventNotification:
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:
-            error = 'Error when notifying approximation of payment date {}'.format(e)
+            error = 'Error when notifying approximation of payment date {}'.format(
+                e)
             print(error)
             with configure_scope() as scope:
                 scope.set_extra('errors', str(error))
