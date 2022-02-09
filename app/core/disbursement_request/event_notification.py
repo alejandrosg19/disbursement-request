@@ -1,7 +1,14 @@
+import json
+import logging
+import traceback
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
+from sentry_sdk import capture_message, configure_scope
 from app.core.common.calculate_process import CalculateProcess
 from app.core.common.infraestructure.queryset import ProductsQuerySet
+from app.core.common.infraestructure.event_bridge_service_provider import (
+    EventBridgeServiceProvider
+)
 
 
 class EventNotification:
@@ -14,6 +21,7 @@ class EventNotification:
 
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
+
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculate_instance = CalculateProcess(
             contact=contact,
@@ -24,28 +32,49 @@ class EventNotification:
         )
         calculate_instance.process()
 
+        array_date = date.split('-')
+        amount_to_paid = (
+            calculate_instance.to_pay_at_date().get('value', '')
+            if calculate_instance else ''
+        )
+
         message = {
-            'product_id': product.uuid,
-            'payment_date': date,
-            'state_of_application': date_configuration['type'],
-            'days_of_difference': date_configuration['days'],
-            'customer': {
-                'dni_type': (contact['document_type']
-                             if contact['document_type'] else ''),
-                'dni': (contact['document'] if contact['document'] else ''),
-            },
-            'debt': {
-                'today_to_pay': (calculate_instance.to_pay_at_date()
-                                 if calculate_instance else '')
-            },
-            'application': {
-                'uuid': app['uuid'],
-                'start_date': app['plan_start_date'],
-                'due_date': app.get('plan_finish_date', ''),
-                'principal': app['principal']
+            'dia_vencimiento': array_date[2],
+            'mes_vencimiento': array_date[1],
+            'ano_vencimiento': array_date[0],
+            'valor_a_pagar': amount_to_paid,
+            'nombre': (contact['name'] if 'name' in contact else '')
+        }
+
+        # bus data publication
+        data_to_send = {
+            "detail": {
+                "params": {
+                    "email": "-1",
+                    "data": {
+                        "body": message
+                    },
+                    "to": {
+                        contact['name']: contact['email']
+                    },
+                    "appendToSubject": "Se acerca tu fecha de pago"
+                }
             }
         }
 
-        print(message)
-
-        # TODO carry out the response process and send data via sns bus
+        try:
+            EventBridgeServiceProvider.put_events(
+                source='comunications.aliatu.email.template',
+                detailType='email_information',
+                detail=json.dumps(data_to_send)
+            )
+        except Exception as e:
+            error = 'Error when notifying approximation of payment date {}'.format(e)
+            print(error)
+            with configure_scope() as scope:
+                scope.set_extra('errors', str(error))
+                scope.set_extra('backtrace', traceback.format_exc())
+                scope.set_extra('data send', str(data_to_send))
+                capture_message(e)
+                logging.error(str(error))
+            raise RuntimeError(error)
