@@ -11,7 +11,8 @@ from app.core.common.models.mongo import (
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
-    CreditLinesQuerySet
+    CreditLinesQuerySet,
+    CreditRequestQuerySet
 )
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.common.enums import DisbursementStatus
@@ -119,7 +120,8 @@ def generate_extract_information(**kwargs: dict) -> dict:
                 "_id": 0
         })
         # Get credit_lines ------------------------------------------------
-        credit_lines_list = [quota["credit_line_id"]for quota in disbursements]
+        credit_lines_list = [quota["credit_line_id"]
+                             for quota in disbursements]
         # Delete repeat
         credit_lines = list({
             credit_line: credit_line for credit_line in credit_lines_list
@@ -146,7 +148,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     params = {'perPage': '100', 'pageNumber': '1'}
     disbursed_query = kwargs.get("disbursed_query", {})
     credit_line_id = kwargs.get("credit_line_id", None)
-
     info_disbursements = DisbursementQuerySet.find_and_return_paginator(
         params,
         disbursed_query
@@ -167,25 +168,34 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         with_calculations=True,
         contact=contact
     )
-    for disbursement in disbursements.get("disbursements", []):
-        disbursement["credit_information"] = {}
-        # Credit Information
-        disbursement["credit_information"] = format_mongo_object(
+    disbursements.pop("pagination", None)
+    if disbursements.get("disbursements", []):
+
+        disbursements["generation_date"] = str(
+            parse_date(get_now(False), False))
+
+        disbursements["product_information"] = disbursements.get(
+            "disbursements", {})[0].get("disbursement").pop(
+                "calculator_config", {}).get("product", {})
+
+        disbursements["credit_information"] = {}
+        disbursements["credit_information"] = format_mongo_object(
             credit_line)
 
-        # add info Payments
-        for payment in disbursement.get("paymentsDone", []):
-            payment["date"] = "",  # TODO date payment
-            payment["uuid"] = "",  # TODO payment uud
-            payment["disbursement_id"] = "",  # TODO
-            payment["origin_payment"] = "",  # TODO
-            payment["quotas"] = "",  # Cuotas aplicadas al pago
-            payment["capital"] = "",  # TODO abono del pago a capital
-            payment["charges"] = "",  # TODO
-            payment["amount"] = "",  # valor pagado
+        credit_request = format_mongo_object(CreditRequestQuerySet.find(
+            {'code': credit_line.credit_request_id}))
 
-    # SEND DATA
+        contact = credit_request.get("contact", {})
+        disbursements["contact_information"] = contact
 
+    for disbursement in disbursements.get("disbursements", []):
+        disbursement["quotas_paid"] = []  # TODO
+        disbursement.get("disbursement", {}).pop(
+            "calculator_config", {})
+        disbursement.pop("paymentsDone", None)
+        disbursement.pop("chargesBeingCharged", None)
+    
+    # TODO Send info
 
 @shared_task
 def update_days_lates() -> dict:
@@ -210,7 +220,7 @@ def update_days_lates() -> dict:
 
         if quotas_late:
             first_quota = sorted(quotas_late,
-                                key=itemgetter('quota_number'))[0]
+                                 key=itemgetter('quota_number'))[0]
             first_quota_payment_day = first_quota.get("payment_date", None)
 
             if first_quota_payment_day:
