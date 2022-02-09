@@ -45,7 +45,8 @@ def check_late_quotas() -> dict:
             "credit_line_id": 1,
             "_id": 0
     })
-
+    credit_lines = [ObjectId(quota["credit_line_id"])
+                    for quota in disbursements]
     # 1 Update quotas ------------------------------------------------------
     array_filters = {
         "quota.payment_date": yesterday,
@@ -59,9 +60,6 @@ def check_late_quotas() -> dict:
     )
 
     # 2 Update credit_lines ------------------------------------------------
-    credit_lines = [ObjectId(quota["credit_line_id"])
-                    for quota in disbursements]
-
     if credit_lines:
         CreditLinesModel._get_collection().update_many(
             {"_id": {"$in": credit_lines}},
