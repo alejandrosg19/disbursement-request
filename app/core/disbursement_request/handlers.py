@@ -5,6 +5,7 @@ from config import settings
 from app.core.common import utils
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
@@ -268,6 +269,19 @@ class DisbursementHandler:
         }
 
         result = DisbursementQuerySet.save_record(disbursement_data)
+
+        # Notifying disbursement in process
+        notify_disbursement_process = ComponentsHandler(
+            notification_type='email_disbursement_in_process',
+            extra_information={
+                'contact': contact,
+                'product': format_mongo_object(product)
+            },
+            disbursement=result,
+            validate_component=False
+        )
+        notify_disbursement_process.run()
+
         return {disbursement_data["uuid"]: disbursement_utils
                 .clear_information(result)}
 

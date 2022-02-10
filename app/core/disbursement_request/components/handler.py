@@ -36,7 +36,11 @@ class ComponentsHandler:
             module = getattr(tasks, component_to_execute, None)
             if module:
                 module.delay(
-                    disbursement=format_mongo_object(self.disbursement),
+                    disbursement=(
+                        self.disbursement
+                        if isinstance(self.disbursement, dict)
+                        else format_mongo_object(self.disbursement)
+                    ),
                     extra_information=self.extra_information
                 )
 
