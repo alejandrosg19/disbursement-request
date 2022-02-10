@@ -6,7 +6,7 @@ class ContactNotFound(Exception):
 
 class ProductNotFound(Exception):
     def __init__(self):
-        self.code = 200
+        self.code = 404
         self.message = 'product not found'
 
 
@@ -30,8 +30,8 @@ class CreditLineExist(Exception):
 
 class InvalidAmount(Exception):
     def __init__(self):
-        self.code = 401
-        self.message = "invalid amount, check product configuration"
+        self.code = 414
+        self.message = "invalid amount, less than zero or invalid format"
 
 
 class InvalidQuotas(Exception):
@@ -62,13 +62,13 @@ class CreditLineNotFound(Exception):
 
 class UidIncorrect(Exception):
     def __init__(self):
-        self.code = 404
+        self.code = 4004
         self.message = "incorrect uid number"
 
 
 class NotNumericUid(Exception):
     def __init__(self):
-        self.code = 404
+        self.code = 4005
         self.message = ("wrong uid number, must not "
                         "have alphanumeric characters")
 
@@ -87,7 +87,7 @@ class CreditLineNotActive(Exception):
 
 class BlockingState(Exception):
     def __init__(self, concept):
-        self.code = 406
+        self.code = 4006
         self.message = f"Contact has the product {concept}"
 
 
@@ -136,14 +136,14 @@ class KeysNotMatch(Exception):
 
 class IncorrectAmount(Exception):
     def __init__(self, value):
-        self.code = 414
+        self.code = 2002
         self.message = f'Can not create an application with value {value}'
 
 
 class InsufficientFunds(Exception):
     def __init__(self):
         self.code = 2001
-        self.message = "no_credit"
+        self.message = "no credit"
 
 
 class IncorrectNumberPeriods(Exception):
@@ -264,7 +264,7 @@ class CompanyIdInvalid(Exception):
 
 class ErrorPaymentRequestCalculate(Exception):
     def __init__(self, value):
-        self.code = 416
+        self.code = 4008
         self.message = f"Payment \
         request #{value} was not possible to calculate"
 
@@ -363,7 +363,7 @@ class ProductsReturnNotFound(Exception):
 
 class CreditRequestMissingTransitions(Exception):
     def __init__(self, credit_request):
-        self.code = 414
+        self.code = 4007
         self.message = f"Credit request {credit_request} "\
             "missing automatic_transitions"
 
