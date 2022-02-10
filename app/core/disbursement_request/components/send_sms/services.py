@@ -6,7 +6,7 @@ class Service:
         # TODO review means to send information
 
         disbursement = kwargs.get('disbursement')
-        data_to_publish = kwargs.get('data_to_publish')
+        # data_to_publish = kwargs.get('data_to_publish')
 
         print("data to publish:")
         print(kwargs)

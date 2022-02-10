@@ -192,8 +192,8 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
             "calculator_config", {})
         disbursement.pop("paymentsDone", None)
         disbursement.pop("chargesBeingCharged", None)
-    
     # TODO Send info
+
 
 @shared_task
 def update_days_lates() -> dict:
