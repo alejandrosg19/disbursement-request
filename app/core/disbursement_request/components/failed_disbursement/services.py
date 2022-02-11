@@ -1,7 +1,6 @@
 import logging
 import traceback
 import json
-from unicodedata import name
 
 from app.core.common.helpers import get_base_records
 from sentry_sdk import capture_message, configure_scope
