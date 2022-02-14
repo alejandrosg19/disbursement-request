@@ -5,6 +5,7 @@ from config import settings
 from app.core.common import utils
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -67,12 +68,12 @@ from app.core.common.calculate_process import (
     CreateOrUpdatePrepaidItem
 )
 from app.core.disbursement_request.transition_process import TransitionProcess
-from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
 )
 from app.core.credit_line.handlers import CreditLineHandler
+from app.core.common.enums import NotificationType
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 
@@ -272,13 +273,14 @@ class DisbursementHandler:
 
         # Notifying disbursement in process
         notify_disbursement_process = ComponentsHandler(
-            notification_type='email_disbursement_in_process',
+            notification_types=[
+                NotificationType.EMAIL_DISBURSEMENT_PROCESS.value
+            ],
             extra_information={
                 'contact': contact,
                 'product': format_mongo_object(product)
             },
-            disbursement=result,
-            validate_component=False
+            disbursement=result
         )
         notify_disbursement_process.run()
 

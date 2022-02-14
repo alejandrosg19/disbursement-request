@@ -108,3 +108,134 @@ class Paginator:
         if order_by:
             self.object_list = sorted(
                 self.object_list, key=itemgetter(order_by))
+
+
+class BuildNotifiactionInformation:
+
+    @staticmethod
+    def email_successful_purchase(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+
+        return {
+            "snipett": ("Es momento de "
+                        "cumplir tus proyectos."
+                        "Tu desembolso está listo."),
+            'slug': "desembolso-exitoso",
+            'name': contact.get('name', ''),
+            'email': contact.get('email', ''),
+            'email_subject': '¡Tu dinero va en camino!',
+            "data_to_send": {
+                "nombre": contact.get('name', ''),
+            }
+        }
+
+    @staticmethod
+    def email_failed_purchase(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+
+        return {
+            "snipett": "El banco ha rechazado tu desembolso",
+            'slug': "desembolso-fallido-alianza",
+            'name': contact.get('name', ''),
+            'email': contact.get('email', ''),
+            'email_subject': 'Ha surgido un problema con tu desembolso',
+            "data_to_send": {
+                "nombre": contact.get('name', ''),
+            }
+        }
+
+    @staticmethod
+    def email_disbursement_in_process(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        disbursement = kwargs.get('disbursement', None)
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        product = kwargs.get('extra_information', {}).get('product', {})
+
+        return {
+            "snipett": "Tu desembolso esta en proceso",
+            'slug': "desembolso-proceso-alianza",
+            'name': contact.get('name', ''),
+            'email': contact.get('email', ''),
+            'email_subject': 'tu desembolso esta en proceso',
+            "data_to_send": {
+                "nombre": contact.get('name', ''),
+                "nombre_credito": product.get('name', ''),
+                "monto_solicitado": disbursement.get('original_principal', ''),
+                "nombre_alianza": product.get('product_type', '').get('name', '')
+            }
+        }
+
+    @staticmethod
+    def email_partial_refund(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        pass
+
+    @staticmethod
+    def email_full_refund(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        pass
+
+    @staticmethod
+    def sms_successful_purchase(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        pass
+
+    @staticmethod
+    def sms_partial_refund(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        pass
+
+    @staticmethod
+    def sms_full_refund(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        pass
