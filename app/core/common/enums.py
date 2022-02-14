@@ -130,18 +130,18 @@ class WaldosOtpStatusCodeResponse(Enum):
 
 
 @unique
-class ActionsComponents(Enum):
+class NotificationType(Enum):
     """Class for enums of disbursement status"""
-    NOTIFICATION_TYPE_EMAIL = "send_email"
-    NOTIFICATION_TYPE_SMS = "send_sms"
-
-    EMAIL_SUCCESS_FULL_PURCHASE = "email_successful_purchase"
+    EMAIL_DISBURSEMENT_PROCESS = "email_disbursement_in_process"
+    EMAIL_SUCCESSFULL_PURCHASE = "email_successful_purchase"
+    EMAIL_FAILED_PURCHASE = "email_failed_purchase"
     EMAIL_PARTIAL_REFUND = "email_partial_refund"
     EMAIL_FULL_REFUND = "email_full_refund"
+
     SMS_SUCCESSFUL_PURCHASE = "sms_successful_purchase"
     SMS_PARTIAL_REFUND = "sms_partial_refund"
     SMS_FULL_REFUND = "sms_full_refund"
 
     @staticmethod
     def values():
-        return list(map(lambda e: e.value, ActionsComponents))
+        return list(map(lambda e: e.value, NotificationType))
