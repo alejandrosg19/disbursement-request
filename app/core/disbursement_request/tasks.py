@@ -232,3 +232,43 @@ def update_days_lates() -> dict:
                     'days_late': days_late.days
                 }
                 DisbursementQuerySet.update(record, data_to_update)
+
+
+@shared_task
+def notify_disbursements_in_arrears() -> dict:
+    query = {
+        'days_late__gt': 0
+    }
+
+    disbursements = DisbursementQuerySet.find_all(query)
+    disbursements_in_arrears = []
+
+    for app in disbursements:
+        app = format_mongo_object(app)
+
+        contact, product, _ = get_base_records({
+            'contactId': app.get("contact_id"),
+            'productId': app.get("product_id")
+        })
+        product = format_mongo_object(product)
+
+        disbursement_information = {
+            "uid": app.get("uid", ""),
+            "uuid": app.get("uuid", ""),
+            "start_date": app.get("plan_start_date", "").split(" ")[0],
+            "principal": app.get("principal", ""),
+            "days_late": app.get("days_late", ""),
+            "product_uuid": product.get("uuid", ""),
+            "product_name": product.get("name", ""),
+            "status": app.get("flow_state"),
+            "customer": {
+                "name": contact.get("name", ""),
+                "document": contact.get("document", ""),
+                "email": contact.get("email", ""),
+                "phone": contact.get("phone", "")
+            }
+        }
+
+        disbursements_in_arrears.append(disbursement_information)
+
+    # TODO Send info
