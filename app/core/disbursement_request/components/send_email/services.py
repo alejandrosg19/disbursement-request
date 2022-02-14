@@ -28,6 +28,7 @@ class Service:
         if not params and data_to_send:
             Service.send_email(data_to_send)
 
+        # executed from transition
         elif params and "__iter__" in dir(params):
             disbursement = (
                 disbursement
