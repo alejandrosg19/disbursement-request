@@ -84,11 +84,9 @@ class Service:
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)
-            print(error)
             with configure_scope() as scope:
                 scope.set_extra('errors', str(error))
                 scope.set_extra('backtrace', traceback.format_exc())
                 scope.set_extra('data send', str(data_to_send))
                 capture_message(e)
                 logging.error(str(error))
-            raise RuntimeError(error)
