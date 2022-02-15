@@ -159,7 +159,7 @@ class PaymentHandler:
 
         last_payment_request = as_dict(
             session_payment.query(PaymentRequest)
-            .filter(PaymentRequest.credit_line_id == credit_line)
+            .filter(PaymentRequest.credit_line_id == str(credit_line))
             .order_by(PaymentRequest.id.desc()).first()
         )
 
