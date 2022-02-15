@@ -446,3 +446,9 @@ class QueryRequiredParams(Exception):
         self.code = 404
         self.message = "required contact_id, product_uuid,"\
             " credit_line_uid or disbursement_number"
+
+
+class AmountReturnedExceeds(Exception):
+    def __init__(self):
+        self.code = 2004
+        self.message = 'The amount to be returned exceeds the maximum of the purchase'
