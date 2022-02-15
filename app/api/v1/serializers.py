@@ -1435,15 +1435,14 @@ class ItemReturnSerializer(BaseModel):
         example="fa9def75-50cb-422b-b868-edf6b9f66476",
         description="reference that identifies that return"
     )
-    products: List = Field(
-        example=[
-            {
-                "quantity": "1",
-                "reference": "1",
-            }
-        ],
-        description="Info to update products")
+    total_value: float = Field(
+        example=22.2,
+        description="Total amount to return")
 
+    meta: Dict = Field(
+        None,
+        example={"products": [], "cajero": 1},
+        description="Extra information")
 # API RESPONSE--------------------------------------
 
 

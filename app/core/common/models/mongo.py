@@ -398,6 +398,7 @@ class ReverseModel(BaseDocument, Document):
     credit_lines = ListField(required=False)
     disbursement = ListField(required=False)
     products = ListField(required=False)
+    meta_info = DictField(required=False)
     disbursement_id = StringField(required=False)
 
     @staticmethod

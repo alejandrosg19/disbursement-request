@@ -23,13 +23,11 @@ from app.core.common.exceptions import (
     CreditLineNotFound,
     NotDisbursementWithCodeOTP,
     DisbursementNotFound,
-    ProductsReturnNotFound,
     GeneralMissingParameter,
-    ExternalProductNotAllowedReturn,
-    ExternalProductNotFound,
     ReverseAlreadyApplied,
     ReverseNotFound,
-    ReverseNotLast
+    ReverseNotLast,
+    AmountReturnedExceeds
 )
 from app.core.common.enums import (
     WaldosStatusResponse,
@@ -326,13 +324,10 @@ class OtpProcess:
         """[summary]
         Args:
             data (object): {
-                "purchase_id": "string",
-                "products": {
-                    "product_name": {
-                        "quantity": "int",
-                        "reference": "string"
-                    }
-                }
+                "purchase_id": "333",
+                "reverse_reference": "ABC1234",
+                "total_value": 222,
+                "meta":{"dd":1}
             }
 
         Returns:
@@ -346,6 +341,9 @@ class OtpProcess:
             }
         """
         purchase_id = data.get("purchase_id", None)
+        total_return = float(data.get("total_value", 0))
+        meta = data.get("meta", {})
+
         query_disbursement = {
             "uid": purchase_id,
             "flow_state__in": [
@@ -356,14 +354,15 @@ class OtpProcess:
         if not disbursement:
             raise DisbursementNotFound
 
+        principal = float(disbursement['principal'])
+        remained = principal - total_return
+        if remained < 0:
+            raise AmountReturnedExceeds
+
         query_credit_line = {
             'id': disbursement.credit_line_id
         }
         credit_line = CreditLinesModel.find(query_credit_line)
-
-        products = data.get("products", [])
-        if not products:
-            raise ProductsReturnNotFound
 
         reverse_reference = data.get("reverse_reference", {})
         if not reverse_reference:
@@ -376,107 +375,71 @@ class OtpProcess:
             raise ReverseAlreadyApplied(reverse_reference)
 
         OtpProcess.validate_and_save_info_reverse({
-            "products": products,
             "purchase_id": purchase_id,
-            "reverse_reference": reverse_reference
+            "reverse_reference": reverse_reference,
+            "meta": meta
         })
 
-        total_return = 0
-        for data_product in products:
-            query_product = {
-                "disbursement_uuid": disbursement.uuid,
-                "reference": data_product.get("reference", None),
-                "returned": 0
+        total_payments = 0
+        payments = PaymentsQuerySet.find_all(
+            {'disbursement_id': str(disbursement.id)},
+            not_order=True)
+
+        total_payments = get_capital_paid(payments)
+        return_validation = principal - total_payments - total_return
+
+        data_to_update_disbursement = {
+            "principal": principal - total_return,
+            "last_reverse_applied": reverse_reference
+        }
+
+        if return_validation <= 0 and not payments:
+            params = {
+                'contactId': disbursement.contact_id,
+                'disbursedId': disbursement.uuid,
+                'state': DisbursementStatus.REVERSED.value
             }
-            info_product_saved = ExternalProductsQuerySet.find(query_product)
+            DisbursementHandler.change_state(params, {})
+            query_disbursement["flow_state__in"] = [
+                DisbursementStatus.REVERSED.value
+            ]
 
-            if info_product_saved:
-                orignal_quantity = float(
-                    getattr(info_product_saved, "quantity", 0))
+        DisbursementQuerySet.update(
+            query_disbursement,
+            data_to_update_disbursement
+        )
 
-                quantity = int(data_product.get("quantity", 0))
-
-                data_to_update = {
-                    "updated_at": get_now()
-                }
-
-                if not quantity or (quantity >= orignal_quantity):
-                    data_to_update["returned"] = 1
-                    total_return += float(info_product_saved["total_value"])
-                else:
-                    data_to_update["quantity"] = orignal_quantity - quantity
-
-                    total_return += (quantity * float(info_product_saved[
-                        "unit_value"]))
-
-                ExternalProductsQuerySet.update(
-                    query_product,
-                    data_to_update
-                )
-
-        if total_return:
-            principal = float(disbursement['principal'])
-            total_payments = 0
-
-            payments = PaymentsQuerySet.find_all(
-                {'disbursement_id': str(disbursement.id)},
-                not_order=True)
-
-            total_payments = get_capital_paid(payments)
-            return_validation = principal - total_payments - total_return
-
-            data_to_update_disbursement = {
-                "principal": principal - total_return,
-                "last_reverse_applied": reverse_reference
+        if return_validation <= 0 and payments:
+            release_capital = ReleaseCapital()
+            release_capital.execute(disbursement.credit_line_id)
+        else:
+            data_to_update_credit_line = {
+                "amount_enabled": float(credit_line.amount_enabled) + total_return,
+                "balance": float(credit_line.balance) - total_return
             }
-
-            if return_validation <= 0 and not payments:
-                params = {
-                    'contactId': disbursement.contact_id,
-                    'disbursedId': disbursement.uuid,
-                    'state': DisbursementStatus.REVERSED.value
-                }
-                DisbursementHandler.change_state(params, {})
-                query_disbursement["flow_state__in"] = [
-                    DisbursementStatus.REVERSED.value
-                ]
-
-            DisbursementQuerySet.update(
-                query_disbursement,
-                data_to_update_disbursement
+            CreditLinesQuerySet.update(
+                query_credit_line,
+                data_to_update_credit_line
             )
 
-            if return_validation <= 0 and payments:
-                release_capital = ReleaseCapital()
-                release_capital.execute(disbursement.credit_line_id)
-            else:
-                data_to_update_credit_line = {
-                    "amount_enabled": float(credit_line.amount_enabled) + total_return,
-                    "balance": float(credit_line.balance) - total_return
-                }
-                CreditLinesQuerySet.update(
-                    query_credit_line,
-                    data_to_update_credit_line
-                )
+        # notifying disbursement creation
+        # TODO validate information to send and eplace component call by class
+        credit_line_updated = CreditLinesModel.find(query_credit_line)
 
-            # notifying disbursement creation
-            # TODO validate information to send and eplace component call by class
-            credit_line_updated = CreditLinesModel.find(query_credit_line)
+        data_to_send = {
+            "credit_line": credit_line.uid,
+            "purchase_id": purchase_id,
+            "return_value": total_return,
+            "balance": credit_line_updated.amount_enabled,
+            "date": get_now()
+        }
 
-            data_to_send = {
-                "credit_line": credit_line.uid,
-                "purchase_id": purchase_id,
-                "return_value": total_return,
-                "balance": credit_line_updated.amount_enabled,
-                "date": get_now()
+        notify_sms.run(
+            disbursement=format_mongo_object(disbursement),
+            params={
+                "data_to_send": data_to_send
             }
-
-            notify_sms.run(
-                disbursement=format_mongo_object(disbursement),
-                params={
-                    "data_to_send": data_to_send
-                }
-            )
+        )
 
         credit_line = CreditLinesModel.find(query_credit_line)
 
@@ -496,7 +459,6 @@ class OtpProcess:
         Args:
             request (dict): {
                 "purchase_id": "12212",
-                "products: [],
                 "reverse_reference": DF34212
             }
 
@@ -505,7 +467,7 @@ class OtpProcess:
         """
         purchase_id = data.get("purchase_id", None)
         reverse_reference = data.get("reverse_reference", None)
-        news_products = data.get("products", [])
+        meta = data.get("meta", {})
 
         query_disbursement = {
             "uid": purchase_id
@@ -522,34 +484,16 @@ class OtpProcess:
             raise CreditLineNotFound
 
         data_reverse = {
-            "products": [],
             "disbursement": [],
             "credit_lines": []
         }
-
-        for new_product in news_products:
-            reference = new_product.get("reference", None)
-            query_product = {
-                "disbursement_uuid": disbursement.uuid,
-                "reference": reference,
-                "returned": 0
-            }
-            old_product = ExternalProductsQuerySet.find(query_product)
-            if not old_product:
-                raise ExternalProductNotFound(reference)
-
-            old_quantity = old_product["quantity"]
-            new_quantity = new_product.get("quantity", 0)
-
-            if int(new_quantity) > int(old_quantity):
-                raise ExternalProductNotAllowedReturn(reference)
-
-            data_reverse["products"].append(old_product.to_mongo())
-
         data_reverse["disbursement"].append(disbursement.to_mongo())
         data_reverse["credit_lines"].append(credit_line.to_mongo())
         data_reverse["reference"] = reverse_reference
         data_reverse["disbursement_id"] = str(disbursement.id)
+
+        if meta and type(meta) == dict:
+            data_reverse["meta_info"] = meta
 
         ReverseModelQuerySet.save_record(data_reverse)
 
