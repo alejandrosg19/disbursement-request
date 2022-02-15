@@ -155,6 +155,7 @@ class PaymentHandler:
         session_payment = Session()
         error = None
         error_information = None
+        date_payment_request = None
 
         last_payment_request = as_dict(
             session_payment.query(PaymentRequest)
@@ -162,9 +163,10 @@ class PaymentHandler:
             .order_by(PaymentRequest.id.desc()).first()
         )
 
-        date_payment_request = last_payment_request['date_to_calculate']
+        if last_payment_request:
+            date_payment_request = last_payment_request.get('date_to_calculate', None)
 
-        if (last_payment_request and date < date_payment_request):
+        if (date_payment_request and date < date_payment_request):
             error = ("Error it is not possible to amortize a payment "
                      "with a date prior to an existing one")
             error_information = {
