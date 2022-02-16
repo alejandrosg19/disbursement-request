@@ -1,8 +1,6 @@
 from config.celery import celery_app
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
-from app.core.disbursement_request.components.send_email.services import (
-    Service
-)
+from app.core.disbursement_request.components import EmailService, SlackService
 
 
 @celery_app.task()
@@ -17,7 +15,7 @@ def email_successful_purchase(**kwargs):
     disbursement = kwargs.get('disbursement', None)
     data = BuildNotifiactionInformation.email_disbursement_in_process(
         kwargs)
-    Service.run(
+    EmailService.run(
         disbursement=disbursement,
         data_to_send=data,
     )
@@ -36,7 +34,7 @@ def email_failed_purchase(**kwargs):
         kwargs)
 
     disbursement = kwargs.get('disbursement', None)
-    Service.run(
+    EmailService.run(
         disbursement=disbursement,
         data_to_send=data,
     )
@@ -55,7 +53,7 @@ def email_disbursement_in_process(**kwargs):
         **kwargs)
 
     disbursement = kwargs.get('disbursement', None)
-    Service.run(
+    EmailService.run(
         disbursement=disbursement,
         data_to_send=data,
     )
@@ -119,3 +117,15 @@ def sms_full_refund(**kwargs):
         }
     """
     pass
+
+
+@celery_app.task()
+def slack_disbursement_in_process(**kwargs):
+    data = BuildNotifiactionInformation.slack_disbursement_in_process(
+        **kwargs)
+
+    disbursement = kwargs.get('disbursement', None)
+    SlackService.run(
+        disbursement=disbursement,
+        data_to_send=data,
+    )

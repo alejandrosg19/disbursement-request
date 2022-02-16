@@ -145,7 +145,6 @@ class CalculateProcess:
             error = 'Calculator error {}, code: {}, reason: {}, text: {}'.format(
                 e, response.status_code, response.reason, response.text
             )
-            print(error)
             with configure_scope() as scope:
                 scope.set_extra('errors', str(response.text))
                 scope.set_extra('data send', str(self.calculator_object))

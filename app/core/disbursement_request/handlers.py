@@ -73,7 +73,7 @@ from app.core.common.infraestructure.utils import (
     credit_line_utils
 )
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.enums import NotificationType
+from app.core.common.enums import NotificationType, typesCredit
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 
@@ -271,11 +271,17 @@ class DisbursementHandler:
 
         result = DisbursementQuerySet.save_record(disbursement_data)
 
+        notification_types = [
+            NotificationType.EMAIL_DISBURSEMENT_PROCESS.value,
+        ]
+        if product.product_type.get("slug", None) == typesCredit.ROTATIVO.value:
+            notification_types.append(
+                NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
+            )
+
         # Notifying disbursement in process
         notify_disbursement_process = ComponentsHandler(
-            notification_types=[
-                NotificationType.EMAIL_DISBURSEMENT_PROCESS.value
-            ],
+            notification_types=notification_types,
             extra_information={
                 'contact': contact,
                 'product': format_mongo_object(product)
