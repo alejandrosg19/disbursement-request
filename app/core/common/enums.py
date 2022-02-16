@@ -142,6 +142,19 @@ class NotificationType(Enum):
     SMS_PARTIAL_REFUND = "sms_partial_refund"
     SMS_FULL_REFUND = "sms_full_refund"
 
+    SLACK_DUSBURSEMENT_PROCESS = "slack_disbursement_in_process"
+
     @staticmethod
     def values():
         return list(map(lambda e: e.value, NotificationType))
+
+
+@unique
+class typesCredit(Enum):
+    """Class for enums of disbursement status"""
+    ORDINARY = "ordinary"
+    ROTATIVO = "rotativo"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, typesCredit))

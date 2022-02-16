@@ -239,3 +239,17 @@ class BuildNotifiactionInformation:
             }
         """
         pass
+
+    @staticmethod
+    def slack_disbursement_in_process(**kwargs):
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        product = kwargs.get('extra_information', {}).get('product', {})
+        return {
+            'text': ("{} tiene un desembolso para el producto {} pendiente por "
+                     "revisar en la plataforma de Aliatu. Por favor ingresa acá "
+                     "[incluir link] para aprobar o rechazar la solicitud "
+                     "de desembolso.".format(
+                         contact.get('name', ''),
+                         product.get('name', '')
+                     ))
+        }

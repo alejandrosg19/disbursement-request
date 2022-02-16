@@ -49,8 +49,9 @@ class ComponentsHandler:
         notification_config = getattr(product, "notification_config", {})
         if not notification_config:
             return
+
         for notication in self.notification_types:
             for _, data in notification_config.items():
-                if data.get("is_active", None):
-                    if notication in data.get("types", []):
-                        self.components_to_execute.append(notication)
+                if data.get(notication, None) == 1:
+                    self.components_to_execute.append(notication)
+                    continue
