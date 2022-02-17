@@ -30,9 +30,9 @@ from app.core.common.exceptions import (
     AmountReturnedExceeds
 )
 from app.core.common.enums import (
-    WaldosStatusResponse,
-    WaldosStatusCodeResponse,
-    WaldosOtpStatusCodeResponse,
+    PurchaseProcessStatusResponse,
+    PurchaseProcessStatusCodeResponse,
+    OtpStatusCodeResponse,
     DisbursementStatus
 )
 from app.core.common.utils import (
@@ -74,7 +74,7 @@ class OtpProcess:
 
         return {
             "message": "code otp will be validated",
-            "status_code": WaldosOtpStatusCodeResponse.VALIDE_CODE.value
+            "status_code": OtpStatusCodeResponse.VALIDE_CODE.value
         }
 
     @staticmethod
@@ -152,7 +152,7 @@ class OtpProcess:
         }
         data = {
             'startDate': get_now(True),
-            "reason": "Waldos"
+            "reason": "Disbursed"
         }
 
         for transition in automatic_transitions:
@@ -199,8 +199,8 @@ class OtpProcess:
             "credit_line": credit_line.uid,
             "purchase_id": disbursement_uid,
             "balance": credit_line.amount_enabled,
-            "status": WaldosStatusResponse.APPROVED.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.APPROVED.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
             "created_at": get_now()
         }
 
@@ -312,8 +312,8 @@ class OtpProcess:
             'credit_line': credit_line.uuid,
             'purchase_id': disbursement.uuid,
             'balance': credit_line.amount_enabled,
-            "status": WaldosStatusResponse.APPROVED.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.APPROVED.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
             'created_at': get_now()
         }
 
@@ -447,8 +447,8 @@ class OtpProcess:
             "credit_line": credit_line.uid,
             "purchase_id": purchase_id,
             "balance": credit_line.amount_enabled,
-            "status": WaldosStatusResponse.APPROVED.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.APPROVED.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
             "created_at": str(disbursement.updated_at)
         }
 
@@ -549,6 +549,6 @@ class OtpProcess:
 
         return {
             "message": f"data restored from reference {reverse_reference}",
-            "status": WaldosStatusResponse.APPROVED.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.APPROVED.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }

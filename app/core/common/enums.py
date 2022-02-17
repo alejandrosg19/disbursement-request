@@ -90,7 +90,7 @@ class OtpTypes(Enum):
 
 
 @unique
-class WaldosStatusResponse(Enum):
+class PurchaseProcessStatusResponse(Enum):
     """Class for enums of disbursement status"""
 
     APPROVED = "approved"
@@ -100,11 +100,11 @@ class WaldosStatusResponse(Enum):
 
     @staticmethod
     def values():
-        return list(map(lambda e: e.value, WaldosStatusResponse))
+        return list(map(lambda e: e.value, PurchaseProcessStatusResponse))
 
 
 @unique
-class WaldosStatusCodeResponse(Enum):
+class PurchaseProcessStatusCodeResponse(Enum):
     """Class for enums of disbursement status"""
 
     APPROVED = 2000
@@ -113,11 +113,11 @@ class WaldosStatusCodeResponse(Enum):
 
     @staticmethod
     def values():
-        return list(map(lambda e: e.value, WaldosStatusCodeResponse))
+        return list(map(lambda e: e.value, PurchaseProcessStatusCodeResponse))
 
 
 @unique
-class WaldosOtpStatusCodeResponse(Enum):
+class OtpStatusCodeResponse(Enum):
     """Class for enums of disbursement status"""
 
     VALIDE_CODE = "1000"
@@ -126,7 +126,7 @@ class WaldosOtpStatusCodeResponse(Enum):
 
     @staticmethod
     def values():
-        return list(map(lambda e: e.value, WaldosStatusCodeResponse))
+        return list(map(lambda e: e.value, OtpStatusCodeResponse))
 
 
 @unique
