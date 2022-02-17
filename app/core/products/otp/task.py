@@ -9,7 +9,7 @@ from app.core.common.utils import get_now
 
 
 @celery_app.task(
-    name='app.core.products.waldos.tasks.validate_and_save_otp',
+    name='app.core.products.otp.tasks.validate_and_save_otp',
     queue="celery",
     throws=(DataOtpNotFound,),
     autoretry_for=(DataOtpNotFound,),
@@ -42,7 +42,7 @@ def validate_and_save_otp(otp_code: str, info: str, ttl: int):
 
 
 @celery_app.task(
-    name='app.core.products.waldos.tasks.update_otp_code_status',
+    name='app.core.products.otp.tasks.update_otp_code_status',
     queue="celery",
     throws=(CouldNotUpdateOtp,),
     autoretry_for=(CouldNotUpdateOtp,),

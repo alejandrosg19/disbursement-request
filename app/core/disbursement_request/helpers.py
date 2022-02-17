@@ -3,6 +3,7 @@ import datetime
 from math import ceil
 from operator import itemgetter
 from app.core.common.enums import CreditLineStatus
+from app.core.common.utils import format_mongo_object
 from app.core.disbursement_request.exceptions import IncorrectDateFormat
 
 
@@ -170,6 +171,9 @@ class BuildNotifiactionInformation:
         disbursement = kwargs.get('disbursement', None)
         contact = kwargs.get('extra_information', {}).get('contact', {})
         product = kwargs.get('extra_information', {}).get('product', {})
+
+        if not isinstance(product, dict):
+            product = format_mongo_object(product)
 
         return {
             "snipett": "Tu desembolso esta en proceso",

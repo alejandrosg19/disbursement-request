@@ -30,8 +30,8 @@ from app.core.common.exceptions import (
     PaymentRequestNotFound
 )
 from app.core.common.enums import (
-    WaldosStatusResponse,
-    WaldosStatusCodeResponse,
+    PurchaseProcessStatusResponse,
+    PurchaseProcessStatusCodeResponse,
     DisbursementStatus
 )
 from app.core.payments.payment_handler import PaymentHandler
@@ -121,8 +121,8 @@ class PurchaseProcess:
             "resume": resume,
             'created_at': (str(credit_line.created_at) if
                            credit_line else None),
-            "status": WaldosStatusResponse.APPROVED.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.APPROVED.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }
 
     @staticmethod
@@ -147,7 +147,7 @@ class PurchaseProcess:
             data.get("credit_reference", None)
         )
 
-        data['is_debit'] = "true"
+        data['is_debit'] = data.get('is_debit', "false")
         _, payment = PaymentHandler.run(data)
 
         reference = data.get("reference", None)
@@ -173,8 +173,8 @@ class PurchaseProcess:
                         credit_line else None),
             'created_at': (str(credit_line.created_at) if
                            credit_line else None),
-            "status": WaldosStatusResponse.PROCESSING.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.PROCESSING.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }
 
     @staticmethod
@@ -183,8 +183,8 @@ class PurchaseProcess:
             payment_request_refence
         )
         return {
-            "status": WaldosStatusResponse.REVERSED_PAYMENT.value,
-            "status_code": WaldosStatusCodeResponse.APPROVED.value,
+            "status": PurchaseProcessStatusResponse.REVERSED_PAYMENT.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
             'created_at': get_now()
         }
 

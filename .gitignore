@@ -41,6 +41,7 @@ app/core/disbursement_request/components/check_and_close/__pycache__
 app/core/disbursement_request/components/load_prepaids/__pycache__
 app/core/disbursement_request/components/send_email/__pycache__
 app/core/disbursement_request/components/send_sms/__pycache__
+app/core/disbursement_request/components/send_slack/__pycache__
 alembic/versions/__pycache__/acac6eee161b_create_tables.cpython-36.pyc
 alembic/__pycache__/env.cpython-*
 alembic/versions/__pycache__/acac6eee161b_create_tables.*
