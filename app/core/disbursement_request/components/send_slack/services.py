@@ -65,7 +65,7 @@ class Service:
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.aliatu.slack',
-                detailType='slack',
+                detailType='Notification',
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:

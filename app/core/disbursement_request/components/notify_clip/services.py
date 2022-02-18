@@ -51,7 +51,7 @@ class Service:
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.centeo.email.sendgrid',
-                detailType='clip_information',
+                detailType='Notification',
                 detail=json.dumps(body)
             )
         except Exception as e:

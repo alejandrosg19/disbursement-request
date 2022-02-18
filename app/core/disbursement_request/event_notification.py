@@ -50,26 +50,22 @@ class EventNotification:
 
         # bus data publication
         data_to_send = {
-            "detail": {
-                "params": {
-                    "snipett": "Prográmate. Tu pago está próximo a vencer.",
-                    "slug": "se-acerca-tu-fecha-de-pago",
-                    "email": "-1",
-                    "data": {
-                        "body": message
-                    },
-                    "to": {
+            "params": {
+                "snipett": "Prográmate. Tu pago está próximo a vencer.",
+                "slug": "se-acerca-tu-fecha-de-pago",
+                "email": "-1",
+                "data": message,
+                "to": {
                         name: email
-                    },
-                    "appendToSubject": "Se acerca tu fecha de pago"
-                }
+                },
+                "appendToSubject": "Se acerca tu fecha de pago"
             }
         }
 
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.aliatu.email.template',
-                detailType='email_information',
+                detailType='Notification',
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:
