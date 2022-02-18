@@ -1,21 +1,29 @@
-from operator import itemgetter
-from datetime import timedelta
-from bson.objectid import ObjectId
-
+import json
+import logging
+import traceback
 from celery import shared_task
+from datetime import timedelta
+from operator import itemgetter
+from bson.objectid import ObjectId
+from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-from app.core.common.utils import parse_date, get_now, format_mongo_object
-from app.core.common.models.mongo import (
-    DisbursementsModel, CreditLinesModel, ProductsModel
-)
+from sentry_sdk import capture_message, configure_scope
+from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.utils import parse_date, get_now, format_mongo_object
+from app.core.common.infraestructure.event_bridge_service_provider import (
+    EventBridgeServiceProvider
+)
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     CreditLinesQuerySet,
     CreditRequestQuerySet
 )
-from app.core.common.exceptions import CreditLineNotFound
-from app.core.common.enums import DisbursementStatus
+from app.core.common.models.mongo import (
+    DisbursementsModel,
+    CreditLinesModel,
+    ProductsModel
+)
 
 
 @shared_task
@@ -271,4 +279,19 @@ def notify_disbursements_in_arrears() -> dict:
 
         disbursements_in_arrears.append(disbursement_information)
 
-    # TODO Send info
+    # TODO Scheck source to send data
+    try:
+        EventBridgeServiceProvider.put_events(
+            source='comunications.aliatu.email.template',
+            detailType='email_information',
+            detail=json.dumps(disbursements_in_arrears)
+        )
+    except Exception as e:
+        error = 'Error when notifying delinquent disbursements {}'.format(
+            e)
+        with configure_scope() as scope:
+            scope.set_extra('errors', str(error))
+            scope.set_extra('backtrace', traceback.format_exc())
+            scope.set_extra('data send', str(disbursements_in_arrears))
+            capture_message(e)
+            logging.error(str(error))
