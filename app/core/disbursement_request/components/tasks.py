@@ -68,7 +68,14 @@ def email_partial_refund(**kwargs):
 
         }
     """
-    pass
+    data = BuildNotifiactionInformation.email_partial_refund(
+        **kwargs)
+
+    disbursement = kwargs.get('disbursement', None)
+    EmailService.run(
+        disbursement=disbursement,
+        data_to_send=data,
+    )
 
 
 @celery_app.task()

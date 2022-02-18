@@ -1,13 +1,12 @@
 from config import redis
 from config.settings import REDIS_OTP_KEY
 from app.core.common.enums import OtpTypes
+from app.core.common.enums import NotificationType
 from app.core.common.helpers import get_base_records
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.disbursement_request.helpers import get_capital_paid
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.disbursement_request.components.send_sms.services import (
-    Service as notify_sms
-)
+from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
@@ -175,24 +174,6 @@ class OtpProcess:
 
         credit_line = CreditLinesQuerySet \
             .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
-
-        # notifying disbursement creation
-        # TODO validate information to send and eplace component call by class
-        data_to_send = {
-            "customer_name": contact.get("name"),
-            "credit_line": credit_line.uid,
-            "purchase_id": disbursement_uid,
-            "buy": disbursement['principal'],
-            "balance": credit_line.amount_enabled,
-            "date": get_now()
-        }
-
-        notify_sms.run(
-            disbursement=disbursement,
-            params={
-                "data_to_send": data_to_send
-            }
-        )
 
         return {
             "customer_name": contact.get("name"),
@@ -422,24 +403,18 @@ class OtpProcess:
                 data_to_update_credit_line
             )
 
-        # notifying disbursement creation
-        # TODO validate information to send and eplace component call by class
-        credit_line_updated = CreditLinesModel.find(query_credit_line)
+            # Notifying partial return
+            notification_types = [
+                NotificationType.EMAIL_PARTIAL_REFUND.value,
+            ]
 
-        data_to_send = {
-            "credit_line": credit_line.uid,
-            "purchase_id": purchase_id,
-            "return_value": total_return,
-            "balance": credit_line_updated.amount_enabled,
-            "date": get_now()
-        }
-
-        notify_sms.run(
-            disbursement=format_mongo_object(disbursement),
-            params={
-                "data_to_send": data_to_send
-            }
-        )
+            # TODO validate contract to send information in key "extra information"
+            notify_disbursement_process = ComponentsHandler(
+                notification_types=notification_types,
+                extra_information={},
+                disbursement=format_mongo_object(disbursement)
+            )
+            notify_disbursement_process.run()
 
         credit_line = CreditLinesModel.find(query_credit_line)
 
