@@ -283,7 +283,7 @@ def notify_disbursements_in_arrears() -> dict:
     try:
         EventBridgeServiceProvider.put_events(
             source='comunications.aliatu.email.template',
-            detailType='email_information',
+            detailType='Notification',
             detail=json.dumps(disbursements_in_arrears)
         )
     except Exception as e:
