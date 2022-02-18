@@ -61,24 +61,22 @@ class Service:
         email = data.get('email', '')
 
         data_to_send = {
-            "detail": {
-                "params": {
-                    "snipett": data.get('snipett', ''),
-                    "slug": data.get('slug', ''),
-                    "email": "-1",
-                    "data": data.get('data_to_send', {}),
-                    "to": {
-                        name: email
-                    },
-                    "appendToSubject": data.get('email_subject', ''),
-                }
+            "params": {
+                "snipett": data.get('snipett', ''),
+                "slug": data.get('slug', ''),
+                "email": "-1",
+                "data": data.get('data_to_send', {}),
+                "to": {
+                    name: email
+                },
+                "appendToSubject": data.get('email_subject', ''),
             }
         }
 
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.aliatu.email.template',
-                detailType='email_information',
+                detailType='Notification',
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:
