@@ -198,6 +198,8 @@ class BuildNotifiactionInformation:
 
             }
         """
+        # TODO validate contract to send information
+
         pass
 
     @staticmethod

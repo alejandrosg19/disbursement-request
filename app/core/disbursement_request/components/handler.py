@@ -1,6 +1,6 @@
 from app.core.common.utils import format_mongo_object
-from app.core.common.infraestructure.queryset import ProductsQuerySet
 from app.core.disbursement_request.components import tasks
+from app.core.common.infraestructure.queryset import ProductsQuerySet
 
 
 class ComponentsHandler:
