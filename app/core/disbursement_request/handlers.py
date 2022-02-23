@@ -1517,6 +1517,9 @@ class DisbursementHandler:
         disbursement_number = params.get(
             "disbursement_number", [])
 
+        if disbursement_state:
+            disbursement_state = disbursement_state.replace(" ", "").split(",")
+
         contact_id = params.get("contact_id", None)
         product_uuid = params.get("product_uuid", None)
         credit_line_uid = params.get("credit_line_uid", None)
@@ -1559,7 +1562,7 @@ class DisbursementHandler:
                 "flow_state__in"] = [
                     disbursement_state] if disbursement_state else [
                         DisbursementStatus.DISBURSED.value,
-                        DisbursementStatus.COMPLETED.value
+                        DisbursementStatus.PAID.value
             ]
 
         day_from = "01"
