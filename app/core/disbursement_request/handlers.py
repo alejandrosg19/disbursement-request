@@ -81,7 +81,18 @@ GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 class DisbursementHandler:
     @staticmethod
     def payment_plan(params: dict, data: dict) -> dict:
-        contact, product, _ = get_base_records(params)
+        _, product, _ = get_base_records(params)
+
+        # Because an user that is not registered yet can ask 
+        # for a payment plan
+        contact = {
+            "id": 0,
+            "uuid": 0,
+            "name": "payment plan"
+        }
+        if params['contactId'] != 0 :
+            contact, _, _ = get_base_records(params)
+
         calculations_config = ProductsQuerySet.get_calculation_config(product)
 
         # Because at this point the disbursement does not exist in database
