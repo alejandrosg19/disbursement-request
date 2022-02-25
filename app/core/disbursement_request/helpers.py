@@ -222,8 +222,6 @@ class BuildNotifiactionInformation:
 
             }
         """
-        # validate for other products
-
         contact = kwargs.get('extra_information', {}).get('contact', {})
         product_secondary_name = kwargs.get(
             'extra_information', {}).get('product_secondary_name', "")
