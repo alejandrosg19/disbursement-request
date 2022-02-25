@@ -222,7 +222,24 @@ class BuildNotifiactionInformation:
 
             }
         """
-        pass
+        # validate for other products
+
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        product_secondary_name = kwargs.get(
+            'extra_information', {}).get('product_secondary_name', "")
+
+        disbursement = kwargs.get('disbursement', None)
+        purchase_value = disbursement.get("original_principal")
+        purchase_location = kwargs.get(
+            'extra_information', {}).get('purchase_location', {})
+
+        return {
+            'message': f"¡Tu compra con {product_secondary_name} fue exitosa!",
+            'purchase_value': purchase_value,
+            'phone_number': contact.get("phone", None),
+            'purchase_location': purchase_location,
+            'purchase_time': str(disbursement.get("created_at")),
+        }
 
     @staticmethod
     def sms_partial_refund(**kwargs):

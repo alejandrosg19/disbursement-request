@@ -13,7 +13,8 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesModel,
     ExternalProductsQuerySet,
     ReverseModelQuerySet,
-    PaymentsQuerySet
+    PaymentsQuerySet,
+    CreditRequestQuerySet
 )
 
 from app.core.common.exceptions import (
@@ -167,13 +168,31 @@ class OtpProcess:
         redis.delete(redis_otp_key)
 
         params = {
-            "contactId": credit_line.contact_id
+            "contactId": credit_line.contact_id,
+            "productId": credit_line.product_id
         }
 
-        contact, _, _ = get_base_records(params)
+        contact, product, _ = get_base_records(params)
 
         credit_line = CreditLinesQuerySet \
             .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
+
+        # Notifying sms
+        disbursement = DisbursementQuerySet.find({"uuid": disbursement_uuid})
+        credit_request = CreditRequestQuerySet.find(
+            {"code": credit_line.credit_request_id})
+
+        ComponentsHandler(
+            notification_types=[
+                NotificationType.SMS_SUCCESSFUL_PURCHASE.value],
+            extra_information={
+                'contact': credit_request.contact,
+                'product': format_mongo_object(product),
+                "product_secondary_name": "Waldo’s Pay",
+                "purchase_location": info_transaction.get("store", None)
+            },
+            disbursement=disbursement
+        ).run()
 
         return {
             "customer_name": contact.get("name"),
