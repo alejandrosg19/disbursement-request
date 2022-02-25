@@ -1539,7 +1539,7 @@ class GetCreditLineResponseSerializer(BaseModel):
 
 
 class PaymentPlanResponseSerializer(BaseModel):
-    data: PaymentPlanResponse
+    data: Optional[PaymentPlanResponse]
 
 
 class FindOrCreateContactSerializerResponseSerializer(BaseModel):

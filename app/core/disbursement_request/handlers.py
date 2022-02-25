@@ -81,9 +81,25 @@ GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 class DisbursementHandler:
     @staticmethod
     def payment_plan(params: dict, data: dict) -> dict:
-        contact, product, _ = get_base_records(params)
-        calculations_config = ProductsQuerySet.get_calculation_config(product)
+        _, product, _ = get_base_records(params)
 
+        # Because an user that is not registered yet can ask
+        # for a payment plan
+        contact = {
+            "id": 0,
+            "uuid": 0,
+            "name": "payment plan"
+        }
+
+        if params['contactId'] != 0:
+            contact, _, _ = get_base_records(params)
+
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
+        calculator_values = calculations_config.get('calculator_values', {})
+        calculator_values['constants'] = {
+            key: (int(value) if isinstance(value, str) and value.isdigit() else value)
+            for (key, value) in calculator_values['constants'].items()
+        }
         # Because at this point the disbursement does not exist in database
         # we need to simulate a disbursement
         start_date = str(parse_date(data.get('startDate'), True))
@@ -91,14 +107,15 @@ class DisbursementHandler:
             "item": 0,
             "id": 6,
             "uuid": str(uuid.uuid4()),
+            "product_id": product.uuid,
             "principal": int(data.get('principalAmount')),
             "plan_start_date": start_date,
             "periods": int(data.get('numberOfPeriods')),
             'calculator_config': {
-                'constants': calculations_config['constants'],
-                'period': calculations_config['period'],
-                'output': calculations_config['output'],
-                'product': calculations_config['product']
+                'constants': calculator_values.get('constants', {}),
+                'period': calculator_values.get('period', {}),
+                'output': calculator_values.get('output', {}),
+                'product': calculator_values.get('product', {})
             },
             'created_at': start_date
         }
@@ -108,7 +125,7 @@ class DisbursementHandler:
             product=product,
             calculations_config=calculations_config,
             disbursement=disbursement,
-            specific_date=get_now()
+            specific_date=get_now(True)
         )
 
         calculate_instance.process()
