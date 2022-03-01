@@ -198,8 +198,6 @@ class BuildNotifiactionInformation:
 
             }
         """
-        # TODO validate contract to send information
-
         pass
 
     @staticmethod
@@ -222,7 +220,25 @@ class BuildNotifiactionInformation:
 
             }
         """
-        pass
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        product_secondary_name = kwargs.get(
+            'extra_information', {}).get('product_secondary_name', "")
+
+        disbursement = kwargs.get('disbursement', None)
+        purchase_value = disbursement.get("original_principal")
+        purchase_location = kwargs.get(
+            'extra_information', {}).get('purchase_location', "")
+
+        message = "¡Tu compra con {} en {} por {} a las {} fue exitosa!".format(
+            product_secondary_name,
+            purchase_location,
+            purchase_value,
+            disbursement.get("created_at")
+        )
+        return {
+            'message': message,
+            'phone_number': contact.get("phone", None),
+        }
 
     @staticmethod
     def sms_partial_refund(**kwargs):
@@ -233,7 +249,25 @@ class BuildNotifiactionInformation:
 
             }
         """
-        pass
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        product_secondary_name = kwargs.get(
+            'extra_information', {}).get('product_secondary_name', "")
+
+        disbursement = kwargs.get('disbursement', {})
+        total_return = kwargs.get(
+            'extra_information', {}).get('total_return', "")
+        purchase_location = disbursement.get("meta_info", {}).get("store", "-")
+
+        message = "¡Tu devolución con {} en {} por {} a las {} fue exitosa!".format(
+            product_secondary_name,
+            purchase_location,
+            total_return,
+            disbursement.get("updated_at")
+        )
+        return {
+            'message': message,
+            'phone_number': contact.get("phone", None),
+        }
 
     @staticmethod
     def sms_full_refund(**kwargs):
@@ -244,7 +278,25 @@ class BuildNotifiactionInformation:
 
             }
         """
-        pass
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        product_secondary_name = kwargs.get(
+            'extra_information', {}).get('product_secondary_name', "")
+
+        disbursement = kwargs.get('disbursement', {})
+        total_return = kwargs.get(
+            'extra_information', {}).get('total_return', "")
+        purchase_location = disbursement.get("meta_info", {}).get("store", "-")
+
+        message = "¡Tu devolución con {} en {} por {} a las {} fue exitosa!".format(
+            product_secondary_name,
+            purchase_location,
+            total_return,
+            disbursement.get("updated_at")
+        )
+        return {
+            'message': message,
+            'phone_number': contact.get("phone", None),
+        }
 
     @staticmethod
     def slack_disbursement_in_process(**kwargs):

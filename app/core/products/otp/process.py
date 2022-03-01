@@ -13,7 +13,8 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesModel,
     ExternalProductsQuerySet,
     ReverseModelQuerySet,
-    PaymentsQuerySet
+    PaymentsQuerySet,
+    CreditRequestQuerySet
 )
 
 from app.core.common.exceptions import (
@@ -167,13 +168,31 @@ class OtpProcess:
         redis.delete(redis_otp_key)
 
         params = {
-            "contactId": credit_line.contact_id
+            "contactId": credit_line.contact_id,
+            "productId": credit_line.product_id
         }
 
-        contact, _, _ = get_base_records(params)
+        contact, product, _ = get_base_records(params)
 
         credit_line = CreditLinesQuerySet \
             .get_by_line({'uid': credit_line_uid, 'deleted_at': None})
+
+        # Notifying sms
+        disbursement = DisbursementQuerySet.find({"uuid": disbursement_uuid})
+        credit_request = CreditRequestQuerySet.find(
+            {"code": credit_line.credit_request_id})
+
+        ComponentsHandler(
+            notification_types=[
+                NotificationType.SMS_SUCCESSFUL_PURCHASE.value],
+            extra_information={
+                'contact': credit_request.contact,
+                'product': format_mongo_object(product),
+                "product_secondary_name": "Waldo’s Pay",
+                "purchase_location": info_transaction.get("store", None)
+            },
+            disbursement=disbursement
+        ).run()
 
         return {
             "customer_name": contact.get("name"),
@@ -282,11 +301,30 @@ class OtpProcess:
         ExternalProductsQuerySet.update_all(query_products, data_update)
 
         # information to return______________________________
-        contact, _, _ = get_base_records(
-            {'contactId': disbursement.contact_id})
 
         credit_line = CreditLinesModel.find(
             {'id': disbursement.credit_line_id})
+
+        contact, product, _ = get_base_records({
+            'contactId': disbursement.contact_id,
+            "productId": credit_line.product_id
+        })
+
+        # SMS
+        credit_request = CreditRequestQuerySet.find(
+            {"code": credit_line.credit_request_id
+             })
+        ComponentsHandler(
+            notification_types=[
+                NotificationType.SMS_FULL_REFUND.value],
+            extra_information={
+                'contact': credit_request.contact,
+                'product': format_mongo_object(product),
+                "product_secondary_name": "Waldo’s Pay",
+                "total_return": float(disbursement.principal)
+            },
+            disbursement=disbursement
+        ).run()
 
         response = {
             'customer_name': contact['name'],
@@ -404,17 +442,28 @@ class OtpProcess:
             )
 
             # Notifying partial return
-            notification_types = [
-                NotificationType.EMAIL_PARTIAL_REFUND.value,
-            ]
+            params = {
+                "productId": credit_line.product_id
+            }
 
-            # TODO validate contract to send information in key "extra information"
-            notify_disbursement_process = ComponentsHandler(
-                notification_types=notification_types,
-                extra_information={},
-                disbursement=format_mongo_object(disbursement)
-            )
-            notify_disbursement_process.run()
+            _, product, _ = get_base_records(params)
+            store = data.get("meta", {}).get("store", "")
+            credit_request = CreditRequestQuerySet.find(
+                {"code": credit_line.credit_request_id
+                 })
+
+            ComponentsHandler(
+                notification_types=[
+                    NotificationType.SMS_PARTIAL_REFUND.value],
+                extra_information={
+                    'contact': credit_request.contact,
+                    'product': format_mongo_object(product),
+                    "product_secondary_name": "Waldo’s Pay",
+                    "purchase_location": store,
+                    "total_return": total_return
+                },
+                disbursement=disbursement
+            ).run()
 
         credit_line = CreditLinesModel.find(query_credit_line)
 
