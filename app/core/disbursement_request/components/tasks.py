@@ -146,7 +146,6 @@ def sms_full_refund(**kwargs):
 
         }
     """
-    print("sms_full_refund")
     data = BuildNotifiactionInformation.sms_full_refund(
         **kwargs)
 
