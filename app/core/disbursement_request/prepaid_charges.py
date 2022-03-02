@@ -1,96 +1,63 @@
+from app.core.common.helpers import get_base_records
+from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.queryset import DisbursementQuerySet
 
 
 class PrepaidCharges():
     @staticmethod
-    def get_commission_and_iva(disbursement: dict, constant: str) -> list:
+    def get_prepaid_config(product_id: str):
+        _, product, _ = get_base_records({'productId': product_id})
+        product = format_mongo_object(product)
+
+        if not product:
+            return {}
+
+        return product.get('calculator_config', {}).get('charges_prepaid', {})
+
+    @staticmethod
+    def get_all_commission(disbursement: dict) -> list:
         amount = disbursement['principal']
 
-        constants = disbursement.get(
-            'calculator_config', []).get('constants', [])
-        commission = constants.get(constant, [])
-
-        if not commission:
-            return (commission, None, None)
-
-        commission_value = amount * (commission / 100)
-        iva = constants.get('iva_constant', 0)
-
-        return (commission, commission_value, iva)
-
-    @staticmethod
-    def get_microcredit_commission(disbursement: dict) -> list:
-        commission, commission_value, iva = PrepaidCharges.get_commission_and_iva(
-            disbursement,
-            'comision_microcredito_constant'
+        charges_prepaid = PrepaidCharges.get_prepaid_config(
+            disbursement['product_id']
         )
 
-        if not commission:
-            return commission
+        update_prepaids = []
+        for charge in charges_prepaid:
+            type_prepaid = charge['type']
+            has_taxes = charge['taxes']
+            charge_amount = 0
 
-        microcredit_commision = {
-            'name': 'COMISION_MICROCREDITO',
-            'value': commission,
-            'amount': commission_value,
-            'description': 'Comisión microcrédito',
-            'code': 'MICROCREDIT_COMMISSION'
-        }
+            if type_prepaid == 'percentage':
+                value_comission = charge['value']
+                charge_amount = amount * (value_comission / 100)
+            elif type_prepaid == 'value':
+                charge_amount = charge['value']
 
-        if iva:
-            total_taxes = commission_value * iva
-            data_taxes = [
-                {
-                    'code': 'MICROCREDIT_COMMISSION_IVA',
-                    'name': 'COMISION_MICROCREDITO_IVA',
-                    'tax': iva,
-                    'val': total_taxes
-                }
-            ]
+            charge['amount'] = charge_amount
+            if not has_taxes:
+                update_prepaids.append(charge)
+                continue
 
-            microcredit_commision['total_taxes'] = total_taxes
-            microcredit_commision['taxes'] = data_taxes
+            update_taxes = []
+            total_taxes = 0
+            for tax in charge['taxes']:
+                type_tax = tax['type']
 
-        else:
-            microcredit_commision['total_taxes'] = 0
+                if type_tax == 'percentage':
+                    value_tax = tax['tax']
+                    tax['val'] = charge_amount * (value_tax / 100)
+                elif type_prepaid == 'value':
+                    tax['val'] = tax['tax']
 
-        return microcredit_commision
+                total_taxes += tax['val']
+                update_taxes.append(tax)
 
-    @staticmethod
-    def get_aliatu_commission(disbursement: dict) -> list:
-        commission, commission_value, iva = PrepaidCharges.get_commission_and_iva(
-            disbursement,
-            'comision_microcredito_constant'
-        )
+            charge['taxes'] = update_taxes
+            charge['total_taxes'] = total_taxes
+            update_prepaids.append(charge)
 
-        if not commission:
-            return commission
-
-        aliatu_commission = {
-            'name': 'COMISION_ALIATU',
-            'value': commission,
-            'amount': commission_value,
-            'description': 'Comisión aliatu',
-            'code': 'ALIATU_COMMISSION',
-        }
-
-        if iva:
-            total_taxes = commission_value * iva
-            data_taxes = [
-                {
-                    'code': 'ALIATU_COMMISSION_IVA',
-                    'name': 'COMISION_ALIATU_IVA',
-                    'tax': iva,
-                    'val': commission_value * iva,
-                }
-            ]
-
-            aliatu_commission['total_taxes'] = total_taxes
-            aliatu_commission['taxes'] = data_taxes
-
-        else:
-            aliatu_commission['total_taxes'] = 0
-
-        return aliatu_commission
+        return update_prepaids
 
     @staticmethod
     def get_fng_commission(disbursement: dict, charges: dict = {}) -> list:
