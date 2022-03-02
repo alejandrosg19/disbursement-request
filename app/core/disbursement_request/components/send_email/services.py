@@ -62,9 +62,7 @@ class Service:
 
         data_to_send = {
             "params": {
-                "snipett": data.get('snipett', ''),
-                "slug": data.get('slug', ''),
-                "email": "-1",
+                "email": data.get('slug', ''),
                 "data": data.get('data_to_send', {}),
                 "to": {
                     name: email
@@ -75,7 +73,7 @@ class Service:
 
         try:
             EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.email.template',
+                source='comunications.aliatu.email.templates',
                 detailType='Notification',
                 detail=json.dumps(data_to_send)
             )
