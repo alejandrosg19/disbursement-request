@@ -47,7 +47,7 @@ class EventNotification:
             'valor_a_pagar': amount_to_paid,
             'nombre': name,
             "snipett": "Prográmate. Tu pago está próximo a vencer."
-            
+
         }
 
         # bus data publication
@@ -56,7 +56,7 @@ class EventNotification:
                 "email": "aliatu-se-acerca-tu-fecha-de-pago",
                 "data": message,
                 "to": {
-                        name: email
+                    name: email
                 },
                 "appendToSubject": "Se acerca tu fecha de pago"
             }
