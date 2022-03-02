@@ -125,15 +125,15 @@ class BuildNotifiactionInformation:
         contact = kwargs.get('extra_information', {}).get('contact', {})
 
         return {
-            "snipett": ("Es momento de "
-                        "cumplir tus proyectos."
-                        "Tu desembolso está listo."),
-            'slug': "desembolso-exitoso",
+            'slug': "aliatu-desembolso-exitoso",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
             'email_subject': '¡Tu dinero va en camino!',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
+                "snipett": ("Es momento de "
+                            "cumplir tus proyectos."
+                            "Tu desembolso está listo."),
             }
         }
 
@@ -149,13 +149,13 @@ class BuildNotifiactionInformation:
         contact = kwargs.get('extra_information', {}).get('contact', {})
 
         return {
-            "snipett": "El banco ha rechazado tu desembolso",
-            'slug': "desembolso-fallido-alianza",
+            'slug': "aliatu-desembolso-fallido-alianza",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
             'email_subject': 'Ha surgido un problema con tu desembolso',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
+                "snipett": "El banco ha rechazado tu desembolso",
             }
         }
 
@@ -176,16 +176,16 @@ class BuildNotifiactionInformation:
             product = format_mongo_object(product)
 
         return {
-            "snipett": "Tu desembolso esta en proceso",
-            'slug': "desembolso-proceso-alianza",
+            'slug': "aliatu-tu-desembolso-esta-en-proceso",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
-            'email_subject': 'tu desembolso esta en proceso',
+            'email_subject': '¡Tu desembolso está en proceso!',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
-                "nombre_credito": product.get('name', ''),
+                "snipett": "Tu desembolso está en proceso",
+                "nombre_credito": product.get('product_type', '').get('name', ''),
                 "monto_solicitado": disbursement.get('original_principal', ''),
-                "nombre_alianza": product.get('product_type', '').get('name', '')
+                "nombre_alianza": product.get('name', '')
             }
         }
 

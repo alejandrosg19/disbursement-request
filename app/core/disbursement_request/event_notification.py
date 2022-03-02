@@ -45,15 +45,15 @@ class EventNotification:
             'mes_vencimiento': array_date[1],
             'ano_vencimiento': array_date[0],
             'valor_a_pagar': amount_to_paid,
-            'nombre': name
+            'nombre': name,
+            "snipett": "Prográmate. Tu pago está próximo a vencer."
+            
         }
 
         # bus data publication
         data_to_send = {
             "params": {
-                "snipett": "Prográmate. Tu pago está próximo a vencer.",
-                "slug": "se-acerca-tu-fecha-de-pago",
-                "email": "-1",
+                "email": "aliatu-se-acerca-tu-fecha-de-pago",
                 "data": message,
                 "to": {
                         name: email
@@ -64,7 +64,7 @@ class EventNotification:
 
         try:
             EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.email.template',
+                source='comunications.aliatu.email.templates',
                 detailType='Notification',
                 detail=json.dumps(data_to_send)
             )

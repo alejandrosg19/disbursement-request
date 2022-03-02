@@ -282,7 +282,7 @@ def notify_disbursements_in_arrears() -> dict:
     # TODO Scheck source to send data
     try:
         EventBridgeServiceProvider.put_events(
-            source='comunications.aliatu.email.template',
+            source='comunications.aliatu.email.templates',
             detailType='Notification',
             detail=json.dumps(disbursements_in_arrears)
         )
