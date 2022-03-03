@@ -21,8 +21,7 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.models.mongo import (
     DisbursementsModel,
-    CreditLinesModel,
-    ProductsModel
+    CreditLinesModel
 )
 
 
@@ -78,25 +77,6 @@ def check_late_quotas() -> dict:
 
 
 @shared_task
-def generate_extract_information_by_products() -> dict:
-    products = ProductsModel._get_collection().find({
-        "is_active": True,
-        "is_current": True,
-        "days_before_billing": {"$exists": True}
-    },
-        {
-            "days_before_billing": 1,
-            "_id": 0
-    })
-    days_before_billing = [
-        int(product["days_before_billing"]) for product in products]
-
-    generate_extract_information.delay(
-        days_before_billing=days_before_billing
-    )
-
-
-@shared_task
 def generate_extract_information(**kwargs: dict) -> dict:
     """[Find all the Quotas that are in arrears as of yesterday]
 
@@ -105,44 +85,32 @@ def generate_extract_information(**kwargs: dict) -> dict:
             'updatedExisting': True
         }
     """
-    days_before_billing = kwargs.get("days_before_billing", [])
-
-    # Delete repeat
-    days_before_billing = list({
-        day: day for day in days_before_billing
+    # GET credit_lines to update before update is_late
+    disbursements = DisbursementsModel._get_collection().find({
+        "is_active": True
+    },
+        {
+            "credit_line_id": 1,
+            "_id": 0
     })
-    for day_before_billing in days_before_billing:
-        days = str(
-            parse_date(get_now(False), False) + timedelta(
-                days=int(day_before_billing))
+    # Get credit_lines ------------------------------------------------
+    credit_lines_list = [quota["credit_line_id"]
+                         for quota in disbursements]
+    # Delete repeat
+    credit_lines = list({
+        credit_line: credit_line for credit_line in credit_lines_list
+    })
+
+    disbursed_query = {}
+    disbursed_query['is_active'] = True
+
+    for credit_line in credit_lines:
+        disbursed_query["credit_line_id"] = credit_line
+        build_and_send_extract_information.delay(
+            credit_line_id=credit_line,
+            disbursed_query=disbursed_query,
+            with_calculations=True
         )
-        # GET credit_lines to update before update is_late
-        disbursements = DisbursementsModel._get_collection().find({
-            "quotas.payment_date": days,
-            "quotas.is_late": None
-        },
-            {
-                "credit_line_id": 1,
-                "_id": 0
-        })
-        # Get credit_lines ------------------------------------------------
-        credit_lines_list = [quota["credit_line_id"]
-                             for quota in disbursements]
-        # Delete repeat
-        credit_lines = list({
-            credit_line: credit_line for credit_line in credit_lines_list
-        })
-
-        disbursed_query = {}
-        disbursed_query['is_active'] = True
-
-        for credit_line in credit_lines:
-            disbursed_query["credit_line_id"] = credit_line
-            build_and_send_extract_information.delay(
-                credit_line_id=credit_line,
-                disbursed_query=disbursed_query,
-                with_calculations=True
-            )
 
 
 @shared_task(
@@ -191,8 +159,9 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id}))
 
-        contact = credit_request.get("contact", {})
-        disbursements["contact_information"] = contact
+        contact_info = credit_request.get("contact", {})
+        disbursements["contact_information"] = contact_info
+        disbursements["contact_information"].update(contact)
 
     for disbursement in disbursements.get("disbursements", []):
         disbursement["quotas_paid"] = []  # TODO
