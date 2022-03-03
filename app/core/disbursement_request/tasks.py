@@ -21,8 +21,7 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.models.mongo import (
     DisbursementsModel,
-    CreditLinesModel,
-    ProductsModel
+    CreditLinesModel
 )
 
 
