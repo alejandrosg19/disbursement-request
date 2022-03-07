@@ -262,6 +262,95 @@ class CreditLinesModel(BaseDocument, Document):
         record = CreditLinesModel.objects.filter(**query).first()
         return record
 
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query) -> dict:
+        # Get default params -------------------------------------------------
+        per_page = int(params_paginator.get("perPage", 10))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderBy', 'created_at')
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        credit_lines = CreditLinesModel.objects(
+            **query).order_by(order).skip(offset).limit(per_page)
+
+        count = CreditLinesModel.objects(**query).count()
+
+        credit_lines = credit_lines if credit_lines else []
+        return {
+            "credit_lines": credit_lines,
+            "pagination": {
+                "count": len(credit_lines),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
+
+
+class CreditLinesRequestModel(BaseDocument, Document):
+    uid = StringField()
+    email = StringField()
+    amount = FloatField()
+    type_request = StringField()
+    status = StringField()
+    credit_line_uid = StringField()
+
+    @property
+    def current_amount(self):
+        query = {"uid": self.credit_line_uid}
+        credit_line = CreditLinesModel.objects.filter(**query).first()
+        return credit_line.amount_allowed if credit_line else None
+
+    @staticmethod
+    def save_record(data):
+        record = CreditLinesRequestModel(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def update(record, data):
+        record = CreditLinesRequestModel.objects(**record).modify(**data)
+        return record.reload()
+
+    @staticmethod
+    def find(query):
+        record = CreditLinesRequestModel.objects.filter(**query).first()
+        return record
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query) -> dict:
+        # Get default params -------------------------------------------------
+        per_page = int(params_paginator.get("perPage", 10))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderBy', 'created_at')
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        credit_lines_requests = CreditLinesRequestModel.objects(
+            **query).order_by(order).skip(offset).limit(per_page)
+
+        count = CreditLinesRequestModel.objects(**query).count()
+
+        credit_lines_requests = credit_lines_requests if credit_lines_requests else []
+        return {
+            "credit_lines_requests": credit_lines_requests,
+            "pagination": {
+                "count": len(credit_lines_requests),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
+
+    @staticmethod
+    def filter_records(query, fields_to_get):
+        uids = CreditLinesRequestModel.objects(**query) \
+            .only(*fields_to_get).exclude('id')
+        json_data = uids.to_json()
+        json_load = json.loads(json_data)
+        return json_load
+
 
 class CreditRequestModel(DynamicDocument):
     @staticmethod

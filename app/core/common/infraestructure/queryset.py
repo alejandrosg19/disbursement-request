@@ -10,7 +10,8 @@ from app.core.common.models.mongo import (
     ContactsModel,
     CreditRequestModel,
     ExternalProducts,
-    ReverseModel
+    ReverseModel,
+    CreditLinesRequestModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -314,6 +315,38 @@ class CreditLinesQuerySet:
     def find(query):
         return CreditLinesModel.find(query)
 
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query):
+        return CreditLinesModel.find_and_return_paginator(
+            params_paginator,
+            query
+        )
+
+
+class CreditLinesRequestQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = CreditLinesRequestModel.save_record(data)
+        return result
+
+    @staticmethod
+    def update(record, data):
+        return CreditLinesRequestModel.update(record, data)
+
+    @staticmethod
+    def find(query):
+        return CreditLinesRequestModel.find(query)
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query):
+        return CreditLinesRequestModel.find_and_return_paginator(
+            params_paginator,
+            query
+        )
+
+    @staticmethod
+    def filter_records(query, fields_to_get={}):
+        return CreditLinesRequestModel.filter_records(query, fields_to_get)
 
 class CreditRequestQuerySet:
     @staticmethod

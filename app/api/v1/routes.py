@@ -108,8 +108,17 @@ routes = {
     },
 
     '/api/credit_line/{credit_line}'
-    '/client/{contact_id}': CreditLineView(),
 
+    '/client/{contact_id}': CreditLineView(),
+    '/api/v1/credit_lines': {
+        'view': CreditLineView(),
+        'suffix': 'credit_lines'
+    },
+
+    '/api/v1/credit_line/update_request': {
+        'view': CreditLineView(),
+        'suffix': 'update_request'
+    },
     # Product
     '/api/contacts/{contact_id}/product/{product_id}/'
     'contact_calculate': ApplicationPaymentPlanView(),

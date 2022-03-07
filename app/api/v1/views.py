@@ -33,6 +33,7 @@ from .serializers import (
     ReverseSerializer,
     ItemReturnSerializer,
     CreatePaymentSerializer,
+    CreditLinesRequestSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -64,7 +65,8 @@ from .serializers import (
     CreditInfoResponseSerializer,
     BadRequestSerializer,
     PaymentReverseSerializer,
-    TransactionsResponseSerializer
+    TransactionsResponseSerializer,
+    CreditLinesInfoResponseSerializer
 )
 
 
@@ -399,6 +401,38 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=CreditLinesInfoResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line'],
+        query=None
+    )
+    def on_get_credit_lines(self, request, response):
+        try:
+            result = CreditLineHandler.credit_lines(request.params)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
+    @api.validate(
+        json=CreditLinesRequestSerializer,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Credit Line'],
+        query=None
+    )
+    def on_post_update_request(self, request, response):
+        try:
+            data = request.media
+            result = CreditLineHandler.update_request(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 class DisbursementPaymentView:
     @api.validate(

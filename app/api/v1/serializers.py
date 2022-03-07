@@ -16,6 +16,11 @@ class EnumDocumentType(str, Enum):
     nit = "NIT"
 
 
+class CreditLinesRequestsType(str, Enum):
+    INCREASE = "increase"
+    DECREASE = "decrease"
+
+
 # GENERAL RESPONSE----------------
 class InfoPagination(BaseModel):
     totalRecords: int = Field(
@@ -1732,6 +1737,51 @@ class CreditInfoResponseSerializer(BaseModel):
     )
 
 
+class CreditLinesResponse(BaseModel):
+    contact: str = Field(
+        None,
+        example='121313212'
+    )
+    uid: str = Field(
+        None,
+        example="Credit line uid"
+    )
+
+    payments: int = Field(
+        None,
+        example=0,
+        description="Number of payment"
+    )
+
+    payments_late: int = Field(
+        None,
+        example=2,
+        description="Number of quotas late"
+    )
+
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="credit line status"
+    )
+    is_blocked: bool = Field(
+        None,
+        example=False,
+        description="credit line status"
+    )
+    created_at: str = Field(
+        None,
+        example='2021-10-06 18:21:09',
+        description="Creation date of the credit line"
+    )
+
+    latest_increase_at: str = Field(
+        None,
+        example='2021-10-06 18:21:09',
+        description="latest_increase"
+    )
+
+
 class PaymentMethods(BaseModel):
     uuid: str = Field(
         ...,
@@ -1825,3 +1875,27 @@ class TransactionsResponseSerializer(BaseModel):
             "page": "actual page"
         }
     )
+
+
+class CreditLinesRequestSerializer(BaseModel):
+    email: str = Field(
+        example="camilo@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
+
+    amount: float = Field(
+        example=200.000,
+        description="amount request")
+
+    type_request: CreditLinesRequestsType = Field(
+        example="increase",
+        description="type of request")
+
+    credit_line_uid: str = Field(
+        example="2021-07-22",
+        description="Disbursement start date")
+
+
+class CreditLinesInfoResponseSerializer(BaseModel):
+    data: Optional[List[CreditLinesResponse]]
+    pagination: Optional[InfoPagination]
