@@ -202,6 +202,32 @@ class ItemsGetTransactionFilters(BaseModel):
         description="Filter by disbursement_state")
 
 
+class ItemsGetCreditLinesRequestFilters(BaseModel):
+    uid: Optional[str] = Field(
+        None,
+        example="11122291",
+        description="uid request")
+    email: Optional[str] = Field(
+        None,
+        example="test@hotmail.com",
+        description="Filter date to")
+
+    type_request: Optional[str] = Field(
+        None,
+        example="increase",
+        description="increase or decrease")
+
+    status: Optional[str] = Field(
+        None,
+        example="pending",
+        description="pending,  accepted or rejected")
+
+    credit_line_uid: Optional[str] = Field(
+        None,
+        example="11212",
+        description="credit line uid")
+
+
 class GeneralInfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         None,
@@ -1199,7 +1225,45 @@ class DisbursementAmountToPay(BaseModel):
     result: Optional[DisbursementAmountToPayCredit]
 
 
+class CreditLinesRequestGeneralResponseSerializer(BaseModel):
+    email: str = Field(
+        None,
+        example="camilo@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
+
+    amount: float = Field(
+        None,
+        example=200.000,
+        description="amount request")
+    type_request: CreditLinesRequestsType = Field(
+        None,
+        example="increase",
+        description="type of request")
+    credit_line_uid: str = Field(
+        None,
+        example="2021-07-22",
+        description="credit line uid")
+    status: str = Field(
+        None,
+        example="rejected",
+        description="status")
+    uid: str = Field(
+        None,
+        example="111313",
+        description="Request uid")
+    credit_current_amount: str = Field(
+        None,
+        example="111313",
+        description="Credit line current value allowed")
+    created_at: str = Field(
+        None,
+        example="22-07-2021"
+    )
+
 # DATA VALIDATOR TO SEND-------------------------------------------------------
+
+
 class CreateDisbursementSerializer(BaseModel):
     principalAmount: str = Field(
         ...,
@@ -1899,3 +1963,8 @@ class CreditLinesRequestSerializer(BaseModel):
 class CreditLinesInfoResponseSerializer(BaseModel):
     data: Optional[List[CreditLinesResponse]]
     pagination: Optional[InfoPagination]
+
+class CreditLinesReqResponseSerializer(BaseModel):
+    data: Optional[List[CreditLinesRequestGeneralResponseSerializer]]
+    pagination: Optional[InfoPagination]
+

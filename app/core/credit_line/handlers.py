@@ -571,7 +571,7 @@ class CreditLineHandler:
             "type_request": credit_line_request.type_request,
             "status": CreditLinesRequestStatus.PENDING.value,
             "credit_line_uid":  credit_line_request.credit_line_uid,
-            "created_at":  credit_line_request.created_at,
+            "created_at":  credit_line_request.created_at
         }
 
     @staticmethod

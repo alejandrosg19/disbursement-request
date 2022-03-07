@@ -34,8 +34,10 @@ from .serializers import (
     ItemReturnSerializer,
     CreatePaymentSerializer,
     CreditLinesRequestSerializer,
+    CreditLinesRequestGeneralResponseSerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
+    CreditLinesReqResponseSerializer,
     DisbursementPaymentResponseSerializer,
     DisbursementBankInfoResponseSerializer,
     DisbursementForgiveResponseSerializer,
@@ -56,6 +58,7 @@ from .serializers import (
     ItemsGetDisbursementCompanyFilters,
     ItemsGetLineFilters,
     ItemsGetTransactionFilters,
+    ItemsGetCreditLinesRequestFilters,
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
@@ -416,13 +419,12 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
-
     @api.validate(
         json=CreditLinesRequestSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
             HTTP_403=None
-        ), tags=['Credit Line'],
+        ), tags=['Credit Line Update request'],
         query=None
     )
     def on_post_update_request(self, request, response):
@@ -436,10 +438,10 @@ class CreditLineView:
 
     @api.validate(
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=CreditLinesReqResponseSerializer,
             HTTP_403=None
-        ), tags=['Credit Line'],
-        query=None
+        ), tags=['Credit Line Update request'],
+        query=ItemsGetCreditLinesRequestFilters
     )
     def on_get_update_request(self, request, response):
         try:
@@ -448,6 +450,7 @@ class CreditLineView:
             response.media = result
         except Exception as e:
             format_error(e, response)
+
 
 class DisbursementPaymentView:
     @api.validate(
