@@ -651,7 +651,7 @@ class CreditLineHandler:
 
     @staticmethod
     def update_request_apply(update_request_uid: str, data: dict) -> dict:
-        """_summary_
+        """
 
         Args:
             update_request_uid (str): 1213212
