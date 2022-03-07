@@ -485,12 +485,12 @@ class CreditLineView:
             result = CreditLineHandler.update_request_apply(
                 update_request_uid,
                 request.media
-                )
+            )
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
             format_error(e, response)
-            
+
 
 class DisbursementPaymentView:
     @api.validate(

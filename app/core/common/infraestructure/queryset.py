@@ -348,6 +348,7 @@ class CreditLinesRequestQuerySet:
     def filter_records(query, fields_to_get={}):
         return CreditLinesRequestModel.filter_records(query, fields_to_get)
 
+
 class CreditRequestQuerySet:
     @staticmethod
     def get_credit_configuration(credit_line):

@@ -20,6 +20,7 @@ class CreditLinesRequestsType(str, Enum):
     INCREASE = "increase"
     DECREASE = "decrease"
 
+
 class CreditLinesRequestsStatus(str, Enum):
     ACCEPTED = "accepted"
     REJECTED = "rejected"
@@ -1963,6 +1964,7 @@ class CreditLinesRequestSerializer(BaseModel):
         example="2021-07-22",
         description="Disbursement start date")
 
+
 class CreditLinesRequestUpdateSerializer(BaseModel):
     amount: float = Field(
         example=200.000,
@@ -1977,17 +1979,22 @@ class CreditLinesRequestUpdateSerializer(BaseModel):
         description="Contact email",
         regex=".*?[@]")
 
+
 class CreditLinesRequestUpdateApplySerializer(BaseModel):
     status: CreditLinesRequestsStatus = Field(
         example="accepted",
         description="status")
+    email: str = Field(
+        example="test@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
 
 
 class CreditLinesInfoResponseSerializer(BaseModel):
     data: Optional[List[CreditLinesResponse]]
     pagination: Optional[InfoPagination]
 
+
 class CreditLinesReqResponseSerializer(BaseModel):
     data: Optional[List[CreditLinesRequestGeneralResponseSerializer]]
     pagination: Optional[InfoPagination]
-

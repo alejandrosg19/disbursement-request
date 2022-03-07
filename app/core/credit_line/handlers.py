@@ -1,4 +1,3 @@
-from operator import le
 import uuid
 from first import first
 from app.core.common.helpers import get_base_records
@@ -497,8 +496,7 @@ class CreditLineHandler:
             "payments": [],
         }
         disbursements = DisbursementQuerySet.find_all({
-            "credit_line_id":  credit_line_id
-        })
+            "credit_line_id": credit_line_id})
         if not disbursements:
             return data_return
 
@@ -553,23 +551,23 @@ class CreditLineHandler:
         uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
 
         credit_line_request = CreditLinesRequestQuerySet.save_record({
-            "uid":  uid,
+            "uid": uid,
             "email": email,
             "amount": amount,
             "type_request": type_request,
             "status": CreditLinesRequestStatus.PENDING.value,
-            "credit_line_uid":  credit_line_uid
+            "credit_line_uid": credit_line_uid
         })
 
         return {
-            "uid":  credit_line_request.uid,
+            "uid": credit_line_request.uid,
             "email": credit_line_request.email,
             "amount": credit_line_request.amount,
             "credit_current_amount": credit_line_request.current_amount,
             "type_request": credit_line_request.type_request,
             "status": CreditLinesRequestStatus.PENDING.value,
-            "credit_line_uid":  credit_line_request.credit_line_uid,
-            "created_at":  credit_line_request.created_at
+            "credit_line_uid": credit_line_request.credit_line_uid,
+            "created_at": credit_line_request.created_at
         }
 
     @staticmethod
@@ -604,14 +602,15 @@ class CreditLineHandler:
         }, data_to_update)
 
         return {
-            "uid":  credit_line_request.uid,
+            "uid": credit_line_request.uid,
             "email": credit_line_request.email,
             "amount": credit_line_request.amount,
             "credit_current_amount": credit_line_request.current_amount,
             "type_request": credit_line_request.type_request,
             "status": credit_line_request.status,
-            "credit_line_uid":  credit_line_request.credit_line_uid,
-            "created_at":  str(credit_line_request.created_at)
+            "credit_line_uid": credit_line_request.credit_line_uid,
+            "created_at": str(credit_line_request.created_at),
+            "updated_at": str(credit_line_request.updated_at)
         }
 
     @staticmethod
@@ -634,14 +633,15 @@ class CreditLineHandler:
         list_credit_lines_requests = []
         for credit_line_request in credit_lines_requests:
             list_credit_lines_requests.append({
-                "uid":  credit_line_request.uid,
+                "uid": credit_line_request.uid,
                 "email": credit_line_request.email,
                 "amount": credit_line_request.amount,
                 "credit_current_amount": credit_line_request.current_amount,
                 "type_request": credit_line_request.type_request,
                 "status": credit_line_request.status,
-                "credit_line_uid":  credit_line_request.credit_line_uid,
-                "created_at":  str(credit_line_request.created_at),
+                "credit_line_uid": credit_line_request.credit_line_uid,
+                "created_at": str(credit_line_request.created_at),
+                "updated_at": str(credit_line_request.updated_at)
             })
 
         return {
@@ -660,6 +660,7 @@ class CreditLineHandler:
             dict: update request dict
         """
         status = data.get("status")
+        email = data.get("email")
         request = CreditLinesRequestQuerySet.find({
             "uid": update_request_uid,
             "status": CreditLinesRequestStatus.PENDING.value
@@ -677,14 +678,17 @@ class CreditLineHandler:
             'contactId': str(credit_line.contact_id),
             'productId': str(credit_line.product_id),
         }
-        CreditLineHandler.update_credit_line(
-            params, {"amount_allowed": request.amount})
+        if status == CreditLinesRequestStatus.ACCEPTED.value:
+            CreditLineHandler.update_credit_line(
+                params, {"amount_allowed": request.amount})
 
         general_data = {
             "type_request": request.type_request,
             "status": status,
+            "email": email,
             'created_at': get_now()
         }
+
         updates = request.updates
         updates.append(general_data)
         data_to_requests = {
@@ -698,12 +702,13 @@ class CreditLineHandler:
         }, data_to_update)
 
         return {
-            "uid":  credit_line_request.uid,
+            "uid": credit_line_request.uid,
             "email": credit_line_request.email,
             "amount": credit_line_request.amount,
             "credit_current_amount": credit_line_request.current_amount,
             "type_request": credit_line_request.type_request,
             "status": credit_line_request.status,
-            "credit_line_uid":  credit_line_request.credit_line_uid,
-            "created_at":  str(credit_line_request.created_at)
+            "credit_line_uid": credit_line_request.credit_line_uid,
+            "created_at": str(credit_line_request.created_at),
+            "updated_at": str(credit_line_request.updated_at)
         }
