@@ -114,7 +114,6 @@ routes = {
         'view': CreditLineView(),
         'suffix': 'credit_lines'
     },
-
     '/api/v1/credit_line/update_request': {
         'view': CreditLineView(),
         'suffix': 'update_request'

@@ -573,3 +573,38 @@ class CreditLineHandler:
             "credit_line_uid":  credit_line_request.credit_line_uid,
             "created_at":  credit_line_request.created_at,
         }
+
+    @staticmethod
+    def get_update_requests(data: dict) -> dict:
+        query_credit_lines_request = {}
+        fields_to_find = ["uid", "email",
+                          "type_request", "status",
+                          "credit_line_uid"]
+
+        for field in fields_to_find:
+            if field in data:
+                query_credit_lines_request[field] = data.pop(field)
+
+        info = CreditLinesRequestQuerySet.find_and_return_paginator(
+            data,
+            query_credit_lines_request
+        )
+        credit_lines_requests = info.get("credit_lines_requests", None)
+
+        list_credit_lines_requests = []
+        for credit_line_request in credit_lines_requests:
+            list_credit_lines_requests.append({
+                "uid":  credit_line_request.uid,
+                "email": credit_line_request.email,
+                "amount": credit_line_request.amount,
+                "credit_current_amount": credit_line_request.current_amount,
+                "type_request": credit_line_request.type_request,
+                "status": credit_line_request.status,
+                "credit_line_uid":  credit_line_request.credit_line_uid,
+                "created_at":  str(credit_line_request.created_at),
+            })
+
+        return {
+            "data": list_credit_lines_requests,
+            "pagination": info["pagination"],
+        }

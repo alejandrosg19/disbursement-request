@@ -434,6 +434,21 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Credit Line'],
+        query=None
+    )
+    def on_get_update_request(self, request, response):
+        try:
+            result = CreditLineHandler.get_update_requests(request.params)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 class DisbursementPaymentView:
     @api.validate(
         resp=Response(
