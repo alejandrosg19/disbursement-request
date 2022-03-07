@@ -79,6 +79,7 @@ class DisbursementsModel(BaseDocument, Document):
     disbursement_proof = StringField(required=False)
     closed_at = DateTimeField(required=False)
     last_reverse_applied = StringField(required=None)
+    payments_plan = ListField(required=False)
 
     @staticmethod
     def save_record(data):

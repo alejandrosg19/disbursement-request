@@ -1,5 +1,7 @@
 from uuid import UUID
 from bson.objectid import ObjectId
+from app.core.common.exceptions import NameOfHtmlNotFound
+from app.core.common.render_template import RenderTemplate
 from app.core.common.infraestructure.product_process import ProductProcess
 from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
@@ -88,3 +90,32 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_key
             data[key] = dictionary[key]
 
     return erros, data
+
+
+def html_to_pdf(
+        data: dict = {},
+        name_template: str = None,
+        name_pdf: str = "default_pdf.pdf",
+        pdf_in_base64: bool = False):
+
+    """
+    Args:
+        data: {},
+        name_template: "my_html.html",
+        name_pdf: "my_pdf.pdf",
+        return_base64: False
+    Returns:
+
+    """
+    if not name_template:
+        raise NameOfHtmlNotFound
+
+    render = RenderTemplate(name_template)
+    render.render_template(data)
+    render.save_as_html(name_template)
+    render.html_to_pdf(name_pdf)
+
+    if pdf_in_base64:
+        return render.pdf_to_base64()
+
+    return True

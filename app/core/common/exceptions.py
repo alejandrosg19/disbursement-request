@@ -452,3 +452,15 @@ class AmountReturnedExceeds(Exception):
     def __init__(self):
         self.code = 2004
         self.message = 'The amount to be returned exceeds the maximum of the purchase'
+
+
+class ErrorGeneratingPdf(Exception):
+    def __init__(self, err):
+        self.code = 2004
+        self.message = f'Error generating pdf: {err}'
+
+
+class NameOfHtmlNotFound(Exception):
+    def __init__(self):
+        self.code = 2004
+        self.message = "Html name not found to render to convert to pdf"
