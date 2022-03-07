@@ -13,15 +13,15 @@ class RenderTemplate:
         )
         self.template = self.env.get_template(name_template)
 
-    def render_template(self, varibales: dict):
-        self.template_rendering = self.template.render(varibales)
+    def render_template(self, data: dict):
+        self.template_rendering = self.template.render(data)
 
     def save_as_html(self, name_html="my_new_html_file.html"):
         self.path_html = os.path.join(settings.STORAGE_FOLDER, name_html)
         with open(self.path_html, 'w') as f:
             f.write(self.template_rendering)
 
-    def html_to_pdf(self, name_pdf="my_new_html_file.pdf"):
+    def html_to_pdf(self, name_pdf="my_new_pdf_file.pdf"):
         self.pdf_path = os.path.join(settings.STORAGE_FOLDER, name_pdf)
         pdfkit.from_file(self.path_html, self.pdf_path)
 
