@@ -458,3 +458,15 @@ class CreditUpdateRequestNotFound(Exception):
     def __init__(self, uid):
         self.code = 411
         self.message = f"request update {uid} in pending not found"
+
+
+class ErrorGeneratingPdf(Exception):
+    def __init__(self, err):
+        self.code = 2004
+        self.message = f'Error generating pdf: {err}'
+
+
+class NameOfHtmlNotFound(Exception):
+    def __init__(self):
+        self.code = 2004
+        self.message = "Html name not found to render to convert to pdf"
