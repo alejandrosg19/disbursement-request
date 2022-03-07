@@ -295,6 +295,7 @@ class CreditLinesRequestModel(BaseDocument, Document):
     type_request = StringField()
     status = StringField()
     credit_line_uid = StringField()
+    updates = ListField(required=False)
 
     @property
     def current_amount(self):

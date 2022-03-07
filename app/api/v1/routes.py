@@ -114,9 +114,18 @@ routes = {
         'view': CreditLineView(),
         'suffix': 'credit_lines'
     },
-    '/api/v1/credit_line/update_request': {
+    '/api/v1/update_request': {
         'view': CreditLineView(),
         'suffix': 'update_request'
+    },
+    '/api/v1/update_request/update/{update_request_uid}': {
+        'view': CreditLineView(),
+        'suffix': 'update_request_put'
+    },
+
+    '/api/v1/update_request/apply/{update_request_uid}': {
+        'view': CreditLineView(),
+        'suffix': 'update_request_apply'
     },
     # Product
     '/api/contacts/{contact_id}/product/{product_id}/'

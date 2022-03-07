@@ -35,6 +35,8 @@ from .serializers import (
     CreatePaymentSerializer,
     CreditLinesRequestSerializer,
     CreditLinesRequestGeneralResponseSerializer,
+    CreditLinesRequestUpdateSerializer,
+    CreditLinesRequestUpdateApplySerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
     CreditLinesReqResponseSerializer,
@@ -437,6 +439,25 @@ class CreditLineView:
             format_error(e, response)
 
     @api.validate(
+        json=CreditLinesRequestUpdateSerializer,
+        resp=Response(
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line Update request'],
+        query=None
+    )
+    def on_put_update_request_put(self, request, response, update_request_uid):
+        try:
+            data = request.media
+            result = CreditLineHandler.put_update_request(
+                update_request_uid,
+                data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
         resp=Response(
             HTTP_200=CreditLinesReqResponseSerializer,
             HTTP_403=None
@@ -451,6 +472,25 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=CreditLinesRequestUpdateApplySerializer,
+        resp=Response(
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line Update request'],
+        query=None
+    )
+    def on_post_update_request_apply(self, request, response, update_request_uid):
+        try:
+            result = CreditLineHandler.update_request_apply(
+                update_request_uid,
+                request.media
+                )
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+            
 
 class DisbursementPaymentView:
     @api.validate(

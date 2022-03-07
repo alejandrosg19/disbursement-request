@@ -1,4 +1,3 @@
-import email
 from operator import le
 import uuid
 from first import first
@@ -9,8 +8,6 @@ from app.core.common.enums import (
     CreditLineStatus,
     CreditLinesRequestStatus
 )
-from app.core.common.models.mongo import DisbursementsModel
-
 from app.core.common.infraestructure.utils import (
     number_luhn,
     credit_line_utils
@@ -34,7 +31,8 @@ from app.core.common.exceptions import (
     InvalidAmountAllowed,
     InvalidBase,
     BalanceNotZero,
-    NotNumericUid
+    NotNumericUid,
+    CreditUpdateRequestNotFound
 )
 
 
@@ -575,6 +573,48 @@ class CreditLineHandler:
         }
 
     @staticmethod
+    def put_update_request(uid, data: dict) -> object:
+        amount = float(data.get("amount", 0))
+        email = data.get("email", None)
+        type_request = data.get("type_request", None)
+
+        request = CreditLinesRequestQuerySet.find({
+            "uid": uid,
+            "status": CreditLinesRequestStatus.PENDING.value
+        })
+        if not request:
+            raise CreditUpdateRequestNotFound(uid)
+
+        general_data = {
+            "amount": amount,
+            "email": email,
+            "type_request": type_request,
+            'created_at': get_now()
+        }
+        updates = request.updates
+        updates.append(general_data)
+        data_to_requests = {
+            "updates": updates
+        }
+        general_data.pop("created_at")
+        data_to_update = {**data_to_requests, **general_data}
+
+        credit_line_request = CreditLinesRequestQuerySet.update({
+            "uid": uid
+        }, data_to_update)
+
+        return {
+            "uid":  credit_line_request.uid,
+            "email": credit_line_request.email,
+            "amount": credit_line_request.amount,
+            "credit_current_amount": credit_line_request.current_amount,
+            "type_request": credit_line_request.type_request,
+            "status": credit_line_request.status,
+            "credit_line_uid":  credit_line_request.credit_line_uid,
+            "created_at":  str(credit_line_request.created_at)
+        }
+
+    @staticmethod
     def get_update_requests(data: dict) -> dict:
         query_credit_lines_request = {}
         fields_to_find = ["uid", "email",
@@ -607,4 +647,63 @@ class CreditLineHandler:
         return {
             "data": list_credit_lines_requests,
             "pagination": info["pagination"],
+        }
+
+    @staticmethod
+    def update_request_apply(update_request_uid: str, data: dict) -> dict:
+        """_summary_
+
+        Args:
+            update_request_uid (str): 1213212
+
+        Returns:
+            dict: update request dict
+        """
+        status = data.get("status")
+        request = CreditLinesRequestQuerySet.find({
+            "uid": update_request_uid,
+            "status": CreditLinesRequestStatus.PENDING.value
+        })
+        if not request:
+            raise CreditUpdateRequestNotFound(update_request_uid)
+
+        credit_line = CreditLinesQuerySet.find(
+            {"uid": request.credit_line_uid})
+
+        if not credit_line:
+            raise CreditLineNotFound
+
+        params = {
+            'contactId': str(credit_line.contact_id),
+            'productId': str(credit_line.product_id),
+        }
+        CreditLineHandler.update_credit_line(
+            params, {"amount_allowed": request.amount})
+
+        general_data = {
+            "type_request": request.type_request,
+            "status": status,
+            'created_at': get_now()
+        }
+        updates = request.updates
+        updates.append(general_data)
+        data_to_requests = {
+            "updates": updates
+        }
+        general_data.pop("created_at")
+        data_to_update = {**data_to_requests, **general_data}
+
+        credit_line_request = CreditLinesRequestQuerySet.update({
+            "uid": request.uid
+        }, data_to_update)
+
+        return {
+            "uid":  credit_line_request.uid,
+            "email": credit_line_request.email,
+            "amount": credit_line_request.amount,
+            "credit_current_amount": credit_line_request.current_amount,
+            "type_request": credit_line_request.type_request,
+            "status": credit_line_request.status,
+            "credit_line_uid":  credit_line_request.credit_line_uid,
+            "created_at":  str(credit_line_request.created_at)
         }
