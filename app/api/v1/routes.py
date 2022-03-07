@@ -108,8 +108,25 @@ routes = {
     },
 
     '/api/credit_line/{credit_line}'
-    '/client/{contact_id}': CreditLineView(),
 
+    '/client/{contact_id}': CreditLineView(),
+    '/api/v1/credit_lines': {
+        'view': CreditLineView(),
+        'suffix': 'credit_lines'
+    },
+    '/api/v1/update_request': {
+        'view': CreditLineView(),
+        'suffix': 'update_request'
+    },
+    '/api/v1/update_request/update/{update_request_uid}': {
+        'view': CreditLineView(),
+        'suffix': 'update_request_put'
+    },
+
+    '/api/v1/update_request/apply/{update_request_uid}': {
+        'view': CreditLineView(),
+        'suffix': 'update_request_apply'
+    },
     # Product
     '/api/contacts/{contact_id}/product/{product_id}/'
     'contact_calculate': ApplicationPaymentPlanView(),

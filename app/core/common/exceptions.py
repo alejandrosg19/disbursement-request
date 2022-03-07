@@ -454,6 +454,12 @@ class AmountReturnedExceeds(Exception):
         self.message = 'The amount to be returned exceeds the maximum of the purchase'
 
 
+class CreditUpdateRequestNotFound(Exception):
+    def __init__(self, uid):
+        self.code = 411
+        self.message = f"request update {uid} in pending not found"
+
+
 class ErrorGeneratingPdf(Exception):
     def __init__(self, err):
         self.code = 2004

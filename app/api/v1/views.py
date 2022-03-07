@@ -33,8 +33,13 @@ from .serializers import (
     ReverseSerializer,
     ItemReturnSerializer,
     CreatePaymentSerializer,
+    CreditLinesRequestSerializer,
+    CreditLinesRequestGeneralResponseSerializer,
+    CreditLinesRequestUpdateSerializer,
+    CreditLinesRequestUpdateApplySerializer,
     # Responses
     ApplicationTransitionResponseSerializer,
+    CreditLinesReqResponseSerializer,
     DisbursementPaymentResponseSerializer,
     DisbursementBankInfoResponseSerializer,
     DisbursementForgiveResponseSerializer,
@@ -55,6 +60,7 @@ from .serializers import (
     ItemsGetDisbursementCompanyFilters,
     ItemsGetLineFilters,
     ItemsGetTransactionFilters,
+    ItemsGetCreditLinesRequestFilters,
     InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
@@ -64,7 +70,8 @@ from .serializers import (
     CreditInfoResponseSerializer,
     BadRequestSerializer,
     PaymentReverseSerializer,
-    TransactionsResponseSerializer
+    TransactionsResponseSerializer,
+    CreditLinesInfoResponseSerializer
 )
 
 
@@ -394,6 +401,91 @@ class CreditLineView:
         }
         try:
             result = CreditLineHandler.delete_credit_line(params)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=CreditLinesInfoResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line'],
+        query=None
+    )
+    def on_get_credit_lines(self, request, response):
+        try:
+            result = CreditLineHandler.credit_lines(request.params)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=CreditLinesRequestSerializer,
+        resp=Response(
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line Update request'],
+        query=None
+    )
+    def on_post_update_request(self, request, response):
+        try:
+            data = request.media
+            result = CreditLineHandler.update_request(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=CreditLinesRequestUpdateSerializer,
+        resp=Response(
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line Update request'],
+        query=None
+    )
+    def on_put_update_request_put(self, request, response, update_request_uid):
+        try:
+            data = request.media
+            result = CreditLineHandler.put_update_request(
+                update_request_uid,
+                data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=CreditLinesReqResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line Update request'],
+        query=ItemsGetCreditLinesRequestFilters
+    )
+    def on_get_update_request(self, request, response):
+        try:
+            result = CreditLineHandler.get_update_requests(request.params)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=CreditLinesRequestUpdateApplySerializer,
+        resp=Response(
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line Update request'],
+        query=None
+    )
+    def on_post_update_request_apply(self, request, response, update_request_uid):
+        try:
+            result = CreditLineHandler.update_request_apply(
+                update_request_uid,
+                request.media
+            )
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

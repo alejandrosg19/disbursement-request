@@ -1,10 +1,11 @@
 import uuid
 from first import first
 from app.core.common.helpers import get_base_records
-from app.core.common.utils import get_now
+from app.core.common.utils import get_now, format_mongo_object
 from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
-    CreditLineStatus
+    CreditLineStatus,
+    CreditLinesRequestStatus
 )
 from app.core.common.infraestructure.utils import (
     number_luhn,
@@ -12,7 +13,10 @@ from app.core.common.infraestructure.utils import (
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    PaymentsQuerySet,
+    DisbursementQuerySet,
+    CreditLinesRequestQuerySet
 )
 from app.core.common.exceptions import (
     ProductNotFound,
@@ -26,7 +30,8 @@ from app.core.common.exceptions import (
     InvalidAmountAllowed,
     InvalidBase,
     BalanceNotZero,
-    NotNumericUid
+    NotNumericUid,
+    CreditUpdateRequestNotFound
 )
 
 
@@ -407,3 +412,303 @@ class CreditLineHandler:
             data_to_update['base'] = base_validator
 
         return data_to_update
+
+    @staticmethod
+    def credit_lines(data: dict) -> object:
+        """_summary_
+        Args:
+            data (dict): {
+                uid = str
+                contact_id = str
+                product_id = str
+            }
+        Returns:
+            dict
+        """
+        contact = None
+        product = None
+        if "contact_id" in data:
+            contact, _, _ = get_base_records({
+                "contactId": data.get("contact_id")
+            })
+
+        if "product_id" in data:
+            _, product, _ = get_base_records({
+                "productId": data.get("product_id")
+            })
+
+        query_credit_line = {}
+        if contact:
+            query_credit_line["contact_id"] = str(contact['id'])
+        if product:
+            query_credit_line["product_id"] = product['uuid']
+        if "credit_line_uid" in data:
+            query_credit_line["uid"] = data["credit_line_uid"]
+        if "credit_line_uuid" in data:
+            query_credit_line["uuid"] = data["credit_line_uuid"]
+        if "credit_request" in data:
+            query_credit_line["credit_request_id"] = data["credit_request"]
+
+        # Info pagination
+        info_credit_lines = CreditLinesQuerySet.find_and_return_paginator(
+            data,
+            query_credit_line
+        )
+        credit_lines = info_credit_lines.get("credit_lines", None)
+        if not credit_lines:
+            return {
+                "data": [],
+                "pagination": info_credit_lines["pagination"],
+            }
+        # Data return --------------------------------------------------------
+        list_credit_lines = []
+        if not contact:
+            contact, _, _ = get_base_records({
+                "contactId": credit_lines[0].contact_id
+            })
+
+        for credit_line in credit_lines:
+            credit_line = format_mongo_object(credit_line)
+            info_credit = CreditLineHandler.get_payments_and_quotas_late(
+                str(credit_line["id"])
+            )
+            list_credit_lines.append({
+                "contact": contact["document"],
+                "uid": credit_line.get("uid"),
+                "payments": len(info_credit["payments"]),
+                "payments_late": len(info_credit["quotas_late"]),
+                "is_active": credit_line["is_active"],
+                "created_at": credit_line["created_at"],
+                "is_blocked": credit_line["is_blocked"]
+            })
+
+        return {
+            "data": list_credit_lines,
+            "pagination": info_credit_lines["pagination"],
+        }
+
+    @staticmethod
+    def get_payments_and_quotas_late(
+            credit_line_id: str) -> dict:
+
+        data_return = {
+            "quotas_late": [],
+            "payments": [],
+        }
+        disbursements = DisbursementQuerySet.find_all({
+            "credit_line_id": credit_line_id})
+        if not disbursements:
+            return data_return
+
+        payments = PaymentsQuerySet.find_payments_by_disbursements_ids({
+            "disbursements_ids": [str(disbursement.id) for
+                                  disbursement in disbursements],
+            "params": {
+                "perPage": 200
+            }
+        })
+        disbursements_id = [disbursement.id for disbursement in disbursements]
+        disbursements = DisbursementQuerySet.find_all({
+            "id__in": disbursements_id,
+            "quotas__is_late": 1
+        })
+        total_quotas = []
+        for disbursement in disbursements:
+            quotas_lates = list(
+                filter(lambda d: d["is_late"] == 1, disbursement.quotas))
+            total_quotas += quotas_lates
+
+        data_return["payments"] = payments.get("payments", [])
+        data_return["quotas_late"] = total_quotas
+
+        return data_return
+
+    @staticmethod
+    def update_request(data: dict) -> object:
+        email = data.get("email", None)
+        amount = float(data.get("amount", 0))
+        type_request = data.get("type_request", None)
+        credit_line_uid = data.get("credit_line_uid", None)
+
+        credit_line = CreditLinesQuerySet.find({
+            "uid": credit_line_uid
+        })
+        if not credit_line:
+            raise CreditLineNotFound
+
+        uids_mongo = CreditLinesRequestQuerySet\
+            .filter_records({
+                'status__in': [
+                    CreditLinesRequestStatus.PENDING.value,
+                    CreditLinesRequestStatus.ACCEPTED.value,
+                ]
+            }, {'uid'})
+
+        _, product, _ = get_base_records({
+            "productId": credit_line.product_id
+        })
+
+        uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
+
+        credit_line_request = CreditLinesRequestQuerySet.save_record({
+            "uid": uid,
+            "email": email,
+            "amount": amount,
+            "type_request": type_request,
+            "status": CreditLinesRequestStatus.PENDING.value,
+            "credit_line_uid": credit_line_uid
+        })
+
+        return {
+            "uid": credit_line_request.uid,
+            "email": credit_line_request.email,
+            "amount": credit_line_request.amount,
+            "credit_current_amount": credit_line_request.current_amount,
+            "type_request": credit_line_request.type_request,
+            "status": CreditLinesRequestStatus.PENDING.value,
+            "credit_line_uid": credit_line_request.credit_line_uid,
+            "created_at": credit_line_request.created_at
+        }
+
+    @staticmethod
+    def put_update_request(uid, data: dict) -> object:
+        amount = float(data.get("amount", 0))
+        email = data.get("email", None)
+        type_request = data.get("type_request", None)
+
+        request = CreditLinesRequestQuerySet.find({
+            "uid": uid,
+            "status": CreditLinesRequestStatus.PENDING.value
+        })
+        if not request:
+            raise CreditUpdateRequestNotFound(uid)
+
+        general_data = {
+            "amount": amount,
+            "email": email,
+            "type_request": type_request,
+            'created_at': get_now()
+        }
+        updates = request.updates
+        updates.append(general_data)
+        data_to_requests = {
+            "updates": updates
+        }
+        general_data.pop("created_at")
+        data_to_update = {**data_to_requests, **general_data}
+
+        credit_line_request = CreditLinesRequestQuerySet.update({
+            "uid": uid
+        }, data_to_update)
+
+        return {
+            "uid": credit_line_request.uid,
+            "email": credit_line_request.email,
+            "amount": credit_line_request.amount,
+            "credit_current_amount": credit_line_request.current_amount,
+            "type_request": credit_line_request.type_request,
+            "status": credit_line_request.status,
+            "credit_line_uid": credit_line_request.credit_line_uid,
+            "created_at": str(credit_line_request.created_at),
+            "updated_at": str(credit_line_request.updated_at)
+        }
+
+    @staticmethod
+    def get_update_requests(data: dict) -> dict:
+        query_credit_lines_request = {}
+        fields_to_find = ["uid", "email",
+                          "type_request", "status",
+                          "credit_line_uid"]
+
+        for field in fields_to_find:
+            if field in data:
+                query_credit_lines_request[field] = data.pop(field)
+
+        info = CreditLinesRequestQuerySet.find_and_return_paginator(
+            data,
+            query_credit_lines_request
+        )
+        credit_lines_requests = info.get("credit_lines_requests", None)
+
+        list_credit_lines_requests = []
+        for credit_line_request in credit_lines_requests:
+            list_credit_lines_requests.append({
+                "uid": credit_line_request.uid,
+                "email": credit_line_request.email,
+                "amount": credit_line_request.amount,
+                "credit_current_amount": credit_line_request.current_amount,
+                "type_request": credit_line_request.type_request,
+                "status": credit_line_request.status,
+                "credit_line_uid": credit_line_request.credit_line_uid,
+                "created_at": str(credit_line_request.created_at),
+                "updated_at": str(credit_line_request.updated_at)
+            })
+
+        return {
+            "data": list_credit_lines_requests,
+            "pagination": info["pagination"],
+        }
+
+    @staticmethod
+    def update_request_apply(update_request_uid: str, data: dict) -> dict:
+        """
+
+        Args:
+            update_request_uid (str): 1213212
+
+        Returns:
+            dict: update request dict
+        """
+        status = data.get("status")
+        email = data.get("email")
+        request = CreditLinesRequestQuerySet.find({
+            "uid": update_request_uid,
+            "status": CreditLinesRequestStatus.PENDING.value
+        })
+        if not request:
+            raise CreditUpdateRequestNotFound(update_request_uid)
+
+        credit_line = CreditLinesQuerySet.find(
+            {"uid": request.credit_line_uid})
+
+        if not credit_line:
+            raise CreditLineNotFound
+
+        params = {
+            'contactId': str(credit_line.contact_id),
+            'productId': str(credit_line.product_id),
+        }
+        if status == CreditLinesRequestStatus.ACCEPTED.value:
+            CreditLineHandler.update_credit_line(
+                params, {"amount_allowed": request.amount})
+
+        general_data = {
+            "type_request": request.type_request,
+            "status": status,
+            "email": email,
+            'created_at': get_now()
+        }
+
+        updates = request.updates
+        updates.append(general_data)
+        data_to_requests = {
+            "updates": updates
+        }
+        general_data.pop("created_at")
+        data_to_update = {**data_to_requests, **general_data}
+
+        credit_line_request = CreditLinesRequestQuerySet.update({
+            "uid": request.uid
+        }, data_to_update)
+
+        return {
+            "uid": credit_line_request.uid,
+            "email": credit_line_request.email,
+            "amount": credit_line_request.amount,
+            "credit_current_amount": credit_line_request.current_amount,
+            "type_request": credit_line_request.type_request,
+            "status": credit_line_request.status,
+            "credit_line_uid": credit_line_request.credit_line_uid,
+            "created_at": str(credit_line_request.created_at),
+            "updated_at": str(credit_line_request.updated_at)
+        }

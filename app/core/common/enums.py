@@ -41,6 +41,30 @@ class CreditLineStatus(Enum):
 
 
 @unique
+class CreditLinesRequestStatus(Enum):
+    """Class for enums of credit line request status"""
+
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, CreditLinesRequestStatus))
+
+
+@unique
+class CreditLinesRequestTypes(Enum):
+    """Class for enums of credit line request type"""
+    INCREASE = "increase"
+    DECREASE = "decrease"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, CreditLinesRequestTypes))
+
+
+@unique
 class StatusToNotifyClip(Enum):
     """Class to identify the status that a clip should be reported"""
 

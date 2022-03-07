@@ -16,6 +16,16 @@ class EnumDocumentType(str, Enum):
     nit = "NIT"
 
 
+class CreditLinesRequestsType(str, Enum):
+    INCREASE = "increase"
+    DECREASE = "decrease"
+
+
+class CreditLinesRequestsStatus(str, Enum):
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+
 # GENERAL RESPONSE----------------
 class InfoPagination(BaseModel):
     totalRecords: int = Field(
@@ -195,6 +205,32 @@ class ItemsGetTransactionFilters(BaseModel):
         None,
         example="AAAA-MM",
         description="Filter by disbursement_state")
+
+
+class ItemsGetCreditLinesRequestFilters(BaseModel):
+    uid: Optional[str] = Field(
+        None,
+        example="11122291",
+        description="uid request")
+    email: Optional[str] = Field(
+        None,
+        example="test@hotmail.com",
+        description="Filter date to")
+
+    type_request: Optional[str] = Field(
+        None,
+        example="increase",
+        description="increase or decrease")
+
+    status: Optional[str] = Field(
+        None,
+        example="pending",
+        description="pending,  accepted or rejected")
+
+    credit_line_uid: Optional[str] = Field(
+        None,
+        example="11212",
+        description="credit line uid")
 
 
 class GeneralInfoConstants(BaseModel):
@@ -1194,7 +1230,45 @@ class DisbursementAmountToPay(BaseModel):
     result: Optional[DisbursementAmountToPayCredit]
 
 
+class CreditLinesRequestGeneralResponseSerializer(BaseModel):
+    email: str = Field(
+        None,
+        example="camilo@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
+
+    amount: float = Field(
+        None,
+        example=200.000,
+        description="amount request")
+    type_request: CreditLinesRequestsType = Field(
+        None,
+        example="increase",
+        description="type of request")
+    credit_line_uid: str = Field(
+        None,
+        example="2021-07-22",
+        description="credit line uid")
+    status: str = Field(
+        None,
+        example="rejected",
+        description="status")
+    uid: str = Field(
+        None,
+        example="111313",
+        description="Request uid")
+    credit_current_amount: str = Field(
+        None,
+        example="111313",
+        description="Credit line current value allowed")
+    created_at: str = Field(
+        None,
+        example="22-07-2021"
+    )
+
 # DATA VALIDATOR TO SEND-------------------------------------------------------
+
+
 class CreateDisbursementSerializer(BaseModel):
     principalAmount: str = Field(
         ...,
@@ -1732,6 +1806,51 @@ class CreditInfoResponseSerializer(BaseModel):
     )
 
 
+class CreditLinesResponse(BaseModel):
+    contact: str = Field(
+        None,
+        example='121313212'
+    )
+    uid: str = Field(
+        None,
+        example="Credit line uid"
+    )
+
+    payments: int = Field(
+        None,
+        example=0,
+        description="Number of payment"
+    )
+
+    payments_late: int = Field(
+        None,
+        example=2,
+        description="Number of quotas late"
+    )
+
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="credit line status"
+    )
+    is_blocked: bool = Field(
+        None,
+        example=False,
+        description="credit line status"
+    )
+    created_at: str = Field(
+        None,
+        example='2021-10-06 18:21:09',
+        description="Creation date of the credit line"
+    )
+
+    latest_increase_at: str = Field(
+        None,
+        example='2021-10-06 18:21:09',
+        description="latest_increase"
+    )
+
+
 class PaymentMethods(BaseModel):
     uuid: str = Field(
         ...,
@@ -1825,3 +1944,57 @@ class TransactionsResponseSerializer(BaseModel):
             "page": "actual page"
         }
     )
+
+
+class CreditLinesRequestSerializer(BaseModel):
+    email: str = Field(
+        example="camilo@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
+
+    amount: float = Field(
+        example=200.000,
+        description="amount request")
+
+    type_request: CreditLinesRequestsType = Field(
+        example="increase",
+        description="type of request")
+
+    credit_line_uid: str = Field(
+        example="2021-07-22",
+        description="Disbursement start date")
+
+
+class CreditLinesRequestUpdateSerializer(BaseModel):
+    amount: float = Field(
+        example=200.000,
+        description="amount request")
+
+    type_request: CreditLinesRequestsType = Field(
+        example="increase",
+        description="type of request")
+
+    email: str = Field(
+        example="test@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
+
+
+class CreditLinesRequestUpdateApplySerializer(BaseModel):
+    status: CreditLinesRequestsStatus = Field(
+        example="accepted",
+        description="status")
+    email: str = Field(
+        example="test@gmail.com",
+        description="Contact email",
+        regex=".*?[@]")
+
+
+class CreditLinesInfoResponseSerializer(BaseModel):
+    data: Optional[List[CreditLinesResponse]]
+    pagination: Optional[InfoPagination]
+
+
+class CreditLinesReqResponseSerializer(BaseModel):
+    data: Optional[List[CreditLinesRequestGeneralResponseSerializer]]
+    pagination: Optional[InfoPagination]
