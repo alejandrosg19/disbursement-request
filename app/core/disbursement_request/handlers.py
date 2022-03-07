@@ -520,7 +520,8 @@ class DisbursementHandler:
             info_disbursements=info_disbursements,
             product=product,
             with_calculations=with_calculations,
-            contact=contact
+            contact=contact,
+            credit_line=credit_line
         )
 
     @staticmethod
@@ -530,6 +531,7 @@ class DisbursementHandler:
         with_calculations = kwargs.get("with_calculations", None)
         contact = kwargs.get("contact", None)
         debt_date = kwargs.get("debt_date", None)
+        credit_line = kwargs.get("credit_line", None)
 
         applications_payments = []
         itemized_charges = {}
@@ -628,6 +630,7 @@ class DisbursementHandler:
             resume['meta'] = itemized_charges
 
         response = {
+            'credit_line': credit_line.uid,
             'disbursements': applications_payments,
             'resume': resume,
             'pagination': info_disbursements['pagination']

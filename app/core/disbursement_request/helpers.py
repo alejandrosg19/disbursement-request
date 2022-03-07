@@ -1,10 +1,24 @@
+import os
 import math
 import datetime
 from math import ceil
+from config import settings
 from operator import itemgetter
+from config.settings import AWS
+from app.core.common.helpers import html_to_pdf
 from app.core.common.enums import CreditLineStatus
 from app.core.common.utils import format_mongo_object
+from app.core.common.calculate_process import CalculateProcess
+from app.core.common.utils import get_now, short_date, meta_date
+from app.core.common.infraestructure.queryset import DisbursementQuerySet
 from app.core.disbursement_request.exceptions import IncorrectDateFormat
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
+)
+from app.core.common.infraestructure.queryset import (
+    ProductsQuerySet,
+    CreditLinesQuerySet
+)
 
 
 def get_capital_paid(payments: object) -> float:
@@ -123,6 +137,79 @@ class BuildNotifiactionInformation:
             }
         """
         contact = kwargs.get('extra_information', {}).get('contact', {})
+        product = kwargs.get('extra_information', {}).get('product', {})
+        disbursement = kwargs.get('disbursement', {})
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement['credit_line_id']})
+
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement,
+            specific_date=get_now(True)
+        )
+
+        calculate_instance.process()
+        payment_plan = calculate_instance.payment_plan()
+
+        data_template = {
+            "customer": {
+                "name": contact.get('name', ''),
+                "documentNumber": contact.get('document', ''),
+                "cellphone": contact.get('cel', ''),
+                "address": contact.get('address', '')
+            },
+            "product": {
+                "name": product.name,
+                "creditId": credit_line.uid,
+                "disbursementNumber": disbursement.get('uid', ''),
+                "disbursedAmount": disbursement.get('principal', ''),
+                "installmentsNumber": disbursement.get('periods', ''),
+                "disbursedDate": short_date(
+                    disbursement.get('plan_start_date', ''))
+            }
+        }
+
+        total_payments = []
+        for payment in payment_plan.values():
+            data_payment_plan = payment.get('paymentplan', {})
+            data_payment = {
+                "feeDate":  payment.get('daypay').get('date', ''),
+                "capitalBond": data_payment_plan.get('capital', ''),
+                "interest": data_payment_plan.get('interes', ''),
+                "insurance": data_payment_plan.get('seguro', ''),
+                "totalFee": data_payment_plan.get('cuota', '')
+            }
+            total_payments.append(data_payment)
+
+        data_template["payments"] = total_payments
+        pdf_encoded = html_to_pdf(
+            data_template,
+            "plan_pagos.html",
+            "plan_pagos.pdf",
+            True)
+
+        # Send html base64 by AWS ________________________________________
+        # TODO change bucket
+        file = (
+            f"plan_pago/contact/{contact.get('document')}"
+            f"/disbursement/{disbursement.get('uuid')}/{meta_date()}.pdf")
+
+        file_path = os.path.join(
+            settings.STORAGE_FOLDER,
+            "plan_pagos.pdf"
+        )
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put_file(file_path, file, bucket)
+
+        # Update disbursement _____________________________________________
+        key_payments_plan = disbursement.get('payments_plan', [])
+        key_payments_plan.append({'link': file, 'date': get_now()})
+        DisbursementQuerySet.update(
+            {'uuid': disbursement['uuid']},
+            {'payments_plan': key_payments_plan})
 
         return {
             'slug': "aliatu-desembolso-exitoso",
@@ -134,6 +221,7 @@ class BuildNotifiactionInformation:
                 "snipett": ("Es momento de "
                             "cumplir tus proyectos."
                             "Tu desembolso está listo."),
+                "payment_plan": pdf_encoded
             }
         }
 

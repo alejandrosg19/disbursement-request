@@ -69,7 +69,7 @@ STORAGE_FOLDER = "{}{}".format(
     os.getcwd(),
     '/app/core/storage'
 )
-
+TEMPLATES_FOLDER = "app.core.common.render_template"
 
 PERIODICITY = {
     'month': {
