@@ -1,5 +1,4 @@
 from config import redis
-import time
 from config.settings import REDIS_OTP_KEY
 from app.core.common.enums import OtpTypes
 from app.core.common.enums import NotificationType
@@ -194,8 +193,7 @@ class OtpProcess:
             },
             disbursement=disbursement
         ).run()
-        # DELETE after waldos tests
-        time.sleep(25)
+
         return {
             "customer_name": contact.get("name"),
             "credit_line": credit_line.uid,
