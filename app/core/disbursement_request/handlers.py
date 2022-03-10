@@ -521,7 +521,8 @@ class DisbursementHandler:
             product=product,
             with_calculations=with_calculations,
             contact=contact,
-            credit_line=credit_line
+            credit_line=credit_line,
+            debt_date=debt_date
         )
 
     @staticmethod
