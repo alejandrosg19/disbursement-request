@@ -288,9 +288,8 @@ class DisbursementHandler:
 
         result = DisbursementQuerySet.save_record(disbursement_data)
 
-        notification_types = [
-            NotificationType.EMAIL_DISBURSEMENT_PROCESS.value,
-        ]
+        notification_types = []
+
         if product.product_type.get("slug", None) == typesCredit.ROTATIVO.value:
             notification_types.append(
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
