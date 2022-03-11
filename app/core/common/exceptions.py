@@ -476,3 +476,9 @@ class CreditUpdateRequestNotAllowed(Exception):
     def __init__(self):
         self.code = 411
         self.message = "can only be applied to credit rotatives"
+
+
+class UpdateRequestTypeInvalid(Exception):
+    def __init__(self):
+        self.code = 411
+        self.message = "Request has invalide type"

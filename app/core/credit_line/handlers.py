@@ -35,7 +35,8 @@ from app.core.common.exceptions import (
     BalanceNotZero,
     NotNumericUid,
     CreditUpdateRequestNotFound,
-    CreditUpdateRequestNotAllowed
+    CreditUpdateRequestNotAllowed,
+    UpdateRequestTypeInvalid
 )
 
 
@@ -699,10 +700,14 @@ class CreditLineHandler:
             'productId': str(credit_line.product_id),
         }
         if status == CreditLinesRequestStatus.ACCEPTED.value:
-            amount = float(credit_line.amount_allowed) + float(request.amount)
             if request.type_request == CreditLinesRequestsType.DECREASE.value:
                 amount = float(credit_line.amount_allowed) - \
                     float(request.amount)
+            elif request.type_request == CreditLinesRequestsType.INCREASE.value:
+                amount = float(credit_line.amount_allowed) + \
+                    float(request.amount)
+            else:
+                raise UpdateRequestTypeInvalid
 
             CreditLineHandler.update_credit_line(
                 params, {"amount_allowed": amount})
