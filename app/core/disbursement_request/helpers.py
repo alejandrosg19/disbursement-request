@@ -270,7 +270,7 @@ class BuildNotifiactionInformation:
             'email_subject': '¡Tu desembolso está en proceso!',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
-                "snipett": "Tu desembolso está en proceso",
+                "snipett": "¡No te preocupes! Estás un paso más cerca de tu dinero",
                 "nombre_credito": product.get('product_type', '').get('name', ''),
                 "monto_solicitado": disbursement.get('original_principal', ''),
                 "nombre_alianza": product.get('name', '')

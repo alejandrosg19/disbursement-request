@@ -5,8 +5,11 @@ from app.core.common.utils import get_now, format_mongo_object
 from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
-    CreditLinesRequestStatus
+    CreditLinesRequestStatus,
+    typesCredit,
+    CreditLinesRequestsType
 )
+
 from app.core.common.infraestructure.utils import (
     number_luhn,
     credit_line_utils
@@ -31,7 +34,9 @@ from app.core.common.exceptions import (
     InvalidBase,
     BalanceNotZero,
     NotNumericUid,
-    CreditUpdateRequestNotFound
+    CreditUpdateRequestNotFound,
+    CreditUpdateRequestNotAllowed,
+    UpdateRequestTypeInvalid
 )
 
 
@@ -469,17 +474,29 @@ class CreditLineHandler:
 
         for credit_line in credit_lines:
             credit_line = format_mongo_object(credit_line)
+            _, product, _ = get_base_records({
+                "productId": credit_line["product_id"]
+            })
             info_credit = CreditLineHandler.get_payments_and_quotas_late(
                 str(credit_line["id"])
             )
+            last_update_date = None
+            last_update = CreditLinesRequestQuerySet.find({
+                "credit_line_uid": credit_line["uid"]}
+            )
+            if last_update:
+                last_update_date = str(last_update.updated_at)
+
             list_credit_lines.append({
+                "credit_type": product["product_type"].get("slug", ""),
                 "contact": contact["document"],
                 "uid": credit_line.get("uid"),
                 "payments": len(info_credit["payments"]),
                 "payments_late": len(info_credit["quotas_late"]),
                 "is_active": credit_line["is_active"],
                 "created_at": credit_line["created_at"],
-                "is_blocked": credit_line["is_blocked"]
+                "is_blocked": credit_line["is_blocked"],
+                "latest_update_amount": last_update_date
             })
 
         return {
@@ -536,6 +553,14 @@ class CreditLineHandler:
         if not credit_line:
             raise CreditLineNotFound
 
+        _, product, _ = get_base_records({
+            "productId": credit_line.product_id
+        })
+
+        type = product["product_type"].get("slug", {})
+        if type != typesCredit.ROTATIVO.value:
+            raise CreditUpdateRequestNotAllowed
+
         uids_mongo = CreditLinesRequestQuerySet\
             .filter_records({
                 'status__in': [
@@ -543,10 +568,6 @@ class CreditLineHandler:
                     CreditLinesRequestStatus.ACCEPTED.value,
                 ]
             }, {'uid'})
-
-        _, product, _ = get_base_records({
-            "productId": credit_line.product_id
-        })
 
         uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
 
@@ -679,8 +700,17 @@ class CreditLineHandler:
             'productId': str(credit_line.product_id),
         }
         if status == CreditLinesRequestStatus.ACCEPTED.value:
+            if request.type_request == CreditLinesRequestsType.DECREASE.value:
+                amount = float(credit_line.amount_allowed) - \
+                    float(request.amount)
+            elif request.type_request == CreditLinesRequestsType.INCREASE.value:
+                amount = float(credit_line.amount_allowed) + \
+                    float(request.amount)
+            else:
+                raise UpdateRequestTypeInvalid
+
             CreditLineHandler.update_credit_line(
-                params, {"amount_allowed": request.amount})
+                params, {"amount_allowed": amount})
 
         general_data = {
             "type_request": request.type_request,
