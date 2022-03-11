@@ -470,3 +470,9 @@ class NameOfHtmlNotFound(Exception):
     def __init__(self):
         self.code = 2004
         self.message = "Html name not found to render to convert to pdf"
+
+
+class CreditUpdateRequestNotAllowed(Exception):
+    def __init__(self):
+        self.code = 411
+        self.message = "can only be applied to credit rotatives"
