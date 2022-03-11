@@ -182,3 +182,8 @@ class typesCredit(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, typesCredit))
+
+
+class CreditLinesRequestsType(str, Enum):
+    INCREASE = "increase"
+    DECREASE = "decrease"

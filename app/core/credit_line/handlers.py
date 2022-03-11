@@ -6,7 +6,8 @@ from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
     CreditLinesRequestStatus,
-    typesCredit
+    typesCredit,
+    CreditLinesRequestsType
 )
 
 from app.core.common.infraestructure.utils import (
@@ -698,8 +699,13 @@ class CreditLineHandler:
             'productId': str(credit_line.product_id),
         }
         if status == CreditLinesRequestStatus.ACCEPTED.value:
+            amount = float(credit_line.amount_allowed) + float(request.amount)
+            if request.type_request == CreditLinesRequestsType.DECREASE.value:
+                amount = float(credit_line.amount_allowed) - \
+                    float(request.amount)
+
             CreditLineHandler.update_credit_line(
-                params, {"amount_allowed": request.amount})
+                params, {"amount_allowed": amount})
 
         general_data = {
             "type_request": request.type_request,
