@@ -1811,6 +1811,12 @@ class CreditLinesResponse(BaseModel):
         None,
         example='121313212'
     )
+    credit_type: str = Field(
+        None,
+        example='ordinario',
+        description="ordinario or rotativo"
+    )
+
     uid: str = Field(
         None,
         example="Credit line uid"
@@ -1844,7 +1850,7 @@ class CreditLinesResponse(BaseModel):
         description="Creation date of the credit line"
     )
 
-    latest_increase_at: str = Field(
+    latest_update_amount: str = Field(
         None,
         example='2021-10-06 18:21:09',
         description="latest_increase"
