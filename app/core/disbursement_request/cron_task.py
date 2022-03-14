@@ -1,5 +1,4 @@
 import os
-import json
 from datetime import datetime
 from celery import shared_task
 from app.core.common.utils import (
@@ -29,7 +28,7 @@ class NotifyApplicationsCloseToLateOrAfter():
             notify.delay(apps, dates)
 
     def get_dates_from_days(self, notify_app: str) -> dict:
-        notify_app = json.loads(notify_app)
+        notify_app = dict(notify_app)
         days_before_late = notify_app["daysCloseToLate"]
         days_after_late = notify_app["daysOverdue"]
         only_dates = []

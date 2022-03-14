@@ -176,7 +176,7 @@ class BuildNotifiactionInformation:
         for payment in payment_plan.values():
             data_payment_plan = payment.get('paymentplan', {})
             data_payment = {
-                "feeDate":  payment.get('daypay').get('date', ''),
+                "feeDate": payment.get('daypay').get('date', ''),
                 "capitalBond": data_payment_plan.get('capital', ''),
                 "interest": data_payment_plan.get('interes', ''),
                 "insurance": data_payment_plan.get('seguro', ''),

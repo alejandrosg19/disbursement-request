@@ -72,7 +72,7 @@ class Service:
 
         try:
             EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.sms.aws',
+                source='comunications.waldos.sms.aws',
                 detailType='Notification',
                 detail=json.dumps(data_to_send)
             )
