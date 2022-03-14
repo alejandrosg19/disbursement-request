@@ -193,9 +193,7 @@ class BuildNotifiactionInformation:
 
         # Send html base64 by AWS ________________________________________
         # TODO change bucket
-        file = (
-            f"plan_pago/contact/{contact.get('document')}"
-            f"/disbursement/{disbursement.get('uuid')}/{meta_date()}.pdf")
+        file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
 
         file_path = os.path.join(
             settings.STORAGE_FOLDER,
