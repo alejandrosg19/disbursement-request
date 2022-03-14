@@ -47,6 +47,14 @@ def str_date(date, no_time=None):
     return datetime.datetime.strftime(date, time_format)
 
 
+def date_with_milliseconds(date=None):
+    time_format = '%Y/%m/%d %H:%M:%S.%f'
+    if not date:
+        date = datetime.datetime.now()
+
+    return date.strftime(time_format)
+
+
 def long_date(date):
     return date + ' 00:00:00' if len(date.split(" ")) == 1 else date
 

@@ -52,6 +52,4 @@ __pycache__/commands.cpython-36.pyc
 __pycache__/page.cpython-36.pyc
 app/core/disbursement_request/components/send_slack/__pycache__/__init__.cpython-36.pyc
 app/core/disbursement_request/components/send_slack/__pycache__/services.cpython-36.pyc
-app/core/tasks/__pycache__/__init__.cpython-36.pyc
-app/core/tasks/__pycache__/handlers.cpython-36.pyc
-app/core/tasks/__pycache__/tasks.cpython-36.pyc
+app/core/tasks/__pycache__/
