@@ -13,6 +13,7 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
 from app.core.payments.handlers import PaymentsHandler
+from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
 
@@ -914,6 +915,24 @@ class CommandsView:
     def on_post(self, request, response):
         try:
             result = CommandsHandler.migrate_products()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
+class TaskView:
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        )
+    )
+    def on_post(self, request, response):
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.execute_manual_task(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

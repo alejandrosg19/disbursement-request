@@ -1,3 +1,4 @@
+from .views import TaskView
 from .views import HealthViews
 from .views import DisbursementView
 from .views import ApplicationPaymentPlanView
@@ -22,6 +23,9 @@ routes = {
 
     # Commands
     '/api/v1/migrate_products': CommandsView(),
+
+    # Commands
+    '/api/v1/test_task': TaskView(),
 
     # Disbursements
     '/api/contacts/{contact_id}/disbursement'
