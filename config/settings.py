@@ -82,6 +82,10 @@ PERIODICITY = {
 
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
+PRODUCTS_TO_NOTIFY = [
+    "aliatu-cuota-variable-estandar"
+]
+
 TOLERANCE_VALUES = {
     'applicationTolerance': environ.get(
         'APPLICATION_TOLERANCE_VALUE', 5),

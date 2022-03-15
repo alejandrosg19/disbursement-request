@@ -630,11 +630,14 @@ class DisbursementHandler:
             resume['meta'] = itemized_charges
 
         response = {
-            'credit_line': credit_line.uid,
+            'credit_line': credit_line.uid if credit_line else None,
             'disbursements': applications_payments,
             'resume': resume,
             'pagination': info_disbursements['pagination']
         }
+
+        if not response['credit_line']:
+            response.pop('credit_line')
 
         return response
 
