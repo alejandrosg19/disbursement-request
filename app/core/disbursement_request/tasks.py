@@ -1,6 +1,7 @@
 import json
 import logging
 import traceback
+from config import settings
 from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
@@ -17,7 +18,8 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     CreditLinesQuerySet,
-    CreditRequestQuerySet
+    CreditRequestQuerySet,
+    ProductsQuerySet
 )
 from app.core.common.models.mongo import (
     DisbursementsModel,
@@ -213,21 +215,38 @@ def update_days_lates() -> dict:
 
 @shared_task
 def notify_disbursements_in_arrears() -> dict:
-    query = {
-        'days_late__gt': 0
-    }
-
-    disbursements = DisbursementQuerySet.find_all(query)
+    query = {'days_late__gt': 0}
     disbursements_in_arrears = []
+    disbursements = DisbursementQuerySet.find_all(query)
 
     for app in disbursements:
-        app = format_mongo_object(app)
-
-        contact, product, _ = get_base_records({
-            'contactId': app.get("contact_id"),
-            'productId': app.get("product_id")
+        contact, product_object, _ = get_base_records({
+            'contactId': app.contact_id,
+            'productId': app.product_id
         })
-        product = format_mongo_object(product)
+        product = format_mongo_object(product_object)
+
+        # TODO pending validation from which field the product name comes out
+        name_product = (product.get("calculator_config", {}).get(
+            "calculator_values", {}.get("product", {}).get("name", "")))
+
+        if name_product not in settings.PRODUCTS_TO_NOTIFY:
+            continue
+
+        credit_line = CreditLinesQuerySet.find({'id': app.credit_line_id})
+        credit_request = format_mongo_object(CreditRequestQuerySet.find(
+                {'code': credit_line.credit_request_id}))
+
+        disbursements = DisbursementHandler.add_additional_information(
+            info_disbursements={"disbursements": [app], "pagination": {}},
+            product=product_object,
+            with_calculations=True,
+            contact=contact,
+            credit_line=credit_line
+        )
+
+        app = format_mongo_object(app)
+        mora_amount = disbursements.get("resume", {}).get("last_quota", {})
 
         disbursement_information = {
             "uid": app.get("uid", ""),
@@ -237,22 +256,26 @@ def notify_disbursements_in_arrears() -> dict:
             "days_late": app.get("days_late", ""),
             "product_uuid": product.get("uuid", ""),
             "product_name": product.get("name", ""),
-            "status": app.get("flow_state"),
-            "customer": {
-                "name": contact.get("name", ""),
-                "document": contact.get("document", ""),
-                "email": contact.get("email", ""),
-                "phone": contact.get("phone", "")
+            "status": app.get("flow_state", ""),
+            "created_at": app.get("created_at", ""),
+            "mora_amount": mora_amount,
+            "credit_request": {
+                "code": credit_request.get("code", ""),
+                "contact": credit_request.get("contact", ""),
+                "approve_amount": credit_request.get("approve_amount", ""),
+                "guarantor": {},
             }
         }
 
         disbursements_in_arrears.append(disbursement_information)
 
-    # TODO Scheck source to send data
+    if not disbursements_in_arrears:
+        return
+
     try:
         EventBridgeServiceProvider.put_events(
-            source='comunications.aliatu.email.templates',
-            detailType='Notification',
+            source='disbursement_request.late_disbursement_notification',
+            detailType='communications',
             detail=json.dumps(disbursements_in_arrears)
         )
     except Exception as e:
