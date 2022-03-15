@@ -95,6 +95,7 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_key
 def html_to_pdf(
         data: dict = {},
         name_template: str = None,
+        name_html: str = "default_html.pdf",
         name_pdf: str = "default_pdf.pdf",
         pdf_in_base64: bool = False):
 
@@ -112,7 +113,7 @@ def html_to_pdf(
 
     render = RenderTemplate(name_template)
     render.render_template(data)
-    render.save_as_html(name_template)
+    render.save_as_html(name_html)
     render.html_to_pdf(name_pdf)
 
     if pdf_in_base64:

@@ -69,6 +69,9 @@ STORAGE_FOLDER = "{}{}".format(
     os.getcwd(),
     '/app/core/storage'
 )
+TEMPLATES = {
+    'paymentPlan': 'plan_pagos.html'
+}
 TEMPLATES_FOLDER = "app.core.common.render_template"
 
 PERIODICITY = {

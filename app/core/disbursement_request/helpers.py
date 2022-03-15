@@ -8,8 +8,8 @@ from config.settings import AWS
 from app.core.common.helpers import html_to_pdf
 from app.core.common.enums import CreditLineStatus
 from app.core.common.utils import format_mongo_object
+from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
-from app.core.common.utils import get_now, short_date, meta_date
 from app.core.common.infraestructure.queryset import DisbursementQuerySet
 from app.core.disbursement_request.exceptions import IncorrectDateFormat
 from app.core.common.infraestructure.s3_service_provider import (
@@ -18,6 +18,11 @@ from app.core.common.infraestructure.s3_service_provider import (
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     CreditLinesQuerySet
+)
+from app.core.common.utils import (
+    get_now, short_date,
+    meta_date,
+    date_with_milliseconds
 )
 
 
@@ -185,10 +190,14 @@ class BuildNotifiactionInformation:
             total_payments.append(data_payment)
 
         data_template["payments"] = total_payments
+        name_file = (
+            f"plan_pagos_{date_with_milliseconds().replace(' ','_')}")
+
         pdf_encoded = html_to_pdf(
             data_template,
-            "plan_pagos.html",
-            "plan_pagos.pdf",
+            recursive_get(settings.TEMPLATES, 'paymentPlan'),
+            f"{name_file}.html",
+            f"{name_file}.pdf",
             True)
 
         # Send html base64 by AWS ________________________________________
@@ -197,7 +206,7 @@ class BuildNotifiactionInformation:
 
         file_path = os.path.join(
             settings.STORAGE_FOLDER,
-            "plan_pagos.pdf"
+            f"{name_file}.pdf"
         )
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put_file(file_path, file, bucket)
