@@ -1,7 +1,8 @@
+from itertools import product
 import os
 import math
 import datetime
-from math import ceil
+from math import ceil, prod
 from config import settings
 from operator import itemgetter
 from config.settings import AWS
@@ -10,15 +11,14 @@ from app.core.common.enums import CreditLineStatus
 from app.core.common.utils import format_mongo_object
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
-from app.core.common.infraestructure.queryset import DisbursementQuerySet
+from app.core.common.infraestructure.queryset import (
+    CreditRequestQuerySet, DisbursementQuerySet, CreditLinesQuerySet, ProductsQuerySet
+)
 from app.core.disbursement_request.exceptions import IncorrectDateFormat
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
-from app.core.common.infraestructure.queryset import (
-    ProductsQuerySet,
-    CreditLinesQuerySet
-)
+
 from app.core.common.utils import (
     get_now, short_date,
     meta_date,
@@ -158,12 +158,14 @@ class BuildNotifiactionInformation:
 
         calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line.credit_request_id)
 
         data_template = {
             "customer": {
                 "name": contact.get('name', ''),
-                "documentNumber": contact.get('document', ''),
-                "cellphone": contact.get('cel', ''),
+                "documentNumber": contact.get('identifier', ''),
+                "cellphone": contact.get('phone', ''),
                 "address": contact.get('address', '')
             },
             "product": {
@@ -241,7 +243,12 @@ class BuildNotifiactionInformation:
 
             }
         """
-        contact = kwargs.get('extra_information', {}).get('contact', {})
+        disbursement = kwargs.get('disbursement', {})
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement['credit_line_id']})
+
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line.credit_request_id)
 
         return {
             'slug': "aliatu-desembolso-fallido-alianza",
@@ -264,12 +271,16 @@ class BuildNotifiactionInformation:
             }
         """
         disbursement = kwargs.get('disbursement', None)
-        contact = kwargs.get('extra_information', {}).get('contact', {})
         product = kwargs.get('extra_information', {}).get('product', {})
 
         if not isinstance(product, dict):
             product = format_mongo_object(product)
 
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement['credit_line_id']})
+
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line.credit_request_id)
         return {
             'slug': "aliatu-tu-desembolso-esta-en-proceso",
             'name': contact.get('name', ''),
@@ -278,9 +289,9 @@ class BuildNotifiactionInformation:
             "data_to_send": {
                 "nombre": contact.get('name', ''),
                 "snipett": "¡No te preocupes! Estás un paso más cerca de tu dinero",
-                "nombre_credito": product.get('product_type', '').get('name', ''),
+                "nombre_credito": product.get('name', ''),
                 "monto_solicitado": disbursement.get('original_principal', ''),
-                "nombre_alianza": product.get('name', '')
+                "nombre_alianza": product.get('alliance', {}).get("name", "")
             }
         }
 
@@ -395,14 +406,61 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def slack_disbursement_in_process(**kwargs):
-        contact = kwargs.get('extra_information', {}).get('contact', {})
-        product = kwargs.get('extra_information', {}).get('product', {})
+        disbursement = kwargs.get('disbursement', None)
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement['credit_line_id']})
+        product = ProductsQuerySet.find({"uuid": disbursement["product_id"]})
+
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line.credit_request_id)
         return {
-            'text': ("{} tiene un desembolso para el producto {} pendiente por "
-                     "revisar en la plataforma de Aliatu. Por favor ingresa acá "
-                     "[incluir link] para aprobar o rechazar la solicitud "
-                     "de desembolso.".format(
-                         contact.get('name', ''),
-                         product.get('name', '')
-                     ))
+            'text': ("¡Tenemos una nueva solicitud de desembolso! "
+                     "Por favor ingresa al admin para "
+                     "aprobarla o rechazarla.\n"
+                     "- Cliente: {}\n"
+                     "- ID: {}\n"
+                     "- ID del desembolso: {}\n"
+                     "- Producto: {}.\n".format(
+                         contact.get("name"),
+                         contact.get("identifier"),
+                         disbursement["uuid"],
+                         product["name"])
+                     )
+        }
+
+    @staticmethod
+    def get_info_contact(code: str) -> dict:
+        """_summary_
+
+        Args:
+            code (str): _description_
+
+        Returns:
+            dict: _description_
+        """
+        credit_request = CreditRequestQuerySet.find({
+            "code": code})
+
+        if not credit_request or not "contact" in dir(credit_request):
+            return {}
+
+        contact = credit_request.contact
+        if not contact:
+            return {}
+
+        addresses = contact.get("addresses", [])
+        address = ""
+        if addresses:
+            address_1 = addresses[0].get("address_1", '')
+            city = addresses[0].get("city", '')
+            address = "{}, {}".format(city, address_1)
+
+        return {
+            "address": address,
+            "identifier": (
+                contact.get("indentifier", "") or contact.get(
+                    "document_customer", "")),
+            "phone": contact.get("phone", ""),
+            "email": contact.get("email", ""),
+            "name": contact.get("first_name", "")
         }
