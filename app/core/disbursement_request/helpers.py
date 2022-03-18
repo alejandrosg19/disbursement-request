@@ -1,8 +1,6 @@
-from itertools import product
 import os
 import math
 import datetime
-from math import ceil, prod
 from config import settings
 from operator import itemgetter
 from config.settings import AWS
@@ -122,7 +120,7 @@ class Paginator:
         if self.count == 0 and not self.allow_empty_first_page:
             return 0
         hits = max(1, self.count() - self.orphans)
-        return ceil(hits / self.per_page)
+        return math.ceil(hits / self.per_page)
 
     def _sort_list(self, order_by: str):
         if order_by:
@@ -420,7 +418,7 @@ class BuildNotifiactionInformation:
                      "- Cliente: {}\n"
                      "- ID: {}\n"
                      "- ID del desembolso: {}\n"
-                     "- Producto: {}.\n".format(
+                     "- Producto: {}".format(
                          contact.get("name"),
                          contact.get("identifier"),
                          disbursement["uuid"],
@@ -441,7 +439,7 @@ class BuildNotifiactionInformation:
         credit_request = CreditRequestQuerySet.find({
             "code": code})
 
-        if not credit_request or not "contact" in dir(credit_request):
+        if not credit_request or "contact" not in dir(credit_request):
             return {}
 
         contact = credit_request.contact
@@ -462,5 +460,5 @@ class BuildNotifiactionInformation:
                     "document_customer", "")),
             "phone": contact.get("phone", ""),
             "email": contact.get("email", ""),
-            "name": contact.get("first_name", "")
+            "name": contact.get("fist_name", "")
         }

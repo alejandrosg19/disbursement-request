@@ -18,8 +18,7 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     CreditLinesQuerySet,
-    CreditRequestQuerySet,
-    ProductsQuerySet
+    CreditRequestQuerySet
 )
 from app.core.common.models.mongo import (
     DisbursementsModel,
@@ -235,7 +234,7 @@ def notify_disbursements_in_arrears() -> dict:
 
         credit_line = CreditLinesQuerySet.find({'id': app.credit_line_id})
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
-                {'code': credit_line.credit_request_id}))
+            {'code': credit_line.credit_request_id}))
 
         disbursements = DisbursementHandler.add_additional_information(
             info_disbursements={"disbursements": [app], "pagination": {}},
