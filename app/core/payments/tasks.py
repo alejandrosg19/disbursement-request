@@ -19,7 +19,6 @@ def check_unprocessed_payments():
     for record in records:
         payment_request_id = record['id']
         credit_line_id = record['credit_line_id']
-        print(f"{payment_request_id}: {credit_line_id}")
         process_payments.delay(payment_request_id, credit_line_id)
 
 

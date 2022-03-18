@@ -17,7 +17,7 @@ class Service:
         """[summary]
 
         Returns:
-            [params]: ['email_successful_purchase'...]
+            [params]: ['email successful_purchase'...]
             params are loaded ONLY when executed from a transition
         """
         disbursement = kwargs.get('disbursement', {})
