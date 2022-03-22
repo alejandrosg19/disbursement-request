@@ -375,7 +375,7 @@ class CreditLineView:
         Get credit line
         """
         params = {
-            'params': request.params,
+            'params': request.media,
             'contactId': contact_id,
         }
         try:
