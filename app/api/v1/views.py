@@ -110,6 +110,9 @@ class DisbursementView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, product_id):
+        """
+        Create disbursement
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -129,6 +132,9 @@ class DisbursementView:
         ), tags=['Disbursement']
     )
     def on_post_is_active(self, request, response, contact_id, product_id):
+        """
+        Get disbursements actives
+        """
         params = {
             'contactId': contact_id,
             'productId': product_id
@@ -147,6 +153,9 @@ class DisbursementView:
         ), tags=['Disbursement']
     )
     def on_post_is_open(self, request, response, contact_id, product_id):
+        """
+        Get disbursements opens
+        """
         params = {
             'contactId': contact_id,
             'productId': product_id
@@ -167,6 +176,9 @@ class DisbursementView:
     )
     def on_post_update_constans(self, request, response, contact_id,
                                 disbursement_id):
+        """
+        Update disbursement constants
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -188,6 +200,9 @@ class DisbursementView:
         ), tags=['Disbursement']
     )
     def on_post_forms(self, request, response, contact_id, disbursement_id):
+        """
+        Upload or update the form in the contact_form field of the disbursement
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -204,6 +219,9 @@ class DisbursementView:
         tags=['Disbursement']
     )
     def on_post_proof(self, request, response, contact_id, disbursement_id):
+        """
+        Store proof of payment
+        """
         data = request.get_param('proof')
         params = {
             'contactId': contact_id,
@@ -224,6 +242,9 @@ class DisbursementView:
         query=ItemsGetDisbursementFilters
     )
     def on_get(self, request, response, contact_id, product_id):
+        """
+        Get disbursement
+        """
         params = {
             'params': request.params,
             'contactId': contact_id,
@@ -244,6 +265,9 @@ class DisbursementView:
     )
     def on_get_calculator(self, request, response, contact_id,
                           disbursement_id):
+        """
+        Get calculator settings for a disbursement
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -267,6 +291,9 @@ class ApplicationPaymentPlanView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, product_id):
+        """
+        Payment plan simulator
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -289,6 +316,9 @@ class ApplicationTransitionView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id, state):
+        """
+        Change disbursement status
+        """
         data = request.media if request.media else {}
         params = {
             'contactId': contact_id,
@@ -318,6 +348,9 @@ class CreditLineView:
         ), tags=['Credit Line']
     )
     def on_post_create(self, request, response, contact_id, product_id):
+        """
+        Create credit line
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -338,6 +371,9 @@ class CreditLineView:
         query=ItemsGetLineFilters
     )
     def on_get_line_by_contact(self, request, response, contact_id):
+        """
+        Get credit line
+        """
         params = {
             'params': request.params,
             'contactId': contact_id,
@@ -358,6 +394,9 @@ class CreditLineView:
     )
     def on_put_by_client_product(self, request, response, contact_id,
                                  product_id):
+        """
+        Update credit line from by contact and product
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -378,6 +417,9 @@ class CreditLineView:
         ), tags=['Credit Line']
     )
     def on_put_line(self, request, response, credit_line):
+        """
+        Update credit line from by line
+        """
         data = request.media
         params = {
             'creditLine': credit_line
@@ -396,6 +438,9 @@ class CreditLineView:
         ), tags=['Credit Line']
     )
     def on_delete(self, request, response, credit_line, contact_id):
+        """
+        Delete credit line
+        """
         params = {
             'creditLine': credit_line,
             'contactId': contact_id
@@ -415,6 +460,9 @@ class CreditLineView:
         query=None
     )
     def on_get_credit_lines(self, request, response):
+        """
+        Get credit lines with late quotas
+        """
         try:
             result = CreditLineHandler.credit_lines(request.params)
             response.status = falcon.HTTP_200
@@ -431,6 +479,9 @@ class CreditLineView:
         query=None
     )
     def on_post_update_request(self, request, response):
+        """
+        Create request for credit amount update
+        """
         try:
             data = request.media
             result = CreditLineHandler.update_request(data)
@@ -448,6 +499,9 @@ class CreditLineView:
         query=None
     )
     def on_put_update_request_put(self, request, response, update_request_uid):
+        """
+        Update credit amount update request
+        """
         try:
             data = request.media
             result = CreditLineHandler.put_update_request(
@@ -466,6 +520,9 @@ class CreditLineView:
         query=ItemsGetCreditLinesRequestFilters
     )
     def on_get_update_request(self, request, response):
+        """
+        Get credit amount update request
+        """
         try:
             result = CreditLineHandler.get_update_requests(request.params)
             response.status = falcon.HTTP_200
@@ -482,6 +539,9 @@ class CreditLineView:
         query=None
     )
     def on_post_update_request_apply(self, request, response, update_request_uid):
+        """
+        Apply credit amount update request
+        """
         try:
             result = CreditLineHandler.update_request_apply(
                 update_request_uid,
@@ -501,6 +561,9 @@ class DisbursementPaymentView:
         ), tags=['Disbursement']
     )
     def on_get(self, request, response, contact_id):
+        """
+        Get payments by client
+        """
         params = {
             'params': request.params,
             'contactId': contact_id
@@ -524,6 +587,9 @@ class DisbursementPaymentView:
         query=ItemsGetTransactionFilters
     )
     def on_get_transactions(self, request, response):
+        """
+        Get transactions
+        """
         try:
             payments = DisbursementHandler.get_transactions_by_client(
                 params=request.params
@@ -545,6 +611,9 @@ class DisbursementAmountToPayView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
+        """
+        Get amount to pay of a disbursement
+        """
         data = request.media.get("data", {})
         params = {
             'contactId': contact_id,
@@ -573,6 +642,9 @@ class DisbursementBankInfoView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
+        """
+        Update disbursement bank information
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -600,6 +672,9 @@ class DisbursementPrepaidView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
+        """
+        Create or update prepaid
+        """
         data = request.media
         params = {
             'contactId': contact_id,
@@ -626,6 +701,9 @@ class DisbursementForgiveView:
         ), tags=['Disbursement']
     )
     def on_post(self, request, response, contact_id, disbursement_id):
+        """
+        Forgive disbursement if it is paid
+        """
         data = request.params
         params = {
             'contactId': contact_id,
@@ -653,6 +731,9 @@ class CompaniesDisbuersementsView:
         query=ItemsGetDisbursementCompanyFilters
     )
     def on_get(self, request, response, companie_uuid):
+        """
+        Get disbursements by company
+        """
         data = request.params
         params = {
             'companie_uuid': companie_uuid,
@@ -676,6 +757,9 @@ class CompaniesDisbuersementsByStateView:
         ), tags=['Disbursement']
     )
     def on_get(self, request, response, companie_uuid, flow_state):
+        """
+        Get disbursements by company, state and date
+        """
         data = request.params
         params = {
             'companie_uuid': companie_uuid,
@@ -701,6 +785,9 @@ class FindOrCreateContactView:
         ), tags=['Contact']
     )
     def on_post(self, request, response):
+        """
+        Get or create contact
+        """
         data = request.media
         try:
             info_contact = DisbursementHandler.find_or_create_contact(
@@ -720,6 +807,9 @@ class PaymentsView:
         ), tags=['Payments']
     )
     def on_get(self, request, response):
+        """
+        Get payment methods
+        """
         try:
             payment_methods = PaymentsHandler.get_payment_methods()
             response.status = falcon.HTTP_200
@@ -742,6 +832,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_post_reverse(self, request, response):
+        """
+        Reverse purchase and disbursement created
+        """
         data = request.media
         try:
             result = OtpProcess.reverse_of_purchase(data)
@@ -763,6 +856,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_post_otp(self, request, response):
+        """
+        Validate and store otp code
+        """
         data = request.media if request.media else {}
         try:
             result = OtpProcess.store_otp(data)
@@ -784,6 +880,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_post_transaction(self, request, response):
+        """
+        Create disbursement by purchase
+        """
         data = request.media if request.media else {}
         try:
             result = OtpProcess.store_transaction(data)
@@ -805,6 +904,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_post_return(self, request, response):
+        """
+        Partial or total return of purchase
+        """
         data = request.media if request.media else {}
         try:
             result = OtpProcess.items_return(data)
@@ -826,6 +928,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_get_information(self, request, response, credit_line_uid):
+        """
+        Get disbursement of the purchase
+        """
         try:
             result = PurchaseProcess.get_info(credit_line_uid)
             response.status = falcon.HTTP_200
@@ -846,6 +951,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_post_payment(self, request, response):
+        """
+        Make payment for purchase
+        """
         data = request.media if request.media else {}
         try:
             result = PurchaseProcess.make_payment(data)
@@ -867,6 +975,9 @@ class ExternalIntegrationView:
         ), tags=['Product']
     )
     def on_post_payment_reverse(self, request, response, reference):
+        """
+        Reverse payment of the purchase
+        """
         try:
             result = PurchaseProcess.make_reverse(reference)
             response.status = falcon.HTTP_200
@@ -892,6 +1003,9 @@ class ExternalIntegrationView:
                                     reverse_reference,
                                     purchase_id,
                                     ):
+        """
+        Reverse the partial or total return
+        """
         data = {
             "purchase_id": purchase_id,
             "reverse_reference": reverse_reference
@@ -913,6 +1027,9 @@ class CommandsView:
         ), tags=['Commands']
     )
     def on_post(self, request, response):
+        """
+        Migrate products
+        """
         try:
             result = CommandsHandler.migrate_products()
             response.status = falcon.HTTP_200
@@ -927,9 +1044,12 @@ class TaskView:
         resp=Response(
             HTTP_200=None,
             HTTP_403=None
-        )
+        ), tags=['Tasks']
     )
     def on_post(self, request, response):
+        """
+        Run task
+        """
         data = request.media if request.media else {}
         try:
             result = TasksHandler.execute_manual_task(data)
@@ -947,6 +1067,9 @@ class HealthViews:
         ), tags=['Meta']
     )
     def on_get(self, request, response):
+        """
+        Service status
+        """
         output = {
             "status": os.getenv('TITLE')
         }
