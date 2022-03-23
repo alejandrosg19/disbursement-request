@@ -72,11 +72,12 @@ class Service:
         }
 
         try:
-            EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.email.templates',
-                detailType='Notification',
-                detail=json.dumps(data_to_send)
-            )
+            pass
+            # EventBridgeServiceProvider.put_events(
+            #     source='comunications.aliatu.email.templates',
+            #     detailType='Notification',
+            #     detail=json.dumps(data_to_send)
+            # )
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)

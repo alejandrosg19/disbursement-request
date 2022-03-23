@@ -80,8 +80,8 @@ class CreditLineHandler:
             dict
         """
         contact, _, _ = get_base_records(params)
-        product_uuid = params.get('params', None).get('product', '')
-        credit_line_uid = params.get('params', None).get('credit_line', '')
+        product_uuid = params.get('params', {}).get('product', '')
+        credit_line_uid = params.get('params', {}).get('credit_line', '')
 
         if product_uuid:
             product = ProductsQuerySet.find({'uuid': product_uuid})

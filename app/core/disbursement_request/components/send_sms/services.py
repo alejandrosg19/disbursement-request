@@ -71,11 +71,12 @@ class Service:
                 data_to_send[item] = data[item]
 
         try:
-            EventBridgeServiceProvider.put_events(
-                source='comunications.waldos.sms.aws',
-                detailType='Notification',
-                detail=json.dumps(data_to_send)
-            )
+            pass
+            # EventBridgeServiceProvider.put_events(
+            #     source='comunications.waldos.sms.aws',
+            #     detailType='Notification',
+            #     detail=json.dumps(data_to_send)
+            # )
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)
