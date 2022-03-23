@@ -404,7 +404,7 @@ class CalculateProcess:
         exception_date = str(dates.get("exceptionDate")).split(" ")[0]
         self.calculator_object["exceptionDate"] = exception_date
 
-        if (date and exception_date) and exception_date > date:
+        if (date and exception_date) and exception_date < date:
             self.calculator_object["exceptionDate"] = date
 
         return dates
