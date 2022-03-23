@@ -31,6 +31,7 @@ class CalculateProcess:
         self.disbursement = args.get('disbursement')
         self.calculations_config = args.get('calculations_config')
         self.specific_date = args.get('specific_date', None)
+        self.log_cal_sentry = args.get('log_cal_sentry', None)
         self.calculator_object = None
         self.result = None
         self.quotas = None
@@ -113,6 +114,14 @@ class CalculateProcess:
             'Content-Type': 'application/json'
         }
         try:
+            if self.log_cal_sentry:
+                with configure_scope() as scope:
+                    scope.set_extra('Data to Calculator: ',
+                                    str(self.calculator_object))
+                    scope.set_extra("disbursement_uuid",
+                                    self.disbursement['uuid'])
+                    capture_message("Logs Calculator")
+
             response = requests.post(
                 url,
                 json=self.calculator_object,
@@ -339,8 +348,9 @@ class CalculateProcess:
         last_payment = current_payments[-1]
         last_payment_date = last_payment['date_at']
 
-        total_capital_paid = sum(float(payment['capital']) for payment in current_payments)
-        capital_till_last_payment = sum(float(quota['charges']['capital']) 
+        total_capital_paid = sum(
+            float(payment['capital']) for payment in current_payments)
+        capital_till_last_payment = sum(float(quota['charges']['capital'])
                                         for quota in self.disbursement.quotas
                                         if quota['start_date'] <= last_payment_date)
 
@@ -383,9 +393,20 @@ class CalculateProcess:
             application_before_current,
             self.disbursement,
         )
+        date = None
+        if "applications" in self.calculator_object \
+            and self.calculator_object[
+                "applications"]:
 
-        self.calculator_object["exceptionDate"] = str(dates.get(
-            "exceptionDate")).split(" ")[0]
+            date = self.calculator_object[
+                "applications"][0].get("date", None)
+
+        exception_date = str(dates.get("exceptionDate")).split(" ")[0]
+        self.calculator_object["exceptionDate"] = exception_date
+
+        if (date and exception_date) and exception_date > date:
+            self.calculator_object["exceptionDate"] = date
+
         return dates
 
     def get_info_meta_calculate(self):
@@ -413,7 +434,7 @@ class CalculateExceptionDate:
         """
 
         dates = {
-            "exceptionDate": disbursement_before_current.plan_finish_date
+            "exceptionDate": str(disbursement_before_current.plan_finish_date)
         }
         disbursement_before_current_quotas = disbursement_before_current.quotas
 

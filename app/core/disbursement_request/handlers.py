@@ -472,6 +472,7 @@ class DisbursementHandler:
         debt_date = params.get('dabtDate', "")
 
         with_calculations = params.get('withCalculations', True)
+        log_cal_sentry = params.get('log_cal_sentry', False)
         if(with_calculations and str(params.get('withCalculations'))
            .lower() == "false"):
             with_calculations = False
@@ -521,7 +522,8 @@ class DisbursementHandler:
             with_calculations=with_calculations,
             contact=contact,
             credit_line=credit_line,
-            debt_date=debt_date
+            debt_date=debt_date,
+            log_cal_sentry=log_cal_sentry
         )
 
     @staticmethod
@@ -532,6 +534,7 @@ class DisbursementHandler:
         contact = kwargs.get("contact", None)
         debt_date = kwargs.get("debt_date", None)
         credit_line = kwargs.get("credit_line", None)
+        log_cal_sentry = kwargs.get("log_cal_sentry", None)
 
         applications_payments = []
         itemized_charges = {}
@@ -566,7 +569,8 @@ class DisbursementHandler:
                         product=product,
                         calculations_config=calculations_config,
                         disbursement=disbursement,
-                        specific_date=debt_date if debt_date else get_now(True)
+                        specific_date=debt_date if debt_date else get_now(True),
+                        log_cal_sentry=log_cal_sentry
                     )
                     calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
