@@ -114,9 +114,9 @@ class Payments(Base):
     def find_payments_by_disbursements_ids(params) -> dict:
         # Get default params -------------------------------------------------
         page_number = int(params.get("params", {}).get("pageNumber", 1))
+        date_paid = params.get("params", {}).get("paid_at", [])
         paid_at = get_date_from_str(
-            params.get("params", {}).get("paid_at", [])
-        )
+            date_paid) if type(date_paid) == str else date_paid
         per_page = int(params.get("params", {}).get("perPage", 15))
         disbursements_ids = params.get("disbursements_ids", [])
 
