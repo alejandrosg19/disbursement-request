@@ -1,6 +1,7 @@
 import uuid
 import json
 import os
+from operator import itemgetter
 from config import settings
 from app.core.common import utils
 from app.core.common.enums import DisbursementStatus
@@ -97,7 +98,8 @@ class DisbursementHandler:
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculator_values = calculations_config.get('calculator_values', {})
         calculator_values['constants'] = {
-            key: (int(value) if isinstance(value, str) and value.isdigit() else value)
+            key: (int(value) if isinstance(value, str)
+                  and value.isdigit() else value)
             for (key, value) in calculator_values['constants'].items()
         }
         # Because at this point the disbursement does not exist in database
@@ -569,7 +571,8 @@ class DisbursementHandler:
                         product=product,
                         calculations_config=calculations_config,
                         disbursement=disbursement,
-                        specific_date=debt_date if debt_date else get_now(True),
+                        specific_date=debt_date if debt_date else get_now(
+                            True),
                         log_cal_sentry=log_cal_sentry
                     )
                     calculate_instance.process()
@@ -1764,13 +1767,22 @@ class DisbursementHandler:
         if debt_left:
             debt_left = json.loads(debt_left)
 
-        extra_data["capital"] = float(
-            payment.get("capital", 0))  # TODO validate
+        periods = disbusement.get("periods", None)
+        last_quota = 0
+        
+        quotas_paid = debt_left.get("quotas_paid", [])
+        if quotas_paid:
+            last_quota = sorted(
+                quotas_paid,
+                key=itemgetter(
+                    'quota_number'))[-1].get(
+                "quota_number")
+
+        extra_data["capital"] = float(payment.get("capital", 0))
         extra_data["disbursement_id"] = disbusement.get(
             "uid", extra_data.get("disbursement_id", ""))
-
-        extra_data["origin_payment"] = ""
-        extra_data["quotas"] = 0  # TODO
+        extra_data["origin_payment"] = "--"
+        extra_data["quotas"] = f"{last_quota}/{periods}"
         extra_data["fng"] = 0  # TODO
         extra_data["seg"] = 0  # TODO
         extra_data["ea_iva"] = 0  # TODO
