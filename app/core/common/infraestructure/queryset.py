@@ -19,7 +19,8 @@ from app.core.common.models.mysql import (
     CreditLines,
     PaymentRequest,
     PaymentMethods,
-    ApplicationFreezes
+    ApplicationFreezes,
+    PaymentType
 )
 
 from app.core.common.utils import get_now, format_mongo_object
@@ -559,3 +560,10 @@ class PaymentsReturnQuerySet:
     @staticmethod
     def update(query, data):
         return PaymentReturns.update(query, data)
+
+
+class PaymentTypeSqlQuerySet:
+    @staticmethod
+    def find(query):
+        result = PaymentType.find(query)
+        return result

@@ -1,6 +1,7 @@
 import uuid
 import json
 import os
+from bson.objectid import ObjectId
 from operator import itemgetter
 from config import settings
 from app.core.common import utils
@@ -17,7 +18,9 @@ from app.core.common.infraestructure.queryset import (
     PrepaidQuerySet,
     CreditLinesQuerySet,
     ContactsModelQuerySet,
-    CreditRequestQuerySet
+    CreditRequestQuerySet,
+    PaymentMethodsSqlQuerySet,
+    PaymentTypeSqlQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -56,7 +59,8 @@ from app.core.common.exceptions import (
     RangeNeeded,
     QueryRequiredParams,
     FutureDatedDisbursement,
-    DisbursementDatePriorOneAlreadyActive
+    DisbursementDatePriorOneAlreadyActive,
+    ContactNotFound
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -98,8 +102,8 @@ class DisbursementHandler:
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculator_values = calculations_config.get('calculator_values', {})
         calculator_values['constants'] = {
-            key: (int(value) if isinstance(value, str)
-                  and value.isdigit() else value)
+            key: (int(value) if isinstance(
+                value, str) and value.isdigit() else value)
             for (key, value) in calculator_values['constants'].items()
         }
         # Because at this point the disbursement does not exist in database
@@ -1554,14 +1558,16 @@ class DisbursementHandler:
         product_uuid = params.get("product_uuid", None)
         credit_line_uid = params.get("credit_line_uid", None)
         # -----------------------------------------------------------------
+        if not contact_id:
+            raise ContactNotFound
+
         query_disbursements = {}
-        if contact_id:
-            contact, _, _ = get_base_records(
-                {
-                    'contactId': params.get("contactId", contact_id)
-                }
-            )
-            query_disbursements["contact_id"] = contact.get("id")
+        contact, _, _ = get_base_records(
+            {
+                'contactId': params.get("contactId", contact_id)
+            }
+        )
+        query_disbursements["contact_id"] = contact.get("id")
 
         if product_uuid:
             query_disbursements["product_id"] = product_uuid
@@ -1589,10 +1595,10 @@ class DisbursementHandler:
 
         if not disbursement_number:
             query_disbursements[
-                "flow_state__in"] = [
-                    disbursement_state] if disbursement_state else [
-                        DisbursementStatus.DISBURSED.value,
-                        DisbursementStatus.PAID.value
+                "flow_state__in"
+            ] = disbursement_state if disbursement_state else [
+                DisbursementStatus.DISBURSED.value,
+                DisbursementStatus.PAID.value
             ]
 
         day_from = "01"
@@ -1638,6 +1644,7 @@ class DisbursementHandler:
             query_disbursements.pop("plan_start_date", {})
 
             query_disbursements["uid"] = disbursement_number
+            payment_date_at = []
 
         disbursements_items_to_keep = [
             "id",
@@ -1657,9 +1664,12 @@ class DisbursementHandler:
             DisbursementQuerySet.find_all(query_disbursements)]
 
         # 3 - Build response --------------------------------------------------
+        all_disbursements = DisbursementQuerySet.find_all({
+            "contact_id": contact.get("id")})
+
         params_payments = {
             "disbursements_ids": [str(
-                disbursement["id"]) for disbursement in disbursements],
+                disbursement["id"]) for disbursement in all_disbursements],
             "params": {
                 "perPage": 100,
                 "paid_at": payment_date_at
@@ -1675,7 +1685,11 @@ class DisbursementHandler:
             "orignal_amount",
             "disbursement_id",
             "capital",
-            "debt_left"
+            "debt_left",
+            "total_charges",
+            "meta_calculate",
+            "payment_request_id",
+            "original_amount"
         ]
 
         info_payments = []
@@ -1723,10 +1737,9 @@ class DisbursementHandler:
                 )
 
             if transaction.get("type", None) == type_payment:
-                actual_info_disbursement = list(filter(
-                    lambda d: d['id'] == transaction[
-                        "disbursement_id"], disbursements))[0]
-
+                actual_info_disbursement = DisbursementQuerySet.find({
+                    "id": ObjectId(transaction["disbursement_id"])
+                })
                 transaction.update(
                     DisbursementHandler.extra_data_payment(
                         transaction,
@@ -1760,16 +1773,16 @@ class DisbursementHandler:
         return extra_data
 
     @staticmethod
-    def extra_data_payment(payment: dict, disbusement: dict) -> dict:
+    def extra_data_payment(payment: dict, disbusement: object) -> dict:
         extra_data = {}
 
         debt_left = payment.pop("debt_left", {})
         if debt_left:
             debt_left = json.loads(debt_left)
 
-        periods = disbusement.get("periods", None)
+        periods = disbusement.periods
         last_quota = 0
-        
+
         quotas_paid = debt_left.get("quotas_paid", [])
         if quotas_paid:
             last_quota = sorted(
@@ -1778,14 +1791,32 @@ class DisbursementHandler:
                     'quota_number'))[-1].get(
                 "quota_number")
 
-        extra_data["capital"] = float(payment.get("capital", 0))
-        extra_data["disbursement_id"] = disbusement.get(
-            "uid", extra_data.get("disbursement_id", ""))
-        extra_data["origin_payment"] = "--"
+        # Info payment
+        pay_req = PaymentRequestSqlQuerySet.find(
+            {"id": payment.pop("payment_request_id")})
+        method = PaymentMethodsSqlQuerySet.find(
+            {"id": pay_req["payment_method_id"]})
+        paymet_type = PaymentTypeSqlQuerySet.find(
+            {"id": method["payment_type_id"]})
+
+        # Info charges
+        meta_calculate = PaymentsQuerySet.get_meta(
+            payment.pop("meta_calculate"))
+        inf_meta_calculate = utils.bytes_to_json(meta_calculate)
+        payment_done = inf_meta_calculate.get(
+            "paymentsDone", {}).get(payment["uuid"])
+        item = payment_done.get("item", {})
+
+        # Data response
+        payment_plan = payment_done.get("paymentplan", {})
+        extra_data["capital"] = float(payment.pop("original_amount", None))
+        extra_data["disbursement_id"] = disbusement.uid
+        extra_data["origin_payment"] = paymet_type.get("name")
         extra_data["quotas"] = f"{last_quota}/{periods}"
-        extra_data["fng"] = 0  # TODO
-        extra_data["seg"] = 0  # TODO
-        extra_data["ea_iva"] = 0  # TODO
-        extra_data["payment_capital"] = 0  # TODO
-        extra_data["payment_charges"] = 0  # TODO
+        extra_data["fng"] = item.get("fng", None)
+        extra_data["seg"] = payment_plan.get("seguro", None)
+        extra_data["ea_iva"] = payment_plan.get("iva", None)
+        extra_data["payment_capital"] = float(payment.pop("capital", 0))
+        extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
+
         return extra_data
