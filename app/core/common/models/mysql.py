@@ -465,6 +465,24 @@ class Prepaids(Base):
         return user_query
 
 
+class PaymentType(Base):
+    __tablename__ = 'payment_types'
+    __table_args__ = {'extend_existing': True}
+
+    id = Column(Integer, primary_key=True)
+
+    @staticmethod
+    def find(query=None):
+        query = query if query else {}
+
+        session = Session()
+        query['deleted_at'] = None
+        pay_type = session.query(PaymentType).filter_by(**query).first()
+        session.close()
+
+        return as_dict(pay_type)
+
+
 # This line is mandatory, it is to avoid writing the columns names for
 # each table
 # Google it sqlalchemy automap
