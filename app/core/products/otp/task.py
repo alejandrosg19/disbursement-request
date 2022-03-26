@@ -3,7 +3,7 @@ from os import environ
 from config.settings import REDIS_OTP_KEY
 from config.celery import celery_app
 from app.core.common.exceptions import DataOtpNotFound, CouldNotUpdateOtp
-# from app.core.common.services import OtpServiceApi
+from app.core.common.services import OtpServiceApi
 from app.core.common.infraestructure.queryset import ExternalProductsQuerySet
 from app.core.common.utils import get_now
 
@@ -24,21 +24,23 @@ def validate_and_save_otp(otp_code: str, info: str, ttl: int):
         info (str):1111
         ttl: 12
     """
-    # code, data = OtpServiceApi.get_otp(otp_code)
+    code, data = OtpServiceApi.get_otp(otp_code)
 
-    # if code not in [200, 400]:
-    #     raise DataOtpNotFound(otp_code)
+    if code not in [200, 400]:
+        raise DataOtpNotFound(otp_code)
 
-    # TODO validate data {'is_valid': True, 'status_code': 200}
+    if "is_valid" in data and data["is_valid"]:
+        ttl = ttl if ttl else int(environ.get(
+            'DEFAULT_TTL_OTP', 300))
+        otp_key = "{}{}".format(REDIS_OTP_KEY,
+                                otp_code
+                                )
 
-    ttl = ttl if ttl else int(environ.get('DEFAULT_TTL_OTP', 300))
+        if not redis.get(otp_key):
+            redis.set(otp_key, str(info), ex=ttl)
 
-    otp_key = "{}{}".format(REDIS_OTP_KEY,
-                            otp_code
-                            )
-
-    if not redis.get(otp_key):
-        redis.set(otp_key, str(info), ex=ttl)
+    # test Delete
+    raise DataOtpNotFound(data)
 
 
 @celery_app.task(
