@@ -39,9 +39,6 @@ def validate_and_save_otp(otp_code: str, info: str, ttl: int):
         if not redis.get(otp_key):
             redis.set(otp_key, str(info), ex=ttl)
 
-    # test Delete
-    raise DataOtpNotFound(data)
-
 
 @celery_app.task(
     name='app.core.products.otp.tasks.update_otp_code_status',
@@ -60,11 +57,10 @@ def update_otp_code_status(otp_code: str, state: str):
         ttl: 12
     """
 
-    # TODO Waiting for integration with otp service
-    # status = OtpServiceApi.post_otp(otp_code, {"state": state})
+    status = OtpServiceApi.post_otp(otp_code, {"state": state})
 
-    # if status not in [200, 400]:
-    #     raise CouldNotUpdateOtp(otp_code)
+    if status not in [200, 400]:
+        raise CouldNotUpdateOtp(otp_code)
 
 
 @celery_app.task()
