@@ -1852,7 +1852,7 @@ class DisbursementHandler:
                         })
                     product = ProductsQuerySet.find({
                         "uuid": disbursement.product_id
-                        })
+                    })
 
                     getattr(module, 'Service').run(
                         disbursement=format_mongo_object(
