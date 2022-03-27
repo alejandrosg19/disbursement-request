@@ -281,6 +281,18 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_repair(self, request, response):
+        """
+        Repair disbursement
+        """
+        data = request.media
+        try:
+            result = DisbursementHandler.repair(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class ApplicationPaymentPlanView:
     @api.validate(

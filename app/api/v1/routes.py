@@ -78,7 +78,10 @@ routes = {
         'view': DisbursementView(),
         'suffix': 'calculator'
     },
-
+    '/api/v1/repair_disbursements': {
+        'view': DisbursementView(),
+        'suffix': 'repair'
+    },
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'prepaid': DisbursementPrepaidView(),
 

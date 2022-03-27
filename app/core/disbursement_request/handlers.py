@@ -1,6 +1,7 @@
 import uuid
 import json
 import os
+import importlib
 from bson.objectid import ObjectId
 from operator import itemgetter
 from config import settings
@@ -1820,3 +1821,45 @@ class DisbursementHandler:
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
 
         return extra_data
+
+    @staticmethod
+    def repair(request):
+        service_location = settings.DISBURSEMENTS_COMPONENTS.format(
+            "create_quotas")
+        module = importlib.import_module(service_location)
+
+        query = {
+            "flow_state": DisbursementStatus.DISBURSED.value
+        }
+
+        disbursements = DisbursementQuerySet.find_all(query)
+        disbursements_to_edit = []
+        for disbursement in disbursements:
+            if disbursement.request_date != disbursement.plan_start_date:
+                disbursements_to_edit.append({
+                    "plan_start_date": str(disbursement.plan_start_date),
+                    "new_plan_start_date": str(disbursement.request_date),
+                    "uid": disbursement.uid
+                })
+
+                apply = request.get("apply", None)
+                if apply:
+                    disbursement_updated = DisbursementQuerySet.\
+                        update({"uid": disbursement.uid},
+                               {
+                            "quotas": [],
+                            "flow_state_reason": "repair plan_start_date"
+                        })
+                    product = ProductsQuerySet.find({
+                        "uuid": disbursement.product_id
+                    })
+
+                    getattr(module, 'Service').run(
+                        disbursement=format_mongo_object(
+                            disbursement_updated),
+                        data={},
+                        product=product,
+                        params={}
+                    )
+
+        return disbursements_to_edit
