@@ -6,7 +6,6 @@ from app.core.common.infraestructure.queryset import (
 from app.core.common.calculate_process import CalculateProcess
 from app.core.common.exceptions import ContactNotFound
 from app.core.common.utils import (
-    get_now,
     parse_date,
     long_date,
     short_date
@@ -28,7 +27,8 @@ class Service:
             return disbursement
 
         disbursement = Service._update_disbursement_start_date(
-            data, disbursement['id'])
+            data, disbursement['id'], disbursement['request_date'])
+
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         specific_date = (
             short_date(data['startDate'])
@@ -49,11 +49,11 @@ class Service:
         return Service._update_disbursement_quotas(quotas, disbursement['id'])
 
     @staticmethod
-    def _update_disbursement_start_date(data, disbursement_id):
+    def _update_disbursement_start_date(data, disbursement_id, req_date):
         plan_start_date = (
             parse_date(long_date(data['startDate'])).isoformat()
             if 'startDate' in data
-            else get_now()
+            else req_date
         )
 
         data_to_update = {
