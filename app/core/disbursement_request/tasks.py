@@ -120,13 +120,7 @@ def generate_extract_information(**kwargs: dict) -> dict:
     retry_kwargs={'max_retries': 3}
 )
 def build_and_send_extract_information(**kwargs: dict) -> dict:
-    params = {'perPage': '100', 'pageNumber': '1'}
-    disbursed_query = kwargs.get("disbursed_query", {})
     credit_line_id = kwargs.get("credit_line_id", None)
-    info_disbursements = DisbursementQuerySet.find_and_return_paginator(
-        params,
-        disbursed_query
-    )
     credit_line = CreditLinesQuerySet.find({
         "id": ObjectId(credit_line_id)
     })
@@ -137,41 +131,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         "contactId": credit_line.contact_id,
         "productId": credit_line.product_id
     })
-    disbursements = DisbursementHandler.add_additional_information(
-        info_disbursements=info_disbursements,
-        product=product,
-        with_calculations=True,
-        contact=contact
-    )
-    disbursements.pop("pagination", None)
-    if disbursements.get("disbursements", []):
-
-        disbursements["generation_date"] = str(
-            parse_date(get_now(False), False))
-
-        disbursements["product_information"] = disbursements.get(
-            "disbursements", {})[0].get("disbursement").pop(
-                "calculator_config", {}).get("product", {})
-
-        disbursements["credit_information"] = {}
-        disbursements["credit_information"] = format_mongo_object(
-            credit_line)
-
-        credit_request = format_mongo_object(CreditRequestQuerySet.find(
-            {'code': credit_line.credit_request_id}))
-
-        contact_info = credit_request.get("contact", {})
-        disbursements["contact_information"] = contact_info
-        disbursements["contact_information"].update(contact)
-
-    for disbursement in disbursements.get("disbursements", []):
-        disbursement["quotas_paid"] = []  # TODO
-        disbursement.get("disbursement", {}).pop(
-            "calculator_config", {})
-        disbursement.pop("paymentsDone", None)
-        disbursement.pop("chargesBeingCharged", None)
-    # TODO Send info
-
+    DisbursementHandler.get_transactions_by_client()
 
 @shared_task
 def update_days_lates() -> dict:
@@ -272,12 +232,11 @@ def notify_disbursements_in_arrears() -> dict:
         return
 
     try:
-        pass
-        # EventBridgeServiceProvider.put_events(
-        #     source='disbursement_request.late_disbursement_notification',
-        #     detailType='communications',
-        #     detail=json.dumps(disbursements_in_arrears)
-        # )
+        EventBridgeServiceProvider.put_events(
+            source='disbursement_request.late_disbursement_notification',
+            detailType='communications',
+            detail=json.dumps(disbursements_in_arrears)
+        )
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {}'.format(
             e)
