@@ -1825,6 +1825,7 @@ class DisbursementHandler:
         extra_data["ea_iva"] = payment_plan.get("iva", None)
         extra_data["payment_capital"] = float(payment.pop("capital", 0))
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
+        extra_data["charges_detail"] = debt_left["readable_charges"]
 
         return extra_data
 
