@@ -1,6 +1,7 @@
 import json
 import logging
 import traceback
+from os import environ
 from sentry_sdk import capture_message, configure_scope
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -57,20 +58,19 @@ class Service:
 
     @staticmethod
     def send_slack(data: dict):
-
         data_to_send = {
-            "channel": "C02QY0LDKNH",
+            "channel": environ.get(
+                'SLACK_DISBURSED_CHANNEL', 'C0393BRBZ9S'),
             "text": data.get("text", "")
         }
         try:
-            pass
-            # EventBridgeServiceProvider.put_events(
-            #     source='comunications.aliatu.slack',
-            #     detailType='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
+            EventBridgeServiceProvider.put_events(
+                source='comunications.aliatu.slack',
+                detailType='Notification',
+                detail=json.dumps(data_to_send)
+            )
         except Exception as e:
-            error = 'Error when notifying email {}'.format(
+            error = 'Error when notifying slack {}'.format(
                 e)
 
             with configure_scope() as scope:
