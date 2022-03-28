@@ -77,7 +77,7 @@ class Service:
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:
-            error = 'Error when notifying email {}'.format(
+            error = 'Error when notifying sms {}'.format(
                 e)
 
             with configure_scope() as scope:
