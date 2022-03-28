@@ -5,6 +5,12 @@ import importlib
 from bson.objectid import ObjectId
 from operator import itemgetter
 from config import settings
+import logging
+import traceback
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
 from app.core.common import utils
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
@@ -1834,10 +1840,13 @@ class DisbursementHandler:
 
         disbursements = DisbursementQuerySet.find_all(query)
         disbursements_to_edit = []
+
         for disbursement in disbursements:
-            if disbursement.request_date != disbursement.plan_start_date:
+            plan_start_date = disbursement.plan_start_date
+            quotas = disbursement.quotas
+            if disbursement.request_date != plan_start_date:
                 disbursements_to_edit.append({
-                    "plan_start_date": str(disbursement.plan_start_date),
+                    "plan_start_date": str(plan_start_date),
                     "new_plan_start_date": str(disbursement.request_date),
                     "uid": disbursement.uid
                 })
@@ -1853,13 +1862,28 @@ class DisbursementHandler:
                     product = ProductsQuerySet.find({
                         "uuid": disbursement.product_id
                     })
+                    try:
+                        getattr(module, 'Service').run(
+                            disbursement=format_mongo_object(
+                                disbursement_updated),
+                            data={},
+                            product=product,
+                            params={}
+                        )
+                    except Exception as error:
+                        DisbursementQuerySet.\
+                            update({"uid": disbursement.uid},
+                                   {
+                                "quotas": quotas,
+                                "plan_start_date": plan_start_date,
+                                "flow_state_reason": "Reestore plan_start_date"
+                            })
 
-                    getattr(module, 'Service').run(
-                        disbursement=format_mongo_object(
-                            disbursement_updated),
-                        data={},
-                        product=product,
-                        params={}
-                    )
+                        with configure_scope() as scope:
+                            scope.set_extra("errors", str(error))
+                            scope.set_extra("back_trace",
+                                            str(traceback.format_exc()))
+                            capture_message(error)
+                            logging.error(str(error))
 
         return disbursements_to_edit
