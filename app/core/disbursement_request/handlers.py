@@ -1807,7 +1807,7 @@ class DisbursementHandler:
             {"id": method["payment_type_id"]})
 
         # Info charges
-        charges_deafult = {"fng": 0, "seguro": 0, "interes": 0}
+        charges_default = {"fng": 0, "seguro": 0, "interes": 0}
         others_charges = {}
 
         # Data response
@@ -1819,12 +1819,12 @@ class DisbursementHandler:
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
 
         for charge, values in debt_left["readable_charges"].items():
-            if charge in charges_deafult:
-                charges_deafult[charge] = values["total"]
+            if charge in charges_default:
+                charges_default[charge] = values["total"]
             else:
                 others_charges[charge] = values["total"]
 
-        extra_data.update(charges_deafult)
+        extra_data.update(charges_default)
         extra_data["ea_iva"] = extra_data.pop("interes")
         extra_data["others_charges"] = others_charges
 
