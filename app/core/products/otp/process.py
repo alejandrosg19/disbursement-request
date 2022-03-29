@@ -47,7 +47,7 @@ from .task import (
     validate_and_save_otp,
     store_products,
 )
-from app.core.common.services import CreditRequestApi
+from app.core.common.infraestructure.credit_process import CreditProccess
 
 
 class OtpProcess:
@@ -131,7 +131,7 @@ class OtpProcess:
                 "cajero": info_transaction.get("cajero", None),
             }
         }
-        _ = CreditRequestApi._get_data(credit_line.credit_request_id)
+        _ = CreditProccess.find_and_save_credit_request(credit_line.credit_request_id)
         automatic_transitions = DisbursementHandler.get_transitions(
             credit_line.credit_request_id
         )
