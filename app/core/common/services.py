@@ -211,7 +211,7 @@ class OtpServiceApi:
                             'OTP_API.get_code',
                             default=False
                             )
-        source = url.replace("code_otp", otp_code)
+        source = url.replace("code_otp", str(otp_code))
 
         try:
             response = requests.get(
@@ -241,7 +241,7 @@ class OtpServiceApi:
                             'OTP_API.update_code',
                             default=False
                             )
-        source = url.replace("code_otp", otp_code)
+        source = url.replace("code_otp", str(otp_code))
 
         try:
             response = requests.post(
