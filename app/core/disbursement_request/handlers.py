@@ -1807,25 +1807,26 @@ class DisbursementHandler:
             {"id": method["payment_type_id"]})
 
         # Info charges
-        meta_calculate = PaymentsQuerySet.get_meta(
-            payment.pop("meta_calculate"))
-        inf_meta_calculate = utils.bytes_to_json(meta_calculate)
-        payment_done = inf_meta_calculate.get(
-            "paymentsDone", {}).get(payment["uuid"])
-        item = payment_done.get("item", {})
+        charges_deafult = {"fng": 0, "seguro": 0, "interes": 0}
+        others_charges = {}
 
         # Data response
-        payment_plan = payment_done.get("paymentplan", {})
         extra_data["capital"] = float(payment.pop("original_amount", None))
         extra_data["disbursement_id"] = disbusement.uid
         extra_data["origin_payment"] = paymet_type.get("name")
         extra_data["quotas"] = f"{last_quota}/{periods}"
-        extra_data["fng"] = item.get("fng", None)
-        extra_data["seg"] = payment_plan.get("seguro", None)
-        extra_data["ea_iva"] = payment_plan.get("iva", None)
         extra_data["payment_capital"] = float(payment.pop("capital", 0))
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
-        extra_data["charges_detail"] = debt_left["readable_charges"]
+
+        for charge, values in debt_left["readable_charges"].items():
+            if charge in charges_deafult:
+                charges_deafult[charge] = values["total"]
+            else:
+                others_charges[charge] = values["total"]
+
+        extra_data.update(charges_deafult)
+        extra_data["ea_iva"] = extra_data.pop("interes")
+        extra_data["others_charges"] = others_charges
 
         return extra_data
 
