@@ -47,6 +47,7 @@ from .task import (
     validate_and_save_otp,
     store_products,
 )
+from app.core.common.services import CreditRequestApi
 
 
 class OtpProcess:
@@ -130,6 +131,10 @@ class OtpProcess:
                 "cajero": info_transaction.get("cajero", None),
             }
         }
+        _ = CreditRequestApi._get_data(credit_line.credit_request_id)
+        automatic_transitions = DisbursementHandler.get_transitions(
+            credit_line.credit_request_id
+        )
         disbursement = OtpProcess.create_disbursement(credit_line, data)
 
         # updating otp code status to used ______________________________
@@ -140,10 +145,6 @@ class OtpProcess:
             continue
 
         disbursement = disbursement[disbursement_uuid]
-
-        automatic_transitions = DisbursementHandler.get_transitions(
-            credit_line.credit_request_id
-        )
 
         params = {
             'contactId': credit_line.contact_id,
