@@ -1813,7 +1813,7 @@ class DisbursementHandler:
         # Data response
         extra_data["capital"] = float(payment.pop("original_amount", None))
         extra_data["disbursement_id"] = disbusement.uid
-        extra_data["origin_payment"] = paymet_type.get("name")
+        extra_data["origin_payment"] = method.get("name").replace("-", " ")
         extra_data["quotas"] = f"{last_quota}/{periods}"
         extra_data["payment_capital"] = float(payment.pop("capital", 0))
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
