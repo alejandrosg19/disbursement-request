@@ -48,7 +48,7 @@ def str_date(date, no_time=None):
 
 
 def date_with_milliseconds(date=None):
-    time_format = '%Y/%m/%d %H:%M:%S.%f'
+    time_format = '%Y-%m-%d %H:%M:%S.%f'
     if not date:
         date = datetime.datetime.now()
 

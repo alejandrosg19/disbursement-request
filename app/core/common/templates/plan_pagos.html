@@ -7,6 +7,12 @@
     <title>Plan de Pagos</title>
     <style>
         body {
+            height: 98vh;
+            margin:0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            
             font-size: 14px;
             font-family: Ubuntu;
             background-color: rgb(236, 236, 236);
@@ -18,9 +24,6 @@
         }
         .bg-white {
             background-color: rgb(255, 255, 255);
-        }
-        .row {
-            width: 100%;
         }
         .column {
             display: flex;
@@ -44,18 +47,13 @@
         }
         .head-body {
             margin: 20px 10px 30px 10px;
-        }
-        .info-general-head-tr {
-            width: 100%;
             display: flex;
         }
-        .content {
-            height: max-content;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            height: calc(100vh - 380px);
+        .th{
+            font-weight: bold;
+        }
+        .footer{
+            padding: 10px 0px;
         }
         .table-payment-plan {
             font-family: arial, sans-serif;
@@ -63,7 +61,6 @@
             text-align: center;
         }
         .table-payment-plan-cell {
-            /* border: 1px solid #dddddd; */
             text-align: center;
             padding: 14px;
         }
@@ -97,75 +94,75 @@
     </style>
 </head>
 <body>
-    <table class="head container bg-white">
-        <thead>
-            <tr>
-                <th style="text-align: start;">
-                    <img style="height:40px" src="https://www.aliatu.com/logo/header-desktop.svg">
-                </th>
-            </tr>
-        </thead>
-        <tbody class="head-body flex">
-            <tr class="column">
-                <td class="semi-bold">
-                    Señor(a)
-                </td>
-                <td>
-                    {{ customer.name }}
-                </td>
-                <td>
-                    CC {{ customer.documentNumber }}
-                </td>
-                <td>
-                    Celular: {{ customer.cellphone }}
-                </td>
-                <td>
-                    Dirección: {{ customer.address }}
-                </td>
-                <td>
-                    {{ customer.city }}
-                </td>
-            </tr>
-            <tr class="column"> 
-                <td class="semi-bold">
-                    Plan de pagos {{ product.name }}
-                </td>
-                <td class="column" style="margin-top: 15px;">
-                    <span class="semi-bold">ID de Crédito</span>
-                    <span># {{ product.creditId }}</span>
-                </td>
-                <td class="column" style="margin-top: 10px;">
-                    <span class="semi-bold">Número de desembolso</span>
-                    <span># {{ product.disbursementNumber }}</span>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-    <table class="info-general container">
-        <thead class="info-general-head container">
-            <tr class="flex w-100">
-                <th class="column" style="padding: 20px;">
-                    <span>Monto desembolsado</span>
-                    <span class="light" style="margin-top: 12px;">
-                        ${{ product.disbursedAmount }}
-                    </span>
-                </th>
-                <th class="column" style="background-color: #01d3e242; padding: 20px;">
-                    <span>Numero de cuotas</span>
-                    <span class="light" style="margin-top: 12px;">
-                        {{ product.installmentsNumber }}
-                    </span>
-                </th>
-                <th class="column" style="padding: 20px;"> 
-                    <span>Fecha de desembolso</span>
-                    <span class="light" style="margin-top: 12px;">
-                        {{ product.disbursedDate }}
-                    </span>
-                </th>
-            </tr>
-        </thead>
-    </table>
-    <div class="content bg-white">
+    <div>
+        <table class="head container bg-white">
+            <thead>
+                <tr>
+                    <th style="text-align: start;">
+                        <img style="height:40px" src="https://www.aliatu.com/logo/header-desktop.svg">
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="head-body col-2">
+                <tr class="column">
+                    <td class="semi-bold">
+                        Señor(a)
+                    </td>
+                    <td>
+                        {{ customer.name }}
+                    </td>
+                    <td>
+                        CC {{ customer.documentNumber }}
+                    </td>
+                    <td>
+                        Celular: {{ customer.cellphone }}
+                    </td>
+                    <td>
+                        Dirección: {{ customer.address }}
+                    </td>
+                    <td>
+                        {{ customer.city }}
+                    </td>
+                </tr>
+                <tr class="column"> 
+                    <td class="semi-bold">
+                        Plan de pagos {{ product.name }}
+                    </td>
+                    <td class="column" style="margin-top: 15px;">
+                        <span class="semi-bold">ID de Crédito</span>
+                        <span># {{ product.creditId }}</span>
+                    </td>
+                    <td class="column" style="margin-top: 10px;">
+                        <span class="semi-bold">Número de desembolso</span>
+                        <span># {{ product.disbursementNumber }}</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="info-general container">
+            <thead class="info-general-head container">
+                <tr class="flex w-100">
+                    <th class="column" style="padding: 20px;">
+                        <span>Monto desembolsado</span>
+                        <span class="light" style="margin-top: 12px;">
+                            ${{ product.disbursedAmount }}
+                        </span>
+                    </th>
+                    <th class="column" style="background-color: #01d3e242; padding: 20px;">
+                        <span>Numero de cuotas</span>
+                        <span class="light" style="margin-top: 12px;">
+                            {{ product.installmentsNumber }}
+                        </span>
+                    </th>
+                    <th class="column" style="padding: 20px;"> 
+                        <span>Fecha de desembolso</span>
+                        <span class="light" style="margin-top: 12px;">
+                            {{ product.disbursedDate }}
+                        </span>
+                    </th>
+                </tr>
+            </thead>
+        </table>
         <table class="table-payment-plan container bg-white">
             <thead>
                 <tr id="columns-payment-plan">
@@ -188,6 +185,8 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+    <div>
         <table class="footer container bg-white">
             <tbody class="footer-content">
                 <tr>
