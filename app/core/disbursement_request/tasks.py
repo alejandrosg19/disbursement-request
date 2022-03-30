@@ -11,7 +11,12 @@ from app.core.common.helpers import get_base_records
 from sentry_sdk import capture_message, configure_scope
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.utils import parse_date, get_now, format_mongo_object
+from app.core.common.utils import (
+    last_day_month, parse_date,
+    get_now, format_mongo_object,
+    get_last_month
+)
+
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
@@ -24,6 +29,7 @@ from app.core.common.models.mongo import (
     DisbursementsModel,
     CreditLinesModel
 )
+from app.core.common.services import MsExtractsApi
 
 
 @shared_task
@@ -78,39 +84,34 @@ def check_late_quotas() -> dict:
 
 
 @shared_task
-def generate_extract_information(**kwargs: dict) -> dict:
-    """[Find all the Quotas that are in arrears as of yesterday]
+def generate_extract_information(
+        date_from: str = None, date_to: str = None) -> dict:
+    """_summary_
+    Args:
+        date_from (str): AAAA-MM-DD
+        date_to (str): AAAA-MM-DD
 
     Returns:
-        {
-            'updatedExisting': True
-        }
     """
-    # GET credit_lines to update before update is_late
-    disbursements = DisbursementsModel._get_collection().find({
-        "is_active": True
-    },
-        {
-            "credit_line_id": 1,
-            "_id": 0
-    })
-    # Get credit_lines ------------------------------------------------
-    credit_lines_list = [quota["credit_line_id"]
-                         for quota in disbursements]
-    # Delete repeat
-    credit_lines = list({
-        credit_line: credit_line for credit_line in credit_lines_list
-    })
 
-    disbursed_query = {}
-    disbursed_query['is_active'] = True
+    if not date_from or not date_to:
+        period = get_last_month()
+        last_day = last_day_month(period)
+        date_from = "{}-01".format(period)
+        date_to = "{}-{}".format(period, last_day)
+
+    disbursements = DisbursementQuerySet.find_all({
+        "request_date__gte": date_from, "request_date__lte": date_to})
+
+    # Delete repeat
+    credit_lines = list({app.credit_line_id:
+                         app.credit_line_id for app in disbursements})
 
     for credit_line in credit_lines:
-        disbursed_query["credit_line_id"] = credit_line
         build_and_send_extract_information.delay(
             credit_line_id=credit_line,
-            disbursed_query=disbursed_query,
-            with_calculations=True
+            date_from=date_from,
+            date_to=date_to
         )
 
 
@@ -121,17 +122,76 @@ def generate_extract_information(**kwargs: dict) -> dict:
 )
 def build_and_send_extract_information(**kwargs: dict) -> dict:
     credit_line_id = kwargs.get("credit_line_id", None)
+    date_from = kwargs.get("date_from", "").split("-")
+    date_to = kwargs.get("date_to", "").split("-")
+
     credit_line = CreditLinesQuerySet.find({
         "id": ObjectId(credit_line_id)
     })
     if not credit_line:
         raise CreditLineNotFound
 
+    params = {
+        "contactId": credit_line.contact_id,
+        "productId": credit_line.product_id
+    }
+
+    disbursements = DisbursementHandler.get_disbursement(params)
+    resumen = disbursements.get("resume", {})
+
     contact, product, _ = get_base_records({
         "contactId": credit_line.contact_id,
         "productId": credit_line.product_id
     })
-    DisbursementHandler.get_transactions_by_client()
+
+    credit_request = format_mongo_object(CreditRequestQuerySet.find(
+        {'code': credit_line.credit_request_id}))
+
+    # format AAAA-MM
+    date_from = "{}-{}".format(date_from[0], date_from[1])
+    date_to = "{}-{}".format(date_to[0], date_to[1])
+
+    query_transactions = {
+        "perPage": 100,
+        "contact_id": credit_line.contact_id,
+        "credit_line_uid": credit_line.uid,
+        "date_from": date_from,
+        "date_to": date_to,
+        "disbursement_state": "{},{},{},{},{}".format(
+            DisbursementStatus.DISBURSED.value,
+            DisbursementStatus.PAID.value,
+            DisbursementStatus.INIT.value,
+            DisbursementStatus.APPROVED.value,
+            DisbursementStatus.COMPLETED.value
+        ),
+        "type_transactions": "payment,disbursement"
+
+    }
+    transactions = DisbursementHandler.get_transactions_by_client(
+        query_transactions)
+
+    product_info = format_mongo_object(
+        product,
+        items_to_exclude=["disbursement",
+                          "calculator_config",
+                          "frontend",
+                          "frontend",
+                          "transitions",
+                          "simulator"])
+    info_return = {}
+    info_return["resumen"] = resumen
+    info_return["period"] = date_from
+    info_return["transactions"] = transactions.get("transactions", {})
+    info_return["product_information"] = product_info
+    info_return["credit_information"] = format_mongo_object(
+        credit_line)
+
+    contact_info = credit_request.get("contact", {})
+    info_return["contact_information"] = contact_info
+    info_return["contact_information"].update(contact)
+
+    MsExtractsApi.save_extract(info_return)
+
 
 @shared_task
 def update_days_lates() -> dict:
