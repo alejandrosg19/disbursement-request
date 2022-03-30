@@ -58,9 +58,9 @@ celery_app.conf.beat_schedule = {
         'check_notify_applications_close_to_late_or_after',
         'schedule': crontab(hour=2, minute=0)
     },
-    # Executes every month(1)
-    'todo': {
-        'task': 'tasks.add',
+
+    'generate-extracts-by-credit-line': {
+        'task': 'app.core.disbursement_request.tasks.generate_extract_information',
         'schedule': crontab(0, 0, day_of_month='1')
     }
 }
