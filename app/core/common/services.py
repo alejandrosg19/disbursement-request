@@ -259,3 +259,46 @@ class OtpServiceApi:
 
         for product in all_data['data']:
             ProductsQuerySet.save_record(product)
+
+
+class MsExtractsApi:
+
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE
+    }
+
+    @staticmethod
+    def save_extract(body: dict) -> dict:
+        """_summary_
+
+        Args:
+            body (dict): {}
+
+        Raises:
+            URLNotFound: _description_
+            RuntimeError: _description_
+
+        Returns:
+            dict: _description_
+        """
+        request_url = environ.get('MS_EXTRACTS_URL', None)
+
+        if not request_url:
+            raise URLNotFound("MS extracts")
+
+        try:
+            response = requests.post(
+                url=request_url,
+                json=body,
+                headers=MsExtractsApi.headers
+            )
+            return response.json()
+
+        except requests.exceptions.RequestException as e:
+            error = "ms extract error {}".format(e)
+            with configure_scope() as scope:
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
+            raise RuntimeError(error)
