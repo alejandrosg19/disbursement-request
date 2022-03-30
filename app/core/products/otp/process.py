@@ -363,6 +363,7 @@ class OtpProcess:
         purchase_id = data.get("purchase_id", None)
         total_return = float(data.get("total_value", 0))
         meta = data.get("meta", {})
+        meta["total_value"] = total_return
 
         query_disbursement = {
             "uid": purchase_id,
