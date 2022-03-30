@@ -66,10 +66,12 @@ class Service:
                 "data": data.get('data_to_send', {}),
                 "to": {
                     name: email
-                },
-                "appendToSubject": data.get('email_subject', ''),
+                }
             }
         }
+        email_subject = data.get('email_subject', None)
+        if email_subject:
+            data_to_send["params"]["appendToSubject"] = email_subject
 
         try:
             pass
