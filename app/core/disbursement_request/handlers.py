@@ -1280,7 +1280,6 @@ class DisbursementHandler:
                 "plan_start_date": disbursement.get("plan_start_date"),
                 "is_active": int(disbursement.get("is_active")),
                 "contact_bank": disbursement.get("contact_bank", None),
-                "contact_form": disbursement.get("contact_form", None),
                 "credit_request_code": credit_line.credit_request_id
             })
         return {
