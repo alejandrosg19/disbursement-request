@@ -266,6 +266,8 @@ def notify_disbursements_in_arrears() -> dict:
 
         app = format_mongo_object(app)
         mora_amount = disbursements.get("resume", {}).get("last_quota", {})
+        total = disbursements.get("resume", {}).get("total", {})
+        value = disbursements.get("resume", {}).get("value", {})
 
         disbursement_information = {
             "uid": app.get("uid", ""),
@@ -279,6 +281,8 @@ def notify_disbursements_in_arrears() -> dict:
             "created_at": app.get("created_at", ""),
             "mora_amount": mora_amount,
             "credit_request": {
+                "total": total,
+                "value": value,
                 "code": credit_request.get("code", ""),
                 "contact": credit_request.get("contact", ""),
                 "approve_amount": credit_request.get("approve_amount", ""),
@@ -295,7 +299,7 @@ def notify_disbursements_in_arrears() -> dict:
         EventBridgeServiceProvider.put_events(
             source='disbursement_request.late_disbursement_notification',
             detailType='communications',
-            detail=json.dumps(disbursements_in_arrears)
+            detail=json.dumps({"data": disbursements_in_arrears})
         )
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {}'.format(
