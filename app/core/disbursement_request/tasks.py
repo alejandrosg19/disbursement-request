@@ -255,14 +255,24 @@ def notify_disbursements_in_arrears() -> dict:
         credit_line = CreditLinesQuerySet.find({'id': app.credit_line_id})
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
             {'code': credit_line.credit_request_id}))
-
-        disbursements = DisbursementHandler.add_additional_information(
-            info_disbursements={"disbursements": [app], "pagination": {}},
-            product=product_object,
-            with_calculations=True,
-            contact=contact,
-            credit_line=credit_line
-        )
+        try:
+            disbursements = DisbursementHandler.add_additional_information(
+                info_disbursements={"disbursements": [app], "pagination": {}},
+                product=product_object,
+                with_calculations=True,
+                contact=contact,
+                credit_line=credit_line
+            )
+        except Exception as e:
+            error = 'Error notify_disbursements_in_arrears {} uuid {}'.format(
+                e, app.uuid)
+            with configure_scope() as scope:
+                scope.set_extra('errors', str(error))
+                scope.set_extra('backtrace', traceback.format_exc())
+                scope.set_extra('data send', str(disbursements_in_arrears))
+                capture_message(e)
+                logging.error(str(error))
+            continue
 
         app = format_mongo_object(app)
         mora_amount = disbursements.get("resume", {}).get("last_quota", {})
