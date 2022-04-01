@@ -296,6 +296,13 @@ def notify_disbursements_in_arrears() -> dict:
         return
 
     try:
+        with configure_scope() as scope:
+            scope.set_extra('errors', str("simulate error"))
+            scope.set_extra('data send',
+                            json.dumps({"data": disbursements_in_arrears}))
+            capture_message("simulate error")
+            logging.error(str("error"))
+
         EventBridgeServiceProvider.put_events(
             source='disbursement_request.late_disbursement_notification',
             detailType='communications',
