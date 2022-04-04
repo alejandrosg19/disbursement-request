@@ -309,6 +309,7 @@ def notify_disbursements_in_arrears() -> dict:
     try:
         with configure_scope() as scope:
             scope.set_extra('errors', str("simulate error"))
+            scope.set_extra('backtrace', traceback.format_exc())
             scope.set_extra('data send',
                             json.dumps({"data": disbursements_in_arrears}))
             capture_message("simulate error")
