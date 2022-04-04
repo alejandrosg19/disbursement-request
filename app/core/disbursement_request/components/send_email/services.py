@@ -66,18 +66,19 @@ class Service:
                 "data": data.get('data_to_send', {}),
                 "to": {
                     name: email
-                },
-                "appendToSubject": data.get('email_subject', ''),
+                }
             }
         }
+        email_subject = data.get('email_subject', None)
+        if email_subject:
+            data_to_send["params"]["appendToSubject"] = email_subject
 
         try:
-            pass
-            # EventBridgeServiceProvider.put_events(
-            #     source='comunications.aliatu.email.templates',
-            #     detailType='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
+            EventBridgeServiceProvider.put_events(
+                source='comunications.aliatu.email.templates',
+                detailType='Notification',
+                detail=json.dumps(data_to_send)
+            )
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)

@@ -278,7 +278,6 @@ class BuildNotifiactionInformation:
             'slug': "aliatu-desembolso-fallido-alianza",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
-            'email_subject': 'Ha surgido un problema con tu desembolso',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
                 "snipett": "El banco ha rechazado tu desembolso",
@@ -309,7 +308,6 @@ class BuildNotifiactionInformation:
             'slug': "aliatu-tu-desembolso-esta-en-proceso",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
-            'email_subject': '¡Tu desembolso está en proceso!',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
                 "snipett": "¡No te preocupes! Estás un paso más cerca de tu dinero",

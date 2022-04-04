@@ -2,6 +2,7 @@ import os
 import base64
 from config import settings
 from jinja2 import Environment, PackageLoader
+# from PyQt5 import QtCore, QtWidgets, QtWebEngineWidgets
 
 
 class RenderTemplate:

@@ -63,12 +63,11 @@ class EventNotification:
         }
 
         try:
-            pass
-            # EventBridgeServiceProvider.put_events(
-            #     source='comunications.aliatu.email.templates',
-            #     detailType='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
+            EventBridgeServiceProvider.put_events(
+                source='comunications.aliatu.email.templates',
+                detailType='Notification',
+                detail=json.dumps(data_to_send)
+            )
         except Exception as e:
             error = 'Error when notifying approximation of payment date {}'.format(
                 e)

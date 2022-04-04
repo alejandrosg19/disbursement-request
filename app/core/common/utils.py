@@ -248,3 +248,10 @@ def last_day_month(date: str = None, year: str = None, month: str = None):
     ) - timedelta(days=1)
 
     return str(last_day).split('-')[2]
+
+
+def get_last_month():
+    today = datetime.date.today()
+    first = today.replace(day=1)
+    last_month = first - datetime.timedelta(days=1)
+    return last_month.strftime("%Y-%m")
