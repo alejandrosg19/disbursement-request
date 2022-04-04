@@ -1,14 +1,13 @@
 import json
 import logging
 import traceback
+from app.core.common.helpers import get_base_records
+from app.core.common.utils import format_mongo_object
 from sentry_sdk import capture_message, configure_scope
+from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
-from app.core.common.utils import format_mongo_object
-from app.core.common.helpers import get_base_records
-
-from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 
 
 class Service:
@@ -47,11 +46,21 @@ class Service:
                 module = getattr(BuildNotifiactionInformation,
                                  component_to_execute, None)
                 if module:
-                    data_to_send = module(
-                        disbursement=disbursement,
-                        extra_information=extra_information
-                    )
-                    Service.send_email(data_to_send)
+                    try:
+                        data_to_send = module(
+                            disbursement=disbursement,
+                            extra_information=extra_information
+                        )
+                        Service.send_email(data_to_send)
+                    except Exception as e:
+                        error = "{}{}".format(
+                            "Error getting information from mail delivery module",
+                            e)
+                        with configure_scope() as scope:
+                            scope.set_extra('errors', str(error))
+                            scope.set_extra('backtrace', traceback.format_exc())
+                            capture_message(e)
+                            logging.error(str(error))
 
         return disbursement
 
