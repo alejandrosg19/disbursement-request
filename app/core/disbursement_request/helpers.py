@@ -225,10 +225,10 @@ class BuildNotifiactionInformation:
         data_template["initial_quota"] = (
             1 if initial_quota == 0 else initial_quota + 1)
 
-        file_path = html_to_pdf(
+        file_path, pdf_to_base64 = html_to_pdf(
             dict_templates,
             recursive_get(settings.TEMPLATES, 'paymentPlan'),
-            False)
+            True)
 
         # Send PDF by AWS ________________________________________________
         # TODO change bucket
@@ -239,7 +239,7 @@ class BuildNotifiactionInformation:
 
         # Update disbursement _____________________________________________
         key_payments_plan = disbursement.get('payments_plan', [])
-        key_payments_plan.append({'link': file, 'date': get_now()})
+        key_payments_plan.append({'link': url_pdf, 'date': get_now()})
         DisbursementQuerySet.update(
             {'uuid': disbursement['uuid']},
             {'payments_plan': key_payments_plan})
@@ -254,7 +254,7 @@ class BuildNotifiactionInformation:
                 "snipett": ("Es momento de "
                             "cumplir tus proyectos."
                             "Tu desembolso está listo."),
-                "payment_plan": url_pdf
+                "payment_plan": pdf_to_base64
             }
         }
 
