@@ -307,6 +307,8 @@ def notify_disbursements_in_arrears() -> dict:
         return
 
     try:
+        print("late_disbursement_notification {}".format(
+            len(disbursements_in_arrears)))
         EventBridgeServiceProvider.put_events(
             source='disbursement_request.late_disbursement_notification',
             detailType='communications',
