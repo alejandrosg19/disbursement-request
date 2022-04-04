@@ -1,5 +1,9 @@
+import glob
 from uuid import UUID
+from config import settings
+from PyPDF2 import PdfFileMerger
 from bson.objectid import ObjectId
+from app.core.common.generate_pdf import Pdf
 from app.core.common.exceptions import NameOfHtmlNotFound
 from app.core.common.render_template import RenderTemplate
 from app.core.common.infraestructure.product_process import ProductProcess
@@ -93,30 +97,68 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_key
 
 
 def html_to_pdf(
-        data: dict = {},
-        name_template: str = None,
-        name_html: str = "default_html.pdf",
-        name_pdf: str = "default_pdf.pdf",
-        pdf_in_base64: bool = False):
+    templates: dict = {},
+    base_template: str = None,
+    pdf_in_base64: bool = False):
 
     """
     Args:
-        data: {},
-        name_template: "my_html.html",
-        name_pdf: "my_pdf.pdf",
-        return_base64: False
+        templates: {
+            "template_name": data
+        },
+        base_template: "my_html.html",
+        pdf_in_base64: True,
     Returns:
 
     """
-    if not name_template:
+    if not base_template:
         raise NameOfHtmlNotFound
 
-    render = RenderTemplate(name_template)
-    render.render_template(data)
-    render.save_as_html(name_html)
-    render.html_to_pdf(name_pdf)
+    pdf_to_base64 = ""
 
+    # Render y Generate HTMLS___________________
+    for template, data in templates.items():
+        render = RenderTemplate(base_template)
+        render.render_template(data)
+        render.save_as_html(template)
+
+    # Getting dir from htmls____________________
+    keys_templates = list(templates.keys())
+    name_templates = keys_templates[0][1:]
+    folder = "{}{}{}".format(
+        settings.STORAGE_FOLDER,
+        "/?",
+        name_templates,
+    )
+    htmls = glob.glob(folder)
+
+    # Generating PDFs___________________________
+    obj_pdf = Pdf(htmls)
+    obj_pdf.convert()
+    obj_pdf.run()
+
+    # Merging PDFS_______________________________
+    folder_pdf = "{}{}".format(
+        folder,
+        ".pdf"
+    )
+    pdfs = glob.glob(folder_pdf)
+    pdfs.sort()
+    output_pdf = "{}{}{}{}".format(
+        settings.STORAGE_FOLDER,
+        "/",
+        name_templates[1:],
+        ".pdf")
+
+    merger = PdfFileMerger()
+    for pdf in pdfs:
+        merger.append(open(pdf, 'rb'))
+
+    with open(output_pdf, 'wb') as salida:
+        merger.write(salida)
+
+    # PDF to base_64______________________________
     if pdf_in_base64:
-        return render.pdf_to_base64()
+        pdf_to_base64 = render.pdf_to_base64(output_pdf)
 
-    return True
+    return (output_pdf, pdf_to_base64) if pdf_to_base64 else output_pdf

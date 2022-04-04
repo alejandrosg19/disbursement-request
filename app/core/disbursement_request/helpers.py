@@ -177,7 +177,16 @@ class BuildNotifiactionInformation:
             }
         }
 
+        pdf_iterable = 1
+        initial_quota = 0
         total_payments = []
+        dict_templates = {}
+        name_file = "{}{}{}".format(
+            "plan_pagos_",
+            date_with_milliseconds().replace(' ', '_') + "_",
+            disbursement['uuid']
+        )
+
         for payment in payment_plan.values():
             data_payment_plan = payment.get('paymentplan', {})
             data_payment = {
@@ -187,33 +196,50 @@ class BuildNotifiactionInformation:
                 "insurance": data_payment_plan.get('seguro', ''),
                 "totalFee": data_payment_plan.get('cuota', '')
             }
+
             total_payments.append(data_payment)
 
-        data_template["payments"] = total_payments
-        name_file = (
-            f"plan_pagos_{date_with_milliseconds().replace(' ','_')}")
+            if len(total_payments) >= 12:
+                format_name_file = "{}{}{}".format(
+                    str(pdf_iterable) + "_",
+                    name_file,
+                    ".html"
+                )
 
-        pdf_encoded = html_to_pdf(
-            data_template,
+                pdf_iterable += 1
+                data_template["payments"] = total_payments
+                data_template["initial_quota"] = (
+                    1 if initial_quota == 0 else initial_quota + 1)
+                dict_templates[format_name_file] = data_template.copy()
+                initial_quota = len(total_payments)
+                total_payments = []
+
+        format_name_file = "{}{}{}".format(
+            str(pdf_iterable) + "_",
+            name_file,
+            ".html"
+        )
+
+        data_template["payments"] = total_payments
+        dict_templates[format_name_file] = data_template
+        data_template["initial_quota"] = (
+            1 if initial_quota == 0 else initial_quota + 1)
+
+        file_path, pdf_to_base64 = html_to_pdf(
+            dict_templates,
             recursive_get(settings.TEMPLATES, 'paymentPlan'),
-            f"{name_file}.html",
-            f"{name_file}.pdf",
             True)
 
-        # Send html base64 by AWS ________________________________________
+        # Send PDF by AWS ________________________________________________
         # TODO change bucket
         file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
-
-        file_path = os.path.join(
-            settings.STORAGE_FOLDER,
-            f"{name_file}.pdf"
-        )
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put_file(file_path, file, bucket)
+        url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
 
         # Update disbursement _____________________________________________
         key_payments_plan = disbursement.get('payments_plan', [])
-        key_payments_plan.append({'link': file, 'date': get_now()})
+        key_payments_plan.append({'link': url_pdf, 'date': get_now()})
         DisbursementQuerySet.update(
             {'uuid': disbursement['uuid']},
             {'payments_plan': key_payments_plan})
@@ -228,7 +254,7 @@ class BuildNotifiactionInformation:
                 "snipett": ("Es momento de "
                             "cumplir tus proyectos."
                             "Tu desembolso está listo."),
-                "payment_plan": pdf_encoded
+                "payment_plan": pdf_to_base64
             }
         }
 
