@@ -8,15 +8,14 @@
     <style>
         body {
             height: 98vh;
-            margin:0;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             
             font-size: 14px;
             font-family: Ubuntu;
-            background-color: rgb(236, 236, 236);
-            margin: 10px 50px 10px 50px;
+            background-color: #FFF;
+            margin: 10px;
             color: #0A3E32;
         }
         .container {
@@ -43,10 +42,10 @@
             font-weight: 700;
         }
         .head {
-            padding: 20px 10px 40px 10px;
+            padding: 0px 10px;
         }
         .head-body {
-            margin: 20px 10px 30px 10px;
+            margin: 15px;
             display: flex;
         }
         .th{
@@ -142,19 +141,19 @@
         <table class="info-general container">
             <thead class="info-general-head container">
                 <tr class="flex w-100">
-                    <th class="column" style="padding: 20px;">
+                    <th class="column" style="padding: 10px;">
                         <span>Monto desembolsado</span>
                         <span class="light" style="margin-top: 12px;">
                             ${{ product.disbursedAmount }}
                         </span>
                     </th>
-                    <th class="column" style="background-color: #01d3e242; padding: 20px;">
+                    <th class="column" style="background-color: #01d3e242; padding: 10px;">
                         <span>Numero de cuotas</span>
                         <span class="light" style="margin-top: 12px;">
                             {{ product.installmentsNumber }}
                         </span>
                     </th>
-                    <th class="column" style="padding: 20px;"> 
+                    <th class="column" style="padding: 10px;"> 
                         <span>Fecha de desembolso</span>
                         <span class="light" style="margin-top: 12px;">
                             {{ product.disbursedDate }}
@@ -174,14 +173,19 @@
                 </tr>
             </thead>
             <tbody id="rows-payment-plan">
+                {% macro increment(dct, key, inc=1)%}
+                    {% if dct.update({key: dct[key] + inc}) %} {% endif %}
+                {% endmacro %}
+                {% set iterable = {'quota': initial_quota} %}
                 {% for payment in payments%}
                     <tr class="table-payment-plan-tr">
-                        <td class="table-payment-plan-cell">{{ payment.feeDate }}</td>
+                        <td class="table-payment-plan-cell">{{ payment.feeDate }} <br> {{ iterable['quota'] }}</td>
                         <td class="table-payment-plan-cell">${{ payment.capitalBond }}</td>
                         <td class="table-payment-plan-cell">${{ payment.interest }}</td>
                         <td class="table-payment-plan-cell">${{ payment.insurance }}</td>
                         <td class="table-payment-plan-cell">${{ payment.totalFee }}</td>
                     </tr>
+                    {{ increment(iterable, 'quota') }}
                 {% endfor %}
             </tbody>
         </table>

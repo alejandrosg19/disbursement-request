@@ -41,3 +41,9 @@ class S3ServiceProvider:
             Bucket=bucket
         )
         return data_object['Body'].read()
+
+    @staticmethod
+    def get_link(path_in_aws, bucket, exp):
+        return S3ServiceProvider.get_s3_client().generate_presigned_url(
+            'get_object', ExpiresIn=exp,
+            Params={'Bucket': bucket, 'Key': path_in_aws})
