@@ -247,9 +247,9 @@ def notify_disbursements_in_arrears() -> dict:
 
         # TODO pending validation from which field the product name comes out
         name_product = (product.get("calculator_config", {}).get(
-            "calculator_values", {}.get("product", {}).get("name", "")))
+            "calculator_values", {}).get("product", {}).get("name", ""))
 
-        if name_product not in settings.PRODUCTS_TO_NOTIFY:
+        if "aliatu" not in name_product:
             continue
 
         credit_line = CreditLinesQuerySet.find({'id': app.credit_line_id})
@@ -261,7 +261,8 @@ def notify_disbursements_in_arrears() -> dict:
                 product=product_object,
                 with_calculations=True,
                 contact=contact,
-                credit_line=credit_line
+                credit_line=credit_line,
+                raise_error=False
             )
         except Exception as e:
             error = 'Error notify_disbursements_in_arrears {} uuid {}'.format(

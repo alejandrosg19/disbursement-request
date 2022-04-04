@@ -32,6 +32,7 @@ class CalculateProcess:
         self.calculations_config = args.get('calculations_config')
         self.specific_date = args.get('specific_date', None)
         self.log_cal_sentry = args.get('log_cal_sentry', None)
+        self.raise_error = args.get('raise_error', True)
         self.calculator_object = None
         self.result = None
         self.quotas = None
@@ -137,7 +138,11 @@ class CalculateProcess:
                     scope.set_extra('data send', str(self.calculator_object))
                     capture_message(response.text)
                     logging.error(str(response.text))
-                raise CalculatorError
+
+                if self.raise_error:
+                    raise CalculatorError
+
+                return {}
 
             self.result = response.json()
             response.raise_for_status()
@@ -148,7 +153,11 @@ class CalculateProcess:
                 str(self.calculator_object)
             )
             logging.error(str(error))
-            raise RuntimeError(error)
+
+            if self.raise_error:
+                raise RuntimeError(error)
+
+            return {}
 
         except ValueError as e:
             error = 'Calculator error {}, code: {}, reason: {}, text: {}'.format(
@@ -159,7 +168,11 @@ class CalculateProcess:
                 scope.set_extra('data send', str(self.calculator_object))
                 capture_message(response.text)
                 logging.error(str(response.text))
-            raise CalculatorError
+
+            if self.raise_error:
+                raise CalculatorError
+
+            return {}
 
     def _amortized_payments(self):
         query = {

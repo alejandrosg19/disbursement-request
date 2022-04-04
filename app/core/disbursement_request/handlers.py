@@ -548,6 +548,7 @@ class DisbursementHandler:
         debt_date = kwargs.get("debt_date", None)
         credit_line = kwargs.get("credit_line", None)
         log_cal_sentry = kwargs.get("log_cal_sentry", None)
+        raise_error = kwargs.get("raise_error", True)
 
         applications_payments = []
         itemized_charges = {}
@@ -584,7 +585,8 @@ class DisbursementHandler:
                         disbursement=disbursement,
                         specific_date=debt_date if debt_date else get_now(
                             True),
-                        log_cal_sentry=log_cal_sentry
+                        log_cal_sentry=log_cal_sentry,
+                        raise_error=raise_error
                     )
                     calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
