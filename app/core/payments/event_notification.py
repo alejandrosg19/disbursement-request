@@ -84,7 +84,7 @@ class EventNotification:
 
         contact = ContactQuerySet.find({"id": disbursement.contact_id})
         if not contact:
-            raise ContactNotFound
+            raise ContactNotFound(disbursement.contact_id)
 
         product = ProductsQuerySet.find({"uuid": disbursement.product_id})
         if not product:

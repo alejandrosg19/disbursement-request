@@ -49,7 +49,7 @@ def get_base_records(params) -> tuple:
 
         contact = ContactQuerySet.find({key: contact_id})
         if not contact:
-            raise ContactNotFound
+            raise ContactNotFound(contact_id)
         contact['id'] = str(contact['id'])
 
     if 'productId' in params:
