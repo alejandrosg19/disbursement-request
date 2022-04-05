@@ -6,6 +6,7 @@ from app.core.common.helpers import get_base_records
 from sentry_sdk import capture_message, configure_scope
 from app.core.common.calculate_process import CalculateProcess
 from app.core.common.infraestructure.queryset import ProductsQuerySet
+from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
@@ -37,6 +38,10 @@ class EventNotification:
             calculate_instance.to_pay_at_date().get('value', '')
             if calculate_instance else ''
         )
+
+        contact = BuildNotifiactionInformation.get_info_contact(
+            app.credit_request_id)
+
         name = contact.get("name", '')
         email = contact.get("email", '')
 
