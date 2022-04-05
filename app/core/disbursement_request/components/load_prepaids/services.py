@@ -1,29 +1,25 @@
-from app.core.common.utils import format_mongo_object
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.disbursement_request.prepaid_charges import PrepaidCharges
+from app.core.common.infraestructure.queryset import DisbursementQuerySet
 
 
 class Service:
     @staticmethod
     def run(**kwargs):
-        disbursement_model = kwargs.get('disbursement')
-        disbursement = format_mongo_object(disbursement_model)
+        disbursement = kwargs.get('disbursement')
 
-        microcredit_commission = (
-            PrepaidCharges.get_microcredit_commission(disbursement)
-        )
-        aliatu_commission = PrepaidCharges.get_aliatu_commission(disbursement)
-        # fng commision should be go last because
-        # the principal amount could be modified
+        total_comissions = 0
+        all_comissions = PrepaidCharges.get_all_commission(disbursement)
+        for comission in all_comissions:
+            total_comissions += comission['total_taxes'] + comission['amount']
+
+        # # fng commision should be go last because
+        # # the principal amount could be modified
         fng_commission = PrepaidCharges.get_fng_commission(disbursement)
 
-        array_merge = []
-        array_merge.append(fng_commission)
-        array_merge.append(microcredit_commission)
-        array_merge.append(aliatu_commission)
-
-        for charge in array_merge:
-            if not charge:
+        all_comissions.append(fng_commission)
+        for charge in all_comissions:
+            if not charge or not charge['amount']:
                 continue
 
             charge['scope'] = 'prepaid'
@@ -38,4 +34,7 @@ class Service:
                 charge
             )
 
-        return disbursement_model
+        return DisbursementQuerySet.update(
+            {'uuid': disbursement['uuid']},
+            {'original_principal': disbursement['original_principal'] - total_comissions}
+        )
