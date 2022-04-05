@@ -21,7 +21,7 @@ class Service:
 
         contact = ContactQuerySet.find({'id': disbursement['contact_id']})
         if contact is None:
-            raise ContactNotFound
+            raise ContactNotFound(disbursement['contact_id'])
 
         if disbursement['quotas']:
             return disbursement

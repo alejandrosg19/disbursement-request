@@ -1,7 +1,7 @@
 class ContactNotFound(Exception):
-    def __init__(self):
+    def __init__(self, contact_id=""):
         self.code = 100
-        self.message = 'contact not found'
+        self.message = f'contact {contact_id} not found'
 
 
 class ProductNotFound(Exception):

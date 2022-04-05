@@ -70,7 +70,7 @@ class PurchaseProcess:
         })
 
         if not contact:
-            raise ContactNotFound
+            raise ContactNotFound(credit_line.contact_id)
 
         disbursements = DisbursementQuerySet.find_all({
             'credit_line_id': str(credit_line.id),

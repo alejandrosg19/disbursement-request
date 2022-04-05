@@ -104,8 +104,7 @@ class DisbursementHandler:
             "name": "payment plan"
         }
 
-        values_test_contact = [0, '0']
-        if params['contactId'] not in values_test_contact:
+        if params['contactId'] not in [0, '0']:
             contact, _, _ = get_base_records(params)
 
         calculations_config = ProductsQuerySet.get_calculation_config(product)
@@ -1568,7 +1567,7 @@ class DisbursementHandler:
         credit_line_uid = params.get("credit_line_uid", None)
         # -----------------------------------------------------------------
         if not contact_id:
-            raise ContactNotFound
+            raise ContactNotFound(contact_id)
 
         query_disbursements = {}
         contact, _, _ = get_base_records(
