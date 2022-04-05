@@ -93,17 +93,19 @@ GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 class DisbursementHandler:
     @staticmethod
     def payment_plan(params: dict, data: dict) -> dict:
-        _, product, _ = get_base_records(params)
+        _, product, _ = get_base_records({'productId': params['productId']})
 
         # Because an user that is not registered yet can ask
         # for a payment plan
+
         contact = {
             "id": 0,
             "uuid": 0,
             "name": "payment plan"
         }
 
-        if params['contactId'] != 0:
+        values_test_contact = [0, '0']
+        if params['contactId'] not in values_test_contact:
             contact, _, _ = get_base_records(params)
 
         calculations_config = ProductsQuerySet.get_calculation_config(product)
