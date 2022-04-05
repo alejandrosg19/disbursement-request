@@ -1405,35 +1405,63 @@ class DisbursementBankInfoSerializer(BaseModel):
         description="Origin account number")
 
 
-class PrepaidSerializer(BaseModel):
-    scope: str = Field(
+class TaxesPrepaidSeliazer(BaseModel):
+    code: str = Field(
         None,
-        example="prepaid",
+        example="ALIATU_COMMISSION_IVA",
         description="")
     name: str = Field(
         None,
-        example="name",
+        example="COMISION_ALIATU_IVA",
+        description="")
+    tax: float = Field(
+        None,
+        example=19,
+        description="")
+    type: str = Field(
+        None,
+        example="percentage",
+        description="")
+    val: str = Field(
+        None,
+        example=570,
+        description="")
+
+
+class PrepaidSerializer(BaseModel):
+    name: str = Field(
+        None,
+        example="COMISION_ALIATU",
         description="")
     value: int = Field(
         None,
-        example=2,
+        example=1.5,
         description="")
     description: str = Field(
         None,
-        example="Description",
+        example="Comisión aliatu",
         description="Description prepaid")
+    code: str = Field(
+        None,
+        example="ALIATU_COMMISSION",
+        description="")
     binded_to: str = Field(
         None,
         example="binded_to",
-        description="")
-    code: str = Field(
-        None,
-        example=1,
         description="")
     meta_info: str = Field(
         None,
         example="meta_info",
         description="")
+    amount: float = Field(
+        None,
+        example=3000,
+        description="")
+    total_taxes: float = Field(
+        None,
+        example=570,
+        description="")
+    taxes: Optional[List[TaxesPrepaidSeliazer]]
 
 
 class FindOrCreateContactSerializer(BaseModel):

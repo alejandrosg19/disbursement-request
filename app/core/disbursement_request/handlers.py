@@ -596,15 +596,14 @@ class DisbursementHandler:
                 single_application['disbursement'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
-                query_payments = {'disbursement_id': str(disbursement.id)}
-                payments = PaymentsQuerySet.find_all(query_payments)
+
+                query = {'disbursement_id': str(disbursement.id)}
+                payments = PaymentsQuerySet.find_all(query)
                 single_application['paymentsOnDb'] = DisbursementHandler \
                     .get_formatted_payments(payments)
-                prepaids = PrepaidQuerySet.find({'disbursement_id':
-                                                 str(disbursement['id'])})
-                single_application['extra_charges'] = (prepaids['items']
-                                                       ['prepaid']
-                                                       if prepaids else [])
+                prepaids = PrepaidQuerySet.find(query)
+                single_application['extra_charges'] = (
+                    prepaids['items']['prepaid'] if prepaids else [])
                 single_application['paymentPlan'] = calculate_instance \
                     .payment_plan() if calculate_instance else {}
                 single_application['paymentsDone'] = calculate_instance \
