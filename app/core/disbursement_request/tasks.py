@@ -138,6 +138,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
     disbursements = DisbursementHandler.get_disbursement(params)
     resumen = disbursements.get("resume", {})
+    today_to_pay = disbursements.get("disbursements", [])[0].get("todayToPay")
 
     contact, product, _ = get_base_records({
         "contactId": credit_line.contact_id,
@@ -181,6 +182,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return = {}
     info_return["resumen"] = resumen
     info_return["period"] = date_from
+    info_return["today_to_pay"] = today_to_pay
     info_return["transactions"] = transactions.get("transactions", {})
     info_return["product_information"] = product_info
     info_return["credit_information"] = format_mongo_object(

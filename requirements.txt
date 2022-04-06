@@ -38,8 +38,7 @@ pydantic==1.7
 pyflakes==2.2.0
 pymongo==3.12.0
 PyMySQL==0.10.1
-# PyQt5==5.12.2
-# PyQtWebEngine==5.15.5
+PyQtWebEngine==5.15.5
 PyPDF2==1.26.0
 python-dateutil==2.8.1
 python-dotenv==0.15.0
