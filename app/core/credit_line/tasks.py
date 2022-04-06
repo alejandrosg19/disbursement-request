@@ -13,7 +13,8 @@ from app.core.common.infraestructure.sqs_service_provider import (
 from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditLinesQuerySet,
-    CreditRequestQuerySet
+    CreditRequestQuerySet,
+    ProductsQuerySet
 )
 
 
@@ -93,8 +94,8 @@ def create_credit_line(
             'max_quotas_allowed': data.get("installments", 0),
             'credit_request_id': data.get('credit_request_id', None),
         }
-        CreditLineHandler.create(params, data_create_line)
-        # run_automatic_transitions(credit_line_id) TODO validate rule
+        credit_line_id = CreditLineHandler.create(params, data_create_line)
+        run_automatic_transitions(credit_line_id)
     finally:
         SQSServiceProvider.delete_message(
             incoming_payment_queue,
@@ -139,6 +140,17 @@ def run_automatic_transitions(credit_line_id: dict):
         {'code': credit_line.credit_request_id})
     credit_request = (format_mongo_object(credit_request)
                       if credit_request else [])
+
+    product = ProductsQuerySet.find({"uuid": credit_line.product_id})
+    if not product:
+        return
+    valid_status = ["True", "true"]
+    valid = getattr(
+        product,
+        'allow_automatic_transitions_when_create_credit_line',
+        False)
+    if str(valid) not in valid_status:
+        return
 
     if not (credit_request and 'automatic_transitions' in credit_request[
         'product_config'] and credit_request[
