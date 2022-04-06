@@ -5,10 +5,13 @@ from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
 from sentry_sdk import capture_message, configure_scope
 from app.core.common.calculate_process import CalculateProcess
-from app.core.common.infraestructure.queryset import ProductsQuerySet
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
+)
+from app.core.common.infraestructure.queryset import (
+    ProductsQuerySet,
+    CreditLinesQuerySet
 )
 
 
@@ -19,6 +22,7 @@ class EventNotification:
 
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
+        credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})
 
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
@@ -40,7 +44,7 @@ class EventNotification:
         )
 
         contact = BuildNotifiactionInformation.get_info_contact(
-            app['credit_request_id'])
+            credit_line.credit_request_id)
 
         name = contact.get("name", '')
         email = contact.get("email", '')
