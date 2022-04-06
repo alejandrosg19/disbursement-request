@@ -55,7 +55,7 @@ celery_app.conf.beat_schedule = {
     },
     'check-notify-applications-close-to-late-or-after': {
         'task': 'app.core.disbursement_request.cron_task'
-        'check_notify_applications_close_to_late_or_after',
+        '.check_notify_applications_close_to_late_or_after',
         'schedule': crontab(hour=2, minute=0)
     },
 
