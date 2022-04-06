@@ -144,7 +144,7 @@ def run_automatic_transitions(credit_line_id: dict):
     product = ProductsQuerySet.find({"uuid": credit_line.product_id})
     if not product:
         return
-    valid_status = ["True", "true"]
+    valid_status = ["True", "true", 1, "1"]
     valid = getattr(
         product,
         'allow_automatic_transitions_when_create_credit_line',
