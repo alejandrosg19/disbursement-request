@@ -40,7 +40,7 @@ class EventNotification:
         )
 
         contact = BuildNotifiactionInformation.get_info_contact(
-            app.credit_request_id)
+            app['credit_request_id'])
 
         name = contact.get("name", '')
         email = contact.get("email", '')
