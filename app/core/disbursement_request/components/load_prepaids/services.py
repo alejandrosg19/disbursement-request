@@ -44,5 +44,5 @@ class Service:
 
         return DisbursementQuerySet.update(
             {'uuid': disbursement['uuid']},
-            {'original_principal': disbursement['original_principal'] - total_comissions}
+            {'principal': disbursement['principal'] - total_comissions}
         )
