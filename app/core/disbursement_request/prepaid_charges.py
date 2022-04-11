@@ -22,6 +22,9 @@ class PrepaidCharges():
             disbursement['product_id']
         )
 
+        if not charges_prepaid:
+            return charges_prepaid
+
         update_prepaids = []
         for charge in charges_prepaid:
             type_prepaid = charge['type']

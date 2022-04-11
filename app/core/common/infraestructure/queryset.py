@@ -207,6 +207,10 @@ class DisbursementQuerySet:
 
         return result
 
+    @staticmethod
+    def delete_all(query, fields_to_get={}):
+        return DisbursementsModel.delete_all(query, fields_to_get)
+
 
 class PaymentsQuerySet:
     @staticmethod
@@ -405,6 +409,10 @@ class PrepaidQuerySet:
     @staticmethod
     def update(query, data):
         return PrepaidsModel.update(query, data)
+
+    @staticmethod
+    def delete_find(query):
+        return PrepaidsModel.delete_find(query)
 
 
 class CompaniesQuerySet:

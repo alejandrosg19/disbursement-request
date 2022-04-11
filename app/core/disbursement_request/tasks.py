@@ -23,7 +23,8 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     CreditLinesQuerySet,
-    CreditRequestQuerySet
+    CreditRequestQuerySet,
+    PrepaidQuerySet
 )
 from app.core.common.models.mongo import (
     DisbursementsModel,
@@ -324,3 +325,13 @@ def notify_disbursements_in_arrears() -> dict:
             scope.set_extra('data send', str(disbursements_in_arrears))
             capture_message(e)
             logging.error(str(error))
+
+
+@shared_task
+def delete_disbursements_and_prepaids_simulated():
+    id_disbursements = DisbursementQuerySet.delete_all(
+        {'concept': 'simulate_disbursement'},
+        {'id'})
+
+    for id in id_disbursements:
+        PrepaidQuerySet.delete_find({'disbursement_id': id['id']})

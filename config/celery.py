@@ -58,6 +58,11 @@ celery_app.conf.beat_schedule = {
         '.check_notify_applications_close_to_late_or_after',
         'schedule': crontab(hour=2, minute=0)
     },
+    'delete_disbursements_and_prepaids_simulated': {
+        'task': 'app.core.disbursement_request.tasks'
+        '.delete_disbursements_and_prepaids_simulated',
+        'schedule': crontab(hour=2, minute=0)
+    },
 
     'generate-extracts-by-credit-line': {
         'task': 'app.core.disbursement_request.tasks.generate_extract_information',
