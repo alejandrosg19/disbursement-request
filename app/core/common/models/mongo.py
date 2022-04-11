@@ -154,6 +154,18 @@ class DisbursementsModel(BaseDocument, Document):
         record = DisbursementsModel.objects(**record).modify(**data_to_update)
         return record.reload()
 
+    @staticmethod
+    def delete_all(query, fields_to_get={}):
+        records = DisbursementsModel.objects(**query) \
+            .only(*fields_to_get)
+
+        records_dict = [format_mongo_object(record, [], fields_to_get)
+                        for record in records]
+
+        records.delete()
+
+        return records_dict
+
 
 class DisbursementHistoricalModel(DynamicDocument):
     @staticmethod
@@ -395,6 +407,13 @@ class PrepaidsModel(BaseDocument, Document):
     def update(query, data):
         record = PrepaidsModel.objects(**query).modify(**data)
         return record.reload()
+
+    @staticmethod
+    def delete_find(query):
+        record = PrepaidsModel.objects(**query).first()
+        record.delete()
+
+        return {'msg': 'record delete'}
 
 
 class CompaniesModel(BaseDocument, Document):

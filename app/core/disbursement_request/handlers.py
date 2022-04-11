@@ -27,7 +27,8 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditRequestQuerySet,
     PaymentMethodsSqlQuerySet,
-    PaymentTypeSqlQuerySet
+    PaymentTypeSqlQuerySet,
+    PrepaidQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -114,38 +115,75 @@ class DisbursementHandler:
                 value, str) and value.isdigit() else value)
             for (key, value) in calculator_values['constants'].items()
         }
+
         # Because at this point the disbursement does not exist in database
         # we need to simulate a disbursement
         start_date = str(parse_date(data.get('startDate'), True))
-        disbursement = {
-            "item": 0,
-            "id": 6,
+        disbursement_data = {
             "uuid": str(uuid.uuid4()),
             "product_id": product.uuid,
             "principal": int(data.get('principalAmount')),
+            "original_principal": int(data.get('principalAmount')),
             "plan_start_date": start_date,
             "periods": int(data.get('numberOfPeriods')),
+            "contact_id": '0',
             'calculator_config': {
                 'constants': calculator_values.get('constants', {}),
                 'period': calculator_values.get('period', {}),
                 'output': calculator_values.get('output', {}),
                 'product': calculator_values.get('product', {})
             },
+            'flow_state': 'request-init',
+            'concept': 'simulate_disbursement',
             'created_at': start_date
         }
+
+        disbursement = DisbursementQuerySet.save_record(disbursement_data)
+
+        product_transitions = {
+            "request-init": {
+                "to": {
+                    "request-ready-to-disburse": {
+                        "before": {
+                            "actions": {
+                                "load_prepaids": []
+                            }
+                        }
+                    },
+                }
+            }
+        }
+
+        transition_processor = TransitionProcess(
+            data={},
+            params={'state': 'request-ready-to-disburse'},
+            disbursement=disbursement,
+            transitions=product_transitions,
+            product=product
+        )
+
+        transition_processor.run()
+        _, _, disbursement_update = get_base_records(
+            {'disbursedId': disbursement['uuid']})
 
         calculate_instance = CalculateProcess(
             contact=contact,
             product=product,
             calculations_config=calculations_config,
-            disbursement=disbursement,
+            disbursement=disbursement_update,
             specific_date=get_now(True)
         )
 
         calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
 
-        return payment_plan
+        # Search prepaids______________________________________
+        prepaids = PrepaidQuerySet.find(
+            {'disbursement_id': str(disbursement_update['id'])})
+
+        return {
+            'prepaids': prepaids.get('items', {}).get('prepaid', []),
+            'payment_plan': payment_plan}
 
     @staticmethod
     def is_open(params: dict) -> dict:
@@ -1140,11 +1178,29 @@ class DisbursementHandler:
                 Dict with response or error
         """
 
-        contact, _, disbursement = get_base_records(params)
+        _, _, disbursement = get_base_records(
+            {'disbursedId': params['disbursedId']})
+
+        # Because an user that is not registered yet can ask
+        # for a payment plan
+
+        contact = {
+            "id": 0,
+            "uuid": 0,
+            "name": "payment plan"
+        }
+
+        if params['contactId'] not in [0, '0']:
+            contact, _, _ = get_base_records(params)
+
+            if str(disbursement.contact_id) != str(contact['id']):
+                raise DisbursementNotBelong
+
         optional_keys = params.get('optional_keys', [])
 
-        if str(disbursement.contact_id) != str(contact['id']):
-            raise DisbursementNotBelong
+        scope = data.get("scope", None)
+        if not scope:
+            raise ScopeNotFound
 
         scope = data.get("scope", None)
         if not scope:
