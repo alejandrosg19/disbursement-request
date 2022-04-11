@@ -99,7 +99,13 @@ class PurchaseProcess:
             calculate_instance.process()
             today_to_pay = calculate_instance.to_pay_at_date()
 
+            last_quotas = []
+            for quota in app.quotas:
+                if quota['is_late'] == 1:
+                    last_quotas.append(quota)
+
             single_application[app['uid']] = {
+                'arrears': last_quotas,
                 'todayToPay': today_to_pay
             }
 
