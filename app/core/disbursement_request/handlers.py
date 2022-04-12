@@ -1338,7 +1338,9 @@ class DisbursementHandler:
                 "plan_start_date": disbursement.get("plan_start_date"),
                 "is_active": int(disbursement.get("is_active")),
                 "contact_bank": disbursement.get("contact_bank", None),
-                "credit_request_code": credit_line.credit_request_id
+                "credit_request_code": (
+                    credit_line.credit_request_id if credit_line
+                    else "-")
             })
         return {
             "data": list_disbursement,
