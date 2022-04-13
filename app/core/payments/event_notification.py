@@ -47,7 +47,6 @@ class EventNotification:
                 'paymentDate': last_quota['payment_date']
             }
         }
-        # TODO carry out response process and send data to sns
 
         return data
 

@@ -297,10 +297,6 @@ class DisbursementHandler:
 
         uid = disbursement_utils.get_random_number(9)
 
-        # TODO cretiline is associated by product_id but productsAPI
-        # doesnt have product id so we need that the service gives
-        # an id in order to compare creditline rules.
-        # in the meantime create an application
 
         disbursement_data = {
             'uid': uid,
@@ -1513,7 +1509,6 @@ class DisbursementHandler:
         handle_case.execute(
             credit_line_id=disbursement.credit_line_id
         )
-        # TODO save in model FORGIVEN LOAD
         return {
             "forgivenAmount": total_to_pay
         }
