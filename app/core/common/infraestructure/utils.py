@@ -180,13 +180,13 @@ class disbursement_utils:
 
     @staticmethod
     def generate_random_number_in_range(number_length):
-        array_nums = [random.randint(0, 9) for i in range(number_length)]
+        array_nums = [random.randint(0, 9) for _ in range(number_length)]
         uid_candidate = ''.join([str(num) for num in array_nums])
         return uid_candidate
 
     @staticmethod
     def generate_random_number(prefix):
-        array_nums = [random.randint(0, 9) for i in range(6)]
+        array_nums = [random.randint(0, 9) for _ in range(6)]
         uid_candidate = str(prefix) + ''.join([str(num) for num in array_nums])
         return uid_candidate
 
