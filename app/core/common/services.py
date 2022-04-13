@@ -302,3 +302,57 @@ class MsExtractsApi:
                 capture_message(error)
                 logging.error(str(error))
             raise RuntimeError(error)
+
+
+class BankAccountApi:
+
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE,
+        'x-api-key': environ.get(
+            'SERVICE_BANK_ACCOUNT_API_KEY', None)
+    }
+
+    @staticmethod
+    def get_data_info_bank(document: str):
+        """[summary]
+
+        Args:
+            code (str): ""
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
+        params = {
+            "nid": document,
+            "accounts_active": True,
+        }
+
+        # https://bank-account.sg-faas-plurall.com/api/v1/customer
+        # https://bank-account.sg-aliatu.com/api/v1/customer
+
+        # TODO Delete default, set None
+        bank_account_url = environ.get(
+            'SERVICE_BANK_ACCOUNT_URL',
+            "https://bank-account.sg-faas-plurall.com/api/v1/customer"
+        )
+
+        if not bank_account_url:
+            raise URLNotFound("bank_account")
+        try:
+            response = requests.get(
+                url=bank_account_url,
+                params=params,
+                headers=BankAccountApi.headers
+            )
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            error = "bank account error {}".format(e)
+            with configure_scope() as scope:
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
+            raise RuntimeError(error)
