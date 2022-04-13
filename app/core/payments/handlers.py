@@ -1,4 +1,7 @@
-from app.core.common.infraestructure.queryset import PaymentMethodsSqlQuerySet
+from app.core.common.infraestructure.queryset import (
+    PaymentMethodsSqlQuerySet,
+    PaymentRequestSqlQuerySet
+)
 
 
 class PaymentsHandler:
@@ -14,3 +17,8 @@ class PaymentsHandler:
             for pay_method in payment_methods]
 
         return resume_payment_methods
+
+    @staticmethod
+    def get_payment_requests(params):
+        payment_methods = PaymentRequestSqlQuerySet.find(params)
+        return payment_methods
