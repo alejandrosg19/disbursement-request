@@ -54,3 +54,4 @@ __pycache__/page.cpython-36.pyc
 app/core/disbursement_request/components/send_slack/__pycache__/__init__.cpython-36.pyc
 app/core/disbursement_request/components/send_slack/__pycache__/services.cpython-36.pyc
 app/core/tasks/__pycache__/
+app/core/disbursement_request/components/dump_bank_account_into_disbursement/__pycache__/services.cpython-36.pyc

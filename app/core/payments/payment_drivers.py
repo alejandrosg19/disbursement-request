@@ -266,6 +266,32 @@ class DataLogicManual(CommonManual):
                          )
 
 
+class PlurallPowwi(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid 
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
 class HipotheticalBank(PaymentDriver):
     """[summary]
         'Driver example'

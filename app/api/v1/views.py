@@ -829,6 +829,18 @@ class PaymentsView:
         except Exception as e:
             format_error(e, response)
 
+    def on_get_payments_request(self, request, response):
+        """
+        Get payment methods
+        """
+        try:
+            payment_methods = PaymentsHandler.get_payment_requests(
+                request.params)
+            response.status = falcon.HTTP_200
+            response.media = payment_methods
+        except Exception as e:
+            format_error(e, response)
+
 
 class ExternalIntegrationView:
     @api.validate(

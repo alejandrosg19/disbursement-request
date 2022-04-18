@@ -238,6 +238,8 @@ def update_days_lates() -> dict:
 
 @shared_task
 def notify_disbursements_in_arrears() -> dict:
+    logging.info(
+        "1- llega notify_disbursements_in_arrears : {}".format(get_now()))
     query = {'days_late__gt': 0}
     disbursements_in_arrears = []
     disbursements = DisbursementQuerySet.find_all(query)
@@ -306,7 +308,8 @@ def notify_disbursements_in_arrears() -> dict:
         }
 
         disbursements_in_arrears.append(disbursement_information)
-
+    logging.info("2- desembolsos a publicar en mora : {}".format(
+        len(disbursements_in_arrears)))
     if not disbursements_in_arrears:
         return
 

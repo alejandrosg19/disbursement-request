@@ -482,3 +482,12 @@ class UpdateRequestTypeInvalid(Exception):
     def __init__(self):
         self.code = 411
         self.message = "Request has invalide type"
+
+
+class MissingInfoBankAccount(Exception):
+    def __init__(self, doc, url):
+        self.code = 400
+        self.message = 'account number: {} not found in: {}'.format(
+            doc,
+            url
+        )

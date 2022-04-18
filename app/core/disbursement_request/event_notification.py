@@ -19,6 +19,7 @@ class EventNotification:
 
     def notify_about_to_be_late_or_after(
             app: dict, quota: dict, date_configuration: dict):
+        logging.info("3- Llega a notify_about_to_be_late_or_after")
 
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
@@ -26,7 +27,6 @@ class EventNotification:
 
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
-
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculate_instance = CalculateProcess(
             contact=contact,
@@ -66,11 +66,10 @@ class EventNotification:
                 "data": message,
                 "to": {
                     name: email
-                },
-                "appendToSubject": "Se acerca tu fecha de pago"
+                }
             }
         }
-
+        logging.info("4- Final publicando info a: {}".format(email))
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.aliatu.email.templates',

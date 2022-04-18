@@ -148,6 +148,11 @@ routes = {
     # payments
     '/api/payments/methods': PaymentsView(),
 
+    # payments
+    '/api/payments_request': {
+        'view': PaymentsView(),
+        'suffix': 'payments_request'
+    },
     # Waldo's
     '/api/v1/otp': {
         'view': ExternalIntegrationView(),
