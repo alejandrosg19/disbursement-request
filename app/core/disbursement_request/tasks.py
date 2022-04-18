@@ -335,7 +335,8 @@ def notify_disbursements_in_arrears() -> dict:
             detail_type='communications',
             detail=json.dumps({"data": disbursements_in_arrears[-1]})
         )
-        capture_message("3 - Publicado : {}".format(disbursements_in_arrears))
+        capture_message("3 - Publicado {} desembolsos".format(
+            len(disbursements_in_arrears)))
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {}'.format(
             e)
