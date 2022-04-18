@@ -73,7 +73,7 @@ class Service:
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.waldos.sms.aws',
-                detailType='Notification',
+                detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:

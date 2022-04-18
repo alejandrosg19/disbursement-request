@@ -19,12 +19,12 @@ class EventBridgeServiceProvider:
         return EventBridgeServiceProvider.client
 
     @staticmethod
-    def put_events(source, detailType, detail):
+    def put_events(source, detail_type, detail):
         EventBridgeServiceProvider.get_sqs_client().put_events(
             Entries=[
                 {
                     'Source': source,
-                    'DetailType': detailType,
+                    'DetailType': detail_type,
                     'Detail': detail,
                     'EventBusName': AWS['event_bus_name']
                 }

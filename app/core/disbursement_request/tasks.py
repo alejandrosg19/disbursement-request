@@ -313,7 +313,7 @@ def notify_disbursements_in_arrears() -> dict:
     try:
         EventBridgeServiceProvider.put_events(
             source='disbursement_request.late_disbursement_notification',
-            detailType='communications',
+            detail_type='communications',
             detail=json.dumps({"data": disbursements_in_arrears})
         )
     except Exception as e:

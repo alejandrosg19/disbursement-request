@@ -557,8 +557,8 @@ class CreditLineHandler:
             "productId": credit_line.product_id
         })
 
-        type = product["product_type"].get("slug", {})
-        if type != TypesCredit.ROTATIVO.value:
+        prod_type = product["product_type"].get("slug", {})
+        if prod_type != TypesCredit.ROTATIVO.value:
             raise CreditUpdateRequestNotAllowed
 
         uids_mongo = CreditLinesRequestQuerySet\
