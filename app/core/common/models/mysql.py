@@ -172,15 +172,15 @@ class Payments(Base):
     def find_all(query, order=None):
         query['deleted_at'] = None
         session = Session()
-        subQuery = session.query(Payments) \
+        sub_query = session.query(Payments) \
             .filter_by(**query) \
             .filter(Payments.updated_at.isnot(None))
 
         if order:
-            subQuery = subQuery \
+            sub_query = sub_query \
                 .order_by(desc(Payments.date_at))
 
-        payments = subQuery.all()
+        payments = sub_query.all()
 
         session.close()
 

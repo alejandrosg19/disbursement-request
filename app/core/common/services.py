@@ -220,6 +220,7 @@ class OtpServiceApi:
             return response.status_code, response.json()
 
         except requests.exceptions.RequestException as e:
+            logging.exception('RequestExeption')
             raise e
 
     @staticmethod
@@ -251,6 +252,7 @@ class OtpServiceApi:
             return response.status_code, response.json()
 
         except requests.exceptions.RequestException as e:
+            logging.exception('RequestExeption')
             raise e
 
     @staticmethod

@@ -16,7 +16,7 @@ GENERAL_DATE_FORMAT = "$date"
 
 
 def get_now(no_time=None):
-    time_format = '%Y-%m-%d %H:%M:%S'
+    time_format = GENERAL_FULL_TIME_FORMAT
     if no_time is not None:
         time_format = GENERAL_TIME_FORMAT
     return time.strftime(time_format)
@@ -32,7 +32,7 @@ def meta_date(date=None, date_format=None):
 
 
 def parse_date(date, no_time=None):
-    time_format = '%Y-%m-%d %H:%M:%S'
+    time_format = GENERAL_FULL_TIME_FORMAT
     if no_time is not None:
         time_format = GENERAL_TIME_FORMAT
         return datetime.datetime.strptime(date, time_format).date()
@@ -40,7 +40,7 @@ def parse_date(date, no_time=None):
 
 
 def str_date(date, no_time=None):
-    time_format = '%Y-%m-%d %H:%M:%S'
+    time_format = GENERAL_FULL_TIME_FORMAT
     if no_time is not None:
         time_format = GENERAL_TIME_FORMAT
         return datetime.datetime.strftime(date, time_format)

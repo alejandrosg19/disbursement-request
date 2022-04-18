@@ -2,6 +2,7 @@ from enum import Enum
 from datetime import date
 from pydantic import BaseModel, Field
 from typing import Dict, Optional, List, Any
+from app.api.v1.messages_handler import message_handler
 
 
 # AUXILIARY CLASSES OF AND RESPONSE BASE CLASSES------------------------------
@@ -92,7 +93,7 @@ class GeneralInfoAmount(BaseModel):
     balance: float = Field(
         None,
         example=0.0,
-        description="Amount not paid, due")
+        description=message_handler('MSG_AMOUNT_NOT_PAID'))
 
 
 class ItemsGetDisbursementFilters(BaseModel):
@@ -440,8 +441,8 @@ class ContactFormsContact(BaseModel):
         description="Contact second last name")
     email: str = Field(
         None,
-        example="camilo@gmail.com",
-        description="Contact email")
+        example=message_handler('MSG_TEST_MAIL'),
+        description=message_handler('MSG_CONTACT_EMAIL'))
     cellphone: int = Field(
         None,
         example=3138303314,
@@ -590,11 +591,11 @@ class InfoDisbursementWithProductVersion(BaseModel):
     uid: str = Field(
         None,
         example="361292011",
-        description="Disbursement identifier")
+        description=message_handler('MSG_DISBURSEMENT_IDENTIFIER'))
     uuid: str = Field(
         None,
         example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
-        description="Disbursement uuid identifier")
+        description=message_handler('MSG_DISBURSEMENT_UUID_IDENTIFIER'))
     created_at: str = Field(
         None,
         example="2021-10-10",
@@ -651,11 +652,11 @@ class GeneralInfoDisbursement(BaseModel):
     uid: str = Field(
         None,
         example="101008982",
-        description="Disbursement identifier")
+        description=message_handler('MSG_DISBURSEMENT_IDENTIFIER'))
     uuid: str = Field(
         None,
         example="53c63eb6-d6b2-48e1-aa29-3c2b914d3215",
-        description="Disbursement identifier")
+        description=message_handler('MSG_DISBURSEMENT_IDENTIFIER'))
     policies: str = Field(
         None,
         example={'insurance_name': 'panamerican'},
@@ -1182,7 +1183,7 @@ class ListPaymentes(BaseModel):
     disbursement: str = Field(
         None,
         example="60f9da1799c76f89b687bc86",
-        description="disbursement identifier")
+        description=message_handler('MSG_DISBURSEMENT_IDENTIFIER'))
     pay_at: str = Field(
         None,
         example="2021-07-20",
@@ -1233,18 +1234,18 @@ class DisbursementAmountToPay(BaseModel):
 class CreditLinesRequestGeneralResponseSerializer(BaseModel):
     email: str = Field(
         None,
-        example="camilo@gmail.com",
-        description="Contact email",
-        regex=".*?[@]")
+        example=message_handler('MSG_TEST_MAIL'),
+        description=message_handler('MSG_CONTACT_EMAIL'),
+        regex=message_handler('MSG_REGEX'))
 
     amount: float = Field(
         None,
         example=200.000,
-        description="amount request")
+        description=message_handler('MSG_AMOUNT_REQUEST'))
     type_request: CreditLinesRequestsType = Field(
         None,
         example="increase",
-        description="type of request")
+        description=message_handler('MSG_TYPE_REQUEST'))
     credit_line_uid: str = Field(
         None,
         example="2021-07-22",
@@ -1282,7 +1283,7 @@ class CreateDisbursementSerializer(BaseModel):
     startDate: date = Field(
         ...,
         example="2021-07-22",
-        description="Disbursement start date")
+        description=message_handler('MSG_DISBURSEMENT_START_DATE'))
     concept: str = Field(
         ...,
         example="Example concept",
@@ -1310,7 +1311,7 @@ class PaymentPlanSerializer(BaseModel):
     startDate: date = Field(
         ...,
         example="2021-07-22",
-        description="Disbursement start date")
+        description=message_handler('MSG_DISBURSEMENT_START_DATE'))
 
 
 class CreateCreditLineSerializer(BaseModel):
@@ -1360,14 +1361,14 @@ class ApplicationTransitionSerializer(BaseModel):
     startDate: Optional[str] = Field(
         None,
         example="2021-07-22",
-        description="Disbursement start date")
+        description=message_handler('MSG_DISBURSEMENT_START_DATE'))
 
 
 class DisbursementAmountToPaySerializer(BaseModel):
     startDate: date = Field(
         None,
         example="2021-07-22",
-        description="Disbursement start date")
+        description=message_handler('MSG_DISBURSEMENT_START_DATE'))
 
 
 class DisbursementBankInfoSerializer(BaseModel):
@@ -1471,9 +1472,9 @@ class FindOrCreateContactSerializer(BaseModel):
         description="User document number")
     email: str = Field(
         ...,
-        example="camilo@gmail.com",
-        description="Contact email",
-        regex=".*?[@]")
+        example=message_handler('MSG_TEST_MAIL'),
+        description=message_handler('MSG_CONTACT_EMAIL'),
+        regex=message_handler('MSG_REGEX'))
     name: Optional[str] = Field(
         ...,
         example="Santiago Gonzalez",
@@ -1556,14 +1557,14 @@ class ApplicationTransitionResponseSerializer(BaseModel):
     uid: str = Field(
         None,
         example="5a35ce00-84b0-4301-a4c8-7399460353bb",
-        description="Unique identifier of the application")
+        description=message_handler('MSG_UNIQUE_IDENTIFIER_APP'))
 
 
 class ListMicrocreditoResponseSerializer(BaseModel):
     uid: str = Field(
         None,
         example=123456,
-        description="Unique identifier of the application")
+        description=message_handler('MSG_UNIQUE_IDENTIFIER_APP'))
     state: str = Field(
         None,
         example="init",
@@ -1571,7 +1572,7 @@ class ListMicrocreditoResponseSerializer(BaseModel):
     plan_start_date: str = Field(
         None,
         example="2021-07-22",
-        description="Disbursement start date")
+        description=message_handler('MSG_DISBURSEMENT_START_DATE'))
 
 
 class PaymentsResponseSerializer(BaseModel):
@@ -1633,7 +1634,7 @@ class CreateCreditLineResponseSerializer(BaseModel):
     uid: str = Field(
         None,
         example="60f9c720659df73d1738ae62",
-        description="Unique identifier of the application")
+        description=message_handler('MSG_UNIQUE_IDENTIFIER_APP'))
 
 
 class GetCreditLineResponseSerializer(BaseModel):
@@ -1747,26 +1748,26 @@ class ReverseResponseSerializer(BaseModel):
     purchase_id: str = Field(
         None,
         example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
-        description="Disbursement uuid identifier"
+        description=message_handler('MSG_DISBURSEMENT_UUID_IDENTIFIER')
     )
     balance: float = Field(
         None,
         example=0.0,
-        description="Amount not paid, due"
+        description=message_handler('MSG_AMOUNT_NOT_PAID')
     )
     status: str = Field(
         None,
         example='aproved',
-        description="State of the process"
+        description=message_handler('MSG_STATE_PROCESS')
     )
     status_code: str = Field(
         None,
         example='01',
-        description="State code"
+        description=message_handler('MSG_STATE_CODE')
     )
     created_at: str = Field(
         None,
-        example='2021-10-06 18:21:09',
+        example=message_handler('MSG_TEST_DATE'),
         description="Date of completion of the process"
     )
 
@@ -1779,26 +1780,26 @@ class ItemReturnResponseSerializer(BaseModel):
     purchase_id: str = Field(
         None,
         example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
-        description="Disbursement uuid identifier"
+        description=message_handler('MSG_DISBURSEMENT_UUID_IDENTIFIER')
     )
     balance: float = Field(
         None,
         example=0.0,
-        description="Amount not paid, due"
+        description=message_handler('MSG_AMOUNT_NOT_PAID')
     )
     status: str = Field(
         None,
         example='aproved',
-        description="State of the process"
+        description=message_handler('MSG_STATE_PROCESS')
     )
     status_code: str = Field(
         None,
         example='01',
-        description="State code"
+        description=message_handler('MSG_STATE_CODE')
     )
     created_at: str = Field(
         None,
-        example='2021-10-06 18:21:09',
+        example=message_handler('MSG_TEST_DATE'),
         description="Date of completion of the process"
     )
 
@@ -1815,21 +1816,21 @@ class CreditInfoResponseSerializer(BaseModel):
     balance: float = Field(
         None,
         example=0.0,
-        description="Amount not paid, due"
+        description=message_handler('MSG_AMOUNT_NOT_PAID')
     )
     status: str = Field(
         None,
         example='aproved',
-        description="State of the process"
+        description=message_handler('MSG_STATE_PROCESS')
     )
     status_code: str = Field(
         None,
         example='01',
-        description="State code"
+        description=message_handler('MSG_STATE_CODE')
     )
     created_at: str = Field(
         None,
-        example='2021-10-06 18:21:09',
+        example=message_handler('MSG_TEST_DATE'),
         description="Creation date of the credit line"
     )
 
@@ -1874,13 +1875,13 @@ class CreditLinesResponse(BaseModel):
     )
     created_at: str = Field(
         None,
-        example='2021-10-06 18:21:09',
+        example=message_handler('MSG_TEST_DATE'),
         description="Creation date of the credit line"
     )
 
     latest_update_amount: str = Field(
         None,
-        example='2021-10-06 18:21:09',
+        example=message_handler('MSG_TEST_DATE'),
         description="latest_increase"
     )
 
@@ -1982,36 +1983,36 @@ class TransactionsResponseSerializer(BaseModel):
 
 class CreditLinesRequestSerializer(BaseModel):
     email: str = Field(
-        example="camilo@gmail.com",
-        description="Contact email",
-        regex=".*?[@]")
+        example=message_handler('MSG_TEST_MAIL'),
+        description=message_handler('MSG_CONTACT_EMAIL'),
+        regex=message_handler('MSG_REGEX'))
 
     amount: float = Field(
         example=200.000,
-        description="amount request")
+        description=message_handler('MSG_AMOUNT_REQUEST'))
 
     type_request: CreditLinesRequestsType = Field(
         example="increase",
-        description="type of request")
+        description=message_handler('MSG_TYPE_REQUEST'))
 
     credit_line_uid: str = Field(
         example="2021-07-22",
-        description="Disbursement start date")
+        description=message_handler('MSG_DISBURSEMENT_START_DATE'))
 
 
 class CreditLinesRequestUpdateSerializer(BaseModel):
     amount: float = Field(
         example=200.000,
-        description="amount request")
+        description=message_handler('MSG_AMOUNT_REQUEST'))
 
     type_request: CreditLinesRequestsType = Field(
         example="increase",
-        description="type of request")
+        description=message_handler('MSG_TYPE_REQUEST'))
 
     email: str = Field(
         example="test@gmail.com",
-        description="Contact email",
-        regex=".*?[@]")
+        description=message_handler('MSG_CONTACT_EMAIL'),
+        regex=message_handler('MSG_REGEX'))
 
 
 class CreditLinesRequestUpdateApplySerializer(BaseModel):
@@ -2020,8 +2021,8 @@ class CreditLinesRequestUpdateApplySerializer(BaseModel):
         description="status")
     email: str = Field(
         example="test@gmail.com",
-        description="Contact email",
-        regex=".*?[@]")
+        description=message_handler('MSG_CONTACT_EMAIL'),
+        regex=message_handler('MSG_REGEX'))
 
 
 class CreditLinesInfoResponseSerializer(BaseModel):

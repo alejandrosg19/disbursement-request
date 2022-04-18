@@ -7,6 +7,7 @@ from app.core.payments.release_capital import ReleaseCapital
 from app.core.disbursement_request.helpers import get_capital_paid
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.disbursement_request.components.handler import ComponentsHandler
+from app.api.v1.messages_handler import message_handler
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
@@ -189,7 +190,7 @@ class OtpProcess:
             extra_information={
                 'contact': credit_request.contact,
                 'product': format_mongo_object(product),
-                "product_secondary_name": "Waldo’s Pay",
+                "product_secondary_name": message_handler('MSG_WALDOS_PAY'),
                 "purchase_location": info_transaction.get("store", None)
             },
             disbursement=disbursement
@@ -321,7 +322,7 @@ class OtpProcess:
             extra_information={
                 'contact': credit_request.contact,
                 'product': format_mongo_object(product),
-                "product_secondary_name": "Waldo’s Pay",
+                "product_secondary_name": message_handler('MSG_WALDOS_PAY'),
                 "total_return": float(disbursement.principal)
             },
             disbursement=disbursement
@@ -460,7 +461,7 @@ class OtpProcess:
                 extra_information={
                     'contact': credit_request.contact,
                     'product': format_mongo_object(product),
-                    "product_secondary_name": "Waldo’s Pay",
+                    "product_secondary_name": message_handler('MSG_WALDOS_PAY'),
                     "purchase_location": store,
                     "total_return": total_return
                 },

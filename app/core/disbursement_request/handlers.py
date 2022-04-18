@@ -86,9 +86,10 @@ from app.core.common.infraestructure.utils import (
     credit_line_utils
 )
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.enums import NotificationType, typesCredit
+from app.core.common.enums import NotificationType, TypesCredit
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
+GENERAL_STRING_FORMATTING = "{}-{}"
 
 
 class DisbursementHandler:
@@ -297,10 +298,6 @@ class DisbursementHandler:
 
         uid = disbursement_utils.get_random_number(9)
 
-        # TODO cretiline is associated by product_id but productsAPI
-        # doesnt have product id so we need that the service gives
-        # an id in order to compare creditline rules.
-        # in the meantime create an application
 
         disbursement_data = {
             'uid': uid,
@@ -342,7 +339,7 @@ class DisbursementHandler:
 
         notification_types = []
 
-        if product.product_type.get("slug", None) == typesCredit.ROTATIVO.value:
+        if product.product_type.get("slug", None) == TypesCredit.ROTATIVO.value:
             notification_types.append(
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
             )
@@ -1515,7 +1512,6 @@ class DisbursementHandler:
         handle_case.execute(
             credit_line_id=disbursement.credit_line_id
         )
-        # TODO save in model FORGIVEN LOAD
         return {
             "forgivenAmount": total_to_pay
         }
@@ -1676,15 +1672,15 @@ class DisbursementHandler:
         if exact_date and not disbursement_number:
             validate_format_date(exact_date)
             query_disbursements[
-                "plan_start_date__gte"] = "{}-{}".format(
+                "plan_start_date__gte"] = GENERAL_STRING_FORMATTING.format(
                     exact_date, day_from)
             query_disbursements[
-                "plan_start_date__lte"] = "{}-{}".format(
+                "plan_start_date__lte"] = GENERAL_STRING_FORMATTING.format(
                     exact_date, day_to)
 
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 exact_date, day_from))
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 exact_date, day_to))
 
         elif date_from and date_to and not disbursement_number:
@@ -1692,15 +1688,15 @@ class DisbursementHandler:
             validate_format_date(date_to)
 
             query_disbursements[
-                "plan_start_date__gte"] = "{}-{}".format(
+                "plan_start_date__gte"] = GENERAL_STRING_FORMATTING.format(
                     date_from, day_from)
             query_disbursements[
-                "plan_start_date__lte"] = "{}-{}".format(
+                "plan_start_date__lte"] = GENERAL_STRING_FORMATTING.format(
                     date_to, day_to)
 
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 date_from, day_from))
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 date_to, day_to))
 
         if disbursement_number:
@@ -1790,7 +1786,7 @@ class DisbursementHandler:
         transactions_history = {}
         for transaction in transactions.get_page(page_number):
             data_split = transaction[key_to_add_and_rename].split("-")
-            date_format = "{}-{}".format(
+            date_format = GENERAL_STRING_FORMATTING.format(
                 data_split[0],
                 data_split[1]
             )
@@ -1862,8 +1858,6 @@ class DisbursementHandler:
             {"id": payment.pop("payment_request_id")})
         method = PaymentMethodsSqlQuerySet.find(
             {"id": pay_req["payment_method_id"]})
-        paymet_type = PaymentTypeSqlQuerySet.find(
-            {"id": method["payment_type_id"]})
 
         # Info charges
         charges_default = {"fng": 0, "seguro": 0, "interes": 0}

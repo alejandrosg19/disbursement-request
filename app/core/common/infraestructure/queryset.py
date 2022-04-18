@@ -76,11 +76,6 @@ class ProductsQuerySet:
                 dict calculator_steps or None
         """
 
-        # TODO testing code
-        '''
-        testing code, in the future the rules will come on
-        the product configuration
-        '''
         calculator_config = getattr(product, 'calculator_config', None)
 
         if not calculator_config:
@@ -107,9 +102,6 @@ class ProductsQuerySet:
     @staticmethod
     def get_is_open_state(product: object) -> dict:
         open_transitions = getattr(product, 'is_open_state', [])
-
-        # if not open_transitions:
-        #     raise NotDataProducts('is_open_state')
 
         return open_transitions
 
@@ -399,7 +391,6 @@ class PrepaidQuerySet:
     @staticmethod
     def find(query, date=None):
         record = PrepaidsModel.find(query, date)
-        # record['id'] = str(record.id) #TODO validate
         return record
 
     @staticmethod

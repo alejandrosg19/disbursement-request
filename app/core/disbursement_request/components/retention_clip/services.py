@@ -56,7 +56,7 @@ class Service:
                 'credit_request': credit_line['credit_request_id'],
                 'meta': merchant_disbursement,
                 'refinanced_with_line': "0",
-                'loan_id': None,  # TODO Validate info loan
+                'loan_id': None,
                 'creates_at': disbursement.get('created_at', None),
                 'updated_at': disbursement.get('updated_at', None),
                 'deleted_at': disbursement.get('deleted_at', None)

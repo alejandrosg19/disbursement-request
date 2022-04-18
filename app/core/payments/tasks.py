@@ -25,9 +25,9 @@ def check_unprocessed_payments():
 @shared_task
 def process_payments(payment_request_id, credit_line_id):
     store_payment = StorePayment()
-    payReqId = store_payment.run(payment_request_id)
+    pay_req_id = store_payment.run(payment_request_id)
 
-    if not payReqId:
+    if not pay_req_id:
         print('it is no necessary to release capital')
         return
 

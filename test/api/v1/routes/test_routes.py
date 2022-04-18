@@ -151,28 +151,6 @@ class TestApplicationRoutes(InitApplicationCase):
         )
         self.assertEqual(result.json, self.contact_not_found)
 
-    # def test_update_constants_error_contact(self):
-    #     url = "/api/contacts/{}/disbursement/{}/calc-config"
-    #     result = self.simulate_post(url.format(
-    #             self.contact_id,
-    #             self.disbursement_id
-    #         ), json={
-    #             "constants": ResponseSerializer
-    #             .get_response_serializer("InfoConstantsResponseSerializer")
-    #         }
-    #     )
-    #     self.assertEqual(result.json, self.contact_not_found)
-
-    # def test_disbursement_forms_error_contact(self):
-    #     url = "/api/contacts/{}/disbursement/{}/forms"
-    #     result = self.simulate_post(url.format(
-    #             self.contact_id,
-    #             self.disbursement_id
-    #         ), json=ResponseSerializer.get_response_serializer
-    #                  ("PaymentPlanResponse")["0"]["ContactInfo"]
-    #     )
-    #     self.assertEqual(result.json, self.contact_not_found)
-
     def test_get_disbursements_to_filters_error_contact(self):
         url = "/api/contacts/{}/product/{}/disbursement"
         result = self.simulate_get(url.format(

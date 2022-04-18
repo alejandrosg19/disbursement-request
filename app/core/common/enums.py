@@ -174,14 +174,14 @@ class NotificationType(Enum):
 
 
 @unique
-class typesCredit(Enum):
+class TypesCredit(Enum):
     """Class for enums of disbursement status"""
     ORDINARY = "ordinary"
     ROTATIVO = "rotativo"
 
     @staticmethod
     def values():
-        return list(map(lambda e: e.value, typesCredit))
+        return list(map(lambda e: e.value, TypesCredit))
 
 
 class CreditLinesRequestsType(str, Enum):

@@ -73,7 +73,7 @@ class EventNotification:
         try:
             EventBridgeServiceProvider.put_events(
                 source='comunications.aliatu.email.templates',
-                detailType='Notification',
+                detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:

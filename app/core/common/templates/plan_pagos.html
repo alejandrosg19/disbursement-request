@@ -11,12 +11,14 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            
             font-size: 14px;
-            font-family: Ubuntu;
+            font-family: system-ui;
             background-color: #FFF;
             margin: 10px;
             color: #0A3E32;
+        }
+        .d-none {
+            display: none;
         }
         .container {
             width: calc(100% - 10px); 
@@ -95,10 +97,11 @@
 <body>
     <div>
         <table class="head container bg-white">
+            <caption class="d-none">Información del cliente</caption>
             <thead>
                 <tr>
                     <th style="text-align: start;">
-                        <img style="height:40px" src="https://www.aliatu.com/logo/header-desktop.svg">
+                        <img style="height:40px" src="https://www.aliatu.com/logo/header-desktop.svg" alt="Logo Aliatu">
                     </th>
                 </tr>
             </thead>
@@ -139,6 +142,7 @@
             </tbody>
         </table>
         <table class="info-general container">
+            <caption class="d-none">Información desembolso</caption>
             <thead class="info-general-head container">
                 <tr class="flex w-100">
                     <th class="column" style="padding: 10px;">
@@ -163,6 +167,7 @@
             </thead>
         </table>
         <table class="table-payment-plan container bg-white">
+            <caption class="d-none">Información de pagos</caption>
             <thead>
                 <tr id="columns-payment-plan">
                     <th class="table-payment-plan-cell">Cuota</th>
@@ -192,9 +197,10 @@
     </div>
     <div>
         <table class="footer container bg-white">
+            <caption class="d-none">Plan de pagos sujeto a cambios</caption>
             <tbody class="footer-content">
                 <tr>
-                    <td class="semi-bold">Este plan de pagos es una simulación y esta sujeto a cambios</td>
+                    <th class="semi-bold">Este plan de pagos es una simulación y esta sujeto a cambios</th>
                 </tr>
                 <tr class="footer-content-down">
                     <td class="footer-content-down-start column">
@@ -202,7 +208,7 @@
                         <span>o escribenos a servicioalcliente@aliatu.com</span>
                     </td>
                     <td class="footer-content-down-end">
-                        <img style="height:30px" src="https://www.aliatu.com/logo/logo-sic-footer.svg">
+                        <img style="height:30px" src="https://www.aliatu.com/logo/logo-sic-footer.svg" alt="Footer Aliatu">
                     </td>
                 </tr>
             </tbody>
