@@ -19,6 +19,7 @@ class EventNotification:
 
     def notify_about_to_be_late_or_after(
             app: dict, quota: dict, date_configuration: dict):
+        capture_message("notify_about_to_be_late_or_after")
 
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
@@ -74,7 +75,7 @@ class EventNotification:
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
-            capture_message("3-Final publicada info a: {}".format(email))
+            capture_message("Final publicada info a: {}".format(email))
         except Exception as e:
             error = 'Error when notifying approximation of payment date {}'.format(
                 e)
