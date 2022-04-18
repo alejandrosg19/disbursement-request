@@ -1,7 +1,6 @@
 import json
 import logging
 import traceback
-from config import settings
 from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
@@ -33,6 +32,7 @@ from app.core.common.models.mongo import (
 from app.core.common.services import MsExtractsApi
 
 GENERAL_STRING_FORMATTING = "{}-{}"
+
 
 @shared_task
 def check_late_quotas() -> dict:

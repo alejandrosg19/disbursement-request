@@ -75,7 +75,7 @@ class ProductsQuerySet:
             Returns:
                 dict calculator_steps or None
         """
-        
+
         calculator_config = getattr(product, 'calculator_config', None)
 
         if not calculator_config:

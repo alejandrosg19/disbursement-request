@@ -108,7 +108,7 @@ class PaymentDriver:
         raise NotImplementedError
 
     def extra_info_validation(self):
-        pass #At the end there is a function with the same name
+        pass
 
 
 class Bancolombia(PaymentDriver):

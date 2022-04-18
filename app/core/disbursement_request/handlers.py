@@ -1858,8 +1858,6 @@ class DisbursementHandler:
             {"id": payment.pop("payment_request_id")})
         method = PaymentMethodsSqlQuerySet.find(
             {"id": pay_req["payment_method_id"]})
-        paymet_type = PaymentTypeSqlQuerySet.find(
-            {"id": method["payment_type_id"]})
 
         # Info charges
         charges_default = {"fng": 0, "seguro": 0, "interes": 0}

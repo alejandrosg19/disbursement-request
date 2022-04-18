@@ -151,7 +151,6 @@ class TestApplicationRoutes(InitApplicationCase):
         )
         self.assertEqual(result.json, self.contact_not_found)
 
-
     def test_get_disbursements_to_filters_error_contact(self):
         url = "/api/contacts/{}/product/{}/disbursement"
         result = self.simulate_get(url.format(
