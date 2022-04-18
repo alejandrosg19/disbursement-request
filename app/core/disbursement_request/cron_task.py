@@ -1,4 +1,5 @@
 import os
+import logging
 from datetime import datetime
 from celery import shared_task
 from app.core.common.utils import (
@@ -16,6 +17,7 @@ from app.core.disbursement_request.event_notification import EventNotification
 class NotifyApplicationsCloseToLateOrAfter():
 
     def handle(self) -> dict:
+        logging.info("1- Se esta ejecuentando notify_app : {}".format(get_now()))
         product_to_notify = ProductsQuerySet. \
             find_all_query({"notify_app__exists": True})
 
@@ -94,6 +96,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
 @shared_task()
 def notify(data_to_publish: dict, dates: dict):
+    logging.info("2 - llega notify notify_app")
     dates_with_config = dates['datesWithConfig']
 
     for value in data_to_publish:
