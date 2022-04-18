@@ -6,7 +6,7 @@ from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
     CreditLinesRequestStatus,
-    typesCredit,
+    TypesCredit,
     CreditLinesRequestsType
 )
 
@@ -558,7 +558,7 @@ class CreditLineHandler:
         })
 
         type = product["product_type"].get("slug", {})
-        if type != typesCredit.ROTATIVO.value:
+        if type != TypesCredit.ROTATIVO.value:
             raise CreditUpdateRequestNotAllowed
 
         uids_mongo = CreditLinesRequestQuerySet\

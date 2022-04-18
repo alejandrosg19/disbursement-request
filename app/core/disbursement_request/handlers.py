@@ -86,7 +86,7 @@ from app.core.common.infraestructure.utils import (
     credit_line_utils
 )
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.enums import NotificationType, typesCredit
+from app.core.common.enums import NotificationType, TypesCredit
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 
@@ -338,7 +338,7 @@ class DisbursementHandler:
 
         notification_types = []
 
-        if product.product_type.get("slug", None) == typesCredit.ROTATIVO.value:
+        if product.product_type.get("slug", None) == TypesCredit.ROTATIVO.value:
             notification_types.append(
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
             )
