@@ -15,7 +15,9 @@ def message_handler(msg):
         'MSG_TYPE_REQUEST': 'Type of request',
         'MSG_UNIQUE_IDENTIFIER_APP': 'Unique identifier of the application',
         'MSG_STATE_PROCESS': 'State of the process',
-        'MSG_STATE_CODE': 'State code'
+        'MSG_STATE_CODE': 'State code',
+        # Error handler products/opt/process
+        'MSG_WALDOS_PAY': 'Waldo’s Pay'
     }
 
     return messages[msg]

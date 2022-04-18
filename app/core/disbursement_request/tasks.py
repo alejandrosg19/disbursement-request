@@ -32,6 +32,7 @@ from app.core.common.models.mongo import (
 )
 from app.core.common.services import MsExtractsApi
 
+GENERAL_STRING_FORMATTING = "{}-{}"
 
 @shared_task
 def check_late_quotas() -> dict:
@@ -99,7 +100,7 @@ def generate_extract_information(
         period = get_last_month()
         last_day = last_day_month(period)
         date_from = "{}-01".format(period)
-        date_to = "{}-{}".format(period, last_day)
+        date_to = GENERAL_STRING_FORMATTING.format(period, last_day)
 
     disbursements = DisbursementQuerySet.find_all({
         "request_date__gte": date_from, "request_date__lte": date_to})
@@ -150,8 +151,8 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         {'code': credit_line.credit_request_id}))
 
     # format AAAA-MM
-    date_from = "{}-{}".format(date_from[0], date_from[1])
-    date_to = "{}-{}".format(date_to[0], date_to[1])
+    date_from = GENERAL_STRING_FORMATTING.format(date_from[0], date_from[1])
+    date_to = GENERAL_STRING_FORMATTING.format(date_to[0], date_to[1])
 
     query_transactions = {
         "perPage": 100,

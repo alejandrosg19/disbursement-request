@@ -89,6 +89,7 @@ from app.core.credit_line.handlers import CreditLineHandler
 from app.core.common.enums import NotificationType, TypesCredit
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
+GENERAL_STRING_FORMATTING = "{}-{}"
 
 
 class DisbursementHandler:
@@ -1669,15 +1670,15 @@ class DisbursementHandler:
         if exact_date and not disbursement_number:
             validate_format_date(exact_date)
             query_disbursements[
-                "plan_start_date__gte"] = "{}-{}".format(
+                "plan_start_date__gte"] = GENERAL_STRING_FORMATTING.format(
                     exact_date, day_from)
             query_disbursements[
-                "plan_start_date__lte"] = "{}-{}".format(
+                "plan_start_date__lte"] = GENERAL_STRING_FORMATTING.format(
                     exact_date, day_to)
 
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 exact_date, day_from))
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 exact_date, day_to))
 
         elif date_from and date_to and not disbursement_number:
@@ -1685,15 +1686,15 @@ class DisbursementHandler:
             validate_format_date(date_to)
 
             query_disbursements[
-                "plan_start_date__gte"] = "{}-{}".format(
+                "plan_start_date__gte"] = GENERAL_STRING_FORMATTING.format(
                     date_from, day_from)
             query_disbursements[
-                "plan_start_date__lte"] = "{}-{}".format(
+                "plan_start_date__lte"] = GENERAL_STRING_FORMATTING.format(
                     date_to, day_to)
 
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 date_from, day_from))
-            payment_date_at.append("{}-{}".format(
+            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
                 date_to, day_to))
 
         if disbursement_number:
@@ -1783,7 +1784,7 @@ class DisbursementHandler:
         transactions_history = {}
         for transaction in transactions.get_page(page_number):
             data_split = transaction[key_to_add_and_rename].split("-")
-            date_format = "{}-{}".format(
+            date_format = GENERAL_STRING_FORMATTING.format(
                 data_split[0],
                 data_split[1]
             )
