@@ -45,6 +45,7 @@ pytz==2021.1
 redis==3.5.3
 requests==2.25.0
 rsa==4.7.2
+reportlab==3.6.9
 s3transfer==0.4.0
 sentry-sdk==0.16.2
 six==1.15.0
