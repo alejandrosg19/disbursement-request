@@ -70,9 +70,19 @@ STORAGE_FOLDER = "{}{}".format(
     '/app/core/storage'
 )
 TEMPLATES = {
-    'paymentPlan': 'plan_pagos.html'
+    'paymentPlan': 'plan_pagos.html',
+    'footer': 'footer.png'
 }
 TEMPLATES_FOLDER = "app.core.common.render_template"
+
+TEMPLATE_FOLDER_PATH = "{}{}".format(
+    os.getcwd(),
+    '/app/core/common/templates'
+)
+
+IMAGE_DIMENSIONS = {
+    'footer_payment_plan': [20, 20, 600, 110]
+}
 
 PERIODICITY = {
     'month': {
