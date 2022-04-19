@@ -225,25 +225,33 @@ class BuildNotifiactionInformation:
         data_template["initial_quota"] = (
             1 if initial_quota == 0 else initial_quota + 1)
 
-        # file_path, pdf_to_base64 = html_to_pdf(
-        #     dict_templates,
-        #     recursive_get(settings.TEMPLATES, 'paymentPlan'),
-        #     True)
+        footer = "{}/{}".format(
+            settings.TEMPLATE_FOLDER_PATH,
+            recursive_get(settings.TEMPLATES, 'footer'))
+        footer_dimensions = recursive_get(
+            settings.IMAGE_DIMENSIONS, 'footer_payment_plan')
 
-        # # Send PDF by AWS ________________________________________________
-        # # TODO change bucket
-        # file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
-        # bucket = AWS['payment_bucket']
-        # S3ServiceProvider.put_file(file_path, file, bucket)
-        # url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
+        file_path, pdf_to_base64 = html_to_pdf(
+            dict_templates,
+            recursive_get(settings.TEMPLATES, 'paymentPlan'),
+            {'path': footer, 'dimensions': footer_dimensions},
+            True,
+            )
 
-        # # Update disbursement _____________________________________________
-        # key_payments_plan = disbursement.get('payments_plan', [])
-        # key_payments_plan.append({'link': url_pdf, 'date': get_now()})
-        # DisbursementQuerySet.update(
-        #     {'uuid': disbursement['uuid']},
-        #     {'payments_plan': key_payments_plan})
-        pdf_to_base64 = ""
+        # Send PDF by AWS ________________________________________________
+        # TODO change bucket
+        file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put_file(file_path, file, bucket)
+        url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
+
+        # Update disbursement _____________________________________________
+        key_payments_plan = disbursement.get('payments_plan', [])
+        key_payments_plan.append({'link': url_pdf, 'date': get_now()})
+        DisbursementQuerySet.update(
+            {'uuid': disbursement['uuid']},
+            {'payments_plan': key_payments_plan})
+
         return {
             'slug': "aliatu-desembolso-exitoso",
             'name': contact.get('name', ''),
