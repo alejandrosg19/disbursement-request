@@ -246,6 +246,7 @@ class BuildNotifiactionInformation:
         # url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
         url_pdf = "test"
 
+
         # Update disbursement _____________________________________________
         # key_payments_plan = disbursement.get('payments_plan', [])
         # key_payments_plan.append({'link': url_pdf, 'date': get_now()})
