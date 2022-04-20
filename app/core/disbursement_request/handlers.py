@@ -367,16 +367,9 @@ class DisbursementHandler:
         if start_date > get_now():
             raise FutureDatedDisbursement
 
-        allowed_states = [
-            DisbursementStatus.INIT.value,
-            DisbursementStatus.REJECTED.value
-        ]
-
         query_disbursements = {
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid']),
-            'is_active': True,
-            'flow_state__nin': allowed_states
         }
         order_by = '-created_at'
 
