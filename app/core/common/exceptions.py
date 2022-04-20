@@ -50,8 +50,8 @@ class FutureDatedDisbursement(Exception):
 class DisbursementDatePriorOneAlreadyActive(Exception):
     def __init__(self):
         self.code = 402
-        self.message = ("The disbursement start date is prior to the "
-                        "date of one that is already active and disbursed")
+        self.message = ("It is not possible to create a disbursement with"
+                        "an earlier date than one already registered")
 
 
 class CreditLineNotFound(Exception):
