@@ -73,7 +73,8 @@ from app.core.common.exceptions import (
 from app.core.disbursement_request.helpers import (
     validate_format_date,
     rename_and_add_key_in_list_of_dict,
-    Paginator
+    Paginator,
+    add_last_day
 )
 
 from app.core.common.calculate_process import (
@@ -297,7 +298,6 @@ class DisbursementHandler:
             .get_credit_configuration(credit_line)
 
         uid = disbursement_utils.get_random_number(9)
-
 
         disbursement_data = {
             'uid': uid,
@@ -1583,9 +1583,9 @@ class DisbursementHandler:
                     ::
                         {
                         'params' (dict): {
-                           date_from: 2021-02,
-                           date_to: 2021-06,
-                           exact_date: 2021-05,
+                           date_from: AAAA-MM OR AAAA-MM-DD,
+                           date_to:  AAAA-MM OR AAAA-MM-DD,
+                           exact_date:  AAAA-MM OR AAAA-MM-DD,
                            type_transactions: payments,
                            disbursement_numbers: 121,
                            disbursement_states: "init, completed",
@@ -1652,7 +1652,7 @@ class DisbursementHandler:
             raise DateCombinationError
 
         if not exact_date and (not date_from or not date_to
-                               ) and not query_disbursements:
+                               ) and not disbursement_number:
             raise RangeNeeded
 
         if not disbursement_number:
@@ -1672,32 +1672,25 @@ class DisbursementHandler:
         if exact_date and not disbursement_number:
             validate_format_date(exact_date)
             query_disbursements[
-                "plan_start_date__gte"] = GENERAL_STRING_FORMATTING.format(
-                    exact_date, day_from)
+                "plan_start_date__gte"] = add_last_day(exact_date, day_from)
             query_disbursements[
-                "plan_start_date__lte"] = GENERAL_STRING_FORMATTING.format(
-                    exact_date, day_to)
+                "plan_start_date__lte"] = add_last_day(exact_date, day_to)
 
-            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
-                exact_date, day_from))
-            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
-                exact_date, day_to))
+            payment_date_at.append(add_last_day(exact_date, day_from))
+            payment_date_at.append(add_last_day(exact_date, day_to))
 
         elif date_from and date_to and not disbursement_number:
             validate_format_date(date_from)
             validate_format_date(date_to)
 
             query_disbursements[
-                "plan_start_date__gte"] = GENERAL_STRING_FORMATTING.format(
-                    date_from, day_from)
-            query_disbursements[
-                "plan_start_date__lte"] = GENERAL_STRING_FORMATTING.format(
-                    date_to, day_to)
+                "plan_start_date__gte"] = add_last_day(date_from, day_from)
 
-            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
-                date_from, day_from))
-            payment_date_at.append(GENERAL_STRING_FORMATTING.format(
-                date_to, day_to))
+            query_disbursements[
+                "plan_start_date__lte"] = add_last_day(date_to, day_to)
+
+            payment_date_at.append(add_last_day(date_from, day_from))
+            payment_date_at.append(add_last_day(date_to, day_to))
 
         if disbursement_number:
             query_disbursements.pop("contact_id", {})

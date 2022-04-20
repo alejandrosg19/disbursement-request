@@ -58,10 +58,22 @@ def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
 
 
 def validate_format_date(date_string):
+    len_data = len(date_string.split("-"))
     try:
-        datetime.datetime.strptime(date_string, "%Y-%m")
+        if len_data == 2:
+            datetime.datetime.strptime(date_string, "%Y-%m")
+        elif len_data == 3:
+            datetime.datetime.strptime(date_string, "%Y-%m-%d")
+        else:
+            raise IncorrectDateFormat(date_string)
     except ValueError:
         raise IncorrectDateFormat(date_string)
+
+
+def add_last_day(date: str, day: str):
+    if len(date.split("-")) == 2:
+        return "{}-{}".format(date, day)
+    return date
 
 
 def rename_and_add_key_in_list_of_dict(
@@ -245,7 +257,6 @@ class BuildNotifiactionInformation:
         # S3ServiceProvider.put_file(file_path, file, bucket)
         # url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
         url_pdf = "test"
-
 
         # Update disbursement _____________________________________________
         # key_payments_plan = disbursement.get('payments_plan', [])
