@@ -7,4 +7,4 @@ class IncorrectState(Exception):
 class IncorrectDateFormat(Exception):
     def __init__(self, date):
         self.code = 400
-        self.message = f"the format of {date} must be AAAA-MM"
+        self.message = f"the format of {date} must be AAAA-MM or AAAA-MM-DD"
