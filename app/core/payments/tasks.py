@@ -1,5 +1,7 @@
 import json
 from celery import shared_task
+from sentry_sdk import capture_message
+from app.core.common.utils import get_now
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
@@ -70,6 +72,12 @@ def store_incoming_payment_request(
 ):
     message = json.loads(body_message['Message'])
     try:
+        capture_message(
+            "Payment received by bus, date: {}, message: {}".format(
+                get_now(),
+                message
+            )
+        )
         PaymentHandler.run(message)
     finally:
         SQSServiceProvider.delete_message(
