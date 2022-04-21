@@ -1324,6 +1324,7 @@ class DisbursementHandler:
                 "period_type": disbursement.get("period_type"),
                 "periods": disbursement.get("periods"),
                 "principal": disbursement.get("principal"),
+                "original_principal": disbursement.get("original_principal"),
                 "plan_finish_date": disbursement.get("plan_finish_date"),
                 "plan_start_date": disbursement.get("plan_start_date"),
                 "is_active": int(disbursement.get("is_active")),
