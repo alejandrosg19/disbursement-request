@@ -1645,7 +1645,7 @@ class DisbursementHandler:
             raise DateCombinationError
 
         if not exact_date and (not date_from or not date_to
-                               ) and not disbursement_number:
+                               ) and not query_disbursements:
             raise RangeNeeded
 
         if not disbursement_number:
