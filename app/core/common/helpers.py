@@ -6,8 +6,8 @@ from uuid import UUID
 from config import settings
 from PyPDF2 import PdfFileMerger
 from bson.objectid import ObjectId
-# from reportlab.pdfgen import canvas
-# from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
 from PyPDF2 import PdfFileWriter, PdfFileReader
 from app.core.common.exceptions import NameOfHtmlNotFound
 from app.core.common.render_template import RenderTemplate
@@ -171,7 +171,7 @@ def html_to_pdf(
         footer_dimensions = footer.get('dimensions')
         packet = io.BytesIO()
         # create a new PDF with Reportlab
-        can = "canvas.Canvas(packet, pagesize=letter)"
+        can = canvas.Canvas(packet, pagesize=letter)
         x, y, width, height = footer_dimensions
 
         can.drawImage(footer_path, x, y, width, height)

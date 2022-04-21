@@ -1095,7 +1095,7 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v1".format(os.getenv('TITLE'))
+            "status": "{} v2".format(os.getenv('TITLE'))
         }
         response.media = output
         response.status = falcon.HTTP_200
