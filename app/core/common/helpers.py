@@ -6,8 +6,8 @@ from uuid import UUID
 from config import settings
 from PyPDF2 import PdfFileMerger
 from bson.objectid import ObjectId
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter
+# from reportlab.pdfgen import canvas
+# from reportlab.lib.pagesizes import letter
 from PyPDF2 import PdfFileWriter, PdfFileReader
 from app.core.common.exceptions import NameOfHtmlNotFound
 from app.core.common.render_template import RenderTemplate
