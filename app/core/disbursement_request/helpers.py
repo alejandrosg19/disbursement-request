@@ -268,13 +268,13 @@ class BuildNotifiactionInformation:
             'slug': "aliatu-desembolso-exitoso",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
-            'email_subject': '¡Tu dinero va en camino!',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
                 "snipett": ("Es momento de "
                             "cumplir tus proyectos."
                             "Tu desembolso está listo."),
-                "payment_plan": pdf_to_base64
+                "file_base64": pdf_to_base64,
+                "file_name": "plan_pagos.pdf",
             }
         }
 

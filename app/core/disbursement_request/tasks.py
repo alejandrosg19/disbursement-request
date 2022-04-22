@@ -315,12 +315,11 @@ def notify_disbursements_in_arrears() -> dict:
         return
 
     try:
-        pass
-        # EventBridgeServiceProvider.put_events(
-        #     source='disbursement_request.late_disbursement_notification',
-        #     detail_type='communications',
-        #     detail=json.dumps({"data": disbursements_in_arrears})
-        # )
+        EventBridgeServiceProvider.put_events(
+            source='disbursement_request.late_disbursement_notification',
+            detail_type='communications',
+            detail=json.dumps({"data": disbursements_in_arrears})
+        )
         capture_message("3 - Publicado {} desembolsos".format(
             len(disbursements_in_arrears)))
     except Exception as e:
