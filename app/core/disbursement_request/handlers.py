@@ -1679,9 +1679,10 @@ class DisbursementHandler:
 
             query_disbursements[
                 "plan_start_date__gte"] = add_last_day(date_from, day_from)
-
+            date_end = "{} {}".format(add_last_day(
+                date_to, day_to), "23:59:59")
             query_disbursements[
-                "plan_start_date__lte"] = add_last_day(date_to, day_to)
+                "plan_start_date__lte"] = date_end
 
             payment_date_at.append(add_last_day(date_from, day_from))
             payment_date_at.append(add_last_day(date_to, day_to))
@@ -1713,7 +1714,9 @@ class DisbursementHandler:
             DisbursementQuerySet.find_all(query_disbursements)]
 
         # 3 - Build response --------------------------------------------------
-        query = {"contact_id": contact.get("id")}
+        query = {
+            "contact_id": contact.get("id")
+        }
         if disbursement_number:
             query["id__in"] = [
                 ObjectId(disbursement["id"]) for disbursement in disbursements]
@@ -1728,10 +1731,10 @@ class DisbursementHandler:
         }
         if disbursement_number:
             params_payments["params"].pop("paid_at", {})
-            params_payments["disbursements_ids"] = [str(
-                disbursement["id"]) for disbursement in all_disbursements]
-        print(params_payments)
-        # TODO
+
+        params_payments["disbursements_ids"] = [str(
+            disbursement["id"]) for disbursement in all_disbursements]
+
         payments_items_to_keep = [
             "uuid",
             "date_at",
