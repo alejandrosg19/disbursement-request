@@ -1713,21 +1713,25 @@ class DisbursementHandler:
             DisbursementQuerySet.find_all(query_disbursements)]
 
         # 3 - Build response --------------------------------------------------
-        all_disbursements = DisbursementQuerySet.find_all({
-            "contact_id": contact.get("id")})
+        query = {"contact_id": contact.get("id")}
+        if disbursement_number:
+            query["id__in"] = [
+                ObjectId(disbursement["id"]) for disbursement in disbursements]
+
+        all_disbursements = DisbursementQuerySet.find_all(query)
 
         params_payments = {
-            "disbursements_ids": [str(
-                disbursement["id"]) for disbursement in all_disbursements],
             "params": {
                 "perPage": 100,
-                "paid_at": payment_date_at
+                "paid_at": payment_date_at,
             }
         }
-
         if disbursement_number:
             params_payments["params"].pop("paid_at", {})
-
+            params_payments["disbursements_ids"] = [str(
+                disbursement["id"]) for disbursement in all_disbursements]
+        print(params_payments)
+        # TODO
         payments_items_to_keep = [
             "uuid",
             "date_at",
