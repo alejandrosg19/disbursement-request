@@ -51,6 +51,11 @@ SOURCES = {
             environ.get('OTP_SERVICE_URL'), "code_otp"),
         "update_code": '{}/api/v1/otp/{}/update'.format(
             environ.get('OTP_SERVICE_URL'), "code_otp")
+    },
+    "BANK_API": {
+        "get_bank": '{}/api/v1/customer'.format(
+            environ.get('SERVICE_BANK_ACCOUNT_URL')
+        )
     }
 }
 
