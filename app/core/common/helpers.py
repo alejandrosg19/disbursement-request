@@ -231,4 +231,4 @@ def html_to_pdf(
         if os.path.exists(path_del):
             os.remove(path_del)
 
-    return (output_pdf, pdf_to_base64) if pdf_to_base64 else output_pdf
+    return (output_pdf, str(pdf_to_base64)) if pdf_to_base64 else output_pdf
