@@ -331,16 +331,10 @@ class BankAccountApi:
             "nid": document,
             "accounts_active": True,
         }
-
-        # https://bank-account.sg-faas-plurall.com/api/v1/customer
-        # https://bank-account.sg-aliatu.com/api/v1/customer
-
-        # TODO Delete default, set None
-        bank_account_url = environ.get(
-            'SERVICE_BANK_ACCOUNT_URL',
-            "https://bank-account.sg-faas-plurall.com/api/v1/customer"
-        )
-
+        bank_account_url = recursive_get(settings.SOURCES,
+                            'BANK_API.get_bank',
+                            default=False
+                            )
         if not bank_account_url:
             raise URLNotFound("bank_account")
         try:
