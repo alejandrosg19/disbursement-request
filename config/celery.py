@@ -63,9 +63,8 @@ celery_app.conf.beat_schedule = {
         '.delete_disbursements_and_prepaids_simulated',
         'schedule': crontab(hour=2, minute=0)
     },
-
-    'generate-extracts-by-credit-line': {
-        'task': 'app.core.disbursement_request.tasks.generate_extract_information',
-        'schedule': crontab(0, 0, day_of_month='1')
+    'generate-extracts-by-product': {
+        'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_product',
+        'schedule': crontab(minute='*/120')
     }
 }

@@ -255,3 +255,19 @@ def get_last_month():
     first = today.replace(day=1)
     last_month = first - datetime.timedelta(days=1)
     return last_month.strftime("%Y-%m")
+
+
+def info_dates_extract():
+    """
+    Returns:
+        actual_date: "AAAA-MM-DD"
+        last_period: "AAAA-MM-DD"
+        period_date: "AAAA-MM"
+    """
+    today = datetime.date.today()
+    last_month = today - datetime.timedelta(days=30)
+    return (
+        str(today.strftime("%Y-%m-%d")),
+        str(last_month.strftime("%Y-%m-%d")),
+        str(today.strftime("%Y-%m")),
+    )

@@ -56,7 +56,12 @@ SOURCES = {
         "get_bank": '{}/api/v1/customer'.format(
             environ.get('SERVICE_BANK_ACCOUNT_URL')
         )
-    }
+    },
+    "MS_EXTRACT": {
+        "store_extract": '{}/api/v1/extracts'.format(
+            environ.get('MS_EXTRACTS_URL', None)
+        )
+    },
 }
 
 # Components

@@ -13,7 +13,9 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
     last_day_month, parse_date,
     get_now, format_mongo_object,
-    get_last_month
+    get_last_month,
+    get_now,
+    info_dates_extract
 )
 
 from app.core.common.infraestructure.event_bridge_service_provider import (
@@ -23,7 +25,8 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     CreditLinesQuerySet,
     CreditRequestQuerySet,
-    PrepaidQuerySet
+    PrepaidQuerySet,
+    ProductsQuerySet
 )
 from app.core.common.models.mongo import (
     DisbursementsModel,
@@ -86,8 +89,7 @@ def check_late_quotas() -> dict:
 
 
 @shared_task
-def generate_extract_information(
-        date_from: str = None, date_to: str = None) -> dict:
+def generate_extract_information_by_product() -> dict:
     """_summary_
     Args:
         date_from (str): AAAA-MM-DD
@@ -95,6 +97,45 @@ def generate_extract_information(
 
     Returns:
     """
+    actual_day = int(get_now(True).split("-")[2])
+    products = ProductsQuerySet.find_all_query({
+        "extract_generation_configuration__extract_generation_cut_by_product": True,
+        "extract_generation_configuration__extract_generation_cut_day": actual_day
+    })
+    if not products:
+        return "Not product info for extract"
+
+    list_products = [product["uuid"] for product in products]
+    credit_lines = CreditLinesQuerySet.find_all({
+        "product_id__in": list_products
+    })
+    if not credit_lines:
+        return "Not Credit info for extract"
+
+    date_to, date_from, period = info_dates_extract()
+    credit_lines = [str(credit_line.id) for credit_line in credit_lines]
+    for credit_line in credit_lines:
+        build_and_send_extract_information.delay(
+            credit_line_id=credit_line,
+            date_from=date_from,
+            date_to=date_to,
+            period=period
+        )
+
+
+@shared_task
+def generate_extract_information_by_client() -> dict:
+    """_summary_
+    Args:
+        date_from (str): AAAA-MM-DD
+        date_to (str): AAAA-MM-DD
+
+    Returns:
+    """
+    # TODO FOR WALDOS
+    extract_by_product = ProductsQuerySet.find({
+        "extract_generation_configuration__extract_generation_cut_by_product": False
+    })
 
     if not date_from or not date_to:
         period = get_last_month()
@@ -124,8 +165,9 @@ def generate_extract_information(
 )
 def build_and_send_extract_information(**kwargs: dict) -> dict:
     credit_line_id = kwargs.get("credit_line_id", None)
-    date_from = kwargs.get("date_from", "").split("-")
-    date_to = kwargs.get("date_to", "").split("-")
+    date_from = kwargs.get("date_from", "")
+    date_to = kwargs.get("date_to", "")
+    period = kwargs.get("period", "")
 
     credit_line = CreditLinesQuerySet.find({
         "id": ObjectId(credit_line_id)
@@ -135,11 +177,18 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
     params = {
         "contactId": credit_line.contact_id,
-        "productId": credit_line.product_id
+        "productId": credit_line.product_id,
+        "flow_state__in": [
+            DisbursementStatus.DISBURSED.value,
+            DisbursementStatus.PAID.value
+        ]
     }
-
     disbursements = DisbursementHandler.get_disbursement(params)
     resumen = disbursements.get("resume", {})
+    if not disbursements.get("disbursements", []):
+        return "credit line {} not have disbursements".format(
+            credit_line.uid
+        )
     today_to_pay = disbursements.get("disbursements", [])[0].get("todayToPay")
 
     contact, product, _ = get_base_records({
@@ -150,22 +199,15 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     credit_request = format_mongo_object(CreditRequestQuerySet.find(
         {'code': credit_line.credit_request_id}))
 
-    # format AAAA-MM
-    date_from = GENERAL_STRING_FORMATTING.format(date_from[0], date_from[1])
-    date_to = GENERAL_STRING_FORMATTING.format(date_to[0], date_to[1])
-
     query_transactions = {
         "perPage": 100,
         "contact_id": credit_line.contact_id,
         "credit_line_uid": credit_line.uid,
         "date_from": date_from,
         "date_to": date_to,
-        "disbursement_state": "{},{},{},{},{}".format(
+        "disbursement_state": "{},{}".format(
             DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value,
-            DisbursementStatus.INIT.value,
-            DisbursementStatus.APPROVED.value,
-            DisbursementStatus.COMPLETED.value
+            DisbursementStatus.PAID.value
         ),
         "type_transactions": "payment,disbursement"
 
@@ -178,12 +220,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         items_to_exclude=["disbursement",
                           "calculator_config",
                           "frontend",
-                          "frontend",
                           "transitions",
                           "simulator"])
     info_return = {}
     info_return["resumen"] = resumen
-    info_return["period"] = date_from
+    info_return["period"] = period
+    info_return["period_from"] = date_from
+    info_return["period_to"] = date_to
     info_return["today_to_pay"] = today_to_pay
     info_return["transactions"] = transactions.get("transactions", {})
     info_return["product_information"] = product_info
