@@ -504,5 +504,5 @@ class BuildNotifiactionInformation:
                     "document_customer", "")),
             "phone": contact.get("phone", ""),
             "email": contact.get("email", ""),
-            "name": contact.get("fist_name", "")
+            "name": contact.get("first_name", "")
         }
