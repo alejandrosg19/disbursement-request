@@ -17,7 +17,7 @@ class Service:
 
         if disbursement.is_active:
             error = 'can not close disbursement, disbursement: {}, capital paid: {}'.format(
-                disbursement.principal,
+                float(disbursement.principal),
                 paid_capital
             )
             raise RuntimeError(error)

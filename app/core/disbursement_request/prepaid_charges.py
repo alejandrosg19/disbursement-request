@@ -16,7 +16,7 @@ class PrepaidCharges():
 
     @staticmethod
     def get_all_commission(disbursement: dict) -> list:
-        amount = disbursement['principal']
+        amount = float(disbursement['principal'])
 
         charges_prepaid = PrepaidCharges.get_prepaid_config(
             disbursement['product_id']
@@ -64,7 +64,7 @@ class PrepaidCharges():
 
     @staticmethod
     def get_fng_commission(disbursement: dict, charges: dict = {}) -> list:
-        amount = disbursement['principal']
+        amount = float(disbursement['principal'])
 
         constants = disbursement.get(
             'calculator_config', []).get('constants', [])

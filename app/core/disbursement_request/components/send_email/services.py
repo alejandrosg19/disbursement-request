@@ -58,7 +58,8 @@ class Service:
                             e)
                         with configure_scope() as scope:
                             scope.set_extra('errors', str(error))
-                            scope.set_extra('backtrace', traceback.format_exc())
+                            scope.set_extra(
+                                'backtrace', traceback.format_exc())
                             capture_message(e)
                             logging.error(str(error))
 
@@ -79,16 +80,21 @@ class Service:
             }
         }
         email_subject = data.get('email_subject', None)
+        file_base64 = data.get("data_to_send", {}).pop('file_base64', None)
+        file_name = data.get("data_to_send", {}).pop('file_name', None)
+
         if email_subject:
             data_to_send["params"]["appendToSubject"] = email_subject
 
+        if file_base64 and file_name:
+            data_to_send["file"] = file_base64.decode("utf-8")
+            data_to_send["filename"] = file_name
         try:
-            pass
-            # EventBridgeServiceProvider.put_events(
-            #     source='comunications.aliatu.email.templates',
-            #     detail_type='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
+            EventBridgeServiceProvider.put_events(
+                source='comunications.aliatu.email.templates',
+                detail_type='Notification',
+                detail=json.dumps(data_to_send)
+            )
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)

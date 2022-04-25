@@ -15,6 +15,7 @@ from mongoengine import (
     BooleanField,
     FloatField,
     DictField,
+    DecimalField,
     DateTimeField,
     ListField
 )
@@ -69,7 +70,7 @@ class DisbursementsModel(BaseDocument, Document):
     contact_forms = DictField(required=False)
     concept = StringField(required=None)
     meta_info = DictField(required=False)
-    principal = FloatField()
+    principal = DecimalField()
     original_principal = FloatField(required=None)
     periods = IntField()
     period_type = StringField()
@@ -273,6 +274,11 @@ class CreditLinesModel(BaseDocument, Document):
     @staticmethod
     def find(query):
         record = CreditLinesModel.objects.filter(**query).first()
+        return record
+
+    @staticmethod
+    def find_all(query):
+        record = CreditLinesModel.objects.filter(**query)
         return record
 
     @staticmethod

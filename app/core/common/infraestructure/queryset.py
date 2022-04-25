@@ -313,6 +313,10 @@ class CreditLinesQuerySet:
         return CreditLinesModel.find(query)
 
     @staticmethod
+    def find_all(query):
+        return CreditLinesModel.find_all(query)
+
+    @staticmethod
     def find_and_return_paginator(params_paginator, query):
         return CreditLinesModel.find_and_return_paginator(
             params_paginator,

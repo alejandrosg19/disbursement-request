@@ -60,7 +60,7 @@ class CalculateProcess:
     def _initialization(self):
         constants = self.disbursement['calculator_config']['constants']
         constants['periodos_constant'] = self.disbursement['periods']
-        constants['capital_constant'] = self.disbursement['principal']
+        constants['capital_constant'] = float(self.disbursement['principal'])
 
         self.calculator_object = {
             'constants': [constants],
@@ -75,7 +75,7 @@ class CalculateProcess:
                 {
                     'item': 0,
                     'id': self.disbursement['uuid'],
-                    'capital': self.disbursement['principal'],
+                    'capital': float(self.disbursement['principal']),
                     'date': (str(self.disbursement['plan_start_date'])
                              .split(" ")[0])
                 }
@@ -129,10 +129,6 @@ class CalculateProcess:
                 headers=headers
             )
             if response.status_code == 500 or response.status_code == 400:
-                print('calculator error')
-                print(response.text)
-                print('calculatr object')
-                print(self.calculator_object)
                 with configure_scope() as scope:
                     scope.set_extra('errors', str(response.text))
                     scope.set_extra('data send', str(self.calculator_object))

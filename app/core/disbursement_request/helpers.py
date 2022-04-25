@@ -243,39 +243,38 @@ class BuildNotifiactionInformation:
         footer_dimensions = recursive_get(
             settings.IMAGE_DIMENSIONS, 'footer_payment_plan')
 
-        # file_path, pdf_to_base64 = html_to_pdf(
-        #     dict_templates,
-        #     recursive_get(settings.TEMPLATES, 'paymentPlan'),
-        #     {'path': footer, 'dimensions': footer_dimensions},
-        #     True,
-        #     )
+        file_path, pdf_to_base64 = html_to_pdf(
+            dict_templates,
+            recursive_get(settings.TEMPLATES, 'paymentPlan'),
+            {'path': footer, 'dimensions': footer_dimensions},
+            True,
+            )
 
         # Send PDF by AWS ________________________________________________
         # TODO change bucket
         file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
         bucket = AWS['payment_bucket']
-        # S3ServiceProvider.put_file(file_path, file, bucket)
+        S3ServiceProvider.put_file(file_path, file, bucket)
         # url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
-        url_pdf = "test"
 
         # Update disbursement _____________________________________________
-        # key_payments_plan = disbursement.get('payments_plan', [])
-        # key_payments_plan.append({'link': url_pdf, 'date': get_now()})
-        # DisbursementQuerySet.update(
-        #    {'uuid': disbursement['uuid']},
-        #    {'payments_plan': key_payments_plan})
+        key_payments_plan = disbursement.get('payments_plan', [])
+        key_payments_plan.append({'link': file, 'date': get_now()})
+        DisbursementQuerySet.update(
+           {'uuid': disbursement['uuid']},
+           {'payments_plan': key_payments_plan})
 
         return {
             'slug': "aliatu-desembolso-exitoso",
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
-            'email_subject': '¡Tu dinero va en camino!',
             "data_to_send": {
                 "nombre": contact.get('name', ''),
                 "snipett": ("Es momento de "
                             "cumplir tus proyectos."
                             "Tu desembolso está listo."),
-                "payment_plan": "pdf_to_base64"
+                "file_base64": pdf_to_base64,
+                "file_name": "plan_pagos.pdf",
             }
         }
 

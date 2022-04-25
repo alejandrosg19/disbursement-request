@@ -28,7 +28,8 @@ from app.core.common.exceptions import (
     ReverseAlreadyApplied,
     ReverseNotFound,
     ReverseNotLast,
-    AmountReturnedExceeds
+    AmountReturnedExceeds,
+    AmountReturnedNegative
 )
 from app.core.common.enums import (
     PurchaseProcessStatusResponse,
@@ -132,7 +133,8 @@ class OtpProcess:
                 "cajero": info_transaction.get("cajero", None),
             }
         }
-        _ = CreditProccess.find_and_save_credit_request(credit_line.credit_request_id)
+        _ = CreditProccess.find_and_save_credit_request(
+            credit_line.credit_request_id)
         automatic_transitions = DisbursementHandler.get_transitions(
             credit_line.credit_request_id
         )
@@ -375,6 +377,9 @@ class OtpProcess:
         disbursement = DisbursementQuerySet.find(query_disbursement)
         if not disbursement:
             raise DisbursementNotFound
+
+        if total_return < 0:
+            raise AmountReturnedNegative
 
         principal = float(disbursement['principal'])
         remained = principal - total_return

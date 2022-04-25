@@ -283,18 +283,24 @@ class MsExtractsApi:
         Returns:
             dict: _description_
         """
-        request_url = environ.get('MS_EXTRACTS_URL', None)
-
-        if not request_url:
-            raise URLNotFound("MS extracts")
-
+        url = recursive_get(settings.SOURCES,
+                            'MS_EXTRACT.store_extract',
+                            default=False
+                            )
         try:
             response = requests.post(
-                url=request_url,
+                url=url,
                 json=body,
                 headers=MsExtractsApi.headers
             )
-            return response.json()
+            if response.status_code != 200:
+                error = "Ms extract request error {}".format(response.text)
+                with configure_scope() as scope:
+                    scope.set_extra("errors", str(error))
+                    scope.set_extra("back_trace", str(traceback.format_exc()))
+                    capture_message(error)
+                    logging.error(str(error))
+                raise RuntimeError(error)
 
         except requests.exceptions.RequestException as e:
             error = "ms extract error {}".format(e)
@@ -332,9 +338,9 @@ class BankAccountApi:
             "accounts_active": True,
         }
         bank_account_url = recursive_get(settings.SOURCES,
-                            'BANK_API.get_bank',
-                            default=False
-                            )
+                                         'BANK_API.get_bank',
+                                         default=False
+                                         )
         if not bank_account_url:
             raise URLNotFound("bank_account")
         try:

@@ -53,7 +53,7 @@ class ReleaseCapital:
         at_least_one_is_late = False
         late_quota = None
         for disbursement in active_disbursements:
-            total_capital += disbursement.principal
+            total_capital += float(disbursement.principal)
             payments = self.get_disbursement_payments(disbursement)
             if not payments:
                 continue

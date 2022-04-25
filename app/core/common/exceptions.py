@@ -491,3 +491,9 @@ class MissingInfoBankAccount(Exception):
             doc,
             url
         )
+
+
+class AmountReturnedNegative(Exception):
+    def __init__(self):
+        self.code = 2004
+        self.message = 'The amount to be returned cant be negative'

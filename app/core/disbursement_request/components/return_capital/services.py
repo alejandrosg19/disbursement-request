@@ -44,8 +44,8 @@ class Service:
 
     @staticmethod
     def update_credit_line(credit_line: dict, disbursement: object):
-        amount_enabled = credit_line['amount_enabled'] + disbursement.principal
-        balance = credit_line['balance'] - disbursement.principal
+        amount_enabled = credit_line['amount_enabled'] + float(disbursement.principal)
+        balance = credit_line['balance'] - float(disbursement.principal)
 
         record_credit_line = {
             'id': credit_line.id
