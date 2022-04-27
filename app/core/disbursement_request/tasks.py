@@ -283,16 +283,27 @@ def update_days_lates() -> dict:
 def notify_disbursements_in_arrears() -> dict:
     capture_message(
         "1- llega notify_disbursements_in_arrears : {}".format(get_now()))
-    query = {'days_late__gt': 0}
-    disbursements_in_arrears = []
-    disbursements = DisbursementQuerySet.find_all(query)
 
-    for app in disbursements:
+    credit_line_ids = DisbursementQuerySet.filter_records(
+        {'days_late__gt': 0},
+        {'credit_line_id'})
+    set_ids = set([list(dict_id.values())[0] for dict_id in credit_line_ids])
+
+    data_to_send = []
+    line_data = {}
+    days_late_line = 0
+    for line_id in set_ids:
+        credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
+        credit_line = format_mongo_object(credit_line_object)
+        credit_request = format_mongo_object(CreditRequestQuerySet.find(
+                {'code': credit_line.get('credit_request_id')}))
+
         contact, product_object, _ = get_base_records({
-            'contactId': app.contact_id,
-            'productId': app.product_id
+            'contactId': credit_line.get('contact_id'),
+            'productId': credit_line.get('product_id')
         })
         product = format_mongo_object(product_object)
+        days_late_line = None
 
         # TODO pending validation from which field the product name comes out
         name_product = (product.get("calculator_config", {}).get(
@@ -301,77 +312,106 @@ def notify_disbursements_in_arrears() -> dict:
         if "aliatu" not in name_product:
             continue
 
-        credit_line = CreditLinesQuerySet.find({'id': app.credit_line_id})
-        credit_request = format_mongo_object(CreditRequestQuerySet.find(
-            {'code': credit_line.credit_request_id}))
-        try:
-            disbursements = DisbursementHandler.add_additional_information(
-                info_disbursements={"disbursements": [app], "pagination": {}},
-                product=product_object,
-                with_calculations=True,
-                contact=contact,
-                credit_line=credit_line,
-                raise_error=False
-            )
-        except Exception as e:
-            error = 'Error notify_disbursements_in_arrears {} uuid {}'.format(
-                e, app.uuid)
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                scope.set_extra('data send', str(disbursements_in_arrears))
-                capture_message(e)
-                logging.error(str(error))
+        delinquent_disbursements = DisbursementQuerySet.find_all({
+            'days_late__gt': 0,
+            'credit_line_id': line_id
+        })
+
+        line_data['uid'] = credit_line.get('uid')
+        total_disbursements = []
+        disbursement_data = {}
+        mora_amount_accumulated = 0
+        total_accumulated = 0
+        value_accumulated = 0
+
+        for app in delinquent_disbursements:
+            try:
+                disbursement = DisbursementHandler.add_additional_information(
+                    info_disbursements={"disbursements": [app], "pagination": {}},
+                    product=product_object,
+                    with_calculations=True,
+                    contact=contact,
+                    credit_line=credit_line_object,
+                    raise_error=False
+                )
+            except Exception as e:
+                error = 'Error notify_disbursements_in_arrears {} uuid {}'.format(
+                    e, app.uuid)
+                with configure_scope() as scope:
+                    scope.set_extra('errors', str(error))
+                    scope.set_extra('backtrace', traceback.format_exc())
+                    scope.set_extra('data send', str(total_disbursements))
+                    capture_message(e)
+                    logging.error(str(error))
+                continue
+
+            app = format_mongo_object(app)
+            mora_amount = disbursement.get("resume", {}).get("last_quota", {})
+            total = disbursement.get("resume", {}).get("total", {})
+            value = disbursement.get("resume", {}).get("value", {})
+            days_late_line = (
+                app.get("days_late", None)
+                if not days_late_line else days_late_line)
+
+            disbursement_data = {
+                "uid": app.get("uid", ""),
+                "uuid": app.get("uuid", ""),
+                "start_date": app.get("plan_start_date", "").split(" ")[0],
+                "created_at": app.get("created_at", "").split(" ")[0],
+                "principal": app.get("principal", ""),
+                "status": app.get("flow_state", ""),
+                "days_late": app.get("days_late", ""),
+                "moratorium_amount": mora_amount,
+
+            }
+
+            total_disbursements.append(disbursement_data)
+            mora_amount_accumulated += mora_amount
+            total_accumulated += total
+            value_accumulated += value
+
+        if not disbursement_data:
             continue
 
-        app = format_mongo_object(app)
-        mora_amount = disbursements.get("resume", {}).get("last_quota", {})
-        total = disbursements.get("resume", {}).get("total", {})
-        value = disbursements.get("resume", {}).get("value", {})
+        line_data['total'] = total_accumulated
+        line_data['value'] = value_accumulated
+        line_data['moratorium_amount'] = mora_amount_accumulated
+        line_data['days_late'] = days_late_line
+        line_data['product_uuid'] = product.get("uuid", "")
+        line_data['product_name'] = product.get("name", "")
+        line_data['disbursements'] = total_disbursements
 
-        disbursement_information = {
-            "uid": app.get("uid", ""),
-            "uuid": app.get("uuid", ""),
-            "start_date": app.get("plan_start_date", "").split(" ")[0],
-            "principal": app.get("principal", ""),
-            "days_late": app.get("days_late", ""),
-            "product_uuid": product.get("uuid", ""),
-            "product_name": product.get("name", ""),
-            "status": app.get("flow_state", ""),
-            "created_at": app.get("created_at", ""),
-            "mora_amount": mora_amount,
-            "credit_request": {
-                "total": total,
-                "value": value,
-                "code": credit_request.get("code", ""),
-                "contact": credit_request.get("contact", ""),
-                "approve_amount": credit_request.get("approve_amount", ""),
-                "guarantor": {},
-            }
+        data_credit_request = {
+            "code": credit_request.get("code", ""),
+            "approve_amount": credit_request.get("approve_amount", {}),
+            "guarantor": credit_request.get("guarantor", {}),
+            "contact": credit_request.get("contact", ""),
         }
+        line_data['credit_request'] = data_credit_request
+        data_to_send.append(line_data)
+        line_data = {}
 
-        disbursements_in_arrears.append(disbursement_information)
-    capture_message("2- desembolsos a publicar en mora : {}".format(
-        len(disbursements_in_arrears)))
+    capture_message("2- lineas a publicar en mora : {}".format(
+        len(data_to_send)))
 
-    if not disbursements_in_arrears:
+    if not data_to_send:
         return
 
     try:
         EventBridgeServiceProvider.put_events(
             source='disbursement_request.late_disbursement_notification',
             detail_type='communications',
-            detail=json.dumps({"data": disbursements_in_arrears})
+            detail=json.dumps({"credit_lines": data_to_send})
         )
-        capture_message("3 - Publicado {} desembolsos".format(
-            len(disbursements_in_arrears)))
+        capture_message("3 - Publicado {} lineas".format(
+            len(data_to_send)))
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {}'.format(
             e)
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))
             scope.set_extra('backtrace', traceback.format_exc())
-            scope.set_extra('data send', str(disbursements_in_arrears))
+            scope.set_extra('data send', str(data_to_send))
             capture_message(e)
             logging.error(str(error))
 
