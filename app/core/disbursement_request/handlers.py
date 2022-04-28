@@ -1854,7 +1854,7 @@ class DisbursementHandler:
             {"id": pay_req["payment_method_id"]})
 
         # Info charges
-        charges_default = {"fng": 0, "seguro": 0, "interes": 0}
+        charges_default = {"fng": 0, "seguro": 0, "interes": 0, "iva": 0}
         others_charges = {}
 
         # Data response
