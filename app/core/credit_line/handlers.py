@@ -114,8 +114,15 @@ class CreditLineHandler:
                 .to_api(credit_line.product_id, credit_line)
 
         else:
+            query = {'contact_id': contact['id']}
+
+            if "is_active" in params.get('params', {}):
+                is_active = params.get('params', {}).get("is_active")
+                query["is_active"] = True if str(
+                    is_active) == "True" else False
+
             credit_lines = CreditLinesQuerySet \
-                .get_by_contact({'contact_id': contact['id']})
+                .get_by_contact(query)
 
             if not credit_lines:
                 raise CreditLineNotFound
