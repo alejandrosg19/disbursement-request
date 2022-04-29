@@ -118,7 +118,8 @@ class CreditLineHandler:
 
             if "is_active" in params.get('params', {}):
                 is_active = params.get('params', {}).get("is_active")
-                query["is_active"]  =  True if str(is_active) == "True" else False
+                query["is_active"] = True if str(
+                    is_active) == "True" else False
 
             credit_lines = CreditLinesQuerySet \
                 .get_by_contact(query)
