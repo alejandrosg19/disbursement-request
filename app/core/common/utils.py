@@ -271,3 +271,10 @@ def info_dates_extract():
         str(last_month.strftime("%Y-%m-%d")),
         str(today.strftime("%Y-%m")),
     )
+
+
+def format_value(value):
+    if value:
+        value = str(value)
+        return "{:,}".format(float(value))
+    return value

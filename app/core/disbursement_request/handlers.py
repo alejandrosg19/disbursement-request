@@ -642,26 +642,8 @@ class DisbursementHandler:
                     .accumulated(formatted=True) if calculate_instance else {}
 
                 if single_application['chargesBeingCharged']:
-                    for key, value in single_application[
-                            'chargesBeingCharged'].items():
-                        if not isinstance(value, dict):
-                            if key in itemized_charges:
-                                itemized_charges[key] += value
-                            else:
-                                itemized_charges[key] = value
-                            continue
-
-                        if key not in itemized_charges:
-                            itemized_charges[key] = {}
-
-                        for charge, amount in value.items():
-                            for concept, value in amount.items():
-                                if charge not in itemized_charges[key]:
-                                    itemized_charges[key][charge] = {}
-                                if concept not in itemized_charges[key][charge]:
-                                    itemized_charges[key][charge][concept] = value
-                                else:
-                                    itemized_charges[key][charge][concept] += value
+                    itemized_charges = DisbursementHandler.sum_of_charges_itemized(
+                        single_application['chargesBeingCharged'])
 
                 today_to_pay = (single_application['todayToPay']
                                 if single_application['todayToPay'] else {})
@@ -688,6 +670,32 @@ class DisbursementHandler:
             response.pop('credit_line')
 
         return response
+
+    @staticmethod
+    def sum_of_charges_itemized(charges: dict) -> dict:
+        itemized_charges = {}
+
+        for key, value in charges.items():
+            if not isinstance(value, dict):
+                if key in itemized_charges:
+                    itemized_charges[key] += value
+                else:
+                    itemized_charges[key] = value
+                continue
+
+            if key not in itemized_charges:
+                itemized_charges[key] = {}
+
+            for charge, amount in value.items():
+                for concept, value in amount.items():
+                    if charge not in itemized_charges[key]:
+                        itemized_charges[key][charge] = {}
+                    if concept not in itemized_charges[key][charge]:
+                        itemized_charges[key][charge][concept] = value
+                    else:
+                        itemized_charges[key][charge][concept] += value
+
+        return itemized_charges
 
     @staticmethod
     def get_formatted_payments(payments: object) -> list:

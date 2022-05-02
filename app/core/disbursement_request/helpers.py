@@ -20,7 +20,8 @@ from app.core.common.infraestructure.s3_service_provider import (
 from app.core.common.utils import (
     get_now, short_date,
     meta_date,
-    date_with_milliseconds
+    date_with_milliseconds,
+    format_value
 )
 
 
@@ -182,10 +183,11 @@ class BuildNotifiactionInformation:
                 "name": product.name,
                 "creditId": credit_line.uid,
                 "disbursementNumber": disbursement.get('uid', ''),
-                "disbursedAmount": disbursement.get('principal', ''),
+                "disbursedAmount": format_value(
+                    disbursement.get('principal', '')),
                 "installmentsNumber": disbursement.get('periods', ''),
-                "disbursedDate": short_date(
-                    disbursement.get('plan_start_date', ''))
+                "disbursedDate": short_date(disbursement.get(
+                    'plan_start_date', '').replace('-', '/'))
             }
         }
 
@@ -202,11 +204,12 @@ class BuildNotifiactionInformation:
         for payment in payment_plan.values():
             data_payment_plan = payment.get('paymentplan', {})
             data_payment = {
-                "feeDate": payment.get('daypay').get('date', ''),
-                "capitalBond": data_payment_plan.get('capital', ''),
-                "interest": data_payment_plan.get('interes', ''),
-                "insurance": data_payment_plan.get('seguro', ''),
-                "totalFee": data_payment_plan.get('cuota', '')
+                "feeDate": payment.get('daypay').get('date', '').replace('-', '/'),
+                "capitalBond": format_value(
+                    data_payment_plan.get('capital', '')),
+                "interest": format_value(data_payment_plan.get('interes', '')),
+                "insurance": format_value(data_payment_plan.get('seguro', '')),
+                "totalFee": format_value(data_payment_plan.get('cuota', ''))
             }
 
             total_payments.append(data_payment)
