@@ -398,14 +398,13 @@ def notify_disbursements_in_arrears() -> dict:
         return
 
     try:
-        pass
-        # EventBridgeServiceProvider.put_events(
-        #     source='disbursement_request.late_disbursement_notification',
-        #     detail_type='communications',
-        #     detail=json.dumps({"credit_lines": data_to_send})
-        # )
-        # capture_message("3 - Publicado {} lineas".format(
-        #     len(data_to_send)))
+        EventBridgeServiceProvider.put_events(
+            source='disbursement_request.late_disbursement_notification',
+            detail_type='communications',
+            detail=json.dumps({"credit_lines": data_to_send})
+        )
+        capture_message("3 - Publicado {} lineas".format(
+            len(data_to_send)))
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {}'.format(
             e)
