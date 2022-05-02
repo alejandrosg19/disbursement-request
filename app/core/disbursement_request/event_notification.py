@@ -70,10 +70,11 @@ class EventNotification:
             }
         }
         try:
-            EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.email.templates',
-                detail_type='Notification',
-                detail=json.dumps(data_to_send)
+            pass
+            # EventBridgeServiceProvider.put_events(
+            #     source='comunications.aliatu.email.templates',
+            #     detail_type='Notification',
+            #     detail=json.dumps(data_to_send)
             )
             capture_message("Final publicada info a: {}".format(email))
         except Exception as e:
