@@ -91,7 +91,7 @@ TEMPLATE_FOLDER_PATH = "{}{}".format(
 )
 
 IMAGE_DIMENSIONS = {
-    'footer_payment_plan': [20, 20, 600, 110]
+    'footer_payment_plan': [18, 50, 550, 110]
 }
 
 PERIODICITY = {

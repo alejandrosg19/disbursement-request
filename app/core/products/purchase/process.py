@@ -1,7 +1,9 @@
 from config import redis
 from bson.objectid import ObjectId
-
 from config.settings import REDIS_TIME_OUT_REVERSE
+from app.core.payments.payment_handler import PaymentHandler
+from app.core.disbursement_request.handlers import DisbursementHandler
+
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import (
     validate_full_date,
@@ -34,7 +36,7 @@ from app.core.common.enums import (
     PurchaseProcessStatusCodeResponse,
     DisbursementStatus
 )
-from app.core.payments.payment_handler import PaymentHandler
+
 
 
 REDIS_REVERSE_PAYMENT_REFERENCE = (
@@ -79,6 +81,7 @@ class PurchaseProcess:
         })
 
         data_disbursements = []
+        itemized_charges = {}
         resume = {
             'last_quota': 0,
             'total': 0,
@@ -98,6 +101,8 @@ class PurchaseProcess:
             )
             calculate_instance.process()
             today_to_pay = calculate_instance.to_pay_at_date()
+            charges = calculate_instance.accumulated(formatted=True)
+            today_to_pay["charges"] = charges
 
             last_quotas = []
             for quota in app.quotas:
@@ -116,8 +121,11 @@ class PurchaseProcess:
             resume['last_quota'] += (0 if 'last_quota' not in today_to_pay
                                      else today_to_pay['last_quota'])
 
+            itemized_charges = DisbursementHandler.sum_of_charges_itemized(charges)
+
             data_disbursements.append(single_application)
 
+        resume['meta'] = itemized_charges
         return {
             'customer_name': contact.get("name", None),
             'credit_reference': credit_line.uid if credit_line else None,
