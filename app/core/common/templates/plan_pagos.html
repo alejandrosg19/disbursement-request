@@ -96,77 +96,60 @@
 </head>
 <body>
     <div>
-        <table class="head container bg-white">
+        <table class="head container bg-white" style="width: 100%;">
             <caption class="d-none">Información del cliente</caption>
             <thead>
                 <tr>
-                    <th style="text-align: left;">
-                        <img style="height:40px" src="https://www.aliatu.com/home/logo-desktop.svg">
+                    <th >
+                        <img style="height:95%; width: 95%; float: left; margin-left: -5%; margin-top: 3%;"
+                        src="https://www.aliatu.com/home/logo-desktop.svg">
                     </th>
-                </tr>
             </thead>
-            <tbody class="head-body col-2">
-                <tr class="column">
-                    <td class="semi-bold">
-                        Señor(a)
+            <tbody class="head-body">
+                <tr>
+                    <td>
+                        <span class="semi-bold">Señor(a)</span><br>
+                        s  <br>
+                        CC: d  <br>
+                        Celular: 22  <br>
+                        Dirección:22 <br>
                     </td>
                     <td>
-                        {{ customer.name }}
-                    </td>
-                    <td>
-                        CC {{ customer.documentNumber }}
-                    </td>
-                    <td>
-                        Celular: {{ customer.cellphone }}
-                    </td>
-                    <td>
-                        Dirección: {{ customer.address }}
-                    </td>
-                    <td>
-                        {{ customer.city }}
+                        <span class="semi-bold" style="margin-left: 55%;">Plan de pagos 222 </span> <br>
+                        <span class="semi-bold" style="margin-left: 55%;">ID de Crédito </span>
+                        <span style="margin-left: 55%;"># 22 </span>
+                        <span class="semi-bold" style="margin-left: 55%;">Número de desembolso</span> <br>
+                        <span style="margin-left: 55%;"># 22 </span>
                     </td>
                 </tr>
-                <tr class="column"> 
-                    <td class="semi-bold">
-                        Plan de pagos {{ product.name }}
-                    </td>
-                    <td class="column" style="margin-top: 15px;">
-                        <span class="semi-bold">ID de Crédito</span>
-                        <span># {{ product.creditId }}</span>
-                    </td>
-                    <td class="column" style="margin-top: 10px;">
-                        <span class="semi-bold">Número de desembolso</span>
-                        <span># {{ product.disbursementNumber }}</span>
-                    </td>
-                </tr>
-            </tbody>
+                </tbody>
         </table>
         <table class="info-general container">
             <caption class="d-none">Información desembolso</caption>
             <thead class="info-general-head container">
-                <tr class="flex w-100">
-                    <th class="column" style="padding: 10px;">
+                <tr class="flex w-100" style="width: 100%; background-color: #dad8d8">
+                    <th class="column" style="padding: 10px; width: 34%">
                         <span>Monto desembolsado</span>
                         <span class="light" style="margin-top: 12px;">
-                            ${{ product.disbursedAmount }}
+                            $200000.0
                         </span>
                     </th>
-                    <th class="column" style="background-color: #01d3e242; padding: 10px;">
-                        <span>Numero de cuotas</span>
+                    <th class="column" style="width: 34%; background-color: rgba(0, 255, 255, 0.733); text-align: center;">
+                        <span>Numero de cuotas</span> <br>
                         <span class="light" style="margin-top: 12px;">
-                            {{ product.installmentsNumber }}
+                            15
                         </span>
                     </th>
-                    <th class="column" style="padding: 10px;"> 
-                        <span>Fecha de desembolso</span>
+                    <th class="column" style="padding: 10px; width: 33%"> 
+                        <span>Fecha de desembolso</span><br>
                         <span class="light" style="margin-top: 12px;">
-                            {{ product.disbursedDate }}
+                            2022-04-12
                         </span>
                     </th>
                 </tr>
             </thead>
         </table>
-        <table class="table-payment-plan container bg-white">
+        <table class="table-payment-plan container bg-white" style="width: 100%;">
             <caption class="d-none">Información de pagos</caption>
             <thead>
                 <tr id="columns-payment-plan">
@@ -178,20 +161,141 @@
                 </tr>
             </thead>
             <tbody id="rows-payment-plan">
-                {% macro increment(dct, key, inc=1)%}
-                    {% if dct.update({key: dct[key] + inc}) %} {% endif %}
-                {% endmacro %}
-                {% set iterable = {'quota': initial_quota} %}
-                {% for payment in payments%}
+                
+                
+                
                     <tr class="table-payment-plan-tr">
-                        <td class="table-payment-plan-cell">{{ payment.feeDate }} <br> {{ iterable['quota'] }}</td>
-                        <td class="table-payment-plan-cell">${{ payment.capitalBond }}</td>
-                        <td class="table-payment-plan-cell">${{ payment.interest }}</td>
-                        <td class="table-payment-plan-cell">${{ payment.insurance }}</td>
-                        <td class="table-payment-plan-cell">${{ payment.totalFee }}</td>
+                        <td class="table-payment-plan-cell">2022-04-19 <br> 1</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
                     </tr>
-                    {{ increment(iterable, 'quota') }}
-                {% endfor %}
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-04-26 <br> 2</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-05-03 <br> 3</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-05-10 <br> 4</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-05-17 <br> 5</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-05-24 <br> 6</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-05-31 <br> 7</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-06-07 <br> 8</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-06-14 <br> 9</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-06-21 <br> 10</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-06-28 <br> 11</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
+                    <tr class="table-payment-plan-tr">
+                        <td class="table-payment-plan-cell">2022-07-05 <br> 12</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$0.0</td>
+                        <td class="table-payment-plan-cell">$13333.33</td>
+                    </tr>
+                    
+                    
+                
+                
             </tbody>
         </table>
     </div>
