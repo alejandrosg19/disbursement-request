@@ -125,17 +125,18 @@
                 </tr>
                 </tbody>
         </table>
-        <table class="info-general container">
+        <br>
+        <table class="info-general container" style="width: 100%;">
             <caption class="d-none">Información desembolso</caption>
             <thead class="info-general-head container">
-                <tr class="flex w-100" style="width: 100%; background-color: #dad8d8">
-                    <th class="column" style="width: 34%">
+                <tr style="width: 100%; background-color: #dad8d8">
+                    <th class="column" style="width: 33%">
                         <span>Monto desembolsado</span>
                         <span class="light" style="margin-top: 12px;">
                             ${{ product.disbursedAmount }}
                         </span>
                     </th>
-                    <th class="column" style="width: 34%; background-color: rgba(0, 255, 255, 0.733); text-align: center;">
+                    <th class="column" style="width: 35%; background-color: rgba(0, 255, 255, 0.733); text-align: center;">
                         <span>Numero de cuotas</span> <br>
                         <span class="light" style="margin-top: 12px;">
                             {{ product.installmentsNumber }}
