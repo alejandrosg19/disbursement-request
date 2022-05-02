@@ -90,12 +90,11 @@ class Service:
             data_to_send["file"] = file_base64.decode("utf-8")
             data_to_send["filename"] = file_name
         try:
-            pass
-            # EventBridgeServiceProvider.put_events(
-            #     source='comunications.aliatu.email.templates',
-            #     detail_type='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
+            EventBridgeServiceProvider.put_events(
+                source='comunications.aliatu.email.templates',
+                detail_type='Notification',
+                detail=json.dumps(data_to_send)
+            )
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)
