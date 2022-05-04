@@ -123,8 +123,8 @@ def generate_extract_information_by_product() -> dict:
             actual_day,
             len(credit_lines),
             query
-            )
         )
+    )
 
     if not credit_lines:
         return "Not credit info for extract"
@@ -201,6 +201,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         ]
     }
     disbursements = DisbursementHandler.get_disbursement(params)
+
+    capture_message(
+        "DATA: {} para {}".format(
+            disbursements,
+            params
+        )
+    )
     resumen = disbursements.get("resume", {})
     if not disbursements.get("disbursements", []):
         return "credit line {} not have disbursements".format(
