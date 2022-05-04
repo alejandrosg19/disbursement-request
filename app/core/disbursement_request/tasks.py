@@ -209,11 +209,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         )
     )
     resumen = disbursements.get("resume", {})
-    if not disbursements.get("disbursements", []):
-        return "credit line {} not have disbursements".format(
-            credit_line.uid
-        )
-    today_to_pay = disbursements.get("disbursements", [])[0].get("todayToPay")
+    today_to_pay = resumen.get("total")
 
     contact, product, _ = get_base_records({
         "contactId": credit_line.contact_id,
