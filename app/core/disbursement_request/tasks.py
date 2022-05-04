@@ -110,18 +110,27 @@ def generate_extract_information_by_product() -> dict:
         return "Not product info for extract"
 
     list_products = [product["uuid"] for product in products]
-    credit_lines = CreditLinesQuerySet.find_all({
+    # only for tests delete UID
+    query = {
         "product_id__in": list_products,
-        "is_active": True
-    })
+        "is_active": True,
+        "uid": "101000662540"
+    }
+    credit_lines = CreditLinesQuerySet.find_all(query)
+
+    capture_message(
+        "Generando extracto del dia {} para {} Credit lines basado en: {}".format(
+            actual_day,
+            len(credit_lines),
+            query
+            )
+        )
+
     if not credit_lines:
         return "Not credit info for extract"
-
     date_to, date_from, period = info_dates_extract()
     credit_lines = [str(credit_line.id) for credit_line in credit_lines]
 
-    capture_message(
-        "Generando extracto para {} Credit lines".format(len(credit_lines)))
     for credit_line in credit_lines:
         build_and_send_extract_information.delay(
             credit_line_id=credit_line,
@@ -245,7 +254,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["contact_information"] = contact_info
     info_return["contact_information"].update(contact)
 
-    capture_message("Enviando informacion de extracto al ms")
+    capture_message("Enviando product {}".format(product_info))
     MsExtractsApi.save_extract(info_return)
 
 
