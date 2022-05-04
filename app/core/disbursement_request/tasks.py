@@ -238,7 +238,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     product_info = format_mongo_object(
         product,
         items_to_exclude=["disbursement",
-                          "calculator_config",
                           "frontend",
                           "transitions",
                           "simulator"])
