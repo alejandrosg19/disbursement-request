@@ -7,7 +7,11 @@ from operator import itemgetter
 from bson.objectid import ObjectId
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-from sentry_sdk import capture_message, configure_scope
+import traceback
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
@@ -107,13 +111,17 @@ def generate_extract_information_by_product() -> dict:
 
     list_products = [product["uuid"] for product in products]
     credit_lines = CreditLinesQuerySet.find_all({
-        "product_id__in": list_products
+        "product_id__in": list_products,
+        "is_active": True
     })
     if not credit_lines:
-        return "Not Credit info for extract"
+        return "Not credit info for extract"
 
     date_to, date_from, period = info_dates_extract()
     credit_lines = [str(credit_line.id) for credit_line in credit_lines]
+
+    capture_message(
+        "Generando extracto para {} Credit lines".format(len(credit_lines)))
     for credit_line in credit_lines:
         build_and_send_extract_information.delay(
             credit_line_id=credit_line,
@@ -237,6 +245,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["contact_information"] = contact_info
     info_return["contact_information"].update(contact)
 
+    capture_message("Enviando informacion de extracto al ms")
     MsExtractsApi.save_extract(info_return)
 
 
@@ -296,7 +305,7 @@ def notify_disbursements_in_arrears() -> dict:
         credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
         credit_line = format_mongo_object(credit_line_object)
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
-                {'code': credit_line.get('credit_request_id')}))
+            {'code': credit_line.get('credit_request_id')}))
 
         contact, product_object, _ = get_base_records({
             'contactId': credit_line.get('contact_id'),
@@ -327,7 +336,8 @@ def notify_disbursements_in_arrears() -> dict:
         for app in delinquent_disbursements:
             try:
                 disbursement = DisbursementHandler.add_additional_information(
-                    info_disbursements={"disbursements": [app], "pagination": {}},
+                    info_disbursements={
+                        "disbursements": [app], "pagination": {}},
                     product=product_object,
                     with_calculations=True,
                     contact=contact,
