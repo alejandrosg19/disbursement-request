@@ -110,11 +110,10 @@ def generate_extract_information_by_product() -> dict:
         return "Not product info for extract"
 
     list_products = [product["uuid"] for product in products]
-    # only for tests delete UID
+
     query = {
         "product_id__in": list_products,
-        "is_active": True,
-        "uid": "101000662540"
+        "is_active": True
     }
     credit_lines = CreditLinesQuerySet.find_all(query)
 
@@ -208,9 +207,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
             params
         )
     )
+    date = "N/A"
     resumen = disbursements.get("resume", {})
-    today_to_pay = resumen.get("total")
+    if disbursements.get("disbursements", []):
+        date = disbursements.get("disbursements", [])[
+            0].get("todayToPay", {}).get("date")
 
+    resumen["date"] = date
     contact, product, _ = get_base_records({
         "contactId": credit_line.contact_id,
         "productId": credit_line.product_id
@@ -246,7 +249,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["period"] = period
     info_return["period_from"] = date_from
     info_return["period_to"] = date_to
-    info_return["today_to_pay"] = today_to_pay
     info_return["transactions"] = transactions.get("transactions", {})
     info_return["product_information"] = product_info
     info_return["credit_information"] = format_mongo_object(
@@ -256,7 +258,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["contact_information"] = contact_info
     info_return["contact_information"].update(contact)
 
-    capture_message("Enviando product {}".format(product_info))
+    capture_message("Enviando")
     MsExtractsApi.save_extract(info_return)
 
 
