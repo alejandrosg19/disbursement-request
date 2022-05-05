@@ -200,13 +200,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         ]
     }
     disbursements = DisbursementHandler.get_disbursement(params)
-
-    capture_message(
-        "DATA: {} para {}".format(
-            disbursements,
-            params
-        )
-    )
     date = "N/A"
     resumen = disbursements.get("resume", {})
     if disbursements.get("disbursements", []):
@@ -253,13 +246,21 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["product_information"] = product_info
     info_return["credit_information"] = format_mongo_object(
         credit_line)
-    info_return["credit_information"][
-        "total_disbursements"] = len(
-            DisbursementQuerySet.find_all(params))
     contact_info = credit_request.get("contact", {})
     info_return["contact_information"] = contact_info
     info_return["contact_information"].update(contact)
 
+    query = {
+        "contact_id": credit_line.contact_id,
+        "product_id": credit_line.product_id,
+        "flow_state__in": [
+            DisbursementStatus.DISBURSED.value,
+            DisbursementStatus.PAID.value
+        ]
+    }
+    info_return["credit_information"][
+        "total_disbursements"] = len(
+            DisbursementQuerySet.find_all(query))
     capture_message("Enviando")
     MsExtractsApi.save_extract(info_return)
 
