@@ -253,7 +253,9 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["product_information"] = product_info
     info_return["credit_information"] = format_mongo_object(
         credit_line)
-
+    info_return["credit_information"][
+        "total_disbursements"] = len(
+            DisbursementQuerySet.find_all(params))
     contact_info = credit_request.get("contact", {})
     info_return["contact_information"] = contact_info
     info_return["contact_information"].update(contact)
