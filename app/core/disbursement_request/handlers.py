@@ -600,6 +600,7 @@ class DisbursementHandler:
         items_quotas_to_exclude = [
             "deleted_at"
         ]
+        total_purchases = len(info_disbursements.get("disbursements", []))
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
                 .get_calculation_config(product)
@@ -661,6 +662,7 @@ class DisbursementHandler:
 
         response = {
             'credit_line': credit_line.uid if credit_line else None,
+            'total_purchases': total_purchases,
             'disbursements': applications_payments,
             'resume': resume,
             'pagination': info_disbursements['pagination']
