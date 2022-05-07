@@ -1,7 +1,9 @@
 import uuid
 import json
 from bson import ObjectId
-
+from sentry_sdk import (
+    capture_message
+)
 from constants_and_utils.utils.helpers import recursive_get
 from sqlalchemy import desc
 
@@ -63,7 +65,8 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
         if not self.payment_request:
-            print("no payment request found")
+            capture_message("no payment request {} found".format(
+                self.payment_request_id))
             raise PaymentRequestNotFound
 
         self.payment_request_date = str(self.payment_request.date_to_calculate)
@@ -74,7 +77,8 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            print('Payment is already being processed')
+            capture_message("Payment is already being processed".format(
+                procces_payment_request_id))
             return False
 
         redis.set(
@@ -102,7 +106,7 @@ class StorePayment:
         # Info to save in meta_calculator
         self.values_to_pay.append({
             'calculations_remain': self.amortization["remain"]
-        })        
+        })
         # Create or update base payment --------------------------------------
         list_disbursement_processed = []
         for disbursement in self.disbursements:
@@ -122,7 +126,8 @@ class StorePayment:
             list_disbursement_processed.append(disbursement)
 
         # 4* Validate and store  ----------------------------------------------
-        self.validate_and_save_disbursements_and_paymets(list_disbursement_processed)
+        self.validate_and_save_disbursements_and_paymets(
+            list_disbursement_processed)
 
         return self.payment_request_id
 
@@ -175,6 +180,9 @@ class StorePayment:
             query_disbursements["id"] = self.payment_request.disbursement_id
 
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
+        if not self.disbursements:
+            capture_message("no disbursements for: {}".format(
+                query_disbursements))
 
     def get_values_to_pay(self,
                           disbursements: list,
@@ -323,11 +331,13 @@ class StorePayment:
         charges_detail = calculator_info_obj.payment_cascade(True)
         meta_calculate = calculator_info_obj.get_info_meta_calculate()
         last_paid_to_capital = charges_detail.get("capital_paid", 0)
-        # GET capital paid till last full updated payment in db and quotas covered by 
+        # GET capital paid till last full updated payment in db and quotas covered by
         # that last payment
         quotas_and_payments_capital_sum = calculator_info_obj.quotas_capital_and_payments_capital()
-        capital_paid_total = quotas_and_payments_capital_sum['capital_paid_till_now'] + last_paid_to_capital
-        capital_paid_in_advance = capital_paid_total - quotas_and_payments_capital_sum['covered_quotas_capital']
+        capital_paid_total = quotas_and_payments_capital_sum[
+            'capital_paid_till_now'] + last_paid_to_capital
+        capital_paid_in_advance = capital_paid_total - \
+            quotas_and_payments_capital_sum['covered_quotas_capital']
         debt_left = calculator_info_obj.accumulated(True)
         debt_left['today_to_pay'] = meta_calculate['todayToPay']
         debt_left['capital_paid_in_advance'] = 0 if capital_paid_in_advance <= 0 else capital_paid_in_advance
@@ -521,7 +531,8 @@ class StorePayment:
 
         # To avoid the creation of payments with zero values
         amount_by_app_copy = amount_by_app.copy()
-        [amount_by_app.pop(key) for key, value in amount_by_app_copy.items() if value == 0]
+        [amount_by_app.pop(key)
+         for key, value in amount_by_app_copy.items() if value == 0]
         # To release memory
         amount_by_app_copy = None
 

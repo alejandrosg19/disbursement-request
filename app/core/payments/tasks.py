@@ -28,9 +28,20 @@ def check_unprocessed_payments():
 def process_payments(payment_request_id, credit_line_id):
     store_payment = StorePayment()
     pay_req_id = store_payment.run(payment_request_id)
-
     if not pay_req_id:
-        print('it is no necessary to release capital')
+        capture_message(
+            "it is no necessary to release capital pay_req_id: {}".format(
+                pay_req_id
+            ))
+        return
+
+    if not PaymentRequestSqlQuerySet.find({
+        "id": pay_req_id,
+        "is_calculated": True,
+    }):
+        message = (f"pay_req_id {pay_req_id} has not been processed"
+                   " yet, ReleaseCapital cannot be run")
+        capture_message(message)
         return
 
     release_capital = ReleaseCapital()
