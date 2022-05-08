@@ -94,7 +94,7 @@ def _handle_exception(error, back_trace):
             back_trace).replace("python3.6", "").replace(
                 "python3.9", "").replace(
                     "version", "").replace(
-                        "version", "")
+                        "python", "")
         server_error: True
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))
