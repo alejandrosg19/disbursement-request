@@ -481,7 +481,7 @@ class BuildNotifiactionInformation:
             code (str): _description_
 
         Returns:
-            dict: _description_
+            dict: _description
         """
         credit_request = CreditRequestQuerySet.find({
             "code": code})
