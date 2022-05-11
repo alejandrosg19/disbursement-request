@@ -1100,7 +1100,7 @@ class HealthViews:
         """
         params = request.params
         output = {
-            "status": "{} v2.1".format(os.getenv('TITLE'))
+            "status": "{} v2.2".format(os.getenv('TITLE'))
         }
         if params:
             key = list(params.keys())[0]
