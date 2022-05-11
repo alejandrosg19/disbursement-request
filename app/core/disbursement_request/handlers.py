@@ -503,8 +503,13 @@ class DisbursementHandler:
             }
         """
         contact, product, _ = get_base_records(params)
-        credit_line = CreditLineHandler \
-            .get_credit_line(contact['id'], product['uuid'])
+        query_credit_line ={ 
+            'contact_id': contact['id'],
+            'product_id': product['uuid'],
+            'deleted_at': None
+        }
+        credit_line = CreditLinesQuerySet.get_by_line(query_credit_line)
+
         if not credit_line:
             raise CreditLineNotFound
 
