@@ -29,10 +29,10 @@ class PaymentsHandler:
             "sign": params.get("sign")
         }
         payment_req = PaymentRequestSqlQuerySet.find(query)
-        meta_request = payment_req.get("meta_request", None)
+        meta_calculator = payment_req.get("meta_calculator", None)
         is_calculated = str(payment_req.get("is_calculated", None))
 
-        if not meta_request or meta_request != "/tmp":
+        if not meta_calculator or meta_calculator != "/tmp":
             return "payment request cannot be deleted"
 
         if is_calculated != "0":
