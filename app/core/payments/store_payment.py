@@ -77,7 +77,7 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            capture_message("Payment is already being processed".format(
+            capture_message("Payment is already being processed {}".format(
                 procces_payment_request_id))
             return False
 
