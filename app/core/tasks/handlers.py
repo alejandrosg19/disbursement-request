@@ -1,5 +1,7 @@
-
 import importlib
+import requests
+from config import settings
+from constants_and_utils.utils.helpers import recursive_get
 
 
 class TasksHandler:
@@ -23,3 +25,37 @@ class TasksHandler:
 
         getattr(module, mdel).delay()
         return f"success run {mdel}"
+
+    def calculator_api(request: dict) -> str:
+        """_summary_
+
+        Args:
+            request (dict): {
+                }
+
+        Returns:
+            str: "Success"
+        """
+        url = recursive_get(settings.SOURCES,
+                            'CALCULATOR.amortization',
+                            default=False
+                            )
+        headers = {
+            'Content-Type': 'application/json'
+        }
+        try:
+            response = requests.post(
+                url,
+                json=request,
+                headers=headers
+            )
+            if response.status_code == 500 or response.status_code == 400:
+                return response.text
+
+            return response.json()
+
+        except requests.exceptions.RequestException as e:
+            error = 'calculator error: {}, confi: {}'.format(
+                e,
+            )
+            return error

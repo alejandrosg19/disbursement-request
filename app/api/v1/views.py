@@ -856,7 +856,8 @@ class PaymentsView:
             response.media = payment_methods
         except Exception as e:
             format_error(e, response)
-            
+
+
 class ExternalIntegrationView:
     @api.validate(
         json=ReverseSerializer,
@@ -1092,6 +1093,18 @@ class TaskView:
         data = request.media if request.media else {}
         try:
             result = TasksHandler.execute_manual_task(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_calculator(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.calculator_api(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

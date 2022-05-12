@@ -26,6 +26,10 @@ routes = {
 
     # Commands
     '/api/v1/test_task': TaskView(),
+    '/api/v1/test_calculadora': {
+        'view': TaskView(),
+        'suffix': 'calculator'
+    },
 
     # Disbursements
     '/api/contacts/{contact_id}/disbursement'
