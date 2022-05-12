@@ -583,6 +583,7 @@ class CreditLineHandler:
             "email": email,
             "amount": amount,
             "type_request": type_request,
+            "note": data.get("note", ""),
             "status": CreditLinesRequestStatus.PENDING.value,
             "credit_line_uid": credit_line_uid
         })
@@ -592,6 +593,7 @@ class CreditLineHandler:
             "email": credit_line_request.email,
             "amount": credit_line_request.amount,
             "credit_current_amount": credit_line_request.current_amount,
+            "note": credit_line_request.note,
             "type_request": credit_line_request.type_request,
             "status": CreditLinesRequestStatus.PENDING.value,
             "credit_line_uid": credit_line_request.credit_line_uid,
@@ -603,6 +605,7 @@ class CreditLineHandler:
         amount = float(data.get("amount", 0))
         email = data.get("email", None)
         type_request = data.get("type_request", None)
+        note = data.get("note", None)
 
         request = CreditLinesRequestQuerySet.find({
             "uid": uid,
@@ -617,6 +620,9 @@ class CreditLineHandler:
             "type_request": type_request,
             'created_at': get_now()
         }
+        if note:
+            general_data["note"] = note
+
         updates = request.updates
         updates.append(general_data)
         data_to_requests = {
@@ -633,6 +639,7 @@ class CreditLineHandler:
             "uid": credit_line_request.uid,
             "email": credit_line_request.email,
             "amount": credit_line_request.amount,
+            "note": credit_line_request.note,
             "credit_current_amount": credit_line_request.current_amount,
             "type_request": credit_line_request.type_request,
             "status": credit_line_request.status,
@@ -664,6 +671,7 @@ class CreditLineHandler:
                 "uid": credit_line_request.uid,
                 "email": credit_line_request.email,
                 "amount": credit_line_request.amount,
+                "note": credit_line_request.note,
                 "credit_current_amount": credit_line_request.current_amount,
                 "type_request": credit_line_request.type_request,
                 "status": credit_line_request.status,
@@ -689,6 +697,7 @@ class CreditLineHandler:
         """
         status = data.get("status")
         email = data.get("email")
+        note = data.get("note")
         request = CreditLinesRequestQuerySet.find({
             "uid": update_request_uid,
             "status": CreditLinesRequestStatus.PENDING.value
@@ -725,6 +734,8 @@ class CreditLineHandler:
             "email": email,
             'created_at': get_now()
         }
+        if note:
+            general_data["note"] = note
 
         updates = request.updates
         updates.append(general_data)
@@ -745,6 +756,7 @@ class CreditLineHandler:
             "credit_current_amount": credit_line_request.current_amount,
             "type_request": credit_line_request.type_request,
             "status": credit_line_request.status,
+            "note": credit_line_request.note,
             "credit_line_uid": credit_line_request.credit_line_uid,
             "created_at": str(credit_line_request.created_at),
             "updated_at": str(credit_line_request.updated_at)

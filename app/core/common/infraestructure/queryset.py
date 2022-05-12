@@ -550,6 +550,10 @@ class PaymentRequestSqlQuerySet:
         result = PaymentRequest.update(query, data)
         return result
 
+    @staticmethod
+    def delete(query):
+        result = PaymentRequest.delete(query)
+        return result
 
 class PaymentsReturnQuerySet:
     @staticmethod

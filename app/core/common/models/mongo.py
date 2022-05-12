@@ -314,6 +314,7 @@ class CreditLinesRequestModel(BaseDocument, Document):
     type_request = StringField()
     status = StringField()
     credit_line_uid = StringField()
+    note = StringField(required=False)
     updates = ListField(required=False)
 
     @property
