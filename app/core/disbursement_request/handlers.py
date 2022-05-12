@@ -503,7 +503,7 @@ class DisbursementHandler:
             }
         """
         contact, product, _ = get_base_records(params)
-        query_credit_line ={ 
+        query_credit_line = {
             'contact_id': contact['id'],
             'product_id': product['uuid'],
             'deleted_at': None
@@ -817,6 +817,9 @@ class DisbursementHandler:
         list_paymests = []
 
         for payment in info_payments.get("payments", []):
+
+            if int(float(payment['original_amount'])) <= 0:
+                continue
 
             payment_request = PaymentRequestSqlQuerySet.find({
                 "id": payment["payment_request_id"]
