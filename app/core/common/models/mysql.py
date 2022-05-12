@@ -300,6 +300,20 @@ class PaymentRequest(Base):
         return record
 
     @staticmethod
+    def delete(query):
+        session = Session()
+        record = session.query(
+            PaymentRequest).filter_by(**query).first()
+
+        data = {}
+        data["deleted_at"] = get_now()
+        for key, value in data.items():
+            setattr(record, key, value)
+        session.commit()
+        session.close()
+        return record
+
+    @staticmethod
     def get_unprocessed_payments():
         query = """
         select * from (
