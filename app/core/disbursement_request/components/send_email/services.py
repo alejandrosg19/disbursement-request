@@ -1,5 +1,6 @@
 import json
 import logging
+from os import environ
 import traceback
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import format_mongo_object
@@ -90,8 +91,12 @@ class Service:
             data_to_send["file"] = file_base64.decode("utf-8")
             data_to_send["filename"] = file_name
         try:
+            source = environ.get(
+                'SOURCE_SEND_EMAIL',
+                'comunications.aliatu.email.templates')
+
             EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.email.templates',
+                source=source,
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )

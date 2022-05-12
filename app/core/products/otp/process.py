@@ -314,18 +314,23 @@ class OtpProcess:
             "productId": credit_line.product_id
         })
 
-        # SMS
+        # NOTIFICATIONS
         credit_request = CreditRequestQuerySet.find(
             {"code": credit_line.credit_request_id
              })
         ComponentsHandler(
             notification_types=[
-                NotificationType.SMS_FULL_REFUND.value],
+                NotificationType.SMS_FULL_REFUND.value,
+                NotificationType.EMAIL_PARTIAL_REFUND.value
+            ],
             extra_information={
                 'contact': credit_request.contact,
                 'product': format_mongo_object(product),
                 "product_secondary_name": message_handler('MSG_WALDOS_PAY'),
-                "total_return": float(disbursement.principal)
+                "total_return": float(disbursement.principal),
+                "purchase_location": disbursement.meta_info.get("store", "-"),
+                "date_return": get_now()
+
             },
             disbursement=disbursement
         ).run()
@@ -462,13 +467,16 @@ class OtpProcess:
 
             ComponentsHandler(
                 notification_types=[
-                    NotificationType.SMS_PARTIAL_REFUND.value],
+                    NotificationType.SMS_PARTIAL_REFUND.value,
+                    NotificationType.EMAIL_PARTIAL_REFUND.value,
+                ],
                 extra_information={
                     'contact': credit_request.contact,
                     'product': format_mongo_object(product),
                     "product_secondary_name": message_handler('MSG_WALDOS_PAY'),
                     "purchase_location": store,
-                    "total_return": total_return
+                    "total_return": total_return,
+                    "date_return": get_now()
                 },
                 disbursement=disbursement
             ).run()

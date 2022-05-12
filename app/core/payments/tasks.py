@@ -35,15 +35,14 @@ def process_payments(payment_request_id, credit_line_id):
             ))
         return
 
-    # TODO  add this after repair payment for waldos
-    # if not PaymentRequestSqlQuerySet.find({
-    #     "id": pay_req_id,
-    #     "is_calculated": True,
-    # }):
-    #     message = (f"pay_req_id {pay_req_id} has not been processed"
-    #                " yet, ReleaseCapital cannot be run")
-    #     capture_message(message)
-    #     return
+    if not PaymentRequestSqlQuerySet.find({
+        "id": pay_req_id,
+        "is_calculated": True,
+    }):
+        message = (f"pay_req_id {pay_req_id} has not been processed"
+                   " yet, ReleaseCapital cannot be run")
+        capture_message(message)
+        return
 
     release_capital = ReleaseCapital()
     release_capital.execute(credit_line_id)

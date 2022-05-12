@@ -251,7 +251,7 @@ class BuildNotifiactionInformation:
             recursive_get(settings.TEMPLATES, 'paymentPlan'),
             {'path': footer, 'dimensions': footer_dimensions},
             True,
-            )
+        )
 
         # Send PDF by AWS ________________________________________________
         # TODO change bucket
@@ -264,8 +264,8 @@ class BuildNotifiactionInformation:
         key_payments_plan = disbursement.get('payments_plan', [])
         key_payments_plan.append({'link': file, 'date': get_now()})
         DisbursementQuerySet.update(
-           {'uuid': disbursement['uuid']},
-           {'payments_plan': key_payments_plan})
+            {'uuid': disbursement['uuid']},
+            {'payments_plan': key_payments_plan})
 
         return {
             'slug': "aliatu-desembolso-exitoso",
@@ -342,6 +342,7 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def email_partial_refund(**kwargs):
+        # TODO fix duplicate code
         """[summary]
             kwargs: {
                 "disbursement" : dict
@@ -349,10 +350,31 @@ class BuildNotifiactionInformation:
 
             }
         """
-        pass
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        disbursement = kwargs.get('disbursement', {})
+        total_return = kwargs.get(
+            'extra_information', {}).get('total_return', "")
+        date = kwargs.get(
+            'extra_information', {}).get('date_return', "")
+        purchase_location = disbursement.get("meta_info", {}).get("store", "-")
+
+        return {
+            'slug': "detalle-devolucion-compra",
+            'name': contact.get('first_name', ''),
+            'email': contact.get('email', ''),
+            "data_to_send": {
+                "nombre": contact.get('first_name', ''),
+                "cliente": contact.get('first_name', ''),
+                "snipett": "Tu devolución de compra fue aprobada",
+                "monto": total_return,
+                "nombre_de_tienda": purchase_location,
+                "hora_transaccion": date.split(" ")[1]
+            }
+        }
 
     @staticmethod
     def email_full_refund(**kwargs):
+        # TODO fix duplicate code
         """[summary]
             kwargs: {
                 "disbursement" : dict
@@ -360,7 +382,27 @@ class BuildNotifiactionInformation:
 
             }
         """
-        pass
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        disbursement = kwargs.get('disbursement', {})
+        total_return = kwargs.get(
+            'extra_information', {}).get('total_return', "")
+        date = kwargs.get(
+            'extra_information', {}).get('date_return', "")
+        purchase_location = disbursement.get("meta_info", {}).get("store", "-")
+
+        return {
+            'slug': "detalle-devolucion-compra",
+            'name': contact.get('first_name', ''),
+            'email': contact.get('email', ''),
+            "data_to_send": {
+                "nombre": contact.get('first_name', ''),
+                "cliente": contact.get('first_name', ''),
+                "snipett": "Tu devolución de compra fue aprobada",
+                "monto": total_return,
+                "nombre_de_tienda": purchase_location,
+                "hora_transaccion": date.split(" ")[1]
+            }
+        }
 
     @staticmethod
     def sms_successful_purchase(**kwargs):
