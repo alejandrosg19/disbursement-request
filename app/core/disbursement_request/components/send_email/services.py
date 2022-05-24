@@ -91,7 +91,6 @@ class Service:
             data_to_send["file"] = file_base64.decode("utf-8")
             data_to_send["filename"] = file_name
         try:
-            capture_message(f" Enviado emaail a {email}")
             source = environ.get(
                 'SOURCE_SEND_EMAIL',
                 'comunications.aliatu.email.templates')
@@ -101,7 +100,7 @@ class Service:
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
-            capture_message(f" Correo enviado   {email}")
+            capture_message(f" Correo enviado a {email}")
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)
