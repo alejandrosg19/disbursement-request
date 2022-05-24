@@ -21,12 +21,8 @@ class EventBridgeServiceProvider:
 
     @staticmethod
     def put_events(source, detail_type, detail):
-        capture_message({
-            'Source': source,
-            'DetailType': detail_type,
-            'Detail': detail,
-            'EventBusName': AWS['event_bus_name']
-        })
+        capture_message(
+            f"Enviado evento  source {source} detail_type: {detail_type} Detail {detail} EventBusName {AWS['event_bus_name']}")
         EventBridgeServiceProvider.get_sqs_client().put_events(
             Entries=[
                 {
