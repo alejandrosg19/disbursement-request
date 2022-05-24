@@ -1,5 +1,6 @@
 import boto3
 from config.settings import AWS
+from sentry_sdk import capture_message
 
 
 class EventBridgeServiceProvider:
@@ -20,6 +21,12 @@ class EventBridgeServiceProvider:
 
     @staticmethod
     def put_events(source, detail_type, detail):
+        capture_message({
+            'Source': source,
+            'DetailType': detail_type,
+            'Detail': detail,
+            'EventBusName': AWS['event_bus_name']
+        })
         EventBridgeServiceProvider.get_sqs_client().put_events(
             Entries=[
                 {
