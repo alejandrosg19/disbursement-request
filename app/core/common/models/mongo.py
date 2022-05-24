@@ -1,6 +1,10 @@
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
+from app.core.common.infraestructure.transaction_notifications import (
+    NotifyTransaction
+)
+
 from config.settings import AWS
 from app.core.common.utils import meta_date
 import math
@@ -86,6 +90,7 @@ class DisbursementsModel(BaseDocument, Document):
     def save_record(data):
         record = DisbursementsModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
@@ -134,6 +139,7 @@ class DisbursementsModel(BaseDocument, Document):
     @staticmethod
     def update(record, data):
         record = DisbursementsModel.objects(**record).modify(**data)
+        NotifyTransaction.notify(record.reload())
         return record.reload()
 
     @staticmethod
@@ -197,6 +203,7 @@ class CreditLinesModel(BaseDocument, Document):
     def save_record(data):
         record = CreditLinesModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
@@ -241,6 +248,7 @@ class CreditLinesModel(BaseDocument, Document):
     @staticmethod
     def update(record, data):
         record = CreditLinesModel.objects(**record).modify(**data)
+        NotifyTransaction.notify(record.reload())
         return record.reload()
 
     @staticmethod
@@ -457,6 +465,7 @@ class ContactsModel(BaseDocument, Document):
     def save_record(data):
         record = ContactsModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
@@ -473,6 +482,7 @@ class ContactsModel(BaseDocument, Document):
     @staticmethod
     def update(query, data):
         record = ContactsModel.objects(**query).modify(**data)
+        NotifyTransaction.notify(record)
         return record
 
 
@@ -522,6 +532,7 @@ class ReverseModel(BaseDocument, Document):
     def save_record(data):
         record = ReverseModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
@@ -538,6 +549,7 @@ class ReverseModel(BaseDocument, Document):
     @staticmethod
     def update(query, data):
         record = ReverseModel.objects(**query).modify(**data)
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
