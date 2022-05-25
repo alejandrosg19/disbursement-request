@@ -31,7 +31,6 @@ class NotifyTransaction:
         if "to_mongo" in dir(object_info):
             contract_name = object_info._class_name
             data = format_mongo_object(object_info)
-            print(contract_name)
 
         # MySql objects
         elif "__class__" in dir(object_info):

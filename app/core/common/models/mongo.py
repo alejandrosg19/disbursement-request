@@ -1,7 +1,7 @@
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
-from app.core.common.infraestructure.transaction_notifications import (
+from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 

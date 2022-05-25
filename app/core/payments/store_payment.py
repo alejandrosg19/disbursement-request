@@ -36,10 +36,9 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsQuerySet,
     DisbursementQuerySet
 )
-from app.core.common.infraestructure.transaction_notifications import (
+from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
-
 
 class StorePayment:
 
