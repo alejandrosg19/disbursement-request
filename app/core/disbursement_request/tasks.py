@@ -1,6 +1,7 @@
 import json
 import logging
 import traceback
+from config import settings
 from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
@@ -460,7 +461,8 @@ def storage_of_lines_with_many_disbursements():
                 '_id': '$credit_line_id',
                 'amount_of_disbursements': {'$sum': 1}}},
             {'$match': {
-                'amount_of_disbursements': {'$gte': 2}}}
+                'amount_of_disbursements': {
+                    '$gte': settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS}}}
         ])
 
     for line in lines_with_many_disbursements:
