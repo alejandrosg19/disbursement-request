@@ -126,6 +126,13 @@ class ItemsGetDisbursementFilters(BaseModel):
         None,
         example="asc(ej: created_at) desc(ej: -created_at)",
         description="Organize information ascending or descending")
+    checkStatesInCal: Optional[str] = Field(
+        None,
+        example="True or False",
+        description=(
+            "True: consult the calculator for the debt and payment plan of the"
+            "disbursements in all the states. False(default): Query a"
+            "calculator for only disbursements in the disbursed state."))
 
 
 class ItemsGetDisbursementCompanyFilters(BaseModel):
