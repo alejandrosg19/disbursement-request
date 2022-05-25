@@ -687,7 +687,7 @@ class DisbursementHandler:
             'pagination': info_disbursements['pagination']
         }
 
-        # save response in redis________________
+        # save response in redis______________________________________________
         if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
             DisbursementHandler.save_data_in_redis(
                 response, credit_line.id, debt_date)
