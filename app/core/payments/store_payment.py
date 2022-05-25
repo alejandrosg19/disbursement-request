@@ -1,8 +1,11 @@
 import uuid
 import json
 from bson import ObjectId
+import logging
+import traceback
 from sentry_sdk import (
-    capture_message
+    capture_message,
+    configure_scope
 )
 from constants_and_utils.utils.helpers import recursive_get
 from sqlalchemy import desc
@@ -32,6 +35,9 @@ from app.core.common.infraestructure.queryset import (
     PaymentRequestSqlQuerySet,
     PaymentMethodsQuerySet,
     DisbursementQuerySet
+)
+from app.core.common.infraestructure.transaction_notifications import (
+    NotifyTransaction
 )
 
 
@@ -380,6 +386,16 @@ class StorePayment:
             disbursement_id: {str(disbursement.id)}, payment applied: 
             {payment.applied_amount}, original payment: {payment.original_amount}"""
             raise ValueError
+
+        try:
+            NotifyTransaction.notify(payment)
+        except Exception as e:
+            error = "NotifyTransaction error {}".format(e)
+            with configure_scope() as scope:
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
 
     def update_payment_request(self, algorithm_result):
         payment_request = self.session.query(PaymentRequest).filter_by(
