@@ -450,3 +450,21 @@ def delete_disbursements_and_prepaids_simulated():
 
     for id in id_disbursements:
         PrepaidQuerySet.delete_find({'disbursement_id': id['id']})
+
+
+@shared_task
+def storage_of_lines_with_many_disbursements():
+    lines_with_many_disbursements = DisbursementsModel._get_collection().aggregate(
+        [
+            {'$group': {
+                '_id': '$credit_line_id',
+                'amount_of_disbursements': {'$sum': 1}}},
+            {'$match': {
+                'amount_of_disbursements': {'$gte': 2}}}
+        ])
+
+    for line in lines_with_many_disbursements:
+        credit_line = CreditLinesQuerySet.find({'id': line['_id']})
+        DisbursementHandler.get_disbursement({
+            'contactId': credit_line['contact_id'],
+            'productId': credit_line['product_id']})

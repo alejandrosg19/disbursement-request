@@ -4,7 +4,7 @@ import os
 import importlib
 from bson.objectid import ObjectId
 from operator import itemgetter
-from config import settings
+from config import settings, redis
 import logging
 import traceback
 from sentry_sdk import (
@@ -516,11 +516,18 @@ class DisbursementHandler:
         params = params.get("params", {})
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
-        debt_date = params.get('dabtDate', "")
+        debt_date = params.get('debtDate', "")
 
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
         check_states_in_cal = params.get('checkStatesInCal', False)
+        call_in_payments = params.get('callInPayments', False)
+
+        disbursement_storage = (
+            DisbursementHandler.validate_disbursement_in_redis(credit_line, debt_date))
+
+        if disbursement_storage and not call_in_payments:
+            return disbursement_storage
 
         if(with_calculations and str(params.get('withCalculations'))
            .lower() == "false"):
@@ -680,10 +687,48 @@ class DisbursementHandler:
             'pagination': info_disbursements['pagination']
         }
 
+        # save response in redis________________
+        if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
+            DisbursementHandler.save_data_in_redis(
+                response, credit_line.id, debt_date)
+
         if not response['credit_line']:
             response.pop('credit_line')
 
         return response
+
+    @staticmethod
+    def validate_disbursement_in_redis(
+        credit_line: object,
+        other_date: str = None) -> object:
+        key_process = "credit_line_{}_{}".format(
+            str(credit_line.id),
+            other_date if other_date else get_now(True)
+        )
+
+        storage_disbursement = redis.get(key_process)
+
+        if not storage_disbursement:
+            return None
+
+        return json.loads(storage_disbursement)
+
+    @staticmethod
+    def save_data_in_redis(
+        data: dict,
+        credit_line_id: str,
+        other_date: str = None):
+
+        key_process = "credit_line_{}_{}".format(
+            credit_line_id,
+            other_date if other_date else get_now(True)
+        )
+
+        redis.set(
+            key_process,
+            json.dumps(data),
+            ex=79200
+        )
 
     @staticmethod
     def sum_of_charges_itemized(charges: dict) -> dict:
