@@ -14,9 +14,7 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
 from app.core.common.utils import as_dict
-from sentry_sdk import (
-    capture_message
-)
+
 
 NOTIFICACTION_TRANSACTION_CONFIG = {
     "DisbursementsModel": "11",  # TODO
