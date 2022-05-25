@@ -1122,13 +1122,13 @@ class HealthViews:
         """
         Service status
         """
-        params = request.params
+        # params = request.params
         output = {
-            "status": "{} v2.2".format(os.getenv('TITLE'))
+            "status": "{} v2.3".format(os.getenv('TITLE'))
         }
-        if params:
-            key = list(params.keys())[0]
-            output[key] = os.getenv(key)
+        # if params:
+        #     key = list(params.keys())[0]
+        #     output[key] = os.getenv(key)
 
         response.media = output
         response.status = falcon.HTTP_200
