@@ -315,13 +315,13 @@ class OtpProcess:
         })
 
         # NOTIFICATIONS
-        # NotificationType.EMAIL_PARTIAL_REFUND.value
         credit_request = CreditRequestQuerySet.find(
             {"code": credit_line.credit_request_id
              })
         ComponentsHandler(
         notification_types=[
-            NotificationType.SMS_FULL_REFUND.value
+            NotificationType.SMS_FULL_REFUND.value,
+            NotificationType.EMAIL_PARTIAL_REFUND.value
         ],
             extra_information={
                 'contact': credit_request.contact,
@@ -465,10 +465,10 @@ class OtpProcess:
                 {"code": credit_line.credit_request_id
                  })
 
-            # NotificationType.EMAIL_PARTIAL_REFUND.value,
             ComponentsHandler(
                 notification_types=[
-                    NotificationType.SMS_PARTIAL_REFUND.value
+                    NotificationType.SMS_PARTIAL_REFUND.value,
+                    NotificationType.EMAIL_PARTIAL_REFUND.value
                 ],
                 extra_information={
                     'contact': credit_request.contact,

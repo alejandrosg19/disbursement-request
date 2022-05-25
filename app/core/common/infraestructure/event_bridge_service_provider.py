@@ -1,5 +1,6 @@
 import boto3
 from config.settings import AWS
+from sentry_sdk import capture_message
 
 
 class EventBridgeServiceProvider:
@@ -30,3 +31,5 @@ class EventBridgeServiceProvider:
                 }
             ]
         )
+        capture_message(
+            f"Enviado evento  source {source} detail_type: {detail_type} Detail {detail} EventBusName {AWS['event_bus_name']}")
