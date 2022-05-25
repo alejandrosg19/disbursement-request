@@ -1,6 +1,14 @@
-from os import environ
 import json
+from os import environ
 from celery import shared_task
+from functools import wraps
+import logging
+
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
+
 from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -20,9 +28,23 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
 }
 
 
+def handle_exceptions_notify(function):
+    @wraps(function)
+    def wrapper(self, *args, **kw):
+        try:
+            return function(self, *args, **kw)
+        except Exception as e:
+            with configure_scope() as scope:
+                scope.set_extra('errors', str(e))
+                capture_message(e)
+                logging.error(str(e))
+    return wrapper
+
+
 class NotifyTransaction:
 
     @staticmethod
+    @handle_exceptions_notify
     def notify(object_info: object):
         data = {}
         contract_name = ""
@@ -67,8 +89,5 @@ def send_notify_transaction(data_to_send: dict):
         error = 'Error when notifying transaction {}'.format(
             e)
         capture_message(error)
-
-    capture_message(
-        f"transaction successfully sent: {data_to_send} to {source}")
 
     return f"The information was successfully sent to {source}"

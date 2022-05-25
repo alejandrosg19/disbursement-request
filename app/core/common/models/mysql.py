@@ -18,6 +18,7 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 
+
 class Contacts(Base):
     __tablename__ = 'contacts'
     __table_args__ = {'extend_existing': True}
@@ -220,9 +221,9 @@ class Payments(Base):
         data["updated_at"] = get_now()
         for key, value in data.items():
             setattr(record, key, value)
+        NotifyTransaction.notify(record)
         session.commit()
         session.close()
-        NotifyTransaction.notify(record)
         return record
 
 
