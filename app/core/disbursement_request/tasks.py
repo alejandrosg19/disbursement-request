@@ -175,6 +175,7 @@ def generate_extract_information_by_client() -> dict:
         if not quotas:
             continue
 
+        # 2022-06-24
         generate_extract = list(
             filter(lambda quota: quota['payment_date'] == actual_date, quotas))
 

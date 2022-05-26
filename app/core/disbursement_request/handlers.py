@@ -1724,6 +1724,7 @@ class DisbursementHandler:
         disbursements_items_to_keep = [
             "id",
             "uid",
+            "meta_info",
             "plan_start_date",
             "principal",
             "periods",

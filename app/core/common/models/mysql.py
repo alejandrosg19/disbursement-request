@@ -137,12 +137,12 @@ class Payments(Base):
                 Payments.disbursement_id.in_(disbursements_ids),
                 Payments.date_at >= date_from,
                 Payments.date_at <= date_to,
-                Payments.deleted_at == None
+                Payments.deleted_at.is_(None)
             )
         else:
             query = session.query(Payments).filter(
                 Payments.disbursement_id.in_(disbursements_ids),
-                Payments.deleted_at == None
+                Payments.deleted_at.is_(None)
             )
 
         payments = []
