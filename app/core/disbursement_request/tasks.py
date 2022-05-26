@@ -17,7 +17,6 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
     last_day_month, parse_date,
     get_now, format_mongo_object,
-    get_last_month,
     get_now,
     info_dates_extract
 )
@@ -148,33 +147,57 @@ def generate_extract_information_by_client() -> dict:
 
     Returns:
     """
-    # TODO FOR WALDOS
-    extract_by_product = ProductsQuerySet.find({
-        "extract_generation_configuration__extract_generation_cut_by_product": False
+    products = ProductsQuerySet.find_all_query({
+        "extract_generation_configuration__extract_generation_cut_by_product": False,
     })
+    if not products:
+        return "Not product info for extract"
 
-    if not date_from or not date_to:
-        period = get_last_month()
-        last_day = last_day_month(period)
-        date_from = "{}-01".format(period)
-        date_to = GENERAL_STRING_FORMATTING.format(period, last_day)
+    list_products = [product["uuid"] for product in products]
+    query = {
+        "product_id__in": list_products,
+        "is_active": True
+    }
+    credit_lines = CreditLinesQuerySet.find_all(query)
+    actual_date = get_now(True)
 
-    disbursements = DisbursementQuerySet.find_all({
-        "request_date__gte": date_from, "request_date__lte": date_to})
-
-    # Delete repeat
-    credit_lines = list({app.credit_line_id:
-                         app.credit_line_id for app in disbursements})
-
+    lines_to_generate_extract = []
     for credit_line in credit_lines:
+        disbursments = DisbursementQuerySet.find_all({
+            "credit_line_id": str(credit_line.id),
+            "flow_state": DisbursementStatus.DISBURSED.value
+        })
+        if not disbursments:
+            continue
+
+        oldest_disbursement = disbursments[0]
+        quotas = getattr(oldest_disbursement, 'quotas', [])
+        if not quotas:
+            continue
+
+        generate_extract = list(
+            filter(lambda quota: quota['payment_date'] == actual_date, quotas))
+
+        if generate_extract:
+            lines_to_generate_extract.append(str(credit_line.id))
+
+    date_to, date_from, period = info_dates_extract()
+    capture_message(
+        "Generando extracto del dia {} para {} Credit lines".format(
+            actual_date,
+            len(lines_to_generate_extract)
+        )
+    )
+    for credit_line in lines_to_generate_extract:
         build_and_send_extract_information.delay(
             credit_line_id=credit_line,
             date_from=date_from,
-            date_to=date_to
+            date_to=date_to,
+            period=period
         )
 
 
-@shared_task(
+@ shared_task(
     autoretry_for=(RuntimeError,),
     default_retry_delay=60,
     retry_kwargs={'max_retries': 3}
