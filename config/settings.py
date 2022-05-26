@@ -102,6 +102,8 @@ PERIODICITY = {
 
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
+DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
+
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"
 ]

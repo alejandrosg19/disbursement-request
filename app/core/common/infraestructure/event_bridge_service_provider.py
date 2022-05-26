@@ -1,5 +1,6 @@
 import boto3
 from config.settings import AWS
+from sentry_sdk import capture_message
 
 
 class EventBridgeServiceProvider:
