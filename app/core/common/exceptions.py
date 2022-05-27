@@ -497,3 +497,9 @@ class AmountReturnedNegative(Exception):
     def __init__(self):
         self.code = 2004
         self.message = 'The amount to be returned cant be negative'
+
+
+class PurchaseNotAllowed(Exception):
+    def __init__(self):
+        self.code = 2005
+        self.message = "The amount of the purchase must be exactly equal to that available on the credit line"

@@ -1,7 +1,8 @@
 from config import redis
 from config.settings import REDIS_OTP_KEY
-from app.core.common.enums import OtpTypes
-from app.core.common.enums import NotificationType
+from app.core.common.enums import (
+    OtpTypes, TypesCredit, NotificationType
+)
 from app.core.common.helpers import get_base_records
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.disbursement_request.helpers import get_capital_paid
@@ -13,6 +14,7 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     CreditLinesModel,
     ExternalProductsQuerySet,
+    ProductsQuerySet,
     ReverseModelQuerySet,
     PaymentsQuerySet,
     CreditRequestQuerySet
@@ -29,7 +31,9 @@ from app.core.common.exceptions import (
     ReverseNotFound,
     ReverseNotLast,
     AmountReturnedExceeds,
-    AmountReturnedNegative
+    AmountReturnedNegative,
+    ProductNotFound,
+    PurchaseNotAllowed
 )
 from app.core.common.enums import (
     PurchaseProcessStatusResponse,
@@ -120,6 +124,15 @@ class OtpProcess:
             raise CreditLineNotFound
 
         amount = float(info_transaction.get("importe", 0))
+
+        product = ProductsQuerySet.find({"uuid": credit_line.product_id})
+        if not product:
+            raise ProductNotFound
+
+        prod_type = product["product_type"].get("slug", {})
+        if prod_type == TypesCredit.ORDINARY.value:
+            if amount != credit_line.amount_enabled:
+                raise PurchaseNotAllowed
 
         data = {
             "amount": amount,
@@ -319,10 +332,10 @@ class OtpProcess:
             {"code": credit_line.credit_request_id
              })
         ComponentsHandler(
-        notification_types=[
-            NotificationType.SMS_FULL_REFUND.value,
-            NotificationType.EMAIL_PARTIAL_REFUND.value
-        ],
+            notification_types=[
+                NotificationType.SMS_FULL_REFUND.value,
+                NotificationType.EMAIL_PARTIAL_REFUND.value
+            ],
             extra_information={
                 'contact': credit_request.contact,
                 'product': format_mongo_object(product),

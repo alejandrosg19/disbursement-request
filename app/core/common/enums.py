@@ -176,7 +176,7 @@ class NotificationType(Enum):
 @unique
 class TypesCredit(Enum):
     """Class for enums of disbursement status"""
-    ORDINARY = "ordinary"
+    ORDINARY = "ordinario"
     ROTATIVO = "rotativo"
 
     @staticmethod
