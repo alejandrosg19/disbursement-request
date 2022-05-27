@@ -16,11 +16,12 @@ from sentry_sdk import (
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
-    last_day_month, parse_date,
+    parse_date,
     get_now, format_mongo_object,
     get_now,
     info_dates_extract
 )
+from app.core.common.services import StpApi
 
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -179,7 +180,6 @@ def generate_extract_information_by_client() -> dict:
         # 2022-06-24
         generate_extract = list(
             filter(lambda quota: quota['payment_date'] == actual_date, quotas))
-
         if generate_extract:
             lines_to_generate_extract.append(str(credit_line.id))
 
@@ -256,6 +256,9 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     transactions = DisbursementHandler.get_transactions_by_client(
         query_transactions)
 
+    stp_info = StpApi.get_stp_account(contact.get("document", None))
+    stp_account = stp_info.get("number", "")
+
     product_info = format_mongo_object(
         product,
         items_to_exclude=["disbursement",
@@ -264,6 +267,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
                           "simulator"])
     info_return = {}
     info_return["resumen"] = resumen
+    info_return["stp"] = stp_account
     info_return["period"] = period
     info_return["period_from"] = date_from
     info_return["period_to"] = date_to
