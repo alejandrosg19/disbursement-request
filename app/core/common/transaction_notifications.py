@@ -61,7 +61,7 @@ class NotifyTransaction:
         if not data:
             return
 
-        data["contract_uuid"] = NOTIFICACTION_TRANSACTION_CONFIG.get(
+        data["contract_id"] = NOTIFICACTION_TRANSACTION_CONFIG.get(
             contract_name, None)
         data["deleted_at"] = data.get("deleted_at", None)
 
