@@ -619,7 +619,7 @@ class DisbursementHandler:
                 if with_calculations:
                     if (disbursement.flow_state
                         in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                        or check_states_in_cal):
+                            or check_states_in_cal):
                         calculate_instance = CalculateProcess(
                             contact=contact,
                             product=product,
@@ -1725,6 +1725,7 @@ class DisbursementHandler:
             "id",
             "uid",
             "plan_start_date",
+            "meta_info",
             "principal",
             "periods",
             "contact_bank"
@@ -1851,6 +1852,10 @@ class DisbursementHandler:
             "contact_bank", {}).get(
                 "destination_account_num", "")
 
+        if not extra_data["destination_account"]:
+            extra_data["destination_account"] = disbursement.get(
+                "meta_info", {}).get(
+                    "store", "")
         return extra_data
 
     @staticmethod
