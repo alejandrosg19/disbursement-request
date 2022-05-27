@@ -64,8 +64,11 @@ class Service:
             "text": data.get("text", "")
         }
         try:
+            source = environ.get(
+                'SOURCE_SEND_SLACK',
+                'comunications.aliatu.slack')
             EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.slack',
+                source=source,
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )

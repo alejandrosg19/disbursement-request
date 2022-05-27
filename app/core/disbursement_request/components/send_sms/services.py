@@ -2,6 +2,7 @@ import json
 import logging
 import traceback
 from sentry_sdk import capture_message, configure_scope
+from os import environ
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
@@ -71,8 +72,12 @@ class Service:
                 data_to_send[item] = data[item]
 
         try:
+            source = environ.get(
+                'SOURCE_SEND_SMS',
+                'comunications.waldos.sms.aws')
+
             EventBridgeServiceProvider.put_events(
-                source='comunications.waldos.sms.aws',
+                source=source,
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
