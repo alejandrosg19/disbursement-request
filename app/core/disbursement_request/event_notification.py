@@ -1,6 +1,7 @@
 import json
 import logging
 import traceback
+from os import environ
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
 from sentry_sdk import capture_message, configure_scope
@@ -70,8 +71,11 @@ class EventNotification:
             }
         }
         try:
+            source = environ.get(
+                'SOURCE_SEND_EMAIL',
+                'comunications.aliatu.email.templates')
             EventBridgeServiceProvider.put_events(
-                source='comunications.aliatu.email.templates',
+                source=source,
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )

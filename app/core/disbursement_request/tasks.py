@@ -5,6 +5,7 @@ from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
 from bson.objectid import ObjectId
+from os import environ
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 import traceback
@@ -449,7 +450,7 @@ def notify_disbursements_in_arrears() -> dict:
 
     try:
         EventBridgeServiceProvider.put_events(
-            source='disbursement_request.late_disbursement_notification',
+            source=environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
             detail_type='communications',
             detail=json.dumps({"credit_lines": data_to_send})
         )
