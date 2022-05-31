@@ -62,6 +62,11 @@ SOURCES = {
             environ.get('MS_EXTRACTS_URL', None)
         )
     },
+    "STP_SERVICE": {
+        "get_stp": '{}/api/v1/account/'.format(
+            environ.get('STP_SERVICE_URL', None)
+        )
+    }
 }
 
 # Components
