@@ -667,6 +667,12 @@ class CreditLineHandler:
 
         list_credit_lines_requests = []
         for credit_line_request in credit_lines_requests:
+            credit_line = CreditLinesQuerySet.find({
+                "uid": credit_line_request.credit_line_uid
+            })
+            if not credit_line:
+                continue
+
             list_credit_lines_requests.append({
                 "uid": credit_line_request.uid,
                 "email": credit_line_request.email,
@@ -676,6 +682,7 @@ class CreditLineHandler:
                 "type_request": credit_line_request.type_request,
                 "status": credit_line_request.status,
                 "credit_line_uid": credit_line_request.credit_line_uid,
+                "credit_request": credit_line.credit_request_id,
                 "created_at": str(credit_line_request.created_at),
                 "updated_at": str(credit_line_request.updated_at)
             })
