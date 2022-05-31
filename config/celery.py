@@ -67,7 +67,7 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_product',
         'schedule': crontab(minute='*/120')
     },
-    'generate-extracts-by-product': {
+    'generate-extracts-by-client': {
         'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_client',
         'schedule': crontab(minute='*/120')
     }
