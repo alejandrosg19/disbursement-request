@@ -219,6 +219,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     params = {
         "contactId": credit_line.contact_id,
         "productId": credit_line.product_id,
+        "perPage": 40,
         "flow_state__in": [
             DisbursementStatus.DISBURSED.value,
             DisbursementStatus.PAID.value
@@ -227,9 +228,16 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     disbursements = DisbursementHandler.get_disbursement(params)
     date = "N/A"
     resumen = disbursements.get("resume", {})
-    if disbursements.get("disbursements", []):
-        date = disbursements.get("disbursements", [])[
+    info_disbursemnts = disbursements.get("disbursements", [])
+    amounts_to_pay = {}
+    if info_disbursemnts:
+        date = info_disbursemnts[
             0].get("todayToPay", {}).get("date")
+
+        for disbursment in info_disbursemnts:
+            uid = disbursment.get("disbursement", {}).get("uid", 0)
+            total = disbursment.get("todayToPay", {}).get("total", 0)
+            amounts_to_pay[uid] = total
 
     resumen["date"] = date
     contact, product, _ = get_base_records({
@@ -253,8 +261,16 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         "type_transactions": "payment,disbursement"
 
     }
-    transactions = DisbursementHandler.get_transactions_by_client(
+    transactions_info = DisbursementHandler.get_transactions_by_client(
         query_transactions)
+    transactions = transactions_info.get("transactions", {})
+
+    for _, transaction_list in transactions.items():
+        for transaction in transaction_list:
+            transaction["balance"] = ""
+            if transaction.get("type", None) == "disbursement":
+                transaction["balance"] = amounts_to_pay.get(
+                    transaction["uid"], 0)
 
     stp_info = StpApi.get_stp_account(contact.get("document", None))
     stp_account = stp_info.get("number", "")
@@ -271,7 +287,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["period"] = period
     info_return["period_from"] = date_from
     info_return["period_to"] = date_to
-    info_return["transactions"] = transactions.get("transactions", {})
+    info_return["transactions"] = transactions
     info_return["product_information"] = product_info
     info_return["credit_information"] = format_mongo_object(
         credit_line)
