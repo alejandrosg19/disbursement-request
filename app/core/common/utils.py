@@ -269,7 +269,7 @@ def info_dates_extract():
     return (
         str(today.strftime("%Y-%m-%d")),
         str(last_month.strftime("%Y-%m-%d")),
-        str(today.strftime("%Y-%m")),
+        str(last_month.strftime("%Y-%m")),
     )
 
 
