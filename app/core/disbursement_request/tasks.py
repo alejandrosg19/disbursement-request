@@ -264,13 +264,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     transactions_info = DisbursementHandler.get_transactions_by_client(
         query_transactions)
     transactions = transactions_info.get("transactions", {})
-
-    for _, transaction_list in transactions.items():
-        for transaction in transaction_list:
-            transaction["balance"] = ""
-            if transaction.get("type", None) == "disbursement":
-                transaction["balance"] = amounts_to_pay.get(
-                    transaction["uid"], 0)
+    if transactions:
+        for _, transaction_list in transactions.items():
+            for transaction in transaction_list:
+                transaction["balance"] = ""
+                if transaction.get("type", None) == "disbursement":
+                    transaction["balance"] = amounts_to_pay.get(
+                        transaction["uid"], 0)
 
     stp_info = StpApi.get_stp_account(contact.get("document", None))
     stp_account = stp_info.get("number", "")
