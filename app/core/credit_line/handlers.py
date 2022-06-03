@@ -768,3 +768,41 @@ class CreditLineHandler:
             "created_at": str(credit_line_request.created_at),
             "updated_at": str(credit_line_request.updated_at)
         }
+
+    @staticmethod
+    def update_credit_line_on_demand(credit_line_uid: str, data: dict) -> dict:
+        """[summary]
+
+        Args:
+             params (dict): Example
+                ::
+                    {
+                    'contactId' str: '111',
+                    'productId' str: '111'
+                }
+            data (dict): {
+                'payment_day': 20,
+                'max_quotas_allowed': 1,
+                'is_active': True,
+                'amount_allowed': 1000000,
+                'base': 200000
+            }
+
+        Returns:
+            dict
+        """
+        query = {
+            "uid": credit_line_uid,
+            "is_active": True
+        }
+
+        credit_line = CreditLinesQuerySet.find(query)
+        if not credit_line:
+            raise CreditLineNotFound
+
+        if not data:
+            return "Required data"
+
+        data['updated_at'] = get_now()
+        CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
+        return {'uid': credit_line.uuid}
