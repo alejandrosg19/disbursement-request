@@ -78,6 +78,11 @@ def create_credit_line(
             raise MissingParametersToCreateCreditLine(missing_paramater)
 
         contact_details = data["contact"]["document"]
+        capture_message(
+            "Creando linea de credito a: {}, credit_request_id: {}".format(
+                contact_details,
+                data.get('credit_request_id', None)
+            ))
 
         search_query = {
             "document": contact_details["number"]
