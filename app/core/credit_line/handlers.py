@@ -1,7 +1,7 @@
 import uuid
 from first import first
 from app.core.common.helpers import get_base_records
-from app.core.common.utils import get_now, format_mongo_object
+from app.core.common.utils import get_now, format_mongo_object, format_value
 from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
@@ -38,6 +38,8 @@ from app.core.common.exceptions import (
     CreditUpdateRequestNotAllowed,
     UpdateRequestTypeInvalid
 )
+from app.core.disbursement_request.components.handler import ComponentsHandler
+from app.core.common.enums import NotificationType
 
 
 class CreditLineHandler:
@@ -723,15 +725,35 @@ class CreditLineHandler:
             'productId': str(credit_line.product_id),
         }
         if status == CreditLinesRequestStatus.ACCEPTED.value:
+            type_request = CreditLinesRequestsType.INCREASE_ES.value
             if request.type_request == CreditLinesRequestsType.DECREASE.value:
                 amount = float(credit_line.amount_allowed) - \
                     float(request.amount)
+                type_request = CreditLinesRequestsType.DECREASE_ES.value
+
             elif request.type_request == CreditLinesRequestsType.INCREASE.value:
                 amount = float(credit_line.amount_allowed) + \
                     float(request.amount)
             else:
                 raise UpdateRequestTypeInvalid
 
+            # NOTIFICATION
+            first_app = DisbursementQuerySet.find({
+                'contact_id': str(credit_line.contact_id),
+                'product_id': str(credit_line.product_id),
+            })
+            ComponentsHandler(
+                notification_types=[
+                    NotificationType.EMAIL_QUOTA_INCREASE_APPROVED.value],
+                extra_information={
+                    'type_petition': type_request,
+                    'view_request_link': "#",  # TODO
+                    'old_amount': format_value(credit_line.amount_allowed),
+                    'agent': request.email,
+                    'new_amount': format_value(amount),
+                },
+                disbursement=first_app
+            ).run()
             CreditLineHandler.update_credit_line(
                 params, {"amount_allowed": amount})
 

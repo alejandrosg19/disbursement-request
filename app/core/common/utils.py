@@ -276,5 +276,6 @@ def info_dates_extract():
 def format_value(value):
     if value:
         value = str(value)
+        value = "{:2f}".format(float(value))
         return "{:,}".format(float(value))
     return value

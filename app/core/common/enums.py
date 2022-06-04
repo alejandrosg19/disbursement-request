@@ -157,6 +157,7 @@ class OtpStatusCodeResponse(Enum):
 class NotificationType(Enum):
     """Class for enums of disbursement status"""
     EMAIL_DISBURSEMENT_PROCESS = "email_disbursement_in_process"
+    EMAIL_QUOTA_INCREASE_APPROVED = "email_quota_increase_approved"
     EMAIL_SUCCESSFULL_PURCHASE = "email_successful_purchase"
     EMAIL_FAILED_PURCHASE = "email_failed_purchase"
     EMAIL_PARTIAL_REFUND = "email_partial_refund"
@@ -186,4 +187,7 @@ class TypesCredit(Enum):
 
 class CreditLinesRequestsType(str, Enum):
     INCREASE = "increase"
+    INCREASE_ES = "Aumento"
+
     DECREASE = "decrease"
+    DECREASE_ES = "Decremento"

@@ -199,7 +199,7 @@ def generate_extract_information_by_client() -> dict:
         )
 
 
-@ shared_task(
+@shared_task(
     autoretry_for=(RuntimeError,),
     default_retry_delay=60,
     retry_kwargs={'max_retries': 3}
