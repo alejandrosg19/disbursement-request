@@ -1,3 +1,4 @@
+from os import environ
 import uuid
 from first import first
 from app.core.common.helpers import get_base_records
@@ -747,7 +748,8 @@ class CreditLineHandler:
                     NotificationType.EMAIL_QUOTA_INCREASE_APPROVED.value],
                 extra_information={
                     'type_petition': type_request,
-                    'view_request_link': "#",  # TODO
+                    'view_request_link': environ.get(
+                        "REQUEST_DETAILS_QUOTA_INCREASE", None),
                     'old_amount': format_value(credit_line.amount_allowed),
                     'agent': request.email,
                     'new_amount': format_value(amount),

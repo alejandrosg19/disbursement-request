@@ -68,12 +68,19 @@ def send_notify_transaction(data_to_send: dict):
     """
 
     source = environ.get("SOURCE_NOTIFICATIONS_EVENTS", None)
+    if not source:
+        return
+
     try:
         EventBridgeServiceProvider.put_events(
             source=source,
             detail_type='Notification',
             detail=json.dumps(data_to_send)
         )
+        capture_message(
+            "Publicado en MS reporter, source: {} para el contract {}".format(
+                source,
+                data_to_send.get("contract_id", None)))
     except Exception as e:
         error = 'Error when notifying transaction {}'.format(
             e)
