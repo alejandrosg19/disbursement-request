@@ -118,6 +118,11 @@ routes = {
         'suffix': 'line'
     },
 
+    '/api/update_credit_line/{credit_line_uid}': {
+        'view': CreditLineView(),
+        'suffix': 'credit_line_on_demand'
+    },
+
     '/api/credit_line/{credit_line}'
 
     '/client/{contact_id}': CreditLineView(),

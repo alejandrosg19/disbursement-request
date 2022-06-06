@@ -5,6 +5,7 @@ from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
 from bson.objectid import ObjectId
+from os import environ
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 import traceback
@@ -15,12 +16,12 @@ from sentry_sdk import (
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
-    last_day_month, parse_date,
+    parse_date,
     get_now, format_mongo_object,
-    get_last_month,
     get_now,
     info_dates_extract
 )
+from app.core.common.services import StpApi
 
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -148,29 +149,53 @@ def generate_extract_information_by_client() -> dict:
 
     Returns:
     """
-    # TODO FOR WALDOS
-    extract_by_product = ProductsQuerySet.find({
-        "extract_generation_configuration__extract_generation_cut_by_product": False
+    products = ProductsQuerySet.find_all_query({
+        "extract_generation_configuration__extract_generation_cut_by_product": False,
     })
+    if not products:
+        return "Not product info for extract"
 
-    if not date_from or not date_to:
-        period = get_last_month()
-        last_day = last_day_month(period)
-        date_from = "{}-01".format(period)
-        date_to = GENERAL_STRING_FORMATTING.format(period, last_day)
+    list_products = [product["uuid"] for product in products]
+    query = {
+        "product_id__in": list_products,
+        "is_active": True
+    }
+    credit_lines = CreditLinesQuerySet.find_all(query)
+    actual_date = get_now(True)
 
-    disbursements = DisbursementQuerySet.find_all({
-        "request_date__gte": date_from, "request_date__lte": date_to})
-
-    # Delete repeat
-    credit_lines = list({app.credit_line_id:
-                         app.credit_line_id for app in disbursements})
-
+    lines_to_generate_extract = []
     for credit_line in credit_lines:
+        disbursments = DisbursementQuerySet.find_all({
+            "credit_line_id": str(credit_line.id),
+            "flow_state": DisbursementStatus.DISBURSED.value
+        })
+        if not disbursments:
+            continue
+
+        oldest_disbursement = disbursments[0]
+        quotas = getattr(oldest_disbursement, 'quotas', [])
+        if not quotas:
+            continue
+
+        # 2022-06-24
+        generate_extract = list(
+            filter(lambda quota: quota['payment_date'] == actual_date, quotas))
+        if generate_extract:
+            lines_to_generate_extract.append(str(credit_line.id))
+
+    date_to, date_from, period = info_dates_extract()
+    capture_message(
+        "Generando extracto del dia {} para {} Credit lines".format(
+            actual_date,
+            len(lines_to_generate_extract)
+        )
+    )
+    for credit_line in lines_to_generate_extract:
         build_and_send_extract_information.delay(
             credit_line_id=credit_line,
             date_from=date_from,
-            date_to=date_to
+            date_to=date_to,
+            period=period
         )
 
 
@@ -194,6 +219,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     params = {
         "contactId": credit_line.contact_id,
         "productId": credit_line.product_id,
+        "perPage": 40,
         "flow_state__in": [
             DisbursementStatus.DISBURSED.value,
             DisbursementStatus.PAID.value
@@ -202,9 +228,16 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     disbursements = DisbursementHandler.get_disbursement(params)
     date = "N/A"
     resumen = disbursements.get("resume", {})
-    if disbursements.get("disbursements", []):
-        date = disbursements.get("disbursements", [])[
+    info_disbursemnts = disbursements.get("disbursements", [])
+    amounts_to_pay = {}
+    if info_disbursemnts:
+        date = info_disbursemnts[
             0].get("todayToPay", {}).get("date")
+
+        for disbursment in info_disbursemnts:
+            uid = disbursment.get("disbursement", {}).get("uid", 0)
+            total = disbursment.get("todayToPay", {}).get("total", 0)
+            amounts_to_pay[uid] = total
 
     resumen["date"] = date
     contact, product, _ = get_base_records({
@@ -228,8 +261,19 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         "type_transactions": "payment,disbursement"
 
     }
-    transactions = DisbursementHandler.get_transactions_by_client(
+    transactions_info = DisbursementHandler.get_transactions_by_client(
         query_transactions)
+    transactions = transactions_info.get("transactions", {})
+    if transactions:
+        for _, transaction_list in transactions.items():
+            for transaction in transaction_list:
+                transaction["balance"] = ""
+                if transaction.get("type", None) == "disbursement":
+                    transaction["balance"] = amounts_to_pay.get(
+                        transaction["uid"], 0)
+
+    stp_info = StpApi.get_stp_account(contact.get("document", None))
+    stp_account = stp_info.get("number", "")
 
     product_info = format_mongo_object(
         product,
@@ -239,10 +283,11 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
                           "simulator"])
     info_return = {}
     info_return["resumen"] = resumen
+    info_return["stp"] = stp_account
     info_return["period"] = period
     info_return["period_from"] = date_from
     info_return["period_to"] = date_to
-    info_return["transactions"] = transactions.get("transactions", {})
+    info_return["transactions"] = transactions
     info_return["product_information"] = product_info
     info_return["credit_information"] = format_mongo_object(
         credit_line)
@@ -425,7 +470,7 @@ def notify_disbursements_in_arrears() -> dict:
 
     try:
         EventBridgeServiceProvider.put_events(
-            source='disbursement_request.late_disbursement_notification',
+            source=environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
             detail_type='communications',
             detail=json.dumps({"credit_lines": data_to_send})
         )

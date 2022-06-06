@@ -568,6 +568,16 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    def on_put_credit_line_on_demand(self, request, response, credit_line_uid):
+        """
+        Get credit line
+        """
+        try:
+            result = CreditLineHandler.update_credit_line_on_demand(credit_line_uid, request.media)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 class DisbursementPaymentView:
     @api.validate(
@@ -1122,13 +1132,13 @@ class HealthViews:
         """
         Service status
         """
-        params = request.params
+        # params = request.params
         output = {
-            "status": "{} v2.2".format(os.getenv('TITLE'))
+            "status": "{} v2.4".format(os.getenv('TITLE'))
         }
-        if params:
-            key = list(params.keys())[0]
-            output[key] = os.getenv(key)
+        # if params:
+        #     key = list(params.keys())[0]
+        #     output[key] = os.getenv(key)
 
         response.media = output
         response.status = falcon.HTTP_200

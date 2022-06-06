@@ -100,7 +100,6 @@ class Service:
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
-            capture_message(f" Correo enviado a {email}")
         except Exception as e:
             error = 'Error when notifying email {}'.format(
                 e)

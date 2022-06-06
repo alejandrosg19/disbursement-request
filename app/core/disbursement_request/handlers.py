@@ -519,7 +519,9 @@ class DisbursementHandler:
         debt_date = params.get('dabtDate', "")
 
         with_calculations = params.get('withCalculations', True)
-        log_cal_sentry = params.get('log_cal_sentry', False)
+        log_cal_sentry = params.get('logCalSentry', False)
+        check_states_in_cal = params.get('checkStatesInCal', False)
+
         if(with_calculations and str(params.get('withCalculations'))
            .lower() == "false"):
             with_calculations = False
@@ -570,7 +572,8 @@ class DisbursementHandler:
             contact=contact,
             credit_line=credit_line,
             debt_date=debt_date,
-            log_cal_sentry=log_cal_sentry
+            log_cal_sentry=log_cal_sentry,
+            check_states_in_cal=check_states_in_cal
         )
 
     @staticmethod
@@ -583,6 +586,7 @@ class DisbursementHandler:
         credit_line = kwargs.get("credit_line", None)
         log_cal_sentry = kwargs.get("log_cal_sentry", None)
         raise_error = kwargs.get("raise_error", True)
+        check_states_in_cal = kwargs.get("check_states_in_cal", False)
 
         applications_payments = []
         itemized_charges = {}
@@ -613,17 +617,20 @@ class DisbursementHandler:
                 single_application = {}
                 calculate_instance = None
                 if with_calculations:
-                    calculate_instance = CalculateProcess(
-                        contact=contact,
-                        product=product,
-                        calculations_config=calculations_config,
-                        disbursement=disbursement,
-                        specific_date=debt_date if debt_date else get_now(
-                            True),
-                        log_cal_sentry=log_cal_sentry,
-                        raise_error=raise_error
-                    )
-                    calculate_instance.process()
+                    if (disbursement.flow_state
+                        in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
+                            or check_states_in_cal):
+                        calculate_instance = CalculateProcess(
+                            contact=contact,
+                            product=product,
+                            calculations_config=calculations_config,
+                            disbursement=disbursement,
+                            specific_date=debt_date if debt_date else get_now(
+                                True),
+                            log_cal_sentry=log_cal_sentry,
+                            raise_error=raise_error
+                        )
+                        calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
                 single_application['disbursement'] = (
@@ -1717,7 +1724,9 @@ class DisbursementHandler:
         disbursements_items_to_keep = [
             "id",
             "uid",
+            "meta_info",
             "plan_start_date",
+            "meta_info",
             "principal",
             "periods",
             "contact_bank"
@@ -1844,6 +1853,10 @@ class DisbursementHandler:
             "contact_bank", {}).get(
                 "destination_account_num", "")
 
+        if not extra_data["destination_account"]:
+            extra_data["destination_account"] = disbursement.get(
+                "meta_info", {}).get(
+                    "store", "")
         return extra_data
 
     @staticmethod

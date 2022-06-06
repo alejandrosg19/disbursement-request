@@ -516,6 +516,32 @@ class BuildNotifiactionInformation:
         }
 
     @staticmethod
+    def email_quota_increase_approved(**kwargs):
+        disbursement = kwargs.get('disbursement', None)
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement['credit_line_id']})
+        product = ProductsQuerySet.find({"uuid": disbursement["product_id"]})
+
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line.credit_request_id)
+
+        name = contact.get('name', '')
+        return {
+            'slug': "aumento-de-cupo-aprobado",
+            'name': name,
+            'email': contact.get('email', ''),
+            "data_to_send": {
+                "client": name,
+                'alliance': product['alliance'].get("name", ""),
+                "type": kwargs.get('extra_information', {}).get('type_petition', ""),
+                "name": kwargs.get('extra_information', {}).get('agent', ""),
+                "view_request_link": kwargs.get('extra_information', {}).get('view_request_link', "#"),
+                "current_quota": kwargs.get('extra_information', {}).get('old_amount', ""),
+                "new_quota": kwargs.get('extra_information', {}).get('new_amount', "")
+            }
+        }
+
+    @staticmethod
     def get_info_contact(code: str) -> dict:
         """_summary_
 

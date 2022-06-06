@@ -62,6 +62,11 @@ SOURCES = {
             environ.get('MS_EXTRACTS_URL', None)
         )
     },
+    "STP_SERVICE": {
+        "get_stp": '{}/api/v1/account/'.format(
+            environ.get('STP_SERVICE_URL', None)
+        )
+    }
 }
 
 # Components
@@ -101,6 +106,8 @@ PERIODICITY = {
 }
 
 SCOPES_ALLOWED = ['prepaid', 'configuration']
+
+DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"
