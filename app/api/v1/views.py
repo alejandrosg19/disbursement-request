@@ -766,11 +766,11 @@ class CompaniesDisbuersementsView:
             'params': data,
         }
         try:
-            payments = DisbursementHandler.get_companies_disbursements(
+            disbursements = DisbursementHandler.get_companies_disbursements(
                 params
             )
             response.status = falcon.HTTP_200
-            response.media = payments
+            response.media = disbursements
         except Exception as e:
             format_error(e, response)
 
