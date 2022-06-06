@@ -1327,6 +1327,8 @@ class DisbursementHandler:
         list_disbursement = []
         for disbursement in disbursements:
             disbursement = format_mongo_object(disbursement)
+            if "credit_line_id" not in disbursement:
+                capture_message("error data: {}".format(disbursement))
             credit_line = CreditLinesQuerySet.find(
                 {'id': disbursement['credit_line_id']}
             )
