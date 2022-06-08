@@ -30,6 +30,10 @@ routes = {
         'view': TaskView(),
         'suffix': 'calculator'
     },
+    '/api/v1/test_reporter': {
+        'view': TaskView(),
+        'suffix': 'send_reporter'
+    },
 
     # Disbursements
     '/api/contacts/{contact_id}/disbursement'

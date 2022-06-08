@@ -174,7 +174,7 @@ class Payments(Base):
         }
 
     @staticmethod
-    def find_all(query, order=None):
+    def find_all(query, order=None, format=False):
         query['deleted_at'] = None
         session = Session()
         sub_query = session.query(Payments) \
@@ -188,7 +188,8 @@ class Payments(Base):
         payments = sub_query.all()
 
         session.close()
-
+        if format:
+            return payments
         return [as_dict(pay) for pay in payments]
 
     @staticmethod

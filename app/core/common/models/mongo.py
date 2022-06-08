@@ -42,8 +42,10 @@ class ProductsModel(DynamicDocument):
         return record[0] if record else []
 
     @staticmethod
-    def find_all():
+    def find_all(format=False):
         records = ProductsModel.objects.all()
+        if format:
+            return records
         return json.loads(records.to_json()) if records else {}
 
     @staticmethod
