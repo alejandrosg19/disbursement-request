@@ -114,6 +114,17 @@ class Payments(Base):
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
+    def find_first(query):
+        session = Session()
+        query['deleted_at'] = None
+        payment = session.query(Payments) \
+            .filter_by(**query) \
+            .all()
+        session.close()
+
+        return as_dict(payment[0]) if payment else None
+
+    @staticmethod
     def find_payments_by_disbursements_ids(params) -> dict:
         # Get default params -------------------------------------------------
         page_number = int(params.get("params", {}).get("pageNumber", 1))
@@ -225,6 +236,20 @@ class Payments(Base):
         for key, value in data.items():
             setattr(record, key, value)
         NotifyTransaction.notify(record)
+        session.commit()
+        session.close()
+        return record
+
+    @staticmethod
+    def delete(query):
+        session = Session()
+        record = session.query(
+            Payments).filter_by(**query).first()
+
+        data = {}
+        data["deleted_at"] = get_now()
+        for key, value in data.items():
+            setattr(record, key, value)
         session.commit()
         session.close()
         return record

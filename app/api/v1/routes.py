@@ -170,6 +170,10 @@ routes = {
         'view': PaymentsView(),
         'suffix': 'delete_payments_request'
     },
+    '/api/delete_payments': {
+        'view': PaymentsView(),
+        'suffix': 'delete_payments'
+    },
     # Waldo's
     '/api/v1/otp': {
         'view': ExternalIntegrationView(),
