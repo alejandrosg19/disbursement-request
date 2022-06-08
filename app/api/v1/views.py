@@ -857,10 +857,22 @@ class PaymentsView:
 
     def on_put_delete_payments_request(self, request, response):
         """
-        Get payment methods
+        Put payment request
         """
         try:
             payment_methods = PaymentsHandler.put_delete_payment_requests(
+                request.params)
+            response.status = falcon.HTTP_200
+            response.media = payment_methods
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put_delete_payments(self, request, response):
+        """
+        Put payments
+        """
+        try:
+            payment_methods = PaymentsHandler.put_delete_payments(
                 request.params)
             response.status = falcon.HTTP_200
             response.media = payment_methods

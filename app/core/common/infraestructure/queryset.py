@@ -211,6 +211,11 @@ class PaymentsQuerySet:
         return result
 
     @staticmethod
+    def find_first(data):
+        result = Payments.find_first(data)
+        return result
+
+    @staticmethod
     def find_payments_by_disbursements_ids(request) -> dict:
         """
             Args:
@@ -257,6 +262,11 @@ class PaymentsQuerySet:
     @staticmethod
     def update(query, data):
         result = Payments.update(query, data)
+        return result
+
+    @staticmethod
+    def delete(query):
+        result = Payments.delete(query)
         return result
 
 
