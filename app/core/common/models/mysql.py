@@ -14,6 +14,9 @@ from config import Session, Base, engine
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
+from app.core.common.transaction_notifications import (
+    NotifyTransaction
+)
 
 
 class Contacts(Base):
@@ -182,7 +185,7 @@ class Payments(Base):
         }
 
     @staticmethod
-    def find_all(query, order=None):
+    def find_all(query, order=None, format=False):
         query['deleted_at'] = None
         session = Session()
         sub_query = session.query(Payments) \
@@ -196,7 +199,8 @@ class Payments(Base):
         payments = sub_query.all()
 
         session.close()
-
+        if format:
+            return payments
         return [as_dict(pay) for pay in payments]
 
     @staticmethod
@@ -231,6 +235,7 @@ class Payments(Base):
         data["updated_at"] = get_now()
         for key, value in data.items():
             setattr(record, key, value)
+        NotifyTransaction.notify(record)
         session.commit()
         session.close()
         return record

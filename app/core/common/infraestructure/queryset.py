@@ -39,8 +39,8 @@ class ProductsQuerySet:
         return ProductsModel.find(query)
 
     @staticmethod
-    def find_all():
-        return ProductsModel.find_all()
+    def find_all(format=False):
+        return ProductsModel.find_all(format)
 
     @staticmethod
     def find_all_query(query):
@@ -110,6 +110,18 @@ class ContactQuerySet:
     @staticmethod
     def find(query):
         return ContactsModel.find(query)
+
+    @staticmethod
+    def find_all():
+        """Find first :obj:`Disbursements` by given params
+        Args:
+            kwargs
+        Returns:
+            Disbursements
+        """
+        result = ContactsModel.objects().order_by('created_at').all()
+
+        return result
 
 
 class DisbursementQuerySet:
@@ -241,8 +253,8 @@ class PaymentsQuerySet:
         return payments
 
     @staticmethod
-    def find_all(query, not_order=None):
-        result = Payments.find_all(query, not_order)
+    def find_all(query, not_order=None, format=False):
+        result = Payments.find_all(query, not_order, format)
         return result
 
     @staticmethod
@@ -564,6 +576,7 @@ class PaymentRequestSqlQuerySet:
     def delete(query):
         result = PaymentRequest.delete(query)
         return result
+
 
 class PaymentsReturnQuerySet:
     @staticmethod

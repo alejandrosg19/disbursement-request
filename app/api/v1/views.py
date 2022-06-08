@@ -573,11 +573,13 @@ class CreditLineView:
         Get credit line
         """
         try:
-            result = CreditLineHandler.update_credit_line_on_demand(credit_line_uid, request.media)
+            result = CreditLineHandler.update_credit_line_on_demand(
+                credit_line_uid, request.media)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
             format_error(e, response)
+
 
 class DisbursementPaymentView:
     @api.validate(
@@ -1132,6 +1134,18 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_send_reporter(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.send_reporter(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(
@@ -1146,7 +1160,7 @@ class HealthViews:
         """
         params = request.params
         output = {
-            "status": "{} v2.5".format(os.getenv('TITLE'))
+            "status": "{} v2.6".format(os.getenv('TITLE'))
         }
         if params:
             key = list(params.keys())[0]

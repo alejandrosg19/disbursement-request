@@ -1,7 +1,19 @@
 import importlib
 import requests
 from config import settings
-from constants_and_utils.utils.helpers import recursive_get
+from celery import shared_task
+
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    ProductsQuerySet,
+    DisbursementQuerySet,
+    ContactQuerySet,
+    PaymentsQuerySet,
+    ReverseModelQuerySet
+)
+from app.core.common.transaction_notifications import (
+    NotifyTransaction
+)
 
 
 class TasksHandler:
@@ -59,3 +71,46 @@ class TasksHandler:
                 e,
             )
             return error
+
+    @staticmethod
+    def send_reporter(data) -> str:
+        """_summary_
+
+        Args:
+            data (dict): {
+                "collection": "product",
+                }
+
+        Returns:
+            str: "Success"
+        """
+        send_reporter_test.delay(data)
+        return f"Collections send"
+
+
+@shared_task
+def send_reporter_test(data):
+    info = None
+    collection = data.get("collection", None)
+
+    if collection == "products":
+        info = ProductsQuerySet.find_all(format=True)
+    elif collection == "credit_lines":
+        info = CreditLinesQuerySet.find_all(query={})
+    elif collection == "disbursements":
+        info = DisbursementQuerySet.find_all({"deleted_at": None})
+    elif collection == "payments":
+        info = PaymentsQuerySet.find_all(
+            query={"deleted_at": None}, format=True)
+    elif collection == "contacts":
+        info = ContactQuerySet.find_all()
+    elif collection == "revers":
+        info = ReverseModelQuerySet.find_all()
+
+    else:
+        return "Collections not found"
+
+    for record in info:
+        NotifyTransaction.notify(record)
+
+    return "Info send"

@@ -1,0 +1,89 @@
+import json
+from os import environ
+from config import settings
+from celery import shared_task
+from functools import wraps
+import logging
+
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
+
+from app.core.common.utils import format_mongo_object
+from app.core.common.infraestructure.event_bridge_service_provider import (
+    EventBridgeServiceProvider
+)
+from app.core.common.utils import as_dict
+
+
+def handle_exceptions_notify(function):
+    @wraps(function)
+    def wrapper(self, *args, **kw):
+        try:
+            return function(self, *args, **kw)
+        except Exception as e:
+            with configure_scope() as scope:
+                scope.set_extra('errors', str(e))
+                capture_message(e)
+                logging.error(str(e))
+    return wrapper
+
+
+class NotifyTransaction:
+
+    @staticmethod
+    @handle_exceptions_notify
+    def notify(object_info: object):
+        data = {}
+        contract_name = None
+
+        # Mongo objects
+        if "to_mongo" in dir(object_info):
+            contract_name = object_info._class_name
+            data = format_mongo_object(object_info)
+
+        # MySql objects
+        elif "__class__" in dir(object_info):
+            contract_name = str(object_info.__class__).split(
+                ".")[-1].replace("'>", "")
+            data = as_dict(object_info)
+
+        if not data or not contract_name:
+            return
+
+        data["contract_id"] = settings.NOTIFICACTION_TRANSACTION_CONFIG.get(
+            contract_name, None)
+        data["deleted_at"] = data.get("deleted_at", None)
+
+        send_notify_transaction.delay(data)
+
+
+@shared_task
+def send_notify_transaction(data_to_send: dict):
+    """_summary_
+
+    Args:
+        kwargs (dict): _description_
+    """
+
+    source = environ.get("SOURCE_NOTIFICATIONS_EVENTS", None)
+    if not source:
+        return
+
+    try:
+        EventBridgeServiceProvider.put_events(
+            source=source,
+            detail_type='Notification',
+            detail=json.dumps(data_to_send)
+        )
+        capture_message(
+            "Publicado en MS reporter, source: {} para el contract {}".format(
+                source,
+                data_to_send.get("contract_id", None)))
+    except Exception as e:
+        error = 'Error when notifying transaction {}'.format(
+            e)
+        capture_message(error)
+
+    return f"The information was successfully sent to {source}"

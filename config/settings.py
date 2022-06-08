@@ -69,6 +69,15 @@ SOURCES = {
     }
 }
 
+# Reporter
+NOTIFICACTION_TRANSACTION_CONFIG = {
+    "DisbursementsModel": environ.get('EVENT_NOTIFICATIONS_DISBURSEMENTS', None),
+    "ContactsModel": "",  # TODO
+    "CreditLinesModel": environ.get('EVENT_NOTIFICATIONS_CREDITLINES', None),
+    "Payments": "",
+    "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None)
+}
+
 # Components
 DISBURSEMENTS_COMPONENTS = "app.core.disbursement_request.components"\
     ".{}.services"
