@@ -59,7 +59,7 @@ class PaymentsHandler:
         meta_calculator = payment.get("meta_calculate", None)
         meta_calculator = None if meta_calculator == 'None' else meta_calculator
 
-        if meta_calculator and meta_calculator != "/tmp" and validate_meta:
+        if meta_calculator and meta_calculator != "/tmp" and validate_meta != "false":
             return "payment cannot be deleted"
 
         PaymentsQuerySet.delete(query)
