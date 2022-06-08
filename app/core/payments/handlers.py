@@ -1,6 +1,7 @@
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
-    PaymentRequestSqlQuerySet
+    PaymentRequestSqlQuerySet,
+    PaymentsQuerySet
 )
 
 
@@ -41,3 +42,25 @@ class PaymentsHandler:
             )
         PaymentRequestSqlQuerySet.delete(query)
         return "payment request was removed"
+
+    @staticmethod
+    def put_delete_payments(params):
+        validate_meta = params.get("validate_meta", True)
+
+        query = {
+            "uuid": params.get("uuid_payment")
+        }
+
+        payment = PaymentsQuerySet.find_first(query)
+
+        if not payment:
+            return "payment not found"
+
+        meta_calculator = payment.get("meta_calculate", None)
+        meta_calculator = None if meta_calculator == 'None' else meta_calculator
+
+        if meta_calculator and meta_calculator != "/tmp" and validate_meta:
+            return "payment cannot be deleted"
+
+        PaymentsQuerySet.delete(query)
+        return "payment was removed"
