@@ -38,7 +38,7 @@ class PaymentsHandler:
         if not meta_calculator or meta_calculator != "/tmp" and not validate_meta:
             return "payment request cannot be deleted"
 
-        if is_calculated != "0":
+        if is_calculated != "0" and not validate_meta:
             return "payment request cannot be deleted is_calculated :{}".format(
                 is_calculated
             )
