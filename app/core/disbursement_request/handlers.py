@@ -522,9 +522,12 @@ class DisbursementHandler:
         log_cal_sentry = params.get('logCalSentry', False)
         check_states_in_cal = params.get('checkStatesInCal', False)
         call_in_payments = params.get('callInPayments', False)
+        key_process_redis = DisbursementHandler.build_key_process_credit_line(
+            credit_line.id, str_state, debt_date
+        )
 
         disbursement_storage = (
-            DisbursementHandler.validate_disbursement_in_redis(credit_line, debt_date))
+            DisbursementHandler.validate_disbursement_in_redis(key_process_redis))
 
         if disbursement_storage and not call_in_payments:
             return disbursement_storage
@@ -580,7 +583,8 @@ class DisbursementHandler:
             credit_line=credit_line,
             debt_date=debt_date,
             log_cal_sentry=log_cal_sentry,
-            check_states_in_cal=check_states_in_cal
+            check_states_in_cal=check_states_in_cal,
+            key_process_redis=key_process_redis
         )
 
     @staticmethod
@@ -594,6 +598,7 @@ class DisbursementHandler:
         log_cal_sentry = kwargs.get("log_cal_sentry", None)
         raise_error = kwargs.get("raise_error", True)
         check_states_in_cal = kwargs.get("check_states_in_cal", False)
+        key_process_redis = kwargs.get("key_process_redis")
 
         applications_payments = []
         itemized_charges = {}
@@ -690,7 +695,7 @@ class DisbursementHandler:
         # save response in redis______________________________________________
         if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
             DisbursementHandler.save_data_in_redis(
-                response, credit_line.id, debt_date)
+                response, key_process_redis)
 
         if not response['credit_line']:
             response.pop('credit_line')
@@ -699,12 +704,7 @@ class DisbursementHandler:
 
     @staticmethod
     def validate_disbursement_in_redis(
-        credit_line: object,
-        other_date: str = None) -> object:
-        key_process = "credit_line_{}_{}".format(
-            str(credit_line.id),
-            other_date if other_date else get_now(True)
-        )
+        key_process: str) -> object:
 
         storage_disbursement = redis.get(key_process)
 
@@ -716,19 +716,31 @@ class DisbursementHandler:
     @staticmethod
     def save_data_in_redis(
         data: dict,
-        credit_line_id: str,
-        other_date: str = None):
-
-        key_process = "credit_line_{}_{}".format(
-            credit_line_id,
-            other_date if other_date else get_now(True)
-        )
+        key_process: str):
 
         redis.set(
             key_process,
             json.dumps(data),
             ex=79200
         )
+
+    @staticmethod
+    def build_key_process_credit_line(
+        credit_line_id: str,
+        states: list,
+        other_date: str = None):
+
+        str_states = ""
+        if states:
+            str_states = '_'.join(str(state) for state in json.loads(states))
+
+        key_process = "credit_line_{}_{}_{}".format(
+            str(credit_line_id),
+            other_date if other_date else get_now(True),
+            str_states
+        )
+
+        return key_process
 
     @staticmethod
     def sum_of_charges_itemized(charges: dict) -> dict:
