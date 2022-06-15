@@ -13,4 +13,4 @@ def validate_disbursements_and_save_in_redis(credit_line_id: str):
     DisbursementHandler.get_disbursement({
         'contactId': disbursements[0]['contact_id'],
         'productId': disbursements[0]['product_id'],
-        'params': {'callInPayments': True}})
+        'params': {'validateRedis': False}})

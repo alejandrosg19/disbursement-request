@@ -8,7 +8,7 @@ from operator import itemgetter
 from bson.objectid import ObjectId
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-import traceback
+from app.core.products.purchase.process import PurchaseProcess
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -470,3 +470,4 @@ def storage_of_lines_with_many_disbursements():
         DisbursementHandler.get_disbursement({
             'contactId': credit_line['contact_id'],
             'productId': credit_line['product_id']})
+        PurchaseProcess.get_info(credit_line['uid'])

@@ -521,7 +521,7 @@ class DisbursementHandler:
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
         check_states_in_cal = params.get('checkStatesInCal', False)
-        call_in_payments = params.get('callInPayments', False)
+        validate_in_redis = params.get('validateRedis', True)
         key_process_redis = DisbursementHandler.build_key_process_credit_line(
             credit_line.id, str_state, debt_date
         )
@@ -529,7 +529,7 @@ class DisbursementHandler:
         disbursement_storage = (
             DisbursementHandler.validate_disbursement_in_redis(key_process_redis))
 
-        if disbursement_storage and not call_in_payments:
+        if disbursement_storage and validate_in_redis:
             return disbursement_storage
 
         if(with_calculations and str(params.get('withCalculations'))
