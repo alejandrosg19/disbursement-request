@@ -738,6 +738,9 @@ class CreditLineHandler:
             else:
                 raise UpdateRequestTypeInvalid
 
+            CreditLineHandler.update_credit_line(
+                params, {"amount_allowed": amount})
+
             # NOTIFICATION
             first_app = DisbursementQuerySet.find({
                 'contact_id': str(credit_line.contact_id),
@@ -756,8 +759,6 @@ class CreditLineHandler:
                 },
                 disbursement=first_app
             ).run()
-            CreditLineHandler.update_credit_line(
-                params, {"amount_allowed": amount})
 
         general_data = {
             "type_request": request.type_request,
