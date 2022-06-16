@@ -72,6 +72,7 @@ celery_app.conf.beat_schedule = {
         'schedule': crontab(minute='*/120')
     },
     'storage_of_lines_with_many_disbursements': {
-    'task': 'app.core.disbursement_request.tasks.storage_of_lines_with_many_disbursements',
-    'schedule': crontab(hour=0, minute=30)
+        'task': 'app.core.disbursement_request.tasks.storage_of_lines_with_many_disbursements',
+        'schedule': crontab(hour=0, minute=30)
+    }
 }
