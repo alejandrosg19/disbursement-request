@@ -1146,6 +1146,19 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_release_capital(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.release_capital(
+                data.get("credit_line_id", None))
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(
