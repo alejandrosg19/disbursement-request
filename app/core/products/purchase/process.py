@@ -3,7 +3,6 @@ from config import redis
 from bson.objectid import ObjectId
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.payments.helpers import validate_disbursements_and_save_in_redis
 from app.core.common.helpers import get_base_records
 from config.settings import (
     REDIS_TIME_OUT_REVERSE,
@@ -159,6 +158,9 @@ class PurchaseProcess:
         if len(data_disbursements) >= MAXIMUM_NUMBER_OF_DISBURSEMENTS:
             DisbursementHandler.save_data_in_redis(
                 response, key_process_redis)
+        else:
+            DisbursementHandler.delete_data_in_redis(
+                [key_process_redis])
 
         return response
 
@@ -202,10 +204,6 @@ class PurchaseProcess:
             'id': payment["credit_line_id"],
             'is_active': True
         })
-
-        # Updating disbursement information in redis with new payments
-        validate_disbursements_and_save_in_redis(str(credit_line.id))
-        PurchaseProcess.get_info(str(credit_line.uid), False)
 
         return {
             'customer_name': contact.get("name", None),

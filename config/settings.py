@@ -118,7 +118,7 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
-MAXIMUM_NUMBER_OF_DISBURSEMENTS = 8
+MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"

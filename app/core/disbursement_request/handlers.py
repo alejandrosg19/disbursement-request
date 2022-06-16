@@ -696,6 +696,9 @@ class DisbursementHandler:
         if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
             DisbursementHandler.save_data_in_redis(
                 response, key_process_redis)
+        else:
+            DisbursementHandler.delete_data_in_redis(
+                [key_process_redis])
 
         if not response['credit_line']:
             response.pop('credit_line')
@@ -704,7 +707,7 @@ class DisbursementHandler:
 
     @staticmethod
     def validate_disbursement_in_redis(
-        key_process: str) -> object:
+            key_process: str) -> object:
 
         storage_disbursement = redis.get(key_process)
 
@@ -715,8 +718,8 @@ class DisbursementHandler:
 
     @staticmethod
     def save_data_in_redis(
-        data: dict,
-        key_process: str):
+            data: dict,
+            key_process: str):
 
         redis.set(
             key_process,
@@ -725,10 +728,16 @@ class DisbursementHandler:
         )
 
     @staticmethod
+    def delete_data_in_redis(
+            key_process: str):
+        for id_process in key_process:
+            redis.delete(id_process)
+
+    @staticmethod
     def build_key_process_credit_line(
-        credit_line_id: str,
-        states: list,
-        other_date: str = None):
+            credit_line_id: str,
+            states: list,
+            other_date: str = None):
 
         str_states = ""
         if states:
