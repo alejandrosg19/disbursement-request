@@ -62,6 +62,20 @@ SOURCES = {
             environ.get('MS_EXTRACTS_URL', None)
         )
     },
+    "STP_SERVICE": {
+        "get_stp": '{}/api/v1/account/'.format(
+            environ.get('STP_SERVICE_URL', None)
+        )
+    }
+}
+
+# Reporter
+NOTIFICACTION_TRANSACTION_CONFIG = {
+    "DisbursementsModel": environ.get('EVENT_NOTIFICATIONS_DISBURSEMENTS', None),
+    "ContactsModel": "",  # TODO
+    "CreditLinesModel": environ.get('EVENT_NOTIFICATIONS_CREDITLINES', None),
+    "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
+    "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None)
 }
 
 # Components

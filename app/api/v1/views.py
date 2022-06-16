@@ -568,6 +568,18 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    def on_put_credit_line_on_demand(self, request, response, credit_line_uid):
+        """
+        Get credit line
+        """
+        try:
+            result = CreditLineHandler.update_credit_line_on_demand(
+                credit_line_uid, request.media)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class DisbursementPaymentView:
     @api.validate(
@@ -756,11 +768,11 @@ class CompaniesDisbuersementsView:
             'params': data,
         }
         try:
-            payments = DisbursementHandler.get_companies_disbursements(
+            disbursements = DisbursementHandler.get_companies_disbursements(
                 params
             )
             response.status = falcon.HTTP_200
-            response.media = payments
+            response.media = disbursements
         except Exception as e:
             format_error(e, response)
 
@@ -847,10 +859,22 @@ class PaymentsView:
 
     def on_put_delete_payments_request(self, request, response):
         """
-        Get payment methods
+        Put payment request
         """
         try:
             payment_methods = PaymentsHandler.put_delete_payment_requests(
+                request.params)
+            response.status = falcon.HTTP_200
+            response.media = payment_methods
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put_delete_payments(self, request, response):
+        """
+        Put payments
+        """
+        try:
+            payment_methods = PaymentsHandler.put_delete_payments(
                 request.params)
             response.status = falcon.HTTP_200
             response.media = payment_methods
@@ -1110,6 +1134,18 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_send_reporter(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.send_reporter(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(
@@ -1124,7 +1160,7 @@ class HealthViews:
         """
         params = request.params
         output = {
-            "status": "{} v2.2".format(os.getenv('TITLE'))
+            "status": "{} v2.6".format(os.getenv('TITLE'))
         }
         if params:
             key = list(params.keys())[0]

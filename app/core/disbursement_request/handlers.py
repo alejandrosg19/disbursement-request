@@ -631,7 +631,7 @@ class DisbursementHandler:
                 if with_calculations:
                     if (disbursement.flow_state
                         in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                        or check_states_in_cal):
+                            or check_states_in_cal):
                         calculate_instance = CalculateProcess(
                             contact=contact,
                             product=product,
@@ -1384,6 +1384,9 @@ class DisbursementHandler:
         list_disbursement = []
         for disbursement in disbursements:
             disbursement = format_mongo_object(disbursement)
+            if "credit_line_id" not in disbursement:
+                continue
+
             credit_line = CreditLinesQuerySet.find(
                 {'id': disbursement['credit_line_id']}
             )
@@ -1781,7 +1784,9 @@ class DisbursementHandler:
         disbursements_items_to_keep = [
             "id",
             "uid",
+            "meta_info",
             "plan_start_date",
+            "meta_info",
             "principal",
             "periods",
             "contact_bank"
@@ -1908,6 +1913,10 @@ class DisbursementHandler:
             "contact_bank", {}).get(
                 "destination_account_num", "")
 
+        if not extra_data["destination_account"]:
+            extra_data["destination_account"] = disbursement.get(
+                "meta_info", {}).get(
+                    "store", "")
         return extra_data
 
     @staticmethod

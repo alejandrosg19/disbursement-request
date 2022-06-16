@@ -166,3 +166,19 @@ def slack_disbursement_in_process(**kwargs):
         disbursement=disbursement,
         data_to_send=data,
     )
+
+@celery_app.task()
+def email_quota_increase_approved(**kwargs):
+    """[summary]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    data = BuildNotifiactionInformation.email_quota_increase_approved(
+        **kwargs)
+
+    EmailService.run(
+        data_to_send=data,
+    )

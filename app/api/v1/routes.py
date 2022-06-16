@@ -30,6 +30,10 @@ routes = {
         'view': TaskView(),
         'suffix': 'calculator'
     },
+    '/api/v1/test_reporter': {
+        'view': TaskView(),
+        'suffix': 'send_reporter'
+    },
 
     # Disbursements
     '/api/contacts/{contact_id}/disbursement'
@@ -118,6 +122,11 @@ routes = {
         'suffix': 'line'
     },
 
+    '/api/update_credit_line/{credit_line_uid}': {
+        'view': CreditLineView(),
+        'suffix': 'credit_line_on_demand'
+    },
+
     '/api/credit_line/{credit_line}'
 
     '/client/{contact_id}': CreditLineView(),
@@ -160,6 +169,10 @@ routes = {
     '/api/delete_payments_request': {
         'view': PaymentsView(),
         'suffix': 'delete_payments_request'
+    },
+    '/api/delete_payments': {
+        'view': PaymentsView(),
+        'suffix': 'delete_payments'
     },
     # Waldo's
     '/api/v1/otp': {

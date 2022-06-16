@@ -240,6 +240,95 @@ class PseManual(CommonManual):
         super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
 
+class CuentaBBVA(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+class CuentaBancoAzteca(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+
+class DemoManual(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+
+class DebitoBancolombiaManual(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)        
+
+
+class DebitoBancodeBogotaManual(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)        
+
+
 class DataLogicManual(CommonManual):
     """[summary]
         'Driver example'

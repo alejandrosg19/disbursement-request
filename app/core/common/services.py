@@ -358,3 +358,46 @@ class BankAccountApi:
                 capture_message(error)
                 logging.error(str(error))
             raise RuntimeError(error)
+
+
+class StpApi:
+
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE,
+    }
+
+    @staticmethod
+    def get_stp_account(document: str):
+        """[summary]
+
+        Args:
+            code (str): ""
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
+        source = recursive_get(settings.SOURCES,
+                               'STP_SERVICE.get_stp',
+                               default=False
+                               )
+        url = "{}{}".format(source, document)
+        if not environ.get('STP_SERVICE_URL', None):
+            return {}
+
+        try:
+            response = requests.get(
+                url=url,
+                headers=StpApi.headers
+            )
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            error = "stp account error {}".format(e)
+            with configure_scope() as scope:
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
+        return {}
