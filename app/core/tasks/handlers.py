@@ -14,6 +14,7 @@ from app.core.common.infraestructure.queryset import (
 from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
+from app.core.payments.release_capital import ReleaseCapital
 
 
 class TasksHandler:
@@ -86,6 +87,12 @@ class TasksHandler:
         """
         send_reporter_test.delay(data)
         return f"Collections send"
+
+    @staticmethod
+    def release_capital(credit_line_id: str) -> str:
+        release_capital = ReleaseCapital()
+        release_capital.execute(credit_line_id)
+        return "Suceess realase"
 
 
 @shared_task
