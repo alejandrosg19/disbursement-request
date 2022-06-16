@@ -24,20 +24,20 @@ def validate_and_save_otp(otp_code: str, info: str, ttl: int):
         info (str):1111
         ttl: 12
     """
-    # code, data = OtpServiceApi.get_otp(otp_code)
+    code, data = OtpServiceApi.get_otp(otp_code)
     otp_key = "{}{}".format(REDIS_OTP_KEY,
                             otp_code
                             )
 
-    # if code not in [200, 400]:
-    #     raise DataOtpNotFound(otp_code)
+    if code not in [200, 400]:
+        raise DataOtpNotFound(otp_code)
 
-    # if "is_valid" in data and data["is_valid"]:
-    #     ttl = ttl if ttl else int(environ.get(
-    #         'DEFAULT_TTL_OTP', 300))
+    if "is_valid" in data and data["is_valid"]:
+        ttl = ttl if ttl else int(environ.get(
+            'DEFAULT_TTL_OTP', 300))
 
-    if not redis.get(otp_key):
-        redis.set(otp_key, str(info), ex=ttl)
+        if not redis.get(otp_key):
+            redis.set(otp_key, str(info), ex=ttl)
 
 
 @celery_app.task(
