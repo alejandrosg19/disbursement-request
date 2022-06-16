@@ -3,6 +3,7 @@ from celery import shared_task
 from sentry_sdk import capture_message
 from app.core.common.utils import get_now
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
+from app.core.payments.helpers import validate_disbursements_and_save_in_redis
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
 )
@@ -46,6 +47,7 @@ def process_payments(payment_request_id, credit_line_id):
 
     release_capital = ReleaseCapital()
     release_capital.execute(credit_line_id)
+    validate_disbursements_and_save_in_redis(credit_line_id)
 
     EventNotification.notify_billing_payment(payment_request_id)
 

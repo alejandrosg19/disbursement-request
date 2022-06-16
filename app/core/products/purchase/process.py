@@ -1,10 +1,13 @@
+import json
 from config import redis
 from bson.objectid import ObjectId
-from config.settings import REDIS_TIME_OUT_REVERSE
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
-
 from app.core.common.helpers import get_base_records
+from config.settings import (
+    REDIS_TIME_OUT_REVERSE,
+    MAXIMUM_NUMBER_OF_DISBURSEMENTS
+)
 from app.core.common.utils import (
     validate_full_date,
     dict_to_redis_format,
@@ -12,7 +15,6 @@ from app.core.common.utils import (
     get_now,
     current_milli_time
 )
-
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     PaymentRequestSqlQuerySet,
@@ -49,7 +51,7 @@ REDIS_FIND_REVERSE_PAYMENT_REFERENCE = (
 class PurchaseProcess:
 
     @staticmethod
-    def get_info(credit_line_uid: str) -> dict:
+    def get_info(credit_line_uid: str, validate_redis: bool = True) -> dict:
         """[summary]
 
         Args:
@@ -72,6 +74,20 @@ class PurchaseProcess:
 
         if not contact:
             raise ContactNotFound(credit_line.contact_id)
+        
+        name_process = DisbursementHandler.build_key_process_credit_line(
+                    credit_line.id, json.dumps([DisbursementStatus.DISBURSED.value]))
+
+        key_process_redis = "{}{}".format(
+            "purchase_process_",
+            name_process
+        )
+
+        disbursement_storage = (
+            DisbursementHandler.validate_disbursement_in_redis(key_process_redis))
+
+        if disbursement_storage and validate_redis:
+            return disbursement_storage
 
         disbursements = DisbursementQuerySet.find_all({
             'credit_line_id': str(credit_line.id),
@@ -126,7 +142,7 @@ class PurchaseProcess:
             data_disbursements.append(single_application)
 
         resume['meta'] = itemized_charges
-        return {
+        response = {
             'customer_name': contact.get("name", None),
             'credit_reference': credit_line.uid if credit_line else None,
             'balance': (credit_line.amount_enabled if
@@ -138,6 +154,15 @@ class PurchaseProcess:
             "status": PurchaseProcessStatusResponse.APPROVED.value,
             "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }
+
+        if len(data_disbursements) >= MAXIMUM_NUMBER_OF_DISBURSEMENTS:
+            DisbursementHandler.save_data_in_redis(
+                response, key_process_redis)
+        else:
+            DisbursementHandler.delete_data_in_redis(
+                [key_process_redis])
+
+        return response
 
     @staticmethod
     def make_payment(data: dict) -> dict:

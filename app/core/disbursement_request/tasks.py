@@ -1,6 +1,7 @@
 import json
 import logging
 import traceback
+from config import settings
 from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
@@ -8,7 +9,7 @@ from bson.objectid import ObjectId
 from os import environ
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-import traceback
+from app.core.products.purchase.process import PurchaseProcess
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -495,3 +496,23 @@ def delete_disbursements_and_prepaids_simulated():
 
     for id in id_disbursements:
         PrepaidQuerySet.delete_find({'disbursement_id': id['id']})
+
+
+@shared_task
+def storage_of_lines_with_many_disbursements():
+    lines_with_many_disbursements = DisbursementsModel._get_collection().aggregate(
+        [
+            {'$group': {
+                '_id': '$credit_line_id',
+                'amount_of_disbursements': {'$sum': 1}}},
+            {'$match': {
+                'amount_of_disbursements': {
+                    '$gte': settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS}}}
+        ])
+
+    for line in lines_with_many_disbursements:
+        credit_line = CreditLinesQuerySet.find({'id': line['_id']})
+        DisbursementHandler.get_disbursement({
+            'contactId': credit_line['contact_id'],
+            'productId': credit_line['product_id']})
+        PurchaseProcess.get_info(credit_line['uid'])

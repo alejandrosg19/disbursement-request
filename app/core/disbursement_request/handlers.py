@@ -4,7 +4,7 @@ import os
 import importlib
 from bson.objectid import ObjectId
 from operator import itemgetter
-from config import settings
+from config import settings, redis
 import logging
 import traceback
 from sentry_sdk import (
@@ -516,11 +516,21 @@ class DisbursementHandler:
         params = params.get("params", {})
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
-        debt_date = params.get('dabtDate', "")
+        debt_date = params.get('debtDate', "")
 
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
         check_states_in_cal = params.get('checkStatesInCal', False)
+        validate_in_redis = params.get('validateRedis', True)
+        key_process_redis = DisbursementHandler.build_key_process_credit_line(
+            credit_line.id, str_state, debt_date
+        )
+
+        disbursement_storage = (
+            DisbursementHandler.validate_disbursement_in_redis(key_process_redis))
+
+        if disbursement_storage and validate_in_redis:
+            return disbursement_storage
 
         if(with_calculations and str(params.get('withCalculations'))
            .lower() == "false"):
@@ -573,7 +583,8 @@ class DisbursementHandler:
             credit_line=credit_line,
             debt_date=debt_date,
             log_cal_sentry=log_cal_sentry,
-            check_states_in_cal=check_states_in_cal
+            check_states_in_cal=check_states_in_cal,
+            key_process_redis=key_process_redis
         )
 
     @staticmethod
@@ -587,6 +598,7 @@ class DisbursementHandler:
         log_cal_sentry = kwargs.get("log_cal_sentry", None)
         raise_error = kwargs.get("raise_error", True)
         check_states_in_cal = kwargs.get("check_states_in_cal", False)
+        key_process_redis = kwargs.get("key_process_redis")
 
         applications_payments = []
         itemized_charges = {}
@@ -680,10 +692,64 @@ class DisbursementHandler:
             'pagination': info_disbursements['pagination']
         }
 
+        # save response in redis______________________________________________
+        if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
+            DisbursementHandler.save_data_in_redis(
+                response, key_process_redis)
+        else:
+            DisbursementHandler.delete_data_in_redis(
+                [key_process_redis])
+
         if not response['credit_line']:
             response.pop('credit_line')
 
         return response
+
+    @staticmethod
+    def validate_disbursement_in_redis(
+            key_process: str) -> object:
+
+        storage_disbursement = redis.get(key_process)
+
+        if not storage_disbursement:
+            return None
+
+        return json.loads(storage_disbursement)
+
+    @staticmethod
+    def save_data_in_redis(
+            data: dict,
+            key_process: str):
+
+        redis.set(
+            key_process,
+            json.dumps(data),
+            ex=79200
+        )
+
+    @staticmethod
+    def delete_data_in_redis(
+            key_process: str):
+        for id_process in key_process:
+            redis.delete(id_process)
+
+    @staticmethod
+    def build_key_process_credit_line(
+            credit_line_id: str,
+            states: list,
+            other_date: str = None):
+
+        str_states = ""
+        if states:
+            str_states = '_'.join(str(state) for state in json.loads(states))
+
+        key_process = "credit_line_{}_{}_{}".format(
+            str(credit_line_id),
+            other_date if other_date else get_now(True),
+            str_states
+        )
+
+        return key_process
 
     @staticmethod
     def sum_of_charges_itemized(charges: dict) -> dict:
