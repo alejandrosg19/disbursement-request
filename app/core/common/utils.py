@@ -130,6 +130,9 @@ def format_mongo_object(object_mongo: object,
     Returns:
         dict: [description]
     """
+    if not object_mongo:
+        return object_mongo
+
     dictionary = json.loads(object_mongo.to_json(
     )) if type(object_mongo) != dict else object_mongo
 

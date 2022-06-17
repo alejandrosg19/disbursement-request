@@ -19,12 +19,14 @@ class ComponentsHandler:
         # Data to buld info
         self.extra_information = kwargs.get('extra_information', {})
         self.disbursement = kwargs.get('disbursement', None)
+        self.credit_line = kwargs.get('credit_line', None)
         self.components_to_execute = []
         self.validate_component = kwargs.get('validate_component', True)
 
     def run(self):
         if not self.disbursement or not self.notification_types:
-            return
+            if not self.credit_line:
+                return
 
         self._validate_and_get_component_from_conf()
         for component_to_execute in self.components_to_execute:
@@ -36,12 +38,23 @@ class ComponentsHandler:
                         if isinstance(self.disbursement, dict)
                         else format_mongo_object(self.disbursement)
                     ),
+                    credit_line=(
+                        self.credit_line
+                        if isinstance(self.credit_line, dict)
+                        else format_mongo_object(self.credit_line)
+                    ),
                     extra_information=self.extra_information
                 )
 
     def _validate_and_get_component_from_conf(self):
+        product_id = ""
+        if self.disbursement:
+            product_id = self.disbursement["product_id"]
+        elif self.credit_line:
+            product_id = self.credit_line["product_id"]
+
         product = ProductsQuerySet.find({
-            'uuid': self.disbursement["product_id"]
+            'uuid': product_id
         })
         if not product:
             return
