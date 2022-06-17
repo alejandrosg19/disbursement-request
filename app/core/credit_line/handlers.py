@@ -757,7 +757,8 @@ class CreditLineHandler:
                     'agent': request.email,
                     'new_amount': format_value(amount),
                 },
-                disbursement=first_app
+                disbursement=first_app,
+                credit_line=credit_line
             ).run()
 
         general_data = {

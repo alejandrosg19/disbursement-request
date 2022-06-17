@@ -517,13 +517,11 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def email_quota_increase_approved(**kwargs):
-        disbursement = kwargs.get('disbursement', None)
-        credit_line = CreditLinesQuerySet.find(
-            {'id': disbursement['credit_line_id']})
-        product = ProductsQuerySet.find({"uuid": disbursement["product_id"]})
+        credit_line = kwargs.get('credit_line', None)
+        product = ProductsQuerySet.find({"uuid": credit_line["product_id"]})
 
         contact = BuildNotifiactionInformation.get_info_contact(
-            credit_line.credit_request_id)
+            credit_line["credit_request_id"])
 
         name = contact.get('name', '')
         return {
