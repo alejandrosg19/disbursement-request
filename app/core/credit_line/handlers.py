@@ -818,8 +818,7 @@ class CreditLineHandler:
             dict
         """
         query = {
-            "uid": credit_line_uid,
-            "is_active": True
+            "uid": credit_line_uid
         }
 
         credit_line = CreditLinesQuerySet.find(query)
