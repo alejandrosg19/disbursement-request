@@ -424,7 +424,9 @@ def notify_disbursements_in_arrears() -> dict:
             days_late_line = (
                 app.get("days_late", None)
                 if not days_late_line else days_late_line)
-
+            inf_periods = {
+                "periodicy": product.get("period", {}).get("type", "")
+            }
             disbursement_data = {
                 "uid": app.get("uid", ""),
                 "uuid": app.get("uuid", ""),
@@ -434,7 +436,9 @@ def notify_disbursements_in_arrears() -> dict:
                 "status": app.get("flow_state", ""),
                 "days_late": app.get("days_late", ""),
                 "moratorium_amount": mora_amount,
-
+                "periods": inf_periods,
+                "todayToPay": disbursement.get(
+                    "disbursements", {})[0].get("todayToPay", {})
             }
 
             total_disbursements.append(disbursement_data)
@@ -452,7 +456,11 @@ def notify_disbursements_in_arrears() -> dict:
         line_data['product_uuid'] = product.get("uuid", "")
         line_data['product_name'] = product.get("name", "")
         line_data['disbursements'] = total_disbursements
-
+        line_data['periods'] = inf_periods
+        line_data['payment_date'] = disbursement.get(
+            "disbursements", {})[0].get(
+                "todayToPay", {}).get("date", None)
+        line_data['amount_disbursed'] = credit_line.get("balance")
         data_credit_request = {
             "code": credit_request.get("code", ""),
             "approve_amount": credit_request.get("approve_amount", {}),
