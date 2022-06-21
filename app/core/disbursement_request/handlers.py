@@ -1971,6 +1971,8 @@ class DisbursementHandler:
         extra_data["quotas"] = f"{last_quota}/{periods}"
         extra_data["payment_capital"] = float(payment.pop("capital", 0))
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
+        extra_data["balance"] = float(
+            debt_left.get("today_to_pay", {}).get("total", 0))
 
         for charge, values in debt_left["readable_charges"].items():
             if charge in charges_default:

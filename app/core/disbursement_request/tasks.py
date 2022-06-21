@@ -267,8 +267,8 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     if transactions:
         for _, transaction_list in transactions.items():
             for transaction in transaction_list:
-                transaction["balance"] = ""
                 if transaction.get("type", None) == "disbursement":
+                    transaction["balance"] = ""
                     transaction["balance"] = amounts_to_pay.get(
                         transaction["uid"], 0)
 
