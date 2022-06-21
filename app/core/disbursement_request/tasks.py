@@ -100,7 +100,6 @@ def generate_extract_information_by_product() -> dict:
     Args:
         date_from (str): AAAA-MM-DD
         date_to (str): AAAA-MM-DD
-
     Returns:
     """
     actual_day = int(get_now(True).split("-")[2])
