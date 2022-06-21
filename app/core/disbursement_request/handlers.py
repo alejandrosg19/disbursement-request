@@ -697,8 +697,8 @@ class DisbursementHandler:
             DisbursementHandler.save_data_in_redis(
                 response, key_process_redis)
         else:
-            DisbursementHandler.delete_data_in_redis(
-                [key_process_redis])
+            if key_process_redis:
+                DisbursementHandler.delete_data_in_redis([key_process_redis])
 
         if not response['credit_line']:
             response.pop('credit_line')
@@ -721,6 +721,9 @@ class DisbursementHandler:
             data: dict,
             key_process: str):
 
+        if not key_process:
+            return
+
         redis.set(
             key_process,
             json.dumps(data),
@@ -730,6 +733,10 @@ class DisbursementHandler:
     @staticmethod
     def delete_data_in_redis(
             key_process: str):
+
+        if not key_process:
+            return
+
         for id_process in key_process:
             redis.delete(id_process)
 
