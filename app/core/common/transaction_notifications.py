@@ -56,6 +56,8 @@ class NotifyTransaction:
             contract_name, None)
         data["deleted_at"] = data.get("deleted_at", None)
 
+        if not data["contract_id"]:
+            return
         send_notify_transaction.delay(data)
 
 
