@@ -572,12 +572,7 @@ class CreditLineHandler:
             raise CreditUpdateRequestNotAllowed
 
         uids_mongo = CreditLinesRequestQuerySet\
-            .filter_records({
-                'status__in': [
-                    CreditLinesRequestStatus.PENDING.value,
-                    CreditLinesRequestStatus.ACCEPTED.value,
-                ]
-            }, {'uid'})
+            .filter_records({}, {'uid'})
 
         uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
 

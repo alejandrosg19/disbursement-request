@@ -318,7 +318,7 @@ class CreditLinesModel(BaseDocument, Document):
 
 
 class CreditLinesRequestModel(BaseDocument, Document):
-    uid = StringField()
+    uid = StringField(unique=True)
     email = StringField()
     amount = FloatField()
     type_request = StringField()
