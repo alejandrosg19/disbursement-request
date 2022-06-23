@@ -20,7 +20,8 @@ from app.core.common.utils import (
     parse_date,
     get_now, format_mongo_object,
     get_now,
-    info_dates_extract
+    info_dates_extract,
+    info_dates_extract_product
 )
 from app.core.common.services import StpApi
 
@@ -128,7 +129,7 @@ def generate_extract_information_by_product() -> dict:
 
     if not credit_lines:
         return "Not credit info for extract"
-    date_to, date_from, period = info_dates_extract()
+    date_to, date_from, period = info_dates_extract_product()
     credit_lines = [str(credit_line.id) for credit_line in credit_lines]
 
     for credit_line in credit_lines:
