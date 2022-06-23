@@ -276,6 +276,27 @@ def info_dates_extract():
     )
 
 
+def info_dates_extract_product():
+    """
+    Returns:
+        actual_date: "AAAA-MM-DD"
+        last_period: "AAAA-MM-DD"
+        period_date: "AAAA-MM"
+    """
+    today = datetime.date.today()
+    last_month = today - datetime.timedelta(days=30)
+    return (
+        "{}-{}".format(
+            str(last_month.strftime("%Y-%m")),
+            last_day_month(str(last_month.strftime("%Y-%m")))
+        ),
+        "{}-01".format(
+            str(last_month.strftime("%Y-%m"))
+        ),
+        str(last_month.strftime("%Y-%m")),
+    )
+
+
 def format_value(value):
     if value:
         value = str(value)
