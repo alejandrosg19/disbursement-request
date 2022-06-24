@@ -303,3 +303,11 @@ def format_value(value):
         value = "{:2f}".format(float(value))
         return "{:,}".format(float(value))
     return value
+
+def validate_bool(value):
+    default_values = ["True", "true", True, 1, "1"]
+
+    if value in default_values:
+        return True
+
+    return False
