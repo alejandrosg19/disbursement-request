@@ -75,7 +75,8 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
     "ContactsModel": "",  # TODO
     "CreditLinesModel": environ.get('EVENT_NOTIFICATIONS_CREDITLINES', None),
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
-    "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None)
+    "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
+    "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', "3bd70e25-5aed-4012-bb65-ab222e0c816e")
 }
 
 # Components

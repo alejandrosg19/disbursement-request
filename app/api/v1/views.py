@@ -89,12 +89,13 @@ def _handle_exception(error, back_trace):
         server_error: False
     else:
         message["status_code"] = 500
-        message["message"] = "Server error"
-        message["info_error"] = str(
-            back_trace).replace("python3.6", "").replace(
-                "python3.9", "").replace(
-                    "version", "").replace(
-                        "python", "")
+        message["message"] = "error sent to error log"
+        # message["info_error"] = str(
+        #     back_trace).replace("python3.6", "").replace(
+        #         "python3.9", "").replace(
+        #             "version", "").replace(
+        #                 "python", "")
+        message["info_error"] = "error sent to sentry"
         server_error: True
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))
