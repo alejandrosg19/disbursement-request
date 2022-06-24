@@ -1,21 +1,22 @@
 import uuid
 import json
 import os
-import importlib
-from bson.objectid import ObjectId
-from operator import itemgetter
-from config import settings, redis
 import logging
 import traceback
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
+import importlib
+from operator import itemgetter
 from app.core.common import utils
+from config import settings, redis
+from bson.objectid import ObjectId
+from app.core.common.utils import validate_bool
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.disbursement_request.components.handler import ComponentsHandler
+from sentry_sdk import (
+    capture_message,
+    configure_scope
+)
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
@@ -521,7 +522,7 @@ class DisbursementHandler:
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
         check_states_in_cal = params.get('checkStatesInCal', False)
-        validate_in_redis = params.get('validateRedis', True)
+        validate_in_redis = validate_bool(params.get('validateRedis', True))
         key_process_redis = DisbursementHandler.build_key_process_credit_line(
             credit_line.id, str_state, debt_date
         )
