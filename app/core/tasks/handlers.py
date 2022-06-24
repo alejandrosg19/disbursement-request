@@ -2,6 +2,7 @@ import importlib
 import requests
 from config import settings
 from celery import shared_task
+from constants_and_utils.utils.helpers import recursive_get
 
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,

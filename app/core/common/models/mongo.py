@@ -34,6 +34,7 @@ class ProductsModel(DynamicDocument):
     def save_record(data):
         record = ProductsModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
