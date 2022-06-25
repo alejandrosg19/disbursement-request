@@ -548,6 +548,11 @@ class PaymentRequestSqlQuerySet:
         return result
 
     @staticmethod
+    def find_by_query(query, get_obj=None):
+        result = PaymentRequest.find_by_query(query, get_obj)
+        return result
+
+    @staticmethod
     def save_meta(query, column, data):
         result = PaymentRequest.save_meta(query, column, json.dumps(data))
         return result

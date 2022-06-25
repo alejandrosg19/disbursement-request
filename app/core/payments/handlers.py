@@ -1,3 +1,4 @@
+from app.core.common.utils import get_now
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet,
@@ -21,48 +22,50 @@ class PaymentsHandler:
 
     @staticmethod
     def get_payment_requests(params):
-        payment_methods = PaymentRequestSqlQuerySet.find(params)
+        payment_methods = PaymentRequestSqlQuerySet.find_by_query(params)
         return payment_methods
 
     @staticmethod
     def put_delete_payment_requests(params):
-        validate_meta = params.get("validate_meta", None)
 
         query = {
             "sign": params.get("sign")
         }
-        payment_req = PaymentRequestSqlQuerySet.find(query)
+        payment_req = PaymentRequestSqlQuerySet.find_by_query(query)
+
+        if not payment_req:
+            return "payment_req not found"
+
         meta_calculator = payment_req.get("meta_calculator", None)
         is_calculated = str(payment_req.get("is_calculated", None))
 
-        if not meta_calculator or meta_calculator != "/tmp" and not validate_meta:
+        if not meta_calculator or meta_calculator != "/tmp":
             return "payment request cannot be deleted"
 
-        if is_calculated != "0" and not validate_meta:
+        if is_calculated != "0":
             return "payment request cannot be deleted is_calculated :{}".format(
                 is_calculated
             )
-        PaymentRequestSqlQuerySet.delete(query)
+        if not payment_req:
+            return "payment_req not found"
+
+        query_payments = {
+            "payment_request_id": payment_req.get("id")
+        }
+        date = get_now()
+        payments = PaymentsQuerySet.find(date, query_payments)
+
+        for pay in payments:
+            query_pay = {
+                "uuid": pay.get("uuid", None)
+            }
+            PaymentsQuerySet.delete(query_pay)
+
+        payment_req_to_delete = PaymentRequestSqlQuerySet.find(query)
+        if payment_req_to_delete:
+            PaymentRequestSqlQuerySet.delete(query)
         return "payment request was removed"
 
     @staticmethod
     def put_delete_payments(params):
-        validate_meta = params.get("validate_meta", None)
-
-        query = {
-            "uuid": params.get("uuid_payment")
-        }
-
-        payment = PaymentsQuerySet.find_first(query)
-
-        if not payment:
-            return "payment not found"
-
-        meta_calculator = payment.get("meta_calculate", None)
-        meta_calculator = None if meta_calculator == 'None' else meta_calculator
-
-        if meta_calculator and meta_calculator != "/tmp" and not validate_meta:
-            return "payment cannot be deleted"
-
-        PaymentsQuerySet.delete(query)
-        return "payment was removed"
+        pass

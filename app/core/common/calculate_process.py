@@ -94,13 +94,13 @@ class CalculateProcess:
             return
         current_payments = []
         for key, pay in enumerate(payments):
-            if int(float(pay['original_amount'])) <= 0:
+            if float(pay['original_amount']) <= 0:
                 continue
 
             single_pay = {
                 'item': key,
                 'id': pay['uuid'],
-                'amount': int(float(pay['original_amount'])),
+                'amount': float(pay['original_amount']),
                 'date': pay['date_at']
             }
             current_payments.append(single_pay)
