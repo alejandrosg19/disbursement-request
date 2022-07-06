@@ -183,7 +183,7 @@ def run_automatic_transitions(credit_line_id: dict):
         'state': ''
     }
     data = {
-        'startDate': "2022-06-03 14:08:02" if str(credit_request.get("code", "")) == "3566394920" else get_now(),
+        'startDate': "2022-06-21 14:08:02" if str(credit_request.get("code", "")) == "3716015711" else get_now(),
     }
 
     for transition in automatic_transitions:
