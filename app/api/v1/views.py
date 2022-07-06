@@ -309,8 +309,7 @@ class DisbursementView:
         Create disbursement
         """
         data = request.params
-        print(data)
-        
+                
         try:
             result = DisbursementHandler.all_disbursements(data)
             response.status = falcon.HTTP_200
