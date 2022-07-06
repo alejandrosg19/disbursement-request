@@ -186,8 +186,8 @@ class DisbursementHistoricalModel(DynamicDocument):
 
 
 class CreditLinesModel(BaseDocument, Document):
-    uuid = StringField(unique=True)
-    uid = StringField(unique=True)
+    uuid = StringField()
+    uid = StringField()
     contact_id = StringField()
     product_id = StringField()
     is_active = BooleanField()

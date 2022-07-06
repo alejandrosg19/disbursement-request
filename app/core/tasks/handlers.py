@@ -100,7 +100,7 @@ class TasksHandler:
     @staticmethod
     def run_automatic_transition(credit_line_id: str) -> str:
         print(credit_line_id)
-        credit_line_data = CreditLinesQuerySet.find({"uid": credit_line_id})
+        credit_line_data = CreditLinesQuerySet.find({"uuid": credit_line_id})
         if not credit_line_data:
             return "Credit line not Found"
 
