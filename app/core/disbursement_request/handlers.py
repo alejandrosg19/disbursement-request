@@ -2046,3 +2046,17 @@ class DisbursementHandler:
                             logging.error(str(error))
 
         return disbursements_to_edit
+
+    @staticmethod
+    def all_disbursements(request):
+        query_disbursements = {
+            'is_active': True,
+        }
+        order_by = '-created_at'
+        disbursements = DisbursementQuerySet \
+            .find_order(query_disbursements, order_by)
+        if not disbursements:
+            return {}
+
+        return disbursement_utils.get_json_disbursements(disbursements)
+    
