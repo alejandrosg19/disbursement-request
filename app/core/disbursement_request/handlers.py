@@ -435,7 +435,7 @@ class DisbursementHandler:
         new_amount = amount_enabled - amount_requested
 
         if new_amount < 0:
-            raise ExceedsAllowedForgiven
+            raise ExceedsAllowedForgiven(amount_enabled, amount_requested)
 
         record = {
             'id': credit_line.id
