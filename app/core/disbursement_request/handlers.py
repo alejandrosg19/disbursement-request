@@ -186,7 +186,9 @@ class DisbursementHandler:
 
         return {
             'prepaids': prepaids.get('items', {}).get('prepaid', []),
-            'payment_plan': payment_plan}
+            'calculator_config': disbursement_data["calculator_config"]["constants"],
+            'payment_plan': payment_plan
+        }
 
     @staticmethod
     def is_open(params: dict) -> dict:
