@@ -9,6 +9,7 @@ app/core/disbursement_request/__pycache__
 app/core/disbursement_request/components/__pycache__
 app/core/disbursement_request/components/return_capital/__pycache__
 app/core/disbursement_request/components/create_quotas/__pycache__
+app/core/disbursement_request/components/update_data_redis/__pycache__
 app/core/credit_line/__pycache__
 app/core/payments/__pycache__
 app/core/common/__pycache__
