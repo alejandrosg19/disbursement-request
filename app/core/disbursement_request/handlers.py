@@ -2070,7 +2070,7 @@ class DisbursementHandler:
             if not credit_line:
                 raise CreditRequestNotFound
             disbursed_query['credit_line_id'] = str(credit_line.id)
-        
+
         if params.get('states', None):
             array_states = (json.loads(params['states'])
                             if type(params['states']) == str else params['states'])
@@ -2080,8 +2080,6 @@ class DisbursementHandler:
             params,
             disbursed_query
         )
-        
-        
 
         list_disbursement = []
         if info_disbursements.get('disbursements', {}):
