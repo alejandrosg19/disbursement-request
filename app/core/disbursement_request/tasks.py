@@ -460,6 +460,7 @@ def notify_disbursements_in_arrears() -> dict:
         line_data['payment_date'] = disbursement.get(
             "disbursements", {})[0].get(
                 "todayToPay", {}).get("date", None)
+        line_data['created_at'] = str(credit_line.get("created_at",""))
         line_data['amount_disbursed'] = credit_line.get("balance")
         data_credit_request = {
             "code": credit_request.get("code", ""),
