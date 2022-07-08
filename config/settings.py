@@ -119,6 +119,8 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
+STATES_TO_VALIDATE_IN_REDIS = ['request-paid','request-disbursed']
+
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 
 PRODUCTS_TO_NOTIFY = [

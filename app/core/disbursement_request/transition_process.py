@@ -29,6 +29,11 @@ class TransitionProcess:
         if 'after' in state_from_to and 'actions' in state_from_to['before']:
             self._execute_actions(state_from_to['after']['actions'])
 
+        # update disbursements stored in redis_______________________________
+        if disbursement_next_state in settings.STATES_TO_VALIDATE_IN_REDIS:
+            self._execute_actions({'update_data_redis': []})
+
+        update_result = self.disbursement
         return update_result
 
     def _execute_actions(self, actions):
