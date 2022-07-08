@@ -72,7 +72,7 @@ SOURCES = {
 # Reporter
 NOTIFICACTION_TRANSACTION_CONFIG = {
     "DisbursementsModel": environ.get('EVENT_NOTIFICATIONS_DISBURSEMENTS', None),
-    "ContactsModel": "",  # TODO
+    "ContactsModel": environ.get('EVENT_NOTIFICATIONS_CONTACTS', None),
     "CreditLinesModel": environ.get('EVENT_NOTIFICATIONS_CREDITLINES', None),
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
     "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
