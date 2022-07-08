@@ -38,6 +38,10 @@ routes = {
         'view': TaskView(),
         'suffix': 'release_capital'
     },
+    '/api/v1/disbursements': {
+        'view': DisbursementView(),
+        'suffix': 'all'
+    },
     '/api/v1/run_automatic_transitions': {
         'view': TaskView(),
         'suffix': 'run_automatic_transitions'

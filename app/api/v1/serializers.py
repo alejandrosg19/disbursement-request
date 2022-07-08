@@ -135,6 +135,37 @@ class ItemsGetDisbursementFilters(BaseModel):
             "calculator for only disbursements in the disbursed state."))
 
 
+class ItemsGetAllDisbursementFilters(BaseModel):
+    states: Optional[Any] = Field(
+        None,
+        example=["request-status"],
+        description="States to filter by")
+    perPage: Optional[int] = Field(
+        None,
+        example=1,
+        description="Amount per page")
+    pageNumber: Optional[int] = Field(
+        None,
+        example=1,
+        description="Search page number")
+    contact_id: Optional[str] = Field(
+        None,
+        example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
+        description="Filter to search contact")
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="Active credit line status")
+    credit_line: Optional[str] = Field(
+        None,
+        example="101449965439",
+        description="Filter to find credit line by uid")
+    credit_request: str = Field(
+        None,
+        example="2319244433",
+        description="Credit application identification code")
+
+
 class ItemsGetDisbursementCompanyFilters(BaseModel):
     perPage: Optional[int] = Field(
         None,
@@ -348,6 +379,33 @@ class GeneralContactBank(BaseModel):
         None,
         example="123429",
         description="Origin account number")
+
+
+class GeneralContact(BaseModel):
+    updated_at: Optional[date] = Field(
+        None,
+        example="2022-02-15",
+        description="Contact update date")
+    created_at: Optional[date] = Field(
+        None,
+        example="2021-01-15",
+        description="Contact creation date")
+    document: str = Field(
+        None,
+        example="12334895675",
+        description="Contact identification number")
+    uuid: str = Field(
+        None,
+        example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
+        description=message_handler('MSG_DISBURSEMENT_UUID_IDENTIFIER'))
+    email: str = Field(
+        None,
+        example=message_handler('MSG_TEST_MAIL'),
+        description=message_handler('MSG_CONTACT_EMAIL'))
+    name: str = Field(
+        None,
+        example="Test Name",
+        description="Contact second last name")
 
 
 # Quotas Information
@@ -716,6 +774,26 @@ class GeneralInfoDisbursement(BaseModel):
         None,
         example="2021-09-22",
         description="Disbursement payment plan end date")
+
+
+class GeneralInfoAllDisbursement(BaseModel):
+    plan_start_date: str = Field(
+        None,
+        example="2021-07-22",
+        description="Disbursement payment plan start date")
+    principal: int = Field(
+        None,
+        example=500000,
+        description="Total disbursement value")
+    periods: int = Field(
+        None,
+        example=2,
+        description="Amount of quotas")
+    credit_request_id: Optional[str] = Field(
+        ...,
+        example="529943761",
+        description="identification number of the credit line configuration")
+    contact: GeneralContact
 
 
 class InfoPaginationDisbursement(BaseModel):
@@ -1631,6 +1709,11 @@ class CalculatorDisbursementResponseSerializer(BaseModel):
 
 class CreateDisbursementResponseSerializer(BaseModel):
     uuid_disbursement: Optional[GeneralInfoDisbursement]
+
+
+class GetAllDisbursementResponseSerializer(BaseModel):
+    disbursement: Optional[GeneralInfoAllDisbursement]
+    pagination: InfoPaginationDisbursement
 
 
 class FormsResponseSerializer(BaseModel):
