@@ -186,7 +186,9 @@ class DisbursementHandler:
 
         return {
             'prepaids': prepaids.get('items', {}).get('prepaid', []),
-            'payment_plan': payment_plan}
+            'calculator_config': disbursement_data["calculator_config"]["constants"],
+            'payment_plan': payment_plan
+        }
 
     @staticmethod
     def is_open(params: dict) -> dict:
@@ -435,7 +437,7 @@ class DisbursementHandler:
         new_amount = amount_enabled - amount_requested
 
         if new_amount < 0:
-            raise ExceedsAllowedForgiven
+            raise ExceedsAllowedForgiven(amount_enabled, amount_requested)
 
         record = {
             'id': credit_line.id
