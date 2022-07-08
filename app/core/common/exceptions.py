@@ -213,9 +213,9 @@ class DisbursementNotAllowForgiven(Exception):
 
 
 class ExceedsAllowedForgiven(Exception):
-    def __init__(self):
+    def __init__(self, amount_enabled="", amount_requested=""):
         self.code = 400
-        self.message = 'The value exceeds the max allowed'
+        self.message = f'The value {amount_requested} exceeds the max allowed {amount_enabled}'
 
 
 class PaymentRequestNotFound(Exception):

@@ -3,6 +3,7 @@ import requests
 from config import settings
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.utils import format_mongo_object
 
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -16,6 +17,7 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 from app.core.payments.release_capital import ReleaseCapital
+from app.core.credit_line.tasks import run_automatic_transitions
 
 
 class TasksHandler:
@@ -94,6 +96,16 @@ class TasksHandler:
         release_capital = ReleaseCapital()
         release_capital.execute(credit_line_id)
         return "Suceess realase"
+
+    @staticmethod
+    def run_automatic_transition(credit_line_id: str) -> str:
+        print(credit_line_id)
+        credit_line_data = CreditLinesQuerySet.find({"uuid": credit_line_id})
+        if not credit_line_data:
+            return "Credit line not Found"
+
+        run_automatic_transitions(format_mongo_object(credit_line_data))
+        return "Suceess run_automatic_transitions"
 
 
 @shared_task

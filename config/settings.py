@@ -76,7 +76,7 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
     "CreditLinesModel": environ.get('EVENT_NOTIFICATIONS_CREDITLINES', None),
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
     "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
-    "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', "3bd70e25-5aed-4012-bb65-ab222e0c816e")
+    "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', None)
 }
 
 # Components
@@ -118,6 +118,8 @@ PERIODICITY = {
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
+
+STATES_TO_VALIDATE_IN_REDIS = ['request-paid','request-disbursed']
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 

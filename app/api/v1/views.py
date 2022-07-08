@@ -97,7 +97,7 @@ def _handle_exception(error, back_trace):
         #         "python3.9", "").replace(
         #             "version", "").replace(
         #                 "python", "")
-        message["info_error"] = "error sent to sentry"
+        message["info_error"] = "error sent to error log"
         server_error: True
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))
@@ -1181,6 +1181,19 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_run_automatic_transitions(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.run_automatic_transition(
+                data.get("credit_line", None))
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(
@@ -1195,7 +1208,7 @@ class HealthViews:
         """
         params = request.params
         output = {
-            "status": "{} v2.7".format(os.getenv('TITLE'))
+            "status": "{} v2.9".format(os.getenv('TITLE'))
         }
         if params:
             key = list(params.keys())[0]

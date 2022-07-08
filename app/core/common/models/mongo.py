@@ -60,8 +60,8 @@ class ProductsModel(DynamicDocument):
 
 
 class DisbursementsModel(BaseDocument, Document):
-    uid = StringField()
-    uuid = StringField()
+    uid = StringField(unique=True)
+    uuid = StringField(unique=True)
     contact_id = StringField()
     product_id = StringField()
     credit_line_id = StringField()
