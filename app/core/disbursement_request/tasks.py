@@ -380,7 +380,7 @@ def notify_disbursements_in_arrears() -> dict:
         name_product = (product.get("calculator_config", {}).get(
             "calculator_values", {}).get("product", {}).get("name", ""))
 
-        if "aliatu" not in name_product:
+        if "aliatu" not in name_product.lower():
             continue
 
         delinquent_disbursements = DisbursementQuerySet.find_all({
@@ -427,6 +427,11 @@ def notify_disbursements_in_arrears() -> dict:
             inf_periods = {
                 "periodicy": product.get("period", {}).get("type", "")
             }
+            expiration_date = "N/A"
+            all_quotas = app.get("quotas", [])
+            if all_quotas:
+                expiration_date = all_quotas[-1].get("payment_date", "N/A")
+
             disbursement_data = {
                 "uid": app.get("uid", ""),
                 "uuid": app.get("uuid", ""),
@@ -435,6 +440,10 @@ def notify_disbursements_in_arrears() -> dict:
                 "principal": app.get("principal", ""),
                 "status": app.get("flow_state", ""),
                 "days_late": app.get("days_late", ""),
+                "expiration_date": expiration_date,
+                "payment_date": disbursement.get(
+                    "disbursements", {})[0].get(
+                        "todayToPay", {}).get("date", "N/A"),
                 "moratorium_amount": mora_amount,
                 "periods": inf_periods,
                 "todayToPay": disbursement.get(
