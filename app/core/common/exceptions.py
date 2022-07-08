@@ -60,6 +60,12 @@ class CreditLineNotFound(Exception):
         self.message = "credit line not found"
 
 
+class CreditRequestNotFound(Exception):
+    def __init__(self):
+        self.code = 403
+        self.message = "credit request not found"
+
+
 class UidIncorrect(Exception):
     def __init__(self):
         self.code = 4004

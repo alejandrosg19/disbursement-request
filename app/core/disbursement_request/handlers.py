@@ -46,6 +46,7 @@ from app.core.common.exceptions import (
     DisbursementState,
     KeysNotMatch,
     CreditLineNotFound,
+    CreditRequestNotFound,
     CreditLineNotActive,
     CreditLineBlocked,
     BlockingState,
@@ -2048,3 +2049,55 @@ class DisbursementHandler:
                             logging.error(str(error))
 
         return disbursements_to_edit
+
+    @staticmethod
+    def all_disbursements(params: dict) -> dict:
+        disbursed_query = {}
+
+        if params.get('contact_id', None):
+            query_contact = {'contactId': params['contact_id']}
+            contact_info, _, _ = get_base_records(query_contact)
+            disbursed_query['contact_id'] = str(contact_info["id"])
+
+        if params.get('credit_line', None):
+            credit_line = CreditLinesQuerySet.find(
+                {'uid': params['credit_line']})
+            if not credit_line:
+                raise CreditLineNotFound
+            disbursed_query['credit_line_id'] = str(credit_line.id)
+
+        if params.get('credit_request', None):
+            credit_line = CreditLinesQuerySet.find(
+                {'credit_request_id': params['credit_request']})
+            if not credit_line:
+                raise CreditRequestNotFound
+            disbursed_query['credit_line_id'] = str(credit_line.id)
+
+        if params.get('states', None):
+            array_states = (json.loads(params['states'])
+                            if type(params['states']) == str else params['states'])
+            disbursed_query['flow_state__in'] = array_states
+
+        info_disbursements = DisbursementQuerySet.find_and_return_paginator(
+            params,
+            disbursed_query
+        )
+
+        list_disbursement = []
+        if info_disbursements.get('disbursements', {}):
+            for disbursement in info_disbursements['disbursements']:
+                info_contact = ContactsModelQuerySet.find(
+                    {"id": disbursement.contact_id})
+                info_contact.pop("id")
+                credit_line = CreditLinesQuerySet.find(
+                    {'id': disbursement.credit_line_id})
+
+                list_disbursement.append({
+                    "plan_start_date": str(disbursement.plan_start_date),
+                    "principal": str(disbursement.principal),
+                    "periods": disbursement.periods,
+                    "credit_request_id": credit_line.credit_request_id,
+                    "contact": info_contact,
+                })
+            info_disbursements["disbursements"] = list_disbursement
+        return info_disbursements

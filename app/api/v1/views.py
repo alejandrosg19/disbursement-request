@@ -49,6 +49,7 @@ from .serializers import (
     CompaniesDisbursementsResponseSerializer,
     CalculatorDisbursementResponseSerializer,
     CreateDisbursementResponseSerializer,
+    GetAllDisbursementResponseSerializer,
     CreateCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
@@ -58,6 +59,7 @@ from .serializers import (
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
     ItemsGetDisbursementFilters,
+    ItemsGetAllDisbursementFilters,
     ItemsGetDisbursementCompanyFilters,
     ItemsGetLineFilters,
     ItemsGetTransactionFilters,
@@ -293,6 +295,25 @@ class DisbursementView:
         data = request.media
         try:
             result = DisbursementHandler.repair(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetAllDisbursementResponseSerializer,
+            HTTP_403=None
+        ), tags=['Disbursement'],
+        query=ItemsGetAllDisbursementFilters
+    )
+    def on_get_all(self, request, response):
+        """
+        Get all disbursement
+        """
+        data = request.params
+        try:
+            result = DisbursementHandler.all_disbursements(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
