@@ -99,8 +99,9 @@ def create_credit_line(
             'max_quotas_allowed': data.get("installments", 0),
             'credit_request_id': data.get('credit_request_id', None),
         }
+        start_date = data.get('start_date', None)
         credit_line_id = CreditLineHandler.create(params, data_create_line)
-        run_automatic_transitions(credit_line_id)
+        run_automatic_transitions(credit_line_id, start_date=start_date)
     except Exception as e:
         error = 'Line creation bus error: {}'.format(
             e
@@ -149,7 +150,7 @@ def create_contact(contact_details: dict) -> dict:
     return format_mongo_object(save_record)
 
 
-def run_automatic_transitions(credit_line_id: dict):
+def run_automatic_transitions(credit_line_id: dict, star_date: str = None):
     credit_line = CreditLinesQuerySet.find(
         {'uid': credit_line_id['uid'],
          'is_active': True
@@ -186,7 +187,7 @@ def run_automatic_transitions(credit_line_id: dict):
         'state': ''
     }
     data = {
-        'startDate': "2022-06-21 14:08:02" if str(credit_request.get("code", "")) == "3716015711" else get_now(),
+        'startDate': star_date if star_date else get_now(),
     }
 
     for transition in automatic_transitions:
