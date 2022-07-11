@@ -123,8 +123,10 @@ class DisbursementHandler:
         # Because at this point the disbursement does not exist in database
         # we need to simulate a disbursement
         start_date = str(parse_date(data.get('startDate'), True))
+        uid = disbursement_utils.get_random_number(9)
         disbursement_data = {
             "uuid": str(uuid.uuid4()),
+            "uid": uid,
             "product_id": product.uuid,
             "principal": int(data.get('principalAmount')),
             "original_principal": int(data.get('principalAmount')),
