@@ -389,7 +389,7 @@ class StpApi:
         url = "{}{}".format(source, document)
 
         if not environ.get('MS_EXTRACTS_URL', None):
-            return {}
+            return
 
         try:
             response = requests.get(
