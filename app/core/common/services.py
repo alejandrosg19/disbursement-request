@@ -287,6 +287,9 @@ class MsExtractsApi:
                             'MS_EXTRACT.store_extract',
                             default=False
                             )
+        if not environ.get('MS_EXTRACTS_URL', None):
+            return
+
         try:
             response = requests.post(
                 url=url,
@@ -384,8 +387,9 @@ class StpApi:
                                default=False
                                )
         url = "{}{}".format(source, document)
-        if not environ.get('STP_SERVICE_URL', None):
-            return {}
+
+        if not environ.get('MS_EXTRACTS_URL', None):
+            return
 
         try:
             response = requests.get(
