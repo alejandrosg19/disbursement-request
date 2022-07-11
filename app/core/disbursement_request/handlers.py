@@ -125,6 +125,7 @@ class DisbursementHandler:
         start_date = str(parse_date(data.get('startDate'), True))
         disbursement_data = {
             "uuid": str(uuid.uuid4()),
+            "uid": disbursement_utils.get_random_number(9),
             "product_id": product.uuid,
             "principal": int(data.get('principalAmount')),
             "original_principal": int(data.get('principalAmount')),
@@ -527,7 +528,7 @@ class DisbursementHandler:
         check_states_in_cal = params.get('checkStatesInCal', False)
         validate_in_redis = validate_bool(params.get('validateRedis', True))
         key_process_redis = DisbursementHandler.build_key_process_credit_line(
-            credit_line.id, str_state, debt_date
+            credit_line.id, params, debt_date
         )
 
         disbursement_storage = (
@@ -747,17 +748,23 @@ class DisbursementHandler:
     @staticmethod
     def build_key_process_credit_line(
             credit_line_id: str,
-            states: list,
+            params: dict,
             other_date: str = None):
+
+        states = params.get('states', None)
+        per_page = params.get("perPage", 15)
+        page_number = params.get("pageNumber", 1)
 
         str_states = ""
         if states:
             str_states = '_'.join(str(state) for state in json.loads(states))
 
-        key_process = "credit_line_{}_{}_{}".format(
+        key_process = "credit_line_{}_{}_{}_{}_{}".format(
             str(credit_line_id),
             other_date if other_date else get_now(True),
-            str_states
+            str_states,
+            (f"perPage_{per_page}"),
+            (f"pageNumber_{page_number}")
         )
 
         return key_process
