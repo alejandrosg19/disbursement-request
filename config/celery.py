@@ -29,10 +29,10 @@ def debug_task(self):
 
 
 celery_app.conf.beat_schedule = {
-    'check-incoming-payments': {
-        'task': 'app.core.payments.tasks.listen_incoming_payments',
-        'schedule': crontab()
-    },
+    # 'check-incoming-payments': {
+    #     'task': 'app.core.payments.tasks.listen_incoming_payments',
+    #     'schedule': crontab()
+    # },
     # 'check-unprocessed-payments': {
     #     'task': 'app.core.payments.tasks.check_unprocessed_payments',
     #     'schedule': crontab()
