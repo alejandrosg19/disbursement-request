@@ -33,13 +33,12 @@ def listen_incoming_create_credit_line():
         max_number_of_messages=10,
         wait_time_seconds=1
     )
-    capture_message("Llega a listen_incoming_create_credit_line")
+    capture_message("Llega a listen_incoming_create_credit_line: {}".format(messages))
 
     if 'Messages' not in messages.keys():
         capture_message("No hay Messages")
         return
 
-    capture_message("procesando Messages")
     for message in messages['Messages']:
         body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
@@ -70,6 +69,7 @@ def create_credit_line(
     #        "credit_request_id": "529943761"
     #    }
     # }
+    capture_message("procesando Message create_credit_line")
     try:
         data = json.loads(body_message['Message'])
         missing_paramater = validate_body(data)
