@@ -71,8 +71,8 @@ def create_credit_line(
         data = json.loads(body_message['Message'])
         missing_paramater = validate_body(data)
 
-        with configure_scope() as scope:
-            scope.set_extra('data received by credit line bus ', data)
+        capture_message("Creacion de line al cliente : {}".format(
+            data["contact"]["document"]))
 
         if missing_paramater:
             raise MissingParametersToCreateCreditLine(missing_paramater)
