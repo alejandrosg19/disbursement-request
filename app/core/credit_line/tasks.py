@@ -151,7 +151,7 @@ def create_contact(contact_details: dict) -> dict:
     return format_mongo_object(save_record)
 
 
-def run_automatic_transitions(credit_line_id: dict, star_date: str = None):
+def run_automatic_transitions(credit_line_id: dict, start_date: str = None):
     credit_line = CreditLinesQuerySet.find(
         {'uid': credit_line_id['uid'],
          'is_active': True
@@ -188,7 +188,7 @@ def run_automatic_transitions(credit_line_id: dict, star_date: str = None):
         'state': ''
     }
     data = {
-        'startDate': star_date if star_date else get_now(),
+        'startDate': start_date if start_date else get_now(),
     }
 
     for transition in automatic_transitions:
