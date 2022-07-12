@@ -34,15 +34,12 @@ def listen_incoming_create_credit_line():
         wait_time_seconds=1
     )
     capture_message("Llega a listen_incoming_create_credit_line: {}".format(messages))
-
     if 'Messages' not in messages.keys():
         return
 
     for message in messages['Messages']:
         body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
-        testing.delay()
-        capture_message("enviando a taks create_credit_line: {}".format(body_message))
         create_credit_line.delay(
             body_message,
             receipt_handle,
