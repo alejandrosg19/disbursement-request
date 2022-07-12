@@ -39,6 +39,7 @@ def listen_incoming_create_credit_line():
         capture_message("No hay Messages")
         return
 
+    capture_message("procesando Messages")
     for message in messages['Messages']:
         body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
