@@ -273,8 +273,11 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
                     transaction["balance"] = amounts_to_pay.get(
                         transaction["uid"], 0)
 
+    stp_account = ""
     stp_info = StpApi.get_stp_account(contact.get("document", None))
-    stp_account = stp_info.get("number", "")
+    if stp_info:
+        stp_account = stp_info.get("number", "")
+    
 
     product_info = format_mongo_object(
         product,
