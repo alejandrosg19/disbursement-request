@@ -307,7 +307,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     info_return["credit_information"][
         "total_disbursements"] = len(
             DisbursementQuerySet.find_all(query))
-    capture_message("Enviando")
     MsExtractsApi.save_extract(info_return)
 
 
