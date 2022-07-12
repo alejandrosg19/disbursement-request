@@ -36,6 +36,7 @@ def listen_incoming_create_credit_line():
     capture_message("Llega a listen_incoming_create_credit_line")
 
     if 'Messages' not in messages.keys():
+        capture_message("No hay Messages")
         return
 
     for message in messages['Messages']:
