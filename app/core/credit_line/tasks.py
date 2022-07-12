@@ -3,7 +3,6 @@ import json
 import logging
 import traceback
 from celery import shared_task
-from config.celery import celery_app
 from app.core.common.utils import get_now
 from app.core.common.utils import format_mongo_object
 from config.settings import CREDIT_LINE_CREATION_QUEUE
@@ -22,7 +21,7 @@ from app.core.common.infraestructure.queryset import (
 )
 
 
-@celery_app.task()
+@shared_task
 def testing():
     capture_message('test task')
 
@@ -51,7 +50,7 @@ def listen_incoming_create_credit_line():
         )
 
 
-@celery_app.task()
+@shared_task
 def create_credit_line(
         body_message,
         receipt_handle,
