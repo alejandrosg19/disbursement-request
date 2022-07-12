@@ -33,10 +33,10 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.payments.tasks.listen_incoming_payments',
         'schedule': crontab()
     },
-    'check-unprocessed-payments': {
-        'task': 'app.core.payments.tasks.check_unprocessed_payments',
-        'schedule': crontab()
-    },
+    # 'check-unprocessed-payments': {
+    #     'task': 'app.core.payments.tasks.check_unprocessed_payments',
+    #     'schedule': crontab()
+    # },
     'check-late-quotas': {
         'task': 'app.core.disbursement_request.tasks.check_late_quotas',
         'schedule': crontab(hour=0, minute=10)
