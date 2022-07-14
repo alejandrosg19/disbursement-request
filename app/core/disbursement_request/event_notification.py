@@ -20,8 +20,6 @@ class EventNotification:
 
     def notify_about_to_be_late_or_after(
             app: dict, quota: dict, date_configuration: dict):
-        capture_message("notify_about_to_be_late_or_after")
-
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
         credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})

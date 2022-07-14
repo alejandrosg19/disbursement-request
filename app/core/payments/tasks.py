@@ -17,6 +17,7 @@ from app.core.payments.release_capital import ReleaseCapital
 @shared_task
 def check_unprocessed_payments():
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
+    print("Procesando {} pagos".format(len(records)))
     if not records:
         return
     for record in records:
@@ -25,7 +26,7 @@ def check_unprocessed_payments():
         process_payments.delay(payment_request_id, credit_line_id)
 
 
-@shared_task
+@shared_task(queue="payments-queue")
 def process_payments(payment_request_id, credit_line_id):
     store_payment = StorePayment()
     pay_req_id = store_payment.run(payment_request_id)

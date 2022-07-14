@@ -82,7 +82,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
             data_to_publish.append({
                 'application': app,
-                'quota': result_quota[0]
+                'quota': result_quota[0] if result_quota else []
             })
 
         return data_to_publish

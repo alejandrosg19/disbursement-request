@@ -22,8 +22,14 @@ class PaymentsHandler:
 
     @staticmethod
     def get_payment_requests(params):
-        payment_methods = PaymentRequestSqlQuerySet.find_by_query(params)
-        return payment_methods
+        payment_requests = PaymentRequestSqlQuerySet.find_by_query(params)
+        if payment_requests:
+            date = get_now()
+            payments = PaymentsQuerySet.find(
+                date,
+                {"payment_request_id": payment_requests["id"]})
+            payment_requests["payments"] = payments
+        return payment_requests
 
     @staticmethod
     def put_delete_payment_requests(params):

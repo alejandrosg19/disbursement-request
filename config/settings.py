@@ -12,7 +12,8 @@ MONGO_URI = environ.get("MONGO_URI")
 REDIS = {
     'host': environ.get("REDIS_HOST"),
     'port': int(environ.get("REDIS_PORT")),
-    'password': environ.get("REDIS_PASS")
+    'password': environ.get("REDIS_PASS"),
+    'db': environ.get("REDIS_DB", 1)
 }
 
 AWS = {
@@ -119,7 +120,7 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
-STATES_TO_VALIDATE_IN_REDIS = ['request-paid','request-disbursed']
+STATES_TO_VALIDATE_IN_REDIS = ['request-paid', 'request-disbursed']
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 

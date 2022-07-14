@@ -9,7 +9,6 @@ load_dotenv()
 celery_app = Celery(
     'config',
     broker=f"redis://{REDIS['host']}:{REDIS['port']}/0",
-    backend=f"redis://{REDIS['host']}:{REDIS['port']}/1",
     include=[
         'app.core.common.tasks',
         'app.core.payments.tasks',
@@ -35,6 +34,9 @@ celery_app.conf.beat_schedule = {
     },
     'check-unprocessed-payments': {
         'task': 'app.core.payments.tasks.check_unprocessed_payments',
+        'options': {
+            'queue': 'payments-queue'
+        },
         'schedule': crontab()
     },
     'check-late-quotas': {

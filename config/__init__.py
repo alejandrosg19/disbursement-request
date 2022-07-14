@@ -37,6 +37,7 @@ redis = redis.Redis(
     host=settings.REDIS['host'],
     port=settings.REDIS['port'],
     password=settings.REDIS['password'],
+    db=settings.REDIS['db'],
 )
 
 sentry_logging = LoggingIntegration(
