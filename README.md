@@ -39,6 +39,7 @@ Ejecutar los siguientes comandos en terminales independientes
 - Ejecutar el trabajador `Celery`
     ```shell
     $ celery -A config.celery worker --loglevel=INFO
+    $ celery -A config.celery worker -n worker2 -P prefork -Q payments-queue
     ```
 - Ejecutar el trabajador `Celery` para crontab
     ```shell
