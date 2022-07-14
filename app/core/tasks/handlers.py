@@ -1,6 +1,6 @@
 import importlib
 import requests
-from config import settings
+from config import settings, redis
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import format_mongo_object
@@ -106,6 +106,40 @@ class TasksHandler:
 
         run_automatic_transitions(format_mongo_object(credit_line_data))
         return "Suceess run_automatic_transitions"
+
+    @staticmethod
+    def get_redis_key(redis_key) -> str:
+        """_summary_
+
+        Args:
+            data (dict): {
+                "collection": "product",
+                }
+
+        Returns:
+            str: "Success"
+        """
+
+        return {
+            "data_in_redis": str(redis.get(redis_key)),
+            "ttl": redis.ttl(redis_key)
+        }
+
+    @staticmethod
+    def delete_redis_key(redis_key) -> str:
+        """_summary_
+
+        Args:
+            data (dict): {
+                "collection": "product",
+                }
+
+        Returns:
+            str: "Success"
+        """
+        redis.delete(redis_key)
+
+        return f"key {redis_key} deleted"
 
 
 @shared_task

@@ -1194,6 +1194,28 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_get_get_redis(self, request, response, redis_key):
+        """
+        Run task
+        """
+        try:
+            result = TasksHandler.get_redis_key(redis_key)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put_remove_redis_key(self, request, response, redis_key):
+        """
+        Run task
+        """
+        try:
+            result = TasksHandler.delete_redis_key(redis_key)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(

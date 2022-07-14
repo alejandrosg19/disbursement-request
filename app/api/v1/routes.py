@@ -38,15 +38,23 @@ routes = {
         'view': TaskView(),
         'suffix': 'release_capital'
     },
-    '/api/v1/disbursements': {
-        'view': DisbursementView(),
-        'suffix': 'all'
-    },
     '/api/v1/run_automatic_transitions': {
         'view': TaskView(),
         'suffix': 'run_automatic_transitions'
     },
+    '/api/v1/redis/{redis_key}': {
+        'view': TaskView(),
+        'suffix': 'get_redis'
+    },
+    '/api/v1/delete_redis/{redis_key}': {
+        'view': TaskView(),
+        'suffix': 'remove_redis_key'
+    },
     # Disbursements
+    '/api/v1/disbursements': {
+        'view': DisbursementView(),
+        'suffix': 'all'
+    },
     '/api/contacts/{contact_id}/disbursement'
     '/{disbursement_id}/change-state/{state}': ApplicationTransitionView(),
 
