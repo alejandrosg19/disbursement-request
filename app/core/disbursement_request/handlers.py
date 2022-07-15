@@ -860,6 +860,9 @@ class DisbursementHandler:
 
         result = transition_processor.run()
 
+        result = (format_mongo_object(result) 
+            if isinstance(result, object) else result)
+
         return result
 
     @staticmethod
