@@ -141,6 +141,44 @@ class TasksHandler:
 
         return f"key {redis_key} deleted"
 
+    @staticmethod
+    def run_action(request: dict) -> str:
+        """_summary_
+
+        Args:
+            request (dict): {
+                "action": "retention_service",
+                "disbursment_uuid": "222"
+                }
+
+        Returns:
+            str: "Success"
+        """
+        action = request.get("action", None)
+        if not action:
+            return "Required component"
+
+        disbursment_uuid = request.get("disbursment_uuid", None)
+        disbursment = DisbursementQuerySet.find({
+            "uuid": disbursment_uuid
+        })
+
+        if not disbursment:
+            return f" Disbursment uuid {disbursment_uuid} not found"
+
+        service_location = settings.DISBURSEMENTS_COMPONENTS.format(action)
+        module = importlib.import_module(service_location)
+        module_instance = getattr(module, 'Service')
+
+        module_instance.run(
+            disbursement=disbursment,
+            data={},
+            product={},
+            params={}
+        )
+
+        return f"success component {action}"
+
 
 @shared_task
 def send_reporter_test(data):
