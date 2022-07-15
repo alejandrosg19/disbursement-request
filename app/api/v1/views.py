@@ -370,8 +370,8 @@ class ApplicationTransitionView:
             )
             response.status = falcon.HTTP_200
             response.media = {
-                "id": str(disbursement_updated.id),
-                "uid": disbursement_updated.uuid
+                "id": str(disbursement_updated['id']),
+                "uid": disbursement_updated['uid']
             }
         except Exception as e:
             format_error(e, response)
