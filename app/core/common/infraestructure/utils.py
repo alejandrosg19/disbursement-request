@@ -21,7 +21,8 @@ class credit_line_utils:
                 'is_active': credit_line.is_active,
                 'is_blocked': credit_line.is_blocked,
                 'line_state': credit_line.state,
-                'max_quotas_allowed': credit_line.max_quotas_allowed
+                'max_quotas_allowed': credit_line.max_quotas_allowed,
+                'credit_request': credit_line.credit_request_id
             }
         }
         return info_credit_line
