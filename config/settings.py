@@ -119,7 +119,7 @@ PERIODICITY = {
 
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
-DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
+DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ["request-init","request-ready-to-disburse","request-disbursed","request-rejected","request-paid"]
 
 STATES_TO_VALIDATE_IN_REDIS = ['request-paid', 'request-disbursed']
 
