@@ -429,7 +429,8 @@ class PrepaidsModel(BaseDocument, Document):
     @staticmethod
     def delete_find(query):
         record = PrepaidsModel.objects(**query).first()
-        record.delete()
+        if record:
+            record.delete()
 
         return {'msg': 'record delete'}
 
