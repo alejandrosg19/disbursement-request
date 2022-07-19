@@ -3,7 +3,6 @@ import requests
 from config import settings, redis
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.utils import format_mongo_object
 
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -17,10 +16,16 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 from app.core.payments.release_capital import ReleaseCapital
-from app.core.credit_line.tasks import run_automatic_transitions
+from app.core.common.enums import DisbursementStatus
 
 
 class TasksHandler:
+    """_summary_
+    The tasks created here are manual tasks, for testing.
+    Returns:
+        _type_: _description_
+    """
+
     @staticmethod
     def execute_manual_task(request: dict) -> str:
         """_summary_
@@ -99,13 +104,32 @@ class TasksHandler:
 
     @staticmethod
     def run_automatic_transition(credit_line_id: str) -> str:
-        print(credit_line_id)
-        credit_line_data = CreditLinesQuerySet.find({"uuid": credit_line_id})
-        if not credit_line_data:
-            return "Credit line not Found"
+        return {}
 
-        run_automatic_transitions(format_mongo_object(credit_line_data))
-        return "Suceess run_automatic_transitions"
+    @staticmethod
+    def manual_update_disbursement(request) -> str:
+        disbursement_uuid = request.get("uuid", None)
+        state = request.get("state", None)
+
+        if not disbursement_uuid or not state:
+            return "Required state and disbursement_uuid"
+
+        if state not in DisbursementStatus.values():
+            return f"State {state} not found"
+
+        disbusement = DisbursementQuerySet.find({"uuid": disbursement_uuid})
+        if not disbusement:
+            return f"disbusement {disbursement_uuid} not Found"
+
+        record = {
+            'uuid': disbursement_uuid
+        }
+        data_to_update = {
+            'flow_state': state,
+        }
+        DisbursementQuerySet.update(record, data_to_update)
+
+        return "Suceess"
 
     @staticmethod
     def get_redis_key(redis_key) -> str:

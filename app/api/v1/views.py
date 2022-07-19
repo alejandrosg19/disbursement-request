@@ -1216,6 +1216,17 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_put_manual_update_disbursement(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.manual_update_disbursement(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
     def on_post_run_action(self, request, response):
         """

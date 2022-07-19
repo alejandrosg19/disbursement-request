@@ -42,6 +42,10 @@ routes = {
         'view': TaskView(),
         'suffix': 'run_action'
     },
+    '/api/v1/manual_update_disbursement': {
+        'view': TaskView(),
+        'suffix': 'manual_update_disbursement'
+    },
     '/api/v1/run_automatic_transitions': {
         'view': TaskView(),
         'suffix': 'run_automatic_transitions'

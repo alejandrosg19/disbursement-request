@@ -19,6 +19,7 @@ class DisbursementStatus(Enum):
     DISBURSED = 'request-disbursed'
     REVERSED = 'request-reversed'
     BANK_REJECTED = "request-bank-rejected"
+    READY_TO_DISBURSE='request-ready-to-disburse'
 
     @staticmethod
     def values():
