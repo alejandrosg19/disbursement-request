@@ -375,6 +375,7 @@ class DisbursementHandler:
         query_disbursements = {
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid']),
+            'flow_state__nin': [DisbursementStatus.REJECTED.value]
         }
         order_by = '-created_at'
 
