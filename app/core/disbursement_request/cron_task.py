@@ -8,7 +8,6 @@ from app.core.common.utils import (
     add_or_substract_time,
     meta_date,
 )
-from sentry_sdk import capture_message
 from app.core.common.enums import DisbursementStatus
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.infraestructure.queryset import ProductsQuerySet
@@ -18,8 +17,6 @@ from app.core.disbursement_request.event_notification import EventNotification
 class NotifyApplicationsCloseToLateOrAfter():
 
     def handle(self) -> dict:
-        capture_message(
-            "1- Se esta ejecuentando notify_app : {}".format(get_now()))
         product_to_notify = ProductsQuerySet. \
             find_all_query({"notify_app__exists": True})
 
@@ -98,13 +95,6 @@ class NotifyApplicationsCloseToLateOrAfter():
 
 @shared_task()
 def notify(data_to_publish: dict, dates: dict):
-    capture_message(
-        "2 - llega notify notify_app: con "
-        "len de data_to_publish: {}, APP_ENV: {} ".format(
-            len(data_to_publish),
-            os.environ.get('APP_ENV', None),
-        )
-    )
     dates_with_config = dates['datesWithConfig']
 
     for value in data_to_publish:

@@ -354,8 +354,6 @@ def update_days_lates() -> dict:
 
 @shared_task
 def notify_disbursements_in_arrears() -> dict:
-    capture_message(
-        "1- llega notify_disbursements_in_arrears : {}".format(get_now()))
 
     credit_line_ids = DisbursementQuerySet.filter_records(
         {'days_late__gt': 0},
@@ -483,9 +481,6 @@ def notify_disbursements_in_arrears() -> dict:
         data_to_send.append(line_data)
         line_data = {}
 
-    capture_message("2- lineas a publicar en mora : {}".format(
-        len(data_to_send)))
-
     if not data_to_send:
         return
 
@@ -495,7 +490,7 @@ def notify_disbursements_in_arrears() -> dict:
             detail_type='communications',
             detail=json.dumps({"credit_lines": data_to_send})
         )
-        capture_message("3 - Publicado {} lineas".format(
+        capture_message("Publicado {} lineas en mora".format(
             len(data_to_send)))
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {}'.format(
