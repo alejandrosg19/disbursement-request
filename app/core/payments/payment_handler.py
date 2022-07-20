@@ -78,7 +78,8 @@ class PaymentHandler:
         else:
             redis.set(
                 signature_key,
-                payment_data_signature
+                payment_data_signature,
+                ex=86400
             )
 
     @staticmethod

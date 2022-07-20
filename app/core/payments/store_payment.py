@@ -88,7 +88,8 @@ class StorePayment:
 
         redis.set(
             self.key_process,
-            str(self.payment_request_id)
+            str(self.payment_request_id),
+            ex=72000
         )
 
         self.get_disbursements()
