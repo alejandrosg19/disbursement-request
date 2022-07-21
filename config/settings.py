@@ -119,9 +119,9 @@ PERIODICITY = {
 
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
-DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ["request-init","request-ready-to-disburse","request-disbursed","request-rejected","request-paid"]
+DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
-STATES_TO_VALIDATE_IN_REDIS = ['request-paid', 'request-disbursed']
+STATES_TO_VALIDATE_IN_REDIS = ["request-init","request-ready-to-disburse","request-disbursed","request-rejected","request-paid"]
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 
