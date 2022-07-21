@@ -102,7 +102,7 @@ class ReleaseCapital:
             .get_meta(last_payments['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         total_remain = meta_calculate['todayToPay']['total']
-        if total_remain > int(os.environ.get("CAPITAL_TOLERANCE_VALUE", 30)):
+        if total_remain > int(os.environ.get("CAPITAL_TOLERANCE_VALUE", 10)):
             return
 
         record = {
