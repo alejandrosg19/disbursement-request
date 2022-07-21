@@ -37,7 +37,7 @@ celery_app.conf.beat_schedule = {
         'options': {
             'queue': 'payments-queue'
         },
-        'schedule': crontab()
+        'schedule': crontab(minute='*/5')
     },
     'check-late-quotas': {
         'task': 'app.core.disbursement_request.tasks.check_late_quotas',
