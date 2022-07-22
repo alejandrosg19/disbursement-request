@@ -60,10 +60,10 @@ class NotifyTransaction:
         if not data["contract_id"]:
             return
 
-        # Only for test
-        documents_selected = ["203913", "238605", "454433", "4280179", "15717277"]
-        if contract_name == "ContactsModel":
-            data["document"] = random.choice(documents_selected)
+        # # Only for test
+        # documents_selected = ["203913", "238605", "454433", "4280179", "15717277"]
+        # if contract_name == "ContactsModel":
+        #     data["document"] = random.choice(documents_selected)
 
         send_notify_transaction.delay(data)
 
