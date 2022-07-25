@@ -1,6 +1,6 @@
 import os
 import io
-import glob
+import math
 import pdfkit
 from uuid import UUID
 from config import settings
@@ -21,6 +21,7 @@ from app.core.common.exceptions import (
     DisbursementNotFound,
     ContactNotFound
 )
+from app.core.common.utils import date_with_milliseconds
 
 
 def get_base_records(params) -> tuple:
@@ -102,84 +103,79 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_key
 
 
 def html_to_pdf(
-    templates: dict = {},
-    base_template: str = None,
-    footer: str = None,
-    pdf_in_base64: bool = False):
-
+        data_render: dict = {},
+        base_template: str = None,
+        name_final_pdf_file=None,
+        footer_file=None,
+        footer_coordinates=None,
+        conf_pages=None,
+        disbursement=None,
+        base_template_other_pages=None,
+        key_iterate=None,
+        pdf_in_base64 = False
+):
     """
     Args:
-        templates: {
+        data_render: {
             "template_name": data
         },
-        base_template: "my_html.html",
-        footer: { path: '', dimensions: ''}
-        pdf_in_base64: True,
+        base_template: "my_html.html"
     Returns:
 
     """
+    pdf_to_base64 = ""
     if not base_template:
         raise NameOfHtmlNotFound
 
-    pdf_to_base64 = ""
-
     # Render y Generate HTMLS___________________
-    for template, data in templates.items():
-        render = RenderTemplate(base_template)
-        render.render_template(data)
-        render.save_as_html(template)
+    data_iterate = data_render.get(key_iterate, [])
+    info_pages = calculate_items_per_page(conf_pages, len(data_iterate))
 
-    # Getting dir from htmls____________________
-    keys_templates = list(templates.keys())
-    name_templates = keys_templates[0][1:]
-    folder = "{}{}{}".format(
-        settings.STORAGE_FOLDER,
-        "/?",
-        name_templates,
-    )
-    htmls = glob.glob(folder)
-
-    options = {
-        'page-size': 'A4',
-        'margin-top': '0.75in',
-        'margin-right': '0.75in',
-        'margin-bottom': '0.15in',
-        'margin-left': '0.75in',
-    }
-
-    path_to_delete = []
-    for index, path_html in enumerate(htmls):
-        # Generating PDFs___________________________
-        output_pdf_partial = "{}{}{}{}{}".format(
+    pdfs_to_merge = []
+    files_to_delete = []
+    for page_render, query in info_pages.items():
+        name_file_html = "extract_{}-{}{}.html".format(
+            page_render,
+            date_with_milliseconds().replace(' ', '_') + "_",
+            disbursement
+        )
+        html_name = "{}{}{}".format(
             settings.STORAGE_FOLDER,
             "/",
-            index,
-            name_templates.replace(".html", ""),
-            ".pdf")
+            name_file_html,
+        )
+        data_render[key_iterate] = data_iterate[query[0]:query[1]]
 
-        pdfkit.from_file(path_html, output_pdf_partial, options=options)
+        base_template = (
+            base_template if int(
+                page_render
+            ) == 1 else base_template_other_pages)
 
-        # Add partial files to delete
-        path_to_delete.append(path_html)
-        path_to_delete.append(output_pdf_partial)
+        render = RenderTemplate(base_template)
+        render.render_template(data_render)
+        render.save_as_html(html_name)
 
-        if not footer:
-            continue
+        # Generating PDFs___________________________
+        output_pdf_partial = html_name.replace(".html", ".pdf")
 
-        # ADD footer ---------------------------------------------------------
-        footer_path = footer.get('path')
-        footer_dimensions = footer.get('dimensions')
+        options = {
+            'page-size': 'A4',
+            'margin-top': '0.2in',
+            'margin-right': '0.75in',
+            'margin-bottom': '0.75in',
+            'margin-left': '0.75in',
+        }
+        pdfkit.from_file(html_name, output_pdf_partial, options=options)
+
+        # ADD footer -----------------------------------------------
         packet = io.BytesIO()
         # create a new PDF with Reportlab
         can = canvas.Canvas(packet, pagesize=letter)
-        x, y, width, height = footer_dimensions
-
-        can.drawImage(footer_path, x, y, width, height)
+        x, y, x1, y1 = footer_coordinates
+        can.drawImage(footer_file, x, y, x1, y1)
         can.save()
-
         # move to the beginning of the StringIO buffer
         packet.seek(0)
-
         new_pdf = PdfFileReader(packet)
         # read your existing PDF
         existing_pdf = PdfFileReader(open(output_pdf_partial, "rb"))
@@ -188,47 +184,82 @@ def html_to_pdf(
         page = existing_pdf.getPage(0)
         page.mergePage(new_pdf.getPage(0))
         output.addPage(page)
-
         # finally, write "output" to a real file
-        output_pdf = "{}/{}{}.pdf".format(
+        output_pdf = "{}/{}_{}.pdf".format(
             settings.STORAGE_FOLDER,
-            index,
-            name_templates)
-
-        path_to_delete.append(output_pdf)
+            page_render,
+            name_final_pdf_file)
 
         outputStream = open(output_pdf, "wb")
         output.write(outputStream)
         outputStream.close()
 
-    # Merging PDFS_______________________________
-    folder_pdf = "{}{}".format(
-        folder if footer else folder.replace(".html", ""),
-        ".pdf"
-    )
-    pdfs = glob.glob(folder_pdf)
-    pdfs.sort()
-    output_pdf = "{}{}{}{}".format(
+        files_to_delete.extend([html_name, output_pdf_partial, output_pdf])
+        pdfs_to_merge.append(output_pdf)
+
+    # Merge Files
+    output_final_pdf = "{}/{}.pdf".format(
         settings.STORAGE_FOLDER,
-        "/",
-        name_templates[1:],
-        ".pdf")
+        name_final_pdf_file)
 
     merger = PdfFileMerger()
-    for pdf in pdfs:
+    for pdf in pdfs_to_merge:
         merger.append(open(pdf, 'rb'))
 
-    with open(output_pdf, 'wb') as salida:
-        merger.write(salida)
-
+    with open(output_final_pdf, 'wb') as out:
+        merger.write(out)
+    
     # PDF to base_64______________________________
     if pdf_in_base64:
-        pdf_to_base64 = render.pdf_to_base64(output_pdf)
+        pdf_to_base64 = render.pdf_to_base64(output_final_pdf)
 
-    # Delete partial files
-    path_to_delete.extend(pdfs)
-    for path_del in path_to_delete:
+    for path_del in files_to_delete:
         if os.path.exists(path_del):
             os.remove(path_del)
 
-    return (output_pdf, pdf_to_base64) if pdf_to_base64 else output_pdf
+    return (output_final_pdf, pdf_to_base64) if pdf_to_base64 else output_final_pdf
+
+
+def calculate_items_per_page(conf_pages, num_items) -> dict:
+    """_summary_
+
+    Args:
+        conf_pages (_type_): items_principal_page
+        num_items (_type_): items_per_page
+
+    Returns:
+        dict:
+            {
+                "1": (0, 2),
+                "2": (3, 5)
+            }
+    """ 
+    items_per_page = conf_pages.get("items_per_page", 100)
+    items_principal_page = conf_pages.get("items_principal_page", 100)
+
+    total_items_with_out_principal_page = num_items - items_principal_page
+
+    query_per_page = {
+        "1": (0, items_principal_page)
+    }
+
+    if total_items_with_out_principal_page <= 0:
+        return query_per_page
+
+    pages = math.ceil(
+        float(total_items_with_out_principal_page)/items_per_page)
+
+    init_page = 2
+    page_from = items_principal_page
+    page_to = items_principal_page
+
+    for _ in range(0, pages):
+        page = str(init_page)
+        if not page in query_per_page:
+            query_per_page.update(
+                {page: (page_from, page_from + items_per_page)})
+        init_page += 1
+
+        page_from += items_per_page
+        page_to += items_per_page
+    return query_per_page

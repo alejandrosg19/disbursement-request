@@ -191,12 +191,16 @@ class BuildNotifiactionInformation:
             }
         }
 
-        pdf_iterable = 1
         initial_quota = 0
         total_payments = []
-        dict_templates = {}
+
+        product_name = product.company.get('name', '').upper()
+        prefix = recursive_get(
+            settings.TEMPLATES, 'pdf_name_{}.name'.format(
+                product_name.lower()))
+
         name_file = "{}{}{}".format(
-            "plan_pagos_",
+            prefix,
             date_with_milliseconds().replace(' ', '_') + "_",
             disbursement['uuid']
         )
@@ -214,43 +218,41 @@ class BuildNotifiactionInformation:
 
             total_payments.append(data_payment)
 
-            if len(total_payments) >= 12:
-                format_name_file = "{}{}{}".format(
-                    str(pdf_iterable) + "_",
-                    name_file,
-                    ".html"
-                )
-
-                pdf_iterable += 1
-                data_template["payments"] = total_payments
-                data_template["initial_quota"] = (
-                    1 if initial_quota == 0 else initial_quota + 1)
-                dict_templates[format_name_file] = data_template.copy()
-                initial_quota = len(total_payments)
-                total_payments = []
-
-        format_name_file = "{}{}{}".format(
-            str(pdf_iterable) + "_",
-            name_file,
-            ".html"
-        )
-
         data_template["payments"] = total_payments
-        dict_templates[format_name_file] = data_template
         data_template["initial_quota"] = (
             1 if initial_quota == 0 else initial_quota + 1)
 
-        footer = "{}/{}".format(
-            settings.TEMPLATE_FOLDER_PATH,
-            recursive_get(settings.TEMPLATES, 'footer'))
-        footer_dimensions = recursive_get(
-            settings.IMAGE_DIMENSIONS, 'footer_payment_plan')
+        # __________________________________________________________
+        base_template = recursive_get(
+            settings.TEMPLATES, "plan_pagos_{}".format(product_name.lower()))
+        
+        base_template_other_pages = recursive_get(
+            settings.TEMPLATES, "other_pages_plan_pagos_{}".format(product_name.lower()))
+
+        footer_info = recursive_get(
+            settings.TEMPLATES, 'footer_{}'.format(
+                product_name.lower()))
+
+        footer_file = "{}/{}".format(settings.TEMPLATE_FOLDER_PATH,
+                                     footer_info.get("file"))
+
+        conf_pages = recursive_get(
+            settings.TEMPLATES, 'pages_{}'.format(
+                product_name.lower()))
+        
+        footer_coordinates = footer_info.get("coordinates", None)
 
         file_path, pdf_to_base64 = html_to_pdf(
-            dict_templates,
-            recursive_get(settings.TEMPLATES, 'paymentPlan'),
-            {'path': footer, 'dimensions': footer_dimensions},
-            True,
+            data_render=data_template,
+            base_template=base_template,
+            name_final_pdf_file=name_file,
+            footer_file=footer_file,
+            footer_coordinates=footer_coordinates,
+            conf_pages=conf_pages,
+            disbursement=disbursement['uuid'],
+            base_template_other_pages=base_template_other_pages,
+            key_iterate="payments",
+            pdf_in_base64=True
         )
 
         # Send PDF by AWS ________________________________________________

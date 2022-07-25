@@ -92,24 +92,40 @@ FILE_RULES = "{}{}".format(
     os.getcwd(),
     '/app/core/common/infraestructure/rules.json'
 )
+
+TEMPLATES = {
+    #TEMPLATES
+    'plan_pagos_aliatu': 'plan_pagos_aliatu.html',
+    'other_pages_plan_pagos_aliatu': 'other_pages_plan_pagos_aliatu.html',
+
+    #NAME PDF EMAIL
+    'pdf_name_aliatu':{
+        'name': 'plan_pagos'
+    },
+
+    #FOOTER
+    'footer_aliatu': {
+        "file": 'footer_aliatu.png',
+        "coordinates": (52, 0, 520, 95),
+    },
+
+    # CONF PAGES
+    'pages_aliatu': {
+        "items_principal_page": 12,
+        "items_per_page": 12
+    },
+}
+
 STORAGE_FOLDER = "{}{}".format(
     os.getcwd(),
     '/app/core/storage'
 )
-TEMPLATES = {
-    'paymentPlan': 'plan_pagos.html',
-    'footer': 'footer.png'
-}
-TEMPLATES_FOLDER = "app.core.common.render_template"
 
+TEMPLATES_FOLDER = "app.core.common.render_template"
 TEMPLATE_FOLDER_PATH = "{}{}".format(
     os.getcwd(),
     '/app/core/common/templates'
 )
-
-IMAGE_DIMENSIONS = {
-    'footer_payment_plan': [52, 0, 520, 95]
-}
 
 PERIODICITY = {
     'month': {
