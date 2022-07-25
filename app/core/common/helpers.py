@@ -114,14 +114,22 @@ def html_to_pdf(
         key_iterate=None,
         pdf_in_base64 = False
 ):
-    """
-    Args:
-        data_render: {
-            "template_name": data
-        },
-        base_template: "my_html.html"
-    Returns:
+    """_summary_
 
+    Args:
+        data_render (dict, optional): {"custom": "123"}.
+        base_template (str, optional): "my_html.html".
+        name_final_pdf_file (_type_, optional): "ending_name_pdf".
+        footer_file (_type_, optional): "my_footer.html"
+        footer_coordinates (_type_, optional): "(22,45,23,25)"
+        conf_pages (_type_, optional): {"items_principal_page": 12, "items_per_page": 12}
+        disbursement (_type_, optional): disbursement
+        base_template_other_pages (_type_, optional): "my_other_html.html"
+        key_iterate (_type_, optional): "payments".
+        pdf_in_base64 (bool, optional): True
+
+    Raises:
+        output_final_pdf
     """
     pdf_to_base64 = ""
     if not base_template:
