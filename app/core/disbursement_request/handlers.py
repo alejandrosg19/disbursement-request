@@ -674,7 +674,7 @@ class DisbursementHandler:
 
                 if single_application['chargesBeingCharged']:
                     itemized_charges = DisbursementHandler.sum_of_charges_itemized(
-                        single_application['chargesBeingCharged'])
+                        single_application['chargesBeingCharged'], itemized_charges)
 
                 today_to_pay = (single_application['todayToPay']
                                 if single_application['todayToPay'] else {})
@@ -771,9 +771,7 @@ class DisbursementHandler:
         return key_process
 
     @staticmethod
-    def sum_of_charges_itemized(charges: dict) -> dict:
-        itemized_charges = {}
-
+    def sum_of_charges_itemized(charges: dict, itemized_charges: dict) -> dict:
         for key, value in charges.items():
             if not isinstance(value, dict):
                 if key in itemized_charges:
