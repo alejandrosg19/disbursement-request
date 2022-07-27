@@ -423,7 +423,7 @@ class DispersionApi:
         Returns:
             [type]: dict
         """
-        url = environ.get('DISPERSION_SERVICE_URL', "https://ms-dispersion.sg-faas-plurall.com")
+        url = environ.get('DISPERSION_SERVICE_URL', None)
 
         if not url:
             return {}

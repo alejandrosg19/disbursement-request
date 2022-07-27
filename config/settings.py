@@ -70,7 +70,7 @@ SOURCES = {
     },
     "DISPERSION_SERVICE": {
         "get_bank_origen": '{}/api/v1/companies/id_company/banks'.format(
-            environ.get('DISPERSION_SERVICE_URL', "https://ms-dispersion.sg-faas-plurall.com"))
+            environ.get('DISPERSION_SERVICE_URL', None))
     }
 }
 

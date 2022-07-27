@@ -630,7 +630,7 @@ class DisbursementHandler:
         ]
         info_bank_origen = {}
         first_bank = []
-        if environ.get('FLAG_GET_INFO_ORIGIN_BANK', 1):
+        if environ.get('FLAG_GET_INFO_ORIGIN_BANK', None):
             company = product.company.get(
                 "uuid", None)
 
