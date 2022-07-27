@@ -4,6 +4,7 @@ import os
 import logging
 import traceback
 import importlib
+from os import environ
 from operator import itemgetter
 from app.core.common import utils
 from config import settings, redis
@@ -28,7 +29,6 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditRequestQuerySet,
     PaymentMethodsSqlQuerySet,
-    PaymentTypeSqlQuerySet,
     PrepaidQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
@@ -90,6 +90,7 @@ from app.core.common.infraestructure.utils import (
 )
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.common.enums import NotificationType, TypesCredit
+from app.core.common.services import DispersionApi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
@@ -627,6 +628,25 @@ class DisbursementHandler:
         items_quotas_to_exclude = [
             "deleted_at"
         ]
+        info_bank_origen = {}
+        first_bank = []
+        if environ.get('FLAG_GET_INFO_ORIGIN_BANK', 1):
+            company = product.company.get(
+                "uuid", None)
+
+            data = DispersionApi.get_origin_bank(company)
+            origin_banks = data.get("data", [])
+
+            if origin_banks:
+                first_bank = [
+                    d for d in origin_banks if d['deleted_at'] == None]
+
+            if first_bank:
+                info_bank_origen["name"] = first_bank[0].get("name")
+                info_bank_origen["account_type"] = first_bank[0].get(
+                    "account_type")
+                info_bank_origen["account"] = first_bank[0].get("account")
+
         total_purchases = len(info_disbursements.get("disbursements", []))
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
@@ -671,6 +691,19 @@ class DisbursementHandler:
                 single_application[
                     'chargesBeingCharged'] = calculate_instance \
                     .accumulated(formatted=True) if calculate_instance else {}
+
+                if info_bank_origen:
+                    single_application['disbursement'][
+                        "contact_bank"]["origin_bank_name"] = info_bank_origen.get(
+                            "name", "N/A")
+
+                    single_application['disbursement'][
+                        "contact_bank"]["origin_account_type"] = info_bank_origen.get(
+                            "account_type", "N/A")
+
+                    single_application['disbursement'][
+                        "contact_bank"]["origin_account_num"] = info_bank_origen.get(
+                            "account", "N/A")
 
                 if single_application['chargesBeingCharged']:
                     itemized_charges = DisbursementHandler.sum_of_charges_itemized(
