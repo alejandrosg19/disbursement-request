@@ -67,6 +67,10 @@ SOURCES = {
         "get_stp": '{}/api/v1/account/'.format(
             environ.get('STP_SERVICE_URL', None)
         )
+    },
+    "DISPERSION_SERVICE": {
+        "get_bank_origen": '{}/api/v1/companies/id_company/banks'.format(
+            environ.get('DISPERSION_SERVICE_URL', "https://ms-dispersion.sg-faas-plurall.com"))
     }
 }
 
@@ -78,7 +82,7 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
     "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
     "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', None),
-    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None) # TODO
+    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None)
 }
 
 # Components
@@ -94,16 +98,16 @@ FILE_RULES = "{}{}".format(
 )
 
 TEMPLATES = {
-    #TEMPLATES
+    # TEMPLATES
     'plan_pagos_aliatu': 'plan_pagos_aliatu.html',
     'other_pages_plan_pagos_aliatu': 'other_pages_plan_pagos_aliatu.html',
 
-    #NAME PDF EMAIL
-    'pdf_name_aliatu':{
+    # NAME PDF EMAIL
+    'pdf_name_aliatu': {
         'name': 'plan_pagos'
     },
 
-    #FOOTER
+    # FOOTER
     'footer_aliatu': {
         "file": 'footer_aliatu.png',
         "coordinates": (52, 0, 520, 95),
@@ -137,7 +141,8 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
-STATES_TO_VALIDATE_IN_REDIS = ["request-init","request-ready-to-disburse","request-disbursed","request-rejected","request-paid"]
+STATES_TO_VALIDATE_IN_REDIS = ["request-init", "request-ready-to-disburse",
+                               "request-disbursed", "request-rejected", "request-paid"]
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 

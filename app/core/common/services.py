@@ -405,3 +405,50 @@ class StpApi:
                 capture_message(error)
                 logging.error(str(error))
         return {}
+
+
+class DispersionApi:
+
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE
+    }
+
+    @staticmethod
+    def get_origin_bank(company_uuid: str):
+        """[summary]
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
+        url = environ.get('DISPERSION_SERVICE_URL', "https://ms-dispersion.sg-faas-plurall.com")
+
+        if not url:
+            return {}
+
+        url_service = recursive_get(
+            settings.SOURCES,
+            'DISPERSION_SERVICE.get_bank_origen',
+            default=''
+        ).replace("id_company", company_uuid)
+        print(url_service)
+
+        try:
+            response = requests.get(
+                url=url_service,
+                headers=DispersionApi.headers
+            )
+            if response.status_code != 200:
+                return {}
+
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            error = "product request error {}".format(e)
+            with configure_scope() as scope:
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
+            return {}
