@@ -188,7 +188,8 @@ class BuildNotifiactionInformation:
                 "installmentsNumber": disbursement.get('periods', ''),
                 "disbursedDate": short_date(disbursement.get(
                     'plan_start_date', '').replace('-', '/'))
-            }
+            },
+            "expedition_date": get_now()[0:10].replace('-','/')
         }
 
         initial_quota = 0

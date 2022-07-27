@@ -78,7 +78,7 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
     "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
     "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', None),
-    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None) # TODO
+    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None)  # TODO
 }
 
 # Components
@@ -94,23 +94,36 @@ FILE_RULES = "{}{}".format(
 )
 
 TEMPLATES = {
-    #TEMPLATES
+    # TEMPLATES
     'plan_pagos_aliatu': 'plan_pagos_aliatu.html',
     'other_pages_plan_pagos_aliatu': 'other_pages_plan_pagos_aliatu.html',
-
-    #NAME PDF EMAIL
-    'pdf_name_aliatu':{
+    'plan_pagos_plurall': 'plan_pagos_plurall.html',
+    'other_pages_plan_pagos_plurall': 'other_pages_plan_pagos_plurall.html',
+    
+    # NAME PDF EMAIL
+    'pdf_name_aliatu': {
+        'name': 'plan_pagos'
+    },
+    'pdf_name_plurall': {
         'name': 'plan_pagos'
     },
 
-    #FOOTER
+    # FOOTER
     'footer_aliatu': {
         "file": 'footer_aliatu.png',
         "coordinates": (52, 0, 520, 95),
     },
-
+    'footer_plurall': {
+        "file": 'footer_plurall.png',
+        "coordinates": (60, 10, 460, 95),
+    },
+    
     # CONF PAGES
     'pages_aliatu': {
+        "items_principal_page": 12,
+        "items_per_page": 12
+    },
+    'pages_plurall': {
         "items_principal_page": 12,
         "items_per_page": 12
     },
@@ -137,7 +150,8 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
-STATES_TO_VALIDATE_IN_REDIS = ["request-init","request-ready-to-disburse","request-disbursed","request-rejected","request-paid"]
+STATES_TO_VALIDATE_IN_REDIS = ["request-init", "request-ready-to-disburse",
+                               "request-disbursed", "request-rejected", "request-paid"]
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 
