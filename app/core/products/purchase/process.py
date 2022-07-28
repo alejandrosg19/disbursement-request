@@ -137,7 +137,7 @@ class PurchaseProcess:
                                      else today_to_pay['last_quota'])
 
             itemized_charges = DisbursementHandler.sum_of_charges_itemized(
-                charges)
+                charges, itemized_charges)
 
             data_disbursements.append(single_application)
 
