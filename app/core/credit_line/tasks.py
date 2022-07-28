@@ -35,6 +35,7 @@ def listen_incoming_create_credit_line():
     )
     logging.warning('Ejecuentando listen_incoming_create_credit_line!')
     print("listen_incoming_create_credit_line")
+    capture_message('listen_incoming_create_credit_line {}'.format(messages))
     if 'Messages' not in messages.keys():
         return
 

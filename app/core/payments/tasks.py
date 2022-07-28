@@ -70,6 +70,7 @@ def listen_incoming_payments():
         max_number_of_messages=10,
         wait_time_seconds=1
     )
+    capture_message('listen_incoming_payments {}'.format(messages))
 
     if 'Messages' not in messages.keys():
         return
