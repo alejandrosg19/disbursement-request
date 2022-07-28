@@ -33,6 +33,8 @@ def listen_incoming_create_credit_line():
         max_number_of_messages=10,
         wait_time_seconds=1
     )
+    logging.warning('Ejecuentando listen_incoming_create_credit_line!')
+    print("listen_incoming_create_credit_line")
     if 'Messages' not in messages.keys():
         return
 

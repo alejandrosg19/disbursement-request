@@ -1,4 +1,5 @@
 import json
+import logging
 from celery import shared_task
 from sentry_sdk import capture_message
 from app.core.common.utils import get_now
@@ -62,7 +63,8 @@ def testing():
 def listen_incoming_payments():
     if not PAYMENTS_INBOUND_QUEUE:
         return
-
+    logging.warning('Ejecuentando listen_incoming_paymentst!')
+    print("listen_incoming_paymentst")
     messages = SQSServiceProvider.receive_message(
         queue_url=PAYMENTS_INBOUND_QUEUE,
         max_number_of_messages=10,
