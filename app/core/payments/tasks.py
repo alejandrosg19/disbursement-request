@@ -17,7 +17,7 @@ from app.core.payments.release_capital import ReleaseCapital
 @shared_task
 def check_unprocessed_payments():
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
-    capture_message("Procesando: {} pagos".format(len(records)))
+    capture_message("Procesando {} pagos".format(len(records)))
     if not records:
         return
     for record in records:
