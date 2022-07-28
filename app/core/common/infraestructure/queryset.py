@@ -431,6 +431,10 @@ class PrepaidQuerySet:
     def delete_find(query):
         return PrepaidsModel.delete_find(query)
 
+    @staticmethod
+    def find_all():
+        return PrepaidsModel.find_all()
+
 
 class CompaniesQuerySet:
     @staticmethod

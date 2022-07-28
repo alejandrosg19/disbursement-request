@@ -434,6 +434,11 @@ class PrepaidsModel(BaseDocument, Document):
 
         return {'msg': 'record delete'}
 
+    @staticmethod
+    def find_all():
+        records = PrepaidsModel.objects.all()
+        return records
+
 
 class CompaniesModel(BaseDocument, Document):
     uuid = StringField()

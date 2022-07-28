@@ -10,7 +10,8 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     ContactQuerySet,
     PaymentsQuerySet,
-    ReverseModelQuerySet
+    ReverseModelQuerySet, 
+    PrepaidQuerySet
 )
 from app.core.common.transaction_notifications import (
     NotifyTransaction
@@ -222,6 +223,8 @@ def send_reporter_test(data):
         info = ContactQuerySet.find_all()
     elif collection == "revers":
         info = ReverseModelQuerySet.find_all()
+    elif collection == "prepaids":
+        info = PrepaidQuerySet.find_all()
 
     else:
         return "Collections not found"
