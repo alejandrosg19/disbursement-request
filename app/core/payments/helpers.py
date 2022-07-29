@@ -1,3 +1,4 @@
+import json
 from bson.objectid import ObjectId
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.infraestructure.queryset import (
@@ -19,5 +20,7 @@ def validate_disbursements_and_save_in_redis(credit_line_id: str):
     DisbursementHandler.get_disbursement({
         'contactId': disbursements[0]['contact_id'],
         'productId': disbursements[0]['product_id'],
-        'params': {'validateRedis': False}})
+        'params': {
+                'validateRedis': False,
+                'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS)}})
     PurchaseProcess.get_info(str(credit_line.uid), False)
