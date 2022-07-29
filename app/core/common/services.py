@@ -433,8 +433,6 @@ class DispersionApi:
             'DISPERSION_SERVICE.get_bank_origen',
             default=''
         ).replace("id_company", company_uuid)
-        print(url_service)
-
         try:
             response = requests.get(
                 url=url_service,
