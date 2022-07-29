@@ -22,7 +22,7 @@ venv
 sonnar.sh
 .sonnar.sh.swp
 .sonar_lock
-sonar-project.properties
+# sonar-project.properties
 .scannerwork
 .vscode/*
 app/core/payments/__pycache__/__init__.cpython-36.pyc
