@@ -216,6 +216,20 @@ class CreditLineHandler:
             'deleted_at': None
         }
         record = CreditLinesQuerySet.save_record(credit_line_data)
+
+        # Send WebHook
+        extra_information_webhook = CreditLineHandler.get_line({
+            'contactId': str(contact['id'])
+        })
+
+        ComponentsHandler(
+            notification_types=[
+                NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value
+            ],
+            credit_line=record,
+            extra_information=extra_information_webhook
+        ).run()
+
         return record
 
     @staticmethod
