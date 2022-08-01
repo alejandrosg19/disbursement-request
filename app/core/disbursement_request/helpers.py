@@ -555,7 +555,6 @@ class BuildNotifiactionInformation:
             "url": extra_information_component.get("url", None),
         }
 
-
     @staticmethod
     def webhook_credit_line_creation(**kwargs) -> dict:
         extra_information = kwargs.get("extra_information", {})
@@ -563,18 +562,12 @@ class BuildNotifiactionInformation:
         data_amounts = {}
         for key, info in extra_information.items():
             data_amounts = info.get("amounts", {})[0]
-        
-        extra_information[key]["amounts"] = data_amounts      
 
-        data_to_send["url"] = kwargs.get(
+        extra_information[key]["amounts"] = data_amounts
+        extra_information["url"] = kwargs.get(
             "component_information", {}).get("url", "")
 
-        return {
-            "credit_line": credit_line["uid"],
-            "uid": disbursement["uid"],
-            "state": extra_information_component.get("state", None),
-            "url": extra_information_component.get("url", None),
-        }
+        return extra_information
 
     @staticmethod
     def get_info_contact(code: str) -> dict:
