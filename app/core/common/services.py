@@ -450,3 +450,39 @@ class DispersionApi:
                 capture_message(error)
                 logging.error(str(error))
             return {}
+
+
+class ExternalApi:
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE,
+    }
+
+    @staticmethod
+    def send_data(url: str, data: str):
+        """[summary]
+
+        Args:
+            code (str): ""
+
+        Raises:
+            RuntimeError:
+
+        Returns:
+            [type]: dict
+        """
+        try:
+            response = requests.post(
+                url=url,
+                json=data
+            )
+            print(data)
+            print(response.json())
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            error = "stp account error {}".format(e)
+            with configure_scope() as scope:
+                scope.set_extra("errors", str(error))
+                scope.set_extra("back_trace", str(traceback.format_exc()))
+                capture_message(error)
+                logging.error(str(error))
+        return {}
