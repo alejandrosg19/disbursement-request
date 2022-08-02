@@ -40,6 +40,7 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 
+
 class StorePayment:
 
     def run(self, payment_request_id: str) -> str:
@@ -82,19 +83,20 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            capture_message("Payment is already being processed {}".format(
-                procces_payment_request_id))
+            if redis.ttl(self.key_process) > 610 or redis.ttl(self.key_process) == -1:
+                redis.delete(self.key_process)
             return False
 
         redis.set(
             self.key_process,
             str(self.payment_request_id),
-            ex=72000
+            ex=610
         )
 
         self.get_disbursements()
         if not self.disbursements:
-            capture_message('no disbursements for {}'.format(self.payment_request_id))
+            capture_message('no disbursements for {}'.format(
+                self.payment_request_id))
             self.update_payment_request_and_make_return()
             return True
 

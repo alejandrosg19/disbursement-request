@@ -19,7 +19,7 @@ class DisbursementStatus(Enum):
     DISBURSED = 'request-disbursed'
     REVERSED = 'request-reversed'
     BANK_REJECTED = "request-bank-rejected"
-    READY_TO_DISBURSE='request-ready-to-disburse'
+    READY_TO_DISBURSE = 'request-ready-to-disburse'
 
     @staticmethod
     def values():
@@ -169,6 +169,9 @@ class NotificationType(Enum):
     SMS_FULL_REFUND = "sms_full_refund"
 
     SLACK_DUSBURSEMENT_PROCESS = "slack_disbursement_in_process"
+
+    WEBHOOK_DISBURSEMENT_DISBURSED = "webhook_disbursement_disbursed"
+    WEBHOOK_CREDIT_LINE_CREATION = "webhook_credit_line_creation"
 
     @staticmethod
     def values():

@@ -1,7 +1,7 @@
 from config.celery import celery_app
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.disbursement_request.components import (
-    EmailService, SlackService, SmsService
+    EmailService, SlackService, SmsService, WebHookService
 )
 
 
@@ -182,3 +182,37 @@ def email_quota_increase_approved(**kwargs):
     EmailService.run(
         data_to_send=data,
     )
+
+@celery_app.task()
+def webhook_credit_line_creation(**kwargs):
+    """[summary]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    data_to_send =  BuildNotifiactionInformation.webhook_credit_line_creation(
+        **kwargs)
+    WebHookService.run(
+        data_to_send=data_to_send,
+    )
+    return
+
+
+@celery_app.task()
+def webhook_disbursement_state(**kwargs):
+    """[summary]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    data = BuildNotifiactionInformation.webhook_disbursement_state(
+        **kwargs)
+
+    WebHookService.run(
+        data_to_send=data,
+    )
+    return

@@ -17,7 +17,6 @@ from app.core.payments.release_capital import ReleaseCapital
 @shared_task
 def check_unprocessed_payments():
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
-    capture_message("Procesando - {} pagos".format(len(records)))
     if not records:
         return
     for record in records:
@@ -31,10 +30,6 @@ def process_payments(payment_request_id, credit_line_id):
     store_payment = StorePayment()
     pay_req_id = store_payment.run(payment_request_id)
     if not pay_req_id:
-        capture_message(
-            "it is no necessary to release capital pay_req_id: {}".format(
-                pay_req_id
-            ))
         return
 
     if not PaymentRequestSqlQuerySet.find({
