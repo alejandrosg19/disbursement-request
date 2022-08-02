@@ -103,6 +103,9 @@ def generate_extract_information_by_product() -> dict:
         date_to (str): AAAA-MM-DD
     Returns:
     """
+    if not environ.get('MS_EXTRACTS_URL', None):
+        return
+
     actual_day = int(get_now(True).split("-")[2])
     products = ProductsQuerySet.find_all_query({
         "extract_generation_configuration__extract_generation_cut_by_product": True,
@@ -150,6 +153,9 @@ def generate_extract_information_by_client() -> dict:
 
     Returns:
     """
+    if not environ.get('MS_EXTRACTS_URL', None):
+        return
+
     products = ProductsQuerySet.find_all_query({
         "extract_generation_configuration__extract_generation_cut_by_product": False,
     })
@@ -277,7 +283,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     stp_info = StpApi.get_stp_account(contact.get("document", None))
     if stp_info:
         stp_account = stp_info.get("number", "")
-    
 
     product_info = format_mongo_object(
         product,
@@ -469,7 +474,7 @@ def notify_disbursements_in_arrears() -> dict:
         line_data['payment_date'] = disbursement.get(
             "disbursements", {})[0].get(
                 "todayToPay", {}).get("date", None)
-        line_data['created_at'] = str(credit_line.get("created_at",""))
+        line_data['created_at'] = str(credit_line.get("created_at", ""))
         line_data['amount_disbursed'] = credit_line.get("balance")
         data_credit_request = {
             "code": credit_request.get("code", ""),
