@@ -475,8 +475,14 @@ class ExternalApi:
                 url=url,
                 json=data
             )
-            print(data)
-            print(response.json())
+            capture_message("data enviada {} respuesta: {}".format(
+                data,
+                response.json()
+            ))
+            print("data enviada {} respuesta: {}".format(
+                data,
+                response.json()
+            ))
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "stp account error {}".format(e)

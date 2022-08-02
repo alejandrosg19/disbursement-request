@@ -558,7 +558,6 @@ class BuildNotifiactionInformation:
     @staticmethod
     def webhook_credit_line_creation(**kwargs) -> dict:
         extra_information = kwargs.get("extra_information", {})
-        credit_line = kwargs.get("credit_line", {})
         data_amounts = {}
         for key, info in extra_information.items():
             data_amounts = info.get("amounts", {})[0]
@@ -566,6 +565,8 @@ class BuildNotifiactionInformation:
         extra_information[key]["amounts"] = data_amounts
         extra_information["url"] = kwargs.get(
             "component_information", {}).get("url", "")
+
+        extra_information["uuid_product"] = extra_information.pop(key)
 
         return extra_information
 
