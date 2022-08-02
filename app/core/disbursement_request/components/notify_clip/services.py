@@ -32,7 +32,7 @@ class Service:
             "status": "",
             "template_name": None,
             "template_model": {
-                "name": "{} {}".format(contact['first_name'], contact['last_name']),
+                "name": "{} {}".format(contact.get("first_name", ""), contact.get("last_name", "")),
                 "amount": credit_line.amount_allowed,
                 "date_paid": str(disbursement.closed_at)
             }
