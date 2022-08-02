@@ -206,11 +206,7 @@ def generate_extract_information_by_client() -> dict:
         )
 
 
-@shared_task(
-    autoretry_for=(RuntimeError,),
-    default_retry_delay=60,
-    retry_kwargs={'max_retries': 3}
-)
+@shared_task()
 def build_and_send_extract_information(**kwargs: dict) -> dict:
     credit_line_id = kwargs.get("credit_line_id", None)
     date_from = kwargs.get("date_from", "")
