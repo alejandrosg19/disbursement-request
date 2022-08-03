@@ -71,8 +71,6 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
         if not self.payment_request:
-            capture_message("no payment request {} found".format(
-                self.payment_request_id))
             raise PaymentRequestNotFound
 
         self.payment_request_date = str(self.payment_request.date_to_calculate)
