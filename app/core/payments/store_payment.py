@@ -83,14 +83,14 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            if redis.ttl(self.key_process) > 610 or redis.ttl(self.key_process) == -1:
+            if redis.ttl(self.key_process) > 86400 or redis.ttl(self.key_process) == -1:
                 redis.delete(self.key_process)
             return False
 
         redis.set(
             self.key_process,
             str(self.payment_request_id),
-            ex=610
+            ex=86400
         )
 
         self.get_disbursements()
