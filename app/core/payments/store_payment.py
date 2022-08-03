@@ -185,7 +185,7 @@ class StorePayment:
 
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
         if not self.disbursements:
-            capture_message("no disbursements for: {}".format(
+            print("no disbursements for: {}".format(
                 query_disbursements))
 
     def get_values_to_pay(self,
