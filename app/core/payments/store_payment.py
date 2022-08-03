@@ -95,8 +95,6 @@ class StorePayment:
 
         self.get_disbursements()
         if not self.disbursements:
-            capture_message('no disbursements for {}'.format(
-                self.payment_request_id))
             self.update_payment_request_and_make_return()
             return True
 
