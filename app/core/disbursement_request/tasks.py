@@ -530,5 +530,10 @@ def storage_of_lines_with_many_disbursements():
         credit_line = CreditLinesQuerySet.find({'id': line['_id']})
         DisbursementHandler.get_disbursement({
             'contactId': credit_line['contact_id'],
-            'productId': credit_line['product_id']})
-        PurchaseProcess.get_info(credit_line['uid'])
+            'productId': credit_line['product_id'],
+            'params': {
+                'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS),
+                'validateRedis': False
+            }})
+        # PurchaseProcess.get_info(credit_line['uid'])
+
