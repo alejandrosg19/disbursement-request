@@ -124,7 +124,6 @@ class CalculateProcess:
                                     str(self.calculator_object))
                     scope.set_extra("disbursement_uuid",
                                     self.disbursement['uuid'])
-                    capture_message("Logs Calculator")
 
             response = requests.post(
                 url,
