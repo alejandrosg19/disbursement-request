@@ -970,10 +970,14 @@ class DisbursementHandler:
                     "todayToPay.total",
                     default=0
                 )
+            
+            uid_application = [str(app.uid) for app in disbursements 
+            if str(app.id) == payment["disbursement_id"]][0]
 
             data_payment = {
                 "id": payment["id"],
                 "application": payment["disbursement_id"],
+                "uid_application": uid_application,
                 'pay_at': payment["date_at"],
                 'amount': payment["original_amount"],
                 'capital': payment["capital"],
