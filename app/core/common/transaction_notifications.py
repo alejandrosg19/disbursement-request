@@ -15,6 +15,7 @@ from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
+from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import as_dict
 
 
@@ -60,10 +61,20 @@ class NotifyTransaction:
         if not data["contract_id"]:
             return
 
-        # # Only for test
-        # documents_selected = ["203913", "238605", "454433", "4280179", "15717277"]
-        # if contract_name == "ContactsModel":
-        #     data["document"] = random.choice(documents_selected)
+        if contract_name == "CreditLinesModel":
+            if not data.get("contact_id", None):
+                return
+
+        if contract_name == "DisbursementsModel":
+            if not data.get("contact_id", None) or not data.get(
+                    "credit_line_id", None):
+                return
+            if data.get("flow_state", None) not in [
+                    DisbursementStatus.DISBURSED.value,
+                    DisbursementStatus.PAID.value]:
+                return
+            for quota in data.get("quotas", []):
+                quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
 
         send_notify_transaction.delay(data)
 

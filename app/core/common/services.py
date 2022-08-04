@@ -479,10 +479,6 @@ class ExternalApi:
                 data,
                 response.json()
             ))
-            print("data enviada {} respuesta: {}".format(
-                data,
-                response.json()
-            ))
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "stp account error {}".format(e)
