@@ -82,12 +82,6 @@ def store_incoming_payment_request(
 ):
     message = json.loads(body_message['Message'])
     try:
-        capture_message(
-            "Payment received by bus, date: {}, message: {}".format(
-                get_now(),
-                message
-            )
-        )
         PaymentHandler.run(message)
     finally:
         SQSServiceProvider.delete_message(
