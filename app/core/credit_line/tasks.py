@@ -112,6 +112,7 @@ def create_credit_line(
             scope.set_extra('backtrace', str(traceback.format_exc()))
             scope.set_extra('received data', data)
             capture_message(error)
+            logger.error(error)
             logging.error(str(error))
     finally:
         SQSServiceProvider.delete_message(
