@@ -1238,7 +1238,19 @@ class TaskView:
             response.media = result
         except Exception as e:
             format_error(e, response)
-            
+
+    def on_get_logs(self, request, response):
+        """
+        Run task
+        """
+        try:
+            result = TasksHandler.get_logs()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
     @api.validate(
         resp=Response(

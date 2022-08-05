@@ -58,3 +58,4 @@ app/core/disbursement_request/components/send_slack/__pycache__/services.cpython
 app/core/tasks/__pycache__/
 app/core/disbursement_request/components/send_webhook/__pycache__/__init__.cpython-36.pyc
 app/core/disbursement_request/components/send_webhook/__pycache__/services.cpython-36.pyc
+tmp.log**

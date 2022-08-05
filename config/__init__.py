@@ -12,7 +12,7 @@ from falcon_multipart.middleware import MultipartMiddleware
 import sentry_sdk
 from sentry_sdk.integrations.falcon import FalconIntegration
 from sentry_sdk.integrations.celery import CeleryIntegration
-from sentry_sdk.integrations.logging import LoggingIntegration
+# from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.redis import RedisIntegration
 
 from spectree import SpecTree
@@ -40,10 +40,10 @@ redis = redis.Redis(
     db=settings.REDIS['db'],
 )
 
-sentry_logging = LoggingIntegration(
-    level=logging.DEBUG,
-    event_level=logging.DEBUG
-)
+# sentry_logging = LoggingIntegration(
+#     level=logging.DEBUG,
+#     event_level=logging.DEBUG
+# )
 
 if os.environ.get('SENTRY_SDK_DNS'):
     sentry_sdk.init(
@@ -52,8 +52,8 @@ if os.environ.get('SENTRY_SDK_DNS'):
         integrations=[
             FalconIntegration(),
             CeleryIntegration(),
-            RedisIntegration(),
-            sentry_logging
+            RedisIntegration()
+            # sentry_logging
         ],
     )
     sentry_sdk.utils.MAX_STRING_LENGTH = 2048
@@ -70,3 +70,21 @@ api = SpecTree(
     title=TITLE,
     version=VERSION
 )
+
+# create logger
+logger = logging.getLogger("Disbursements")
+logger.setLevel(level=logging.DEBUG)
+
+# set formatter
+log_file_formatter = logging.Formatter(
+    "%(asctime)s;%(levelname)s;%(message)s",
+    "%Y-%m-%d %H:%M:%S")
+
+file_handler = logging.handlers.RotatingFileHandler(
+    filename=settings.FILE_LOGS,
+    maxBytes=50 * 1024 * 1024,
+    backupCount=1
+)
+file_handler.setFormatter(log_file_formatter)
+file_handler.setLevel(level=logging.INFO)
+logger.addHandler(file_handler)
