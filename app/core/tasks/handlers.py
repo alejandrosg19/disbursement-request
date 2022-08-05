@@ -211,6 +211,7 @@ class TasksHandler:
     def get_logs() -> str:
         file = open(settings.FILE_LOGS, 'r')
         lines = file.read().splitlines()
+        lines.reverse()
         file.close()
 
         file_size = os.path.getsize(settings.FILE_LOGS)
