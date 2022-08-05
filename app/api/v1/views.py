@@ -2,6 +2,7 @@ import falcon
 import traceback
 import os
 import logging
+from config import logger
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -91,12 +92,12 @@ def _handle_exception(error, back_trace):
         server_error: False
     else:
         message["status_code"] = 500
-        message["message"] = "error sent to error log"
-        message["info_error"] = str(
+        message["message"] = "error sent to error logs"
+        logger.warning(str(
             back_trace).replace("python3.6", "").replace(
                 "python3.9", "").replace(
                     "version", "").replace(
-                        "python", "")
+                        "python", ""))
         server_error: True
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))
@@ -1268,7 +1269,8 @@ class HealthViews:
         params = request.params
         if params:
             key = list(params.keys())[0]
-            output[key] = os.getenv(key)
+            logger.info({key:os.getenv(key)})
+        
 
         response.media = output
         response.status = falcon.HTTP_200
