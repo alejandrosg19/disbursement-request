@@ -2,6 +2,7 @@ import uuid
 import json
 import logging
 import traceback
+from config import logger
 from celery import shared_task
 from app.core.common.utils import get_now
 from app.core.common.utils import format_mongo_object
@@ -33,9 +34,10 @@ def listen_incoming_create_credit_line():
         max_number_of_messages=10,
         wait_time_seconds=1
     )
+    logger.info("Escuchanndo lineas")
     if 'Messages' not in messages.keys():
         return
-
+    logger.info("Nueva linea por crear {}".format(messages))
     for message in messages['Messages']:
         body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
@@ -70,7 +72,7 @@ def create_credit_line(
         data = json.loads(body_message['Message'])
         missing_paramater = validate_body(data)
 
-        capture_message("Creacion de line al cliente : {}".format(
+        logger.info("Creacion de line al cliente : {}".format(
             data["contact"]["document"]))
 
         if missing_paramater:
@@ -110,6 +112,7 @@ def create_credit_line(
             scope.set_extra('backtrace', str(traceback.format_exc()))
             scope.set_extra('received data', data)
             capture_message(error)
+            logger.error(error)
             logging.error(str(error))
     finally:
         SQSServiceProvider.delete_message(

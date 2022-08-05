@@ -58,6 +58,10 @@ routes = {
         'view': TaskView(),
         'suffix': 'remove_redis_key'
     },
+    '/api/v1/logs': {
+        'view': TaskView(),
+        'suffix': 'logs'
+    },
     # Disbursements
     '/api/v1/disbursements': {
         'view': DisbursementView(),

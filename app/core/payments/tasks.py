@@ -1,7 +1,6 @@
 import json
 from celery import shared_task
 from sentry_sdk import capture_message
-from app.core.common.utils import get_now
 from app.core.common.infraestructure.queryset import PaymentRequestSqlQuerySet
 from app.core.payments.helpers import validate_disbursements_and_save_in_redis
 from app.core.common.infraestructure.sqs_service_provider import (

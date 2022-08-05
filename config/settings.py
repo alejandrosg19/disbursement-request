@@ -136,7 +136,7 @@ PERIODICITY = {
         'days': 30
     }
 }
-
+FILE_LOGS = "tmp.log"
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']

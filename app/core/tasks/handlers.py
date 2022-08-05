@@ -1,5 +1,7 @@
 import importlib
 import requests
+from config import logger
+import os
 from config import settings, redis
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
@@ -204,6 +206,15 @@ class TasksHandler:
 
         return f"success component {action}"
 
+
+    @staticmethod
+    def get_logs() -> str:
+        file = open(settings.FILE_LOGS, 'r')
+        lines = file.read().splitlines()
+        file.close()
+
+        file_size = os.path.getsize(settings.FILE_LOGS)
+        return lines, file_size
 
 @shared_task
 def send_reporter_test(data):
