@@ -141,8 +141,12 @@ SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
-STATES_TO_VALIDATE_IN_REDIS = ["request-init", "request-ready-to-disburse",
-                               "request-disbursed", "request-rejected", "request-paid"]
+STATES_TO_VALIDATE_IN_REDIS = ["request-init","request-ready-to-disburse",
+                               "request-disbursed","request-rejected","request-paid"]
+
+STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS = ["request-disbursed","request-paid"]
+
+KEYS_NOT_SAVED_REDIS = ["logCalSentry","checkStatesInCal","validateRedis"]
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 

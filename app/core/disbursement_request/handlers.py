@@ -349,6 +349,9 @@ class DisbursementHandler:
             notification_types.append(
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
             )
+        
+        # Delete data in redis
+        DisbursementHandler.clean_data_of_line_in_redis(credit_line.id)
 
         # Notifying disbursement in process
         notify_disbursement_process = ComponentsHandler(
@@ -453,6 +456,14 @@ class DisbursementHandler:
         }
         CreditLinesQuerySet.update(record, data)
         return balance
+    
+    @staticmethod
+    def clean_data_of_line_in_redis(credit_line_id: str):
+        key_proccess = f"credit_line_{credit_line_id}"
+        keys_in_redis = redis.keys(pattern='{}*'.format(key_proccess))
+
+        for key in keys_in_redis:
+            redis.delete(key)
 
     @staticmethod
     def get_disbursement(params: dict) -> dict:
@@ -530,7 +541,7 @@ class DisbursementHandler:
         check_states_in_cal = params.get('checkStatesInCal', False)
         validate_in_redis = validate_bool(params.get('validateRedis', True))
         key_process_redis = DisbursementHandler.build_key_process_credit_line(
-            credit_line.id, params, debt_date
+            credit_line.id, params
         )
 
         disbursement_storage = (
@@ -732,12 +743,8 @@ class DisbursementHandler:
         }
 
         # save response in redis______________________________________________
-        if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
-            DisbursementHandler.save_data_in_redis(
-                response, key_process_redis)
-        else:
-            if key_process_redis:
-                DisbursementHandler.delete_data_in_redis([key_process_redis])
+        DisbursementHandler.save_data_in_redis(
+            response, key_process_redis)
 
         if not response['credit_line']:
             response.pop('credit_line')
@@ -782,24 +789,21 @@ class DisbursementHandler:
     @staticmethod
     def build_key_process_credit_line(
             credit_line_id: str,
-            params: dict,
-            other_date: str = None):
+            params: dict):
 
-        states = params.get('states', None)
-        per_page = params.get("perPage", 15)
-        page_number = params.get("pageNumber", 1)
+        str_key = ""
 
-        str_states = ""
-        if states:
-            str_states = '_'.join(str(state) for state in json.loads(states))
+        for param in params:
+            if param not in settings.KEYS_NOT_SAVED_REDIS:
+                str_key += "_{}_{}".format(
+                    param,
+                    params[param]
+                )
 
-        key_process = "credit_line_{}_{}_{}_{}_{}".format(
+        key_process = "credit_line_{}_{}".format(
             str(credit_line_id),
-            other_date if other_date else get_now(True),
-            str_states,
-            (f"perPage_{per_page}"),
-            (f"pageNumber_{page_number}")
-        )
+            str_key
+        ).replace(' ','')
 
         return key_process
 
@@ -966,15 +970,19 @@ class DisbursementHandler:
                     "todayToPay.total",
                     default=0
                 )
+            
+            uid_application = [str(app.uid) for app in disbursements 
+            if str(app.id) == payment["disbursement_id"]][0]
 
             data_payment = {
                 "id": payment["id"],
                 "application": payment["disbursement_id"],
+                "uid_application": uid_application,
                 'pay_at': payment["date_at"],
                 'amount': payment["original_amount"],
                 'capital': payment["capital"],
-                'totalCharges': payment["total_charges"],
-                'chargesDetail': inf_meta_charges,
+                'total_charges': payment["total_charges"],
+                'charges_detail': inf_meta_charges,
                 'balance': balance,
                 'paymentGateway': payment_methods.get("name", "")
             }

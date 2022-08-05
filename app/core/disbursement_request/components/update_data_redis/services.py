@@ -12,6 +12,7 @@ class Service:
             'productId': disbursement['product_id'],
             'params': {
                 'validateRedis': False,
-                'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS)}})
+                'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS),
+                'withCalculations': False}})
 
         return disbursement
