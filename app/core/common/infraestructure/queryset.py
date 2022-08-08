@@ -586,6 +586,16 @@ class PaymentRequestSqlQuerySet:
         result = PaymentRequest.delete(query)
         return result
 
+    @staticmethod
+    def find_all_by_query(query):
+        result = PaymentRequest.find_all_by_query(query)
+        return result
+
+    @staticmethod
+    def find_all_by_query_date(query):
+        result = PaymentRequest.find_all_by_query_date(query)
+        return result
+
 
 class PaymentsReturnQuerySet:
     @staticmethod

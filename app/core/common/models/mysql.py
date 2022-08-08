@@ -287,7 +287,15 @@ class PaymentRequest(Base):
         session.close()
 
         return as_dict(payment_request) if payment_request else {}
-    
+
+    @staticmethod
+    def find_all_by_query(query):
+        session = Session()
+        payment_request = session.query(
+            PaymentRequest).filter_by(**query).all()
+
+        return payment_request
+
     @staticmethod
     def save_meta(query, column, data):
         query['deleted_at'] = None
@@ -330,6 +338,19 @@ class PaymentRequest(Base):
         session.close()
 
         return as_dict(record) if record else {}
+
+    @staticmethod
+    def find_all_by_query_date(query):
+        date_from = query.get("date_from", None)
+        date_to = query.get("date_to",None)
+        session = Session()
+        payments_request = session.query(PaymentRequest).filter(
+            PaymentRequest.updated_at >= date_from,
+            PaymentRequest.updated_at <= date_to,
+            PaymentRequest.deleted_at.is_(None)
+        ).all()
+        session.close()
+        return payments_request
 
     @staticmethod
     def update(query, data):
