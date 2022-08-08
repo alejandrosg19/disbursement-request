@@ -19,6 +19,8 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 @shared_task
 def check_unprocessed_payments():
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
+    logger.info("Procesando {} pagos ".format(len(records)))
+
     if not records:
         return
     for record in records:
@@ -63,8 +65,12 @@ def listen_incoming_payments():
         max_number_of_messages=10,
         wait_time_seconds=1
     )
+
+    logger.info("1. Escuchando listen_incoming_payments")
     if 'Messages' not in messages.keys():
         return
+    
+    logger.info("2. Pagos por procesar")
 
     for message in messages['Messages']:
         body_message = json.loads(message['Body'])
@@ -82,6 +88,7 @@ def store_incoming_payment_request(
         incoming_payment_queue
 ):
     message = json.loads(body_message['Message'])
+    logger.info("Procesando pago: {} ".format(message))
     try:
         PaymentHandler.run(message)
     finally:
