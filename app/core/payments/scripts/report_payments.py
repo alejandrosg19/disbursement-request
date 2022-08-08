@@ -30,6 +30,7 @@ def handle_exceptions_notify(function):
 @handle_exceptions_notify
 def report_payments():
     date = "2022-08-02"
+    print("Procesando reporte, este proceso puede tardar unos minutos...")
     query = {
         "date_from": "{} {}".format(date, "00:00:00"),
         "date_to": "{} {}".format(date, "23:59:59")
