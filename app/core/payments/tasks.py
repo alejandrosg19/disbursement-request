@@ -5,7 +5,6 @@ from app.core.common.infraestructure.queryset import (
     PaymentRequestSqlQuerySet, PaymentsQuerySet, CreditLinesQuerySet, LogsQuerySet
 )
 from config import logger
-from app.core.payments.helpers import validate_disbursements_and_save_in_redis
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
 )
@@ -14,6 +13,7 @@ from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.payments.store_payment import StorePayment
 from app.core.payments.release_capital import ReleaseCapital
+from app.core.disbursement_request.handlers import DisbursementHandler
 
 
 @shared_task
@@ -45,9 +45,8 @@ def process_payments(payment_request_id, credit_line_id):
 
     release_capital = ReleaseCapital()
     release_capital.execute(credit_line_id)
-    validate_disbursements_and_save_in_redis(credit_line_id)
-
     EventNotification.notify_billing_payment(payment_request_id)
+    DisbursementHandler.clean_data_of_line_in_redis(credit_line_id)
 
 
 @shared_task
