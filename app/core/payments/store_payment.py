@@ -1,7 +1,7 @@
 import uuid
 import json
 from bson import ObjectId
-import logging
+from config import logger
 import traceback
 from sentry_sdk import (
     capture_message,
@@ -83,6 +83,7 @@ class StorePayment:
         if procces_payment_request_id:
             if redis.ttl(self.key_process) > 86400 or redis.ttl(self.key_process) == -1:
                 redis.delete(self.key_process)
+                logger.info("Eliminado de redis {} ".format(procces_payment_request_id))
             return False
 
         redis.set(
@@ -94,6 +95,7 @@ class StorePayment:
         self.get_disbursements()
         if not self.disbursements:
             self.update_payment_request_and_make_return()
+            logger.info("No hay desembolsos para el payment request: {} ".format(str(self.payment_request_id)))
             return True
 
         # 3* Calculate amortization and store base payment --------------------
@@ -389,11 +391,11 @@ class StorePayment:
             NotifyTransaction.notify(payment)
         except Exception as e:
             error = "NotifyTransaction error {}".format(e)
+            logger.error(error)
             with configure_scope() as scope:
                 scope.set_extra("errors", str(error))
                 scope.set_extra("back_trace", str(traceback.format_exc()))
                 capture_message(error)
-                logging.error(str(error))
 
     def update_payment_request(self, algorithm_result):
         payment_request = self.session.query(PaymentRequest).filter_by(

@@ -2,9 +2,8 @@ import requests
 import datetime
 import uuid
 import ast
-import logging
+from config import logger
 from sentry_sdk import (
-    capture_message,
     configure_scope
 )
 from constants_and_utils.utils.helpers import recursive_get
@@ -119,23 +118,22 @@ class CalculateProcess:
         }
         try:
             if self.log_cal_sentry:
-                with configure_scope() as scope:
-                    scope.set_extra('Data to Calculator: ',
-                                    str(self.calculator_object))
-                    scope.set_extra("disbursement_uuid",
-                                    self.disbursement['uuid'])
-
+                data_error = "Data to calculator {} disbursement:uuid {}".format(
+                    str(self.calculator_object),
+                    self.disbursement['uuid']
+                )
+                logger.info(data_error)
             response = requests.post(
                 url,
                 json=self.calculator_object,
                 headers=headers
             )
             if response.status_code == 500 or response.status_code == 400:
-                with configure_scope() as scope:
-                    scope.set_extra('errors', str(response.text))
-                    scope.set_extra('data send', str(self.calculator_object))
-                    capture_message(response.text)
-                    logging.error(str(response.text))
+                error = "error: {} data send {}".format(
+                    str(response.text),
+                    str(self.calculator_object)
+                )
+                logger.error(error)
 
                 if self.raise_error:
                     raise CalculatorError
@@ -150,7 +148,7 @@ class CalculateProcess:
                 e,
                 str(self.calculator_object)
             )
-            logging.error(str(error))
+            logger.error(error)
 
             if self.raise_error:
                 raise RuntimeError(error)
@@ -158,14 +156,10 @@ class CalculateProcess:
             return {}
 
         except ValueError as e:
-            error = 'Calculator error {}, code: {}, reason: {}, text: {}'.format(
-                e, response.status_code, response.reason, response.text
+            error = 'Calculator error {}, code: {}, reason: {}, text: {} data send:'.format(
+                e, response.status_code, response.reason, response.text, str(self.calculator_object)
             )
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(response.text))
-                scope.set_extra('data send', str(self.calculator_object))
-                capture_message(response.text)
-                logging.error(str(response.text))
+            logger.error(error)
 
             if self.raise_error:
                 raise CalculatorError
