@@ -565,3 +565,11 @@ class ReverseModel(BaseDocument, Document):
     def find_all_query(query):
         record = ReverseModel.objects.filter(**query)
         return record if record else []
+
+
+class LogsModel(DynamicDocument):
+    @staticmethod
+    def save_record(data):
+        record = LogsModel(**data)
+        record.save()
+        return "Success"

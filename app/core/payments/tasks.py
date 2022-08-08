@@ -2,7 +2,7 @@ import json
 from celery import shared_task
 from sentry_sdk import capture_message
 from app.core.common.infraestructure.queryset import (
-    PaymentRequestSqlQuerySet, PaymentsQuerySet, CreditLinesQuerySet
+    PaymentRequestSqlQuerySet, PaymentsQuerySet, CreditLinesQuerySet, LogsQuerySet
 )
 from config import logger
 from app.core.payments.helpers import validate_disbursements_and_save_in_redis
@@ -156,8 +156,8 @@ def repair_payments():
                         "processed_at": None,
                         "updated_at": None
                     }
-                    #TODO update payrequest
-                    
+                    # TODO update payrequest
+
                     pay_request_to_process_again.append({
                         str(payment_request_to_calculate_again.id): data_to_update
                     })
@@ -168,4 +168,6 @@ def repair_payments():
                 info_to_return.append(full_data_to_update)
             full_data_to_update = {}
 
-    logger.info(info_to_return)
+    LogsQuerySet.save_record({
+        "data_info": info_to_return
+    })

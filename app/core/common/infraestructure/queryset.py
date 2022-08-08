@@ -11,7 +11,8 @@ from app.core.common.models.mongo import (
     CreditRequestModel,
     ExternalProducts,
     ReverseModel,
-    CreditLinesRequestModel
+    CreditLinesRequestModel,
+    LogsModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -615,4 +616,11 @@ class PaymentTypeSqlQuerySet:
     @staticmethod
     def find(query):
         result = PaymentType.find(query)
+        return result
+
+
+class LogsQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = LogsModel.save_record(data)
         return result
