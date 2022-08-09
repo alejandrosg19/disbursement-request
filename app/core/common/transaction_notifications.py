@@ -57,6 +57,8 @@ class NotifyTransaction:
         data["contract_id"] = settings.NOTIFICACTION_TRANSACTION_CONFIG.get(
             contract_name, None)
         data["deleted_at"] = data.get("deleted_at", None)
+        if data["deleted_at"] in ["None", "Null", "none", "False", False]:
+            data["deleted_at"] = None
 
         if not data["contract_id"]:
             return
