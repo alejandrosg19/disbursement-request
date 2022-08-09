@@ -1,7 +1,7 @@
 import json
 import random
 from os import environ
-from config import settings
+from config import settings, logger
 from celery import shared_task
 from functools import wraps
 import logging
@@ -97,13 +97,14 @@ def send_notify_transaction(data_to_send: dict):
             detail_type='Notification',
             detail=json.dumps(data_to_send)
         )
-        capture_message(
+        logger.info(
             "Publicado en MS reporter, source: {} para el contract {}".format(
                 source,
                 data_to_send.get("contract_id", None)))
+        logger.info(data_to_send)
     except Exception as e:
         error = 'Error when notifying transaction {}'.format(
             e)
-        capture_message(error)
+        logger.info(error)
 
     return f"The information was successfully sent to {source}"

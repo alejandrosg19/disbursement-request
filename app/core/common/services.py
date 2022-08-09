@@ -2,7 +2,7 @@ import requests
 import logging
 import traceback
 from os import environ
-from config import settings
+from config import settings, logger
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.exceptions import ProductMissingFlags, URLNotFound
 from app.core.common.infraestructure.queryset import ProductsQuerySet
@@ -475,13 +475,13 @@ class ExternalApi:
                 url=url,
                 json=data
             )
-            capture_message("data enviada {} respuesta: {}".format(
+            logger.info("data enviada {} respuesta: {}".format(
                 data,
                 response.json()
             ))
             return response.json()
         except requests.exceptions.RequestException as e:
-            error = "stp account error {}".format(e)
+            error = "ExternalApi error {}".format(e)
             with configure_scope() as scope:
                 scope.set_extra("errors", str(error))
                 scope.set_extra("back_trace", str(traceback.format_exc()))

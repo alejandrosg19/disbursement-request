@@ -1,7 +1,8 @@
+import os
 from functools import wraps
 import logging
 import json
-
+from config.settings import AWS
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -10,6 +11,9 @@ from app.core.common.infraestructure.queryset import (
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet,
     CreditLinesQuerySet
+)
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
 )
 
 
@@ -101,5 +105,15 @@ def report_payments():
                 info_to_return.append(full_data_to_update)
             full_data_to_update = {}
 
-    with open('app/core/payments/scripts/payments_reports.json', 'w') as f:
+    file = 'app/core/payments/scripts/payments_reports.json'
+    bucket = AWS['disbursement_bucket']
+
+    with open(file, 'w') as f:
         json.dump(info_to_return, f)
+
+    file_path = 'report/payments_reports.json'
+    S3ServiceProvider.put_file(file, file_path, bucket)
+    link = S3ServiceProvider.get_link(file_path, bucket, 40000)
+    print(link)
+    logging.info(link)
+    os.remove(file)
