@@ -8,7 +8,8 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    DisbursementQuerySet
 )
 
 
@@ -17,6 +18,10 @@ class Service:
     def run(**kwargs):
         try:
             disbursement = format_mongo_object(kwargs['disbursement'])
+
+            # Get disburement updated
+            disbursement = format_mongo_object(DisbursementQuerySet.find({
+                "id": disbursement["id"]}))
             contact, _, _ = get_base_records({
                 "contactId": disbursement.get("contact_id")
             })
@@ -48,7 +53,7 @@ class Service:
                 "SOURCE_NOTIFICATIONS_DISPERSION_DISBURSEMENTS", None)
 
             if not source:
-                return
+                return kwargs['disbursement']
 
             EventBridgeServiceProvider.put_events(
                 source=source,
@@ -60,3 +65,4 @@ class Service:
 
         except Exception as e:
             logger.error(str(e))
+            return kwargs['disbursement']
