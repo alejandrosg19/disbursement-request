@@ -1,4 +1,4 @@
-from config import redis
+from config import redis, logger
 from config.settings import REDIS_OTP_KEY
 from app.core.common.enums import (
     OtpTypes, TypesCredit, NotificationType
@@ -131,7 +131,8 @@ class OtpProcess:
 
         prod_type = product["product_type"].get("slug", {})
         if prod_type == TypesCredit.ORDINARY.value:
-            if amount != credit_line.amount_enabled:
+            if amount != float(credit_line.amount_enabled):
+                logger.error("ERROR OTP {}".format(info_transaction))
                 raise PurchaseNotAllowed
 
         data = {

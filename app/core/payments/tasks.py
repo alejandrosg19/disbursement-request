@@ -31,10 +31,12 @@ def check_unprocessed_payments():
 
 @shared_task(queue="payments-queue")
 def process_payments(payment_request_id, credit_line_id):
-    logger.info("Procesando payment_request_id : {}".format(payment_request_id))
     store_payment = StorePayment()
     pay_req_id = store_payment.run(payment_request_id)
     if not pay_req_id:
+        message = (f"pay_req_id {payment_request_id} "
+                   " No fue procesado")
+        logger.info(message)
         return
 
     if not PaymentRequestSqlQuerySet.find({
