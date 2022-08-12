@@ -1,6 +1,6 @@
 import importlib
 import requests
-from config import logger
+from config.celery import celery_app
 import os
 from config import settings, redis
 from celery import shared_task
@@ -12,7 +12,7 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     ContactQuerySet,
     PaymentsQuerySet,
-    ReverseModelQuerySet, 
+    ReverseModelQuerySet,
     PrepaidQuerySet
 )
 from app.core.common.transaction_notifications import (
@@ -113,6 +113,7 @@ class TasksHandler:
     def manual_update_disbursement(request) -> str:
         disbursement_uuid = request.get("uuid", None)
         state = request.get("state", None)
+        is_active = request.get("is_active", None)
 
         if not disbursement_uuid or not state:
             return "Required state and disbursement_uuid"
@@ -130,6 +131,9 @@ class TasksHandler:
         data_to_update = {
             'flow_state': state,
         }
+        if is_active != None:
+            data_to_update["is_active"] = is_active
+
         DisbursementQuerySet.update(record, data_to_update)
 
         return "Suceess"
@@ -206,7 +210,6 @@ class TasksHandler:
 
         return f"success component {action}"
 
-
     @staticmethod
     def get_logs() -> str:
         file = open(settings.FILE_LOGS, 'r')
@@ -216,6 +219,22 @@ class TasksHandler:
 
         file_size = os.path.getsize(settings.FILE_LOGS)
         return lines, file_size
+
+    @staticmethod
+    def purge() -> str:
+        """_summary_
+
+        Args:
+            data (dict): {
+                "collection": "product",
+                }
+
+        Returns:
+            str: "Success"
+        """
+        result = celery_app.control.purge()
+        return result
+
 
 @shared_task
 def send_reporter_test(data):

@@ -1251,6 +1251,18 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_purge(self, request, response):
+        """
+        Run task
+        """
+        data = request.media if request.media else {}
+        try:
+            result = TasksHandler.purge()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class HealthViews:
     @api.validate(
@@ -1264,13 +1276,12 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v2.24".format(os.getenv('TITLE'))
+            "status": "{} v2.25".format(os.getenv('TITLE'))
         }
         params = request.params
         if params:
             key = list(params.keys())[0]
-            logger.info({key:os.getenv(key)})
-        
+            logger.info({key: os.getenv(key)})
 
         response.media = output
         response.status = falcon.HTTP_200
