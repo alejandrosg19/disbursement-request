@@ -19,7 +19,7 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 @shared_task
 def check_unprocessed_payments():
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
-    logger.info("Procesando {} pagos ".format(len(records)))
+    logger.info("PAGOS TOTALES A PROCESAR: {}".format(len(records)))
 
     if not records:
         return
@@ -31,6 +31,7 @@ def check_unprocessed_payments():
 
 @shared_task(queue="payments-queue")
 def process_payments(payment_request_id, credit_line_id):
+    logger.info("Procesando payment_request_id : {}".format(payment_request_id))
     store_payment = StorePayment()
     pay_req_id = store_payment.run(payment_request_id)
     if not pay_req_id:
@@ -69,9 +70,8 @@ def listen_incoming_payments():
     logger.info("1. Escuchando listen_incoming_payments")
     if 'Messages' not in messages.keys():
         return
-    
-    logger.info("2. Pagos por procesar")
 
+    logger.info("2. Pagos por almacenar")
     for message in messages['Messages']:
         body_message = json.loads(message['Body'])
         receipt_handle = message['ReceiptHandle']
