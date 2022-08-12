@@ -43,7 +43,7 @@ def process_payments(payment_request_id, credit_line_id):
     }):
         message = (f"pay_req_id {pay_req_id} has not been processed"
                    " yet, ReleaseCapital cannot be run")
-        capture_message(message)
+        logger.info(message)
         return
 
     release_capital = ReleaseCapital()

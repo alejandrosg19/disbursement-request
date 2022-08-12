@@ -56,7 +56,7 @@ class StorePayment:
         Returns:
             str: [payment_request_id processed]
         """
-
+        logger.info("StorePayment de payment_request_id: {}".format(payment_request_id))
         # 1* Default values ---------------------------------------------------
         self.payment_request_id = payment_request_id
         self.payment_request = None
@@ -187,7 +187,7 @@ class StorePayment:
 
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
         if not self.disbursements:
-            print("no disbursements for: {}".format(
+            logger.info("no disbursements for: {}".format(
                 query_disbursements))
 
     def get_values_to_pay(self,
