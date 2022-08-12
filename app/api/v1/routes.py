@@ -1,4 +1,4 @@
-from .views import TaskView
+from .views import ProductView, TaskView
 from .views import HealthViews
 from .views import DisbursementView
 from .views import ApplicationPaymentPlanView
@@ -129,6 +129,12 @@ routes = {
 
     # Contacts
     '/api/contacts/find_or_create': FindOrCreateContactView(),
+
+    # Product
+    '/api/v1/product/{uuid_product}': {
+        'view': ProductView(),
+        'suffix': 'product_transitions'
+    },
 
     # Credit line
     '/api/credit_line/client/{contact_id}': {

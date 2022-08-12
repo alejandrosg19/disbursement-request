@@ -13,6 +13,7 @@ from app.core.common.utils import get_now
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
+from app.core.product.handlers import ProductHandler
 from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
@@ -106,6 +107,21 @@ def _handle_exception(error, back_trace):
             logging.error(str(error))
 
     return (message, server_error)
+
+
+class ProductView:
+
+    def on_get_product_transitions(self, request, response, uuid_product):
+        """
+        Get all transitions and actions from product
+        """
+        try:
+            result = ProductHandler.get_product_transitions(uuid_product)
+            #result = params
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 
 class DisbursementView:
@@ -1269,8 +1285,7 @@ class HealthViews:
         params = request.params
         if params:
             key = list(params.keys())[0]
-            logger.info({key:os.getenv(key)})
-        
+            logger.info({key: os.getenv(key)})
 
         response.media = output
         response.status = falcon.HTTP_200
