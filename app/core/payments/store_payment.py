@@ -71,6 +71,7 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
         if not self.payment_request:
+            logger.info("payment_request {} ya fue calulado".format(self.payment_request_id))
             raise PaymentRequestNotFound
 
         self.payment_request_date = str(self.payment_request.date_to_calculate)
@@ -156,7 +157,8 @@ class StorePayment:
 
     def find_payment_request(self):
         self.payment_request_query = {
-            "id": self.payment_request_id
+            "id": self.payment_request_id,
+            "is_calculated": False
         }
         self.payment_request = PaymentRequestSqlQuerySet.find(
             self.payment_request_query, True)
