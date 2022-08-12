@@ -82,11 +82,11 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            logger.info("{} en rediss con info {}".format(
+            logger.info("{} en redis timeline con info {}".format(
                 self.key_process,
                 redis.ttl(self.key_process)
             ))
-            if redis.ttl(self.key_process) > 86400 or redis.ttl(self.key_process) == -1:
+            if redis.ttl(self.key_process) > 910 or redis.ttl(self.key_process) == -1:
                 redis.delete(self.key_process)
                 logger.info("Eliminado de redis {} ".format(procces_payment_request_id))
             return False
