@@ -21,6 +21,7 @@ from app.core.products.purchase.process import PurchaseProcess
 
 from .serializers import (
     CreateDisbursementSerializer,
+    GetProducTransitionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
@@ -110,14 +111,18 @@ def _handle_exception(error, back_trace):
 
 
 class ProductView:
-
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetProducTransitionsResponseSerializer,
+            HTTP_403=None
+        ), tags=['Product']
+    )
     def on_get_product_transitions(self, request, response, uuid_product):
         """
         Get all transitions and actions from product
         """
         try:
             result = ProductHandler.get_product_transitions(uuid_product)
-            #result = params
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
