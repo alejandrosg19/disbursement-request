@@ -3,7 +3,7 @@ import json
 
 
 class RequireJSON(object):
-    def process_request(self, req, res):
+    def process_request(self, req):
         if not req.client_accepts_json:
             raise falcon.HTTPNotAcceptable(
                 'This API only support json encoded responses'
@@ -16,7 +16,7 @@ class RequireJSON(object):
                     'this API only support json encoded requests'
                 )
 
-    def process_response(self, req, res, resource, req_succeeded):
+    def process_response(self, res):
         if 'response' not in res.context:
             return
 

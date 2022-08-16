@@ -19,7 +19,7 @@ from app.core.common.infraestructure.queryset import (
 class EventNotification:
 
     def notify_about_to_be_late_or_after(
-            app: dict, quota: dict, date_configuration: dict):
+            app: dict, _: dict, date_configuration: dict):
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
         credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})
