@@ -1727,6 +1727,31 @@ class CreateCreditLineResponseSerializer(BaseModel):
         description=message_handler('MSG_UNIQUE_IDENTIFIER_APP'))
 
 
+class GetProducTransitionsResponseSerializer(BaseModel):
+    request_init: Optional[dict] = Field(
+        None,
+        example=[
+            "request-ready-to-disburse",
+            "request-rejected"
+        ],
+        description="Product transitions actions")
+
+    request_ready_to_disburse: Optional[dict] = Field(
+        None,
+        example=[
+            "request-disbursed",
+            "request-rejected"
+        ],
+        description="Product transitions actions")
+
+    request_disbursed: Optional[dict] = Field(
+        None,
+        example=[
+            "request-paid"
+        ],
+        description="Product transitions actions")
+
+
 class GetCreditLineResponseSerializer(BaseModel):
     uuid_product: Optional[SlugCreditLine]
 
