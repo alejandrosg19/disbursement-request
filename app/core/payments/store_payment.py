@@ -56,7 +56,7 @@ class StorePayment:
         Returns:
             str: [payment_request_id processed]
         """
-        logger.info("StorePayment de payment_request_id: {}".format(payment_request_id))
+
         # 1* Default values ---------------------------------------------------
         self.payment_request_id = payment_request_id
         self.payment_request = None
@@ -71,7 +71,8 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
         if not self.payment_request:
-            logger.info("payment_request {} ya fue calulado".format(self.payment_request_id))
+            logger.info("payment_request {} ya fue calulado".format(
+                self.payment_request_id))
             raise PaymentRequestNotFound
 
         self.payment_request_date = str(self.payment_request.date_to_calculate)
@@ -88,7 +89,8 @@ class StorePayment:
             ))
             if redis.ttl(self.key_process) > 910 or redis.ttl(self.key_process) == -1:
                 redis.delete(self.key_process)
-                logger.info("Eliminado de redis {} ".format(procces_payment_request_id))
+                logger.info("Eliminado de redis {} ".format(
+                    procces_payment_request_id))
             return False
 
         redis.set(
@@ -100,7 +102,8 @@ class StorePayment:
         self.get_disbursements()
         if not self.disbursements:
             self.update_payment_request_and_make_return()
-            logger.info("No hay desembolsos para el payment request: {} ".format(str(self.payment_request_id)))
+            logger.info("No hay desembolsos para el payment request: {} ".format(
+                str(self.payment_request_id)))
             return True
 
         # 3* Calculate amortization and store base payment --------------------

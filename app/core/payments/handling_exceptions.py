@@ -1,6 +1,6 @@
 from functools import wraps
 from config import redis
-import logging
+from config import logger
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -21,5 +21,5 @@ def handle_exceptions_payments(function):
                 scope.set_extra('errors', str(self.error))
                 scope.set_extra('additional_information', str(self.extra))
                 capture_message(e)
-                logging.error(str(e))
+                logger.error(str(e))
     return wrapper
