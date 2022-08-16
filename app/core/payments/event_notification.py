@@ -1,5 +1,6 @@
 from os import environ
 import json
+from config import logger
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import get_now
 
@@ -118,8 +119,10 @@ class EventNotification:
 
         if topic is None:
             return
-
-        SNSServiceProvider.publish(
-            topic, json.dumps(data), "payment")
+        try:
+            SNSServiceProvider.publish(
+                topic, json.dumps(data), "payment")
+        except Exception as e:
+            logger.error("Error el enviar pago: {}".format(e))
 
         return "Success published"

@@ -62,9 +62,9 @@ routes = {
         'view': TaskView(),
         'suffix': 'logs'
     },
-    '/api/v1/purge': {
+    '/api/v1/meta': {
         'view': TaskView(),
-        'suffix': 'purge'
+        'suffix': 'meta'
     },
     # Disbursements
     '/api/v1/disbursements': {

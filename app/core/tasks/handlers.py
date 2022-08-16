@@ -1,8 +1,9 @@
 import importlib
 import requests
-from config.celery import celery_app
 import os
+from os import environ
 from config import settings, redis
+from app.core.common.utils import bytes_to_json
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
 
@@ -17,6 +18,9 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.transaction_notifications import (
     NotifyTransaction
+)
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.enums import DisbursementStatus
@@ -221,19 +225,16 @@ class TasksHandler:
         return lines, file_size
 
     @staticmethod
-    def purge() -> str:
+    def meta(request) -> str:
         """_summary_
-
-        Args:
-            data (dict): {
-                "collection": "product",
-                }
-
-        Returns:
-            str: "Success"
         """
-        result = celery_app.control.purge()
-        return result
+        file_path = request.get("file_path", None)
+        if not file_path:
+            return "Required param file_path"
+
+        payment_bucket = environ.get('AWS_PAYMENT_BUCKET', None)
+        data = S3ServiceProvider.get(file_path, payment_bucket)
+        return bytes_to_json(data)
 
 
 @shared_task

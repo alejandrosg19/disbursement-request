@@ -1251,13 +1251,13 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_post_purge(self, request, response):
+    def on_get_meta(self, request, response):
         """
         Run task
         """
-        data = request.media if request.media else {}
+        data = request.params if request.params else {}
         try:
-            result = TasksHandler.purge()
+            result = TasksHandler.meta(data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
