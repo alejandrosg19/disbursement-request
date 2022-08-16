@@ -154,14 +154,8 @@ class PurchaseProcess:
             "status": PurchaseProcessStatusResponse.APPROVED.value,
             "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }
-
-        if len(data_disbursements) >= MAXIMUM_NUMBER_OF_DISBURSEMENTS:
-            DisbursementHandler.save_data_in_redis(
-                response, key_process_redis)
-        else:
-            DisbursementHandler.delete_data_in_redis(
-                [key_process_redis])
-
+        DisbursementHandler.save_data_in_redis(
+            response, key_process_redis)
         return response
 
     @staticmethod
