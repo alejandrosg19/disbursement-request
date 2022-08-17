@@ -66,6 +66,10 @@ routes = {
         'view': TaskView(),
         'suffix': 'meta'
     },
+    '/api/v1/purge_redis': {
+        'view': TaskView(),
+        'suffix': 'purge'
+    },
     # Disbursements
     '/api/v1/disbursements': {
         'view': DisbursementView(),

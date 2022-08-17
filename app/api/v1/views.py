@@ -1285,6 +1285,18 @@ class TaskView:
             format_error(e, response)
 
 
+    def on_post_purge(self, request, response):
+        """
+        Run task
+        """
+        data = request.params if request.params else {}
+        try:
+            result = TasksHandler.purge(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+            
 class HealthViews:
     @api.validate(
         resp=Response(
