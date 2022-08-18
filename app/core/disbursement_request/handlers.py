@@ -7,6 +7,7 @@ import importlib
 from os import environ
 from operator import itemgetter
 from app.core.common import utils
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from config import settings, redis
 from bson.objectid import ObjectId
 from app.core.common.utils import validate_bool
@@ -349,7 +350,7 @@ class DisbursementHandler:
             notification_types.append(
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
             )
-        
+
         # Delete data in redis
         DisbursementHandler.clean_data_of_line_in_redis(credit_line.id)
 
@@ -456,7 +457,7 @@ class DisbursementHandler:
         }
         CreditLinesQuerySet.update(record, data)
         return balance
-    
+
     @staticmethod
     def clean_data_of_line_in_redis(credit_line_id: str):
         key_proccess = f"credit_line_{credit_line_id}"
@@ -685,7 +686,10 @@ class DisbursementHandler:
                 single_application['disbursement'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
-
+                payment_bucket = environ.get('AWS_PAYMENT_BUCKET')
+                for key in single_application['disbursement']['payments_plan']:
+                    key['link'] = S3ServiceProvider.get_link(
+                        key['link'], payment_bucket, 40000)
                 query = {'disbursement_id': str(disbursement.id)}
                 payments = PaymentsQuerySet.find_all(query)
                 single_application['paymentsOnDb'] = DisbursementHandler \
@@ -803,7 +807,7 @@ class DisbursementHandler:
         key_process = "credit_line_{}_{}".format(
             str(credit_line_id),
             str_key
-        ).replace(' ','')
+        ).replace(' ', '')
 
         return key_process
 
@@ -970,9 +974,9 @@ class DisbursementHandler:
                     "todayToPay.total",
                     default=0
                 )
-            
-            uid_application = [str(app.uid) for app in disbursements 
-            if str(app.id) == payment["disbursement_id"]][0]
+
+            uid_application = [str(app.uid) for app in disbursements
+                               if str(app.id) == payment["disbursement_id"]][0]
 
             data_payment = {
                 "id": payment["id"],
