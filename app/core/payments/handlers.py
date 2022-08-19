@@ -74,4 +74,14 @@ class PaymentsHandler:
 
     @staticmethod
     def put_delete_payments(params):
-        pass
+        uuid = params.get("uuid", None)
+
+        if not uuid:
+            return "return requered uuid"
+
+        query_pay = {
+            "uuid": uuid
+        }
+        PaymentsQuerySet.delete(query_pay)
+
+        return f"pay {uuid} deleted"

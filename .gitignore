@@ -63,3 +63,4 @@ app/core/disbursement_request/components/send_webhook/__pycache__
 app/core/payments/scripts/__pycache__/report_payments.cpython-36.pyc
 app/core/disbursement_request/components/notify_dispersion/__pycache__/__init__.cpython-36.pyc
 app/core/disbursement_request/components/notify_dispersion/__pycache__/services.cpython-36.pyc
+app/core/product/__pycache__/handlers.cpython-36.pyc
