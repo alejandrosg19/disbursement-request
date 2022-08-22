@@ -1,10 +1,9 @@
 import uuid
 import json
 import os
-import logging
-import traceback
 import importlib
 from os import environ
+from config import logger
 from operator import itemgetter
 from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
@@ -15,10 +14,6 @@ from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.disbursement_request.components.handler import ComponentsHandler
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
@@ -2091,13 +2086,7 @@ class DisbursementHandler:
                                 "plan_start_date": plan_start_date,
                                 "flow_state_reason": "Reestore plan_start_date"
                             })
-
-                        with configure_scope() as scope:
-                            scope.set_extra("errors", str(error))
-                            scope.set_extra("back_trace",
-                                            str(traceback.format_exc()))
-                            capture_message(error)
-                            logging.error(str(error))
+                        logger.error(str(error))
 
         return disbursements_to_edit
 

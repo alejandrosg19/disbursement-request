@@ -1,19 +1,12 @@
 import json
-import logging
-import traceback
-from config import settings
+from os import environ
 from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
 from bson.objectid import ObjectId
-from os import environ
+from config import settings, logger
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-from app.core.products.purchase.process import PurchaseProcess
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
@@ -122,7 +115,7 @@ def generate_extract_information_by_product() -> dict:
     }
     credit_lines = CreditLinesQuerySet.find_all(query)
 
-    capture_message(
+    logger.info(
         "Generando extracto del dia {} para {} Credit lines basado en: {}".format(
             actual_day,
             len(credit_lines),
@@ -191,7 +184,7 @@ def generate_extract_information_by_client() -> dict:
             lines_to_generate_extract.append(str(credit_line.id))
 
     date_to, date_from, period = info_dates_extract()
-    capture_message(
+    logger.info(
         "Generando extracto del dia {} para {} Credit lines".format(
             actual_date,
             len(lines_to_generate_extract)
@@ -408,14 +401,9 @@ def notify_disbursements_in_arrears() -> dict:
                     raise_error=False
                 )
             except Exception as e:
-                error = 'Error notify_disbursements_in_arrears {} uuid {}'.format(
-                    e, app.uuid)
-                with configure_scope() as scope:
-                    scope.set_extra('errors', str(error))
-                    scope.set_extra('backtrace', traceback.format_exc())
-                    scope.set_extra('data send', str(total_disbursements))
-                    capture_message(e)
-                    logging.error(str(error))
+                error = 'Error notify_disbursements_in_arrears {} uuid {} \ndata send: {}'.format(
+                    e, app.uuid, total_disbursements)
+                logger.error(str(error))
                 continue
 
             app = format_mongo_object(app)
@@ -491,17 +479,12 @@ def notify_disbursements_in_arrears() -> dict:
             detail_type='communications',
             detail=json.dumps({"credit_lines": data_to_send})
         )
-        capture_message("Publicado {} lineas en mora".format(
+        logger.info("Publicado {} lineas en mora".format(
             len(data_to_send)))
     except Exception as e:
-        error = 'Error when notifying delinquent disbursements {}'.format(
-            e)
-        with configure_scope() as scope:
-            scope.set_extra('errors', str(error))
-            scope.set_extra('backtrace', traceback.format_exc())
-            scope.set_extra('data send', str(data_to_send))
-            capture_message(e)
-            logging.error(str(error))
+        error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
+            e, data_to_send)
+        logger.error(str(error))
 
 
 @shared_task
