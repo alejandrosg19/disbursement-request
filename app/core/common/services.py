@@ -1,15 +1,9 @@
 import requests
-import logging
-import traceback
 from os import environ
 from config import settings, logger
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.exceptions import ProductMissingFlags, URLNotFound
 from app.core.common.infraestructure.queryset import ProductsQuerySet
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 GENERA_CONTENT_TYPE = "application/json"
 
 
@@ -51,11 +45,7 @@ class ProductsApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "product request error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
             raise RuntimeError(error)
 
     @staticmethod
@@ -103,11 +93,7 @@ class CreditRequestApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "credit request error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
             raise RuntimeError(error)
 
 
@@ -153,11 +139,7 @@ class ClipApi:
             error = 'Clip api error: {}'.format(
                 e
             )
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
             raise RuntimeError(error)
 
     @staticmethod
@@ -220,7 +202,7 @@ class OtpServiceApi:
             return response.status_code, response.json()
 
         except requests.exceptions.RequestException as e:
-            logging.exception('RequestExeption')
+            logger.error('RequestExeption')
             raise e
 
     @staticmethod
@@ -252,7 +234,7 @@ class OtpServiceApi:
             return response.status_code, response.json()
 
         except requests.exceptions.RequestException as e:
-            logging.exception('RequestExeption')
+            logger.error('RequestExeption')
             raise e
 
     @staticmethod
@@ -298,20 +280,12 @@ class MsExtractsApi:
             )
             if response.status_code != 200:
                 error = "Ms extract request error {}".format(response.text)
-                with configure_scope() as scope:
-                    scope.set_extra("errors", str(error))
-                    scope.set_extra("back_trace", str(traceback.format_exc()))
-                    capture_message(error)
-                    logging.error(str(error))
+                logger.error(error)
                 raise RuntimeError(error)
 
         except requests.exceptions.RequestException as e:
             error = "ms extract error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
             raise RuntimeError(error)
 
 
@@ -355,12 +329,7 @@ class BankAccountApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "bank account error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
-            raise RuntimeError(error)
+            logger.error(error)
 
 
 class StpApi:
@@ -399,11 +368,7 @@ class StpApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "stp account error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
         return {}
 
 
@@ -443,12 +408,8 @@ class DispersionApi:
 
             return response.json()
         except requests.exceptions.RequestException as e:
-            error = "product request error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            error = "dispersión request error {}".format(e)
+            logger.error(error)
             return {}
 
 
@@ -482,9 +443,5 @@ class ExternalApi:
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "ExternalApi error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
         return {}

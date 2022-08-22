@@ -1,9 +1,6 @@
-import logging
-import traceback
-
-from sentry_sdk import capture_message, configure_scope
-from app.core.common.infraestructure.event_bridge_service_provider import EventBridgeServiceProvider
 import json
+from config import logger
+from app.core.common.infraestructure.event_bridge_service_provider import EventBridgeServiceProvider
 from app.core.common.utils import format_mongo_object
 from app.core.common.exceptions import StatusClipNotFound
 from app.core.common.enums import StatusToNotifyClip, ClipStates
@@ -56,13 +53,7 @@ class Service:
             )
         except Exception as e:
             error = 'Notify clip error {}'.format(e)
-            print(error)
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                scope.set_extra('data send', str(body))
-                capture_message(e)
-                logging.error(str(error))
+            logger.error(str(error))
             raise RuntimeError(error)
 
         return disbursement

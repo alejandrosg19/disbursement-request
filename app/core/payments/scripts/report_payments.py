@@ -1,12 +1,9 @@
+from config import logger
 import os
 from functools import wraps
 import logging
 import json
 from config.settings import AWS
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.infraestructure.queryset import (
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet,
@@ -23,11 +20,7 @@ def handle_exceptions_notify(function):
         try:
             return function(*args, **kw)
         except Exception as e:
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(e))
-                capture_message(e)
-                logging.info(str(e))
-                print(e)
+            logger.error(e)
     return wrapper
 
 

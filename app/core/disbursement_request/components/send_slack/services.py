@@ -1,8 +1,6 @@
 import json
-import logging
-import traceback
 from os import environ
-from sentry_sdk import capture_message, configure_scope
+from config import logger
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
@@ -73,12 +71,6 @@ class Service:
                 detail=json.dumps(data_to_send)
             )
         except Exception as e:
-            error = 'Error when notifying slack {}'.format(
-                e)
-
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                scope.set_extra('data send', str(data_to_send))
-                capture_message(e)
-                logging.error(str(error))
+            error = 'Error when notifying slack {} \n data send: {}'.format(
+                e, data_to_send)
+            logger.error(str(error))

@@ -1,6 +1,5 @@
 import json
 from celery import shared_task
-from sentry_sdk import capture_message
 from app.core.common.infraestructure.queryset import (
     PaymentRequestSqlQuerySet, PaymentsQuerySet, CreditLinesQuerySet, LogsQuerySet
 )

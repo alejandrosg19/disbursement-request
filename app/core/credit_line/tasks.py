@@ -1,13 +1,10 @@
 import uuid
 import json
-import logging
-import traceback
 from config import logger
 from celery import shared_task
 from app.core.common.utils import get_now
 from app.core.common.utils import format_mongo_object
 from config.settings import CREDIT_LINE_CREATION_QUEUE
-from sentry_sdk import capture_message, configure_scope
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.exceptions import MissingParametersToCreateCreditLine
@@ -24,7 +21,7 @@ from app.core.common.infraestructure.queryset import (
 
 @shared_task
 def testing():
-    capture_message('test task')
+    logger.info('test task')
 
 
 @shared_task
@@ -68,6 +65,7 @@ def create_credit_line(
     #        "credit_request_id": "529943761"
     #    }
     # }
+    data = ""
     try:
         data = json.loads(body_message['Message'])
         missing_paramater = validate_body(data)
@@ -104,16 +102,11 @@ def create_credit_line(
         credit_line_id = CreditLineHandler.create(params, data_create_line)
         run_automatic_transitions(credit_line_id, start_date=start_date)
     except Exception as e:
-        error = 'Line creation bus error: {}'.format(
-            e
+        error = 'Line creation bus error: {} \nreceived data: {}'.format(
+            e,
+            data
         )
-        with configure_scope() as scope:
-            scope.set_extra('errors', str(error))
-            scope.set_extra('backtrace', str(traceback.format_exc()))
-            scope.set_extra('received data', data)
-            capture_message(error)
-            logger.error(error)
-            logging.error(str(error))
+        logger.error(error)
     finally:
         SQSServiceProvider.delete_message(
             incoming_payment_queue,

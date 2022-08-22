@@ -1,13 +1,8 @@
-import logging
-import traceback
-from sentry_sdk import capture_message, configure_scope
+from config import logger
 from app.core.common.services import ExternalApi
-
 from app.core.common.utils import format_mongo_object
 from app.core.common.helpers import get_base_records
-
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
-
 
 class Service:
     @staticmethod
@@ -68,12 +63,6 @@ class Service:
             ExternalApi.send_data(url, data)
 
         except Exception as e:
-            error = 'Error when notifying sms {}'.format(
-                e)
-
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                scope.set_extra('data send', str(data))
-                capture_message(e)
-                logging.error(str(error))
+            error = 'Error when notifying sms {} \n data send: {}'.format(
+                e, data)
+            logger.error(str(error))
