@@ -1,0 +1,12 @@
+[run]
+omit = 
+    */envs/*
+    */venv/*
+    */tests/*
+    venv/*
+    .venv/*
+    app/api/*
+    config/*
+
+[report]
+show_missing=True

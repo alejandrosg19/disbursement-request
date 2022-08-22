@@ -102,12 +102,12 @@ class Payments(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(date, query):
+    def find(to_date, query):
         session = Session()
         query['deleted_at'] = None
         payments = session.query(Payments) \
             .filter_by(**query) \
-            .filter(Payments.date_at <= date) \
+            .filter(Payments.date_at <= to_date) \
             .all()
         session.close()
 
@@ -342,7 +342,7 @@ class PaymentRequest(Base):
     @staticmethod
     def find_all_by_query_date(query):
         date_from = query.get("date_from", None)
-        date_to = query.get("date_to",None)
+        date_to = query.get("date_to", None)
         session = Session()
         payments_request = session.query(PaymentRequest).filter(
             PaymentRequest.updated_at >= date_from,

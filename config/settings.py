@@ -26,7 +26,7 @@ AWS = {
 }
 
 
-def mysql_connection():
+def mysql_connection() -> str:
     user = environ.get('MYSQL_DATABASE_USER')
     password = environ.get('MYSQL_DATABASE_PASSWORD')
     name = environ.get('MYSQL_DATABASE_DB')
