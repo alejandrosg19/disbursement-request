@@ -10,7 +10,6 @@ def resolve_models_path(resource: str) -> str:
     return f"app.core.common.models.{resource}"
 
 
-# Mongo Query set
 class TestProductsQuerySet(TestCase):
     @classmethod
     def setUpClass(cls):

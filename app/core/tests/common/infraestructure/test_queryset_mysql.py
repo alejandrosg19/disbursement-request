@@ -2,15 +2,16 @@ from datetime import date, datetime
 from decimal import Decimal
 from json import dumps
 from os import environ
-from unittest.mock import patch
-import pytest
 
 from unittest import TestCase
+from unittest.mock import patch
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.event import listens_for
-from app.core.common.models.mysql import PaymentRequest, PaymentReturns, Payments
+
 
 from config import Base, Session
+from app.core.common.models.mysql import PaymentRequest, PaymentReturns, Payments
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet,
@@ -26,6 +27,132 @@ def resolve_models_path(resource: str) -> str:
 class DatabaseContent():
 
     current_session = None
+
+    def set_database_content(self, conn):
+        # Add banks
+        query = """
+            INSERT INTO `banks` (
+                `id`,
+                `uuid`,
+                `slug`,
+                `name`,
+                `account_number`,
+                `available_transfer`,
+                `available_deposit`,
+                `available_debit`
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        data = [
+            (1, "uuid", "slug", "name", "account_number", 1, 1, 1)
+        ]
+        conn.execute(query, data)
+
+        # Add Payment types
+        query = """
+            INSERT INTO `payment_types` (
+                `id`,
+                `uuid`,
+                `name`
+            )
+            VALUES (%s, %s, %s)
+        """
+        data = [
+            (1, "uuid", "name")
+        ]
+        conn.execute(query, data)
+
+        # Add payment method
+        query = """
+            INSERT INTO `payment_methods` (
+                `id`,
+                `name`,
+                `uuid`,
+                `banks_id`,
+                `payment_type_id`,
+                `deleted_at`
+            ) VALUES (%s, %s, %s, %s, %s, %s)
+        """
+        data = [
+            (1, "name", "uuid-payment-method", 1, 1, None),
+            (2, "other", "other-uuid-payment-method", 1, 1, datetime(2022, 1, 2)),
+        ]
+        conn.execute(query, data)
+
+        # Add payment requests
+        query = """
+            INSERT INTO `payment_requests` (
+                `id`,
+                `uuid`,
+                `sign`,
+                `date_to_calculate`,
+                `amount`,
+                `contact_id`,
+                `payment_method_id`,
+                `user_id`,
+                `is_debit`,
+                `meta_request`,
+                `meta_calculator`,
+                `is_calculated`,
+                `deleted_at`,
+                `credit_line_id`,
+                `updated_at`
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        data = [
+            (1, "uuid1", "sign1", datetime(2022, 1, 1), 10000,
+                1, 1, 1, 1, "filepath/1", "filepath/1", 1, None, None, datetime(2022, 1, 1)),
+            (2, "uuid2", "sign2", datetime(2022, 1, 2), 20000,
+                1, 1, 1, 1, "filepath/2", "filepath/2", 1, datetime(2022, 1, 2), None, None),
+            (3, "uuid3", "sign3", datetime(2022, 1, 3), 30000,
+                1, 1, 1, 1, "filepath/3", "filepath/3", 1, None, "12345", datetime(2022, 1, 3)),
+            (4, "uuidtodelete", "signtodelete", datetime(2022, 1, 4), 400000,
+                1, 1, 1, 1, "filepath/todelete", "filepath/todelete", 1, None, "12345", None)
+        ]
+        conn.execute(query, data)
+
+        # Add payment returns
+        query = """
+            INSERT INTO `payment_returns` (
+                `id`,
+                `amount`,
+                `description`,
+                `payment_request_id`,
+                `refundable`,
+                `created_at`
+            ) VALUES (%s, %s, %s, %s, %s, %s)
+        """
+        data = [
+            (1, 1000, "description1", 1, 1, datetime(2022, 1, 1)),
+            (2, 2000, "description2", 2, 0, datetime(2022, 2, 2)),
+            (3, 3000, "description3", 3, 1, datetime(2022, 3, 3))
+        ]
+        conn.execute(query, data)
+
+        # Add payments
+        query = """
+            INSERT INTO `payments` (
+                `id`,
+                `uuid`,
+                `date_at`,
+                `original_amount`,
+                `applied_amount`,
+                `capital`,
+                `total_charges`,
+                `deleted_at`,
+                `updated_at`,
+                `disbursement_id`
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        data = [
+            (1, "1-uuid", datetime(2022, 1, 1), 1000, 10000, 10000, 10000, None, datetime(2022, 1, 1), 1),
+            (2, "2-uuid", datetime(2022, 1, 2), 2000, 20000, 10000, 20000, None, datetime(2022, 1, 2), 1),
+            (3, "3-uuid", datetime(2022, 1, 3), 3000, 30000, 30000, 30000, datetime(2022, 3, 3),
+                datetime(2022, 1, 3), 2),
+            (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000, 40000, 40000, None, datetime(2022, 1, 4), 2),
+            (5, "uuidtodelete", datetime(2022, 1, 5), 5000, 50000, 50000, 50000, None, datetime(2022, 1, 5), 1),
+        ]
+        conn.execute(query, data)
 
 
 database_content = DatabaseContent()
@@ -43,139 +170,13 @@ def connection():
     connection.close()
 
 
-def set_database_content(conn):
-    # Add banks
-    query = """
-        INSERT INTO `banks` (
-            `id`,
-            `uuid`,
-            `slug`,
-            `name`,
-            `account_number`,
-            `available_transfer`,
-            `available_deposit`,
-            `available_debit`
-        )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-    """
-    data = [
-        (1, "uuid", "slug", "name", "account_number", 1, 1, 1)
-    ]
-    conn.execute(query, data)
-
-    # Add Payment types
-    query = """
-        INSERT INTO `payment_types` (
-            `id`,
-            `uuid`,
-            `name`
-        )
-        VALUES (%s, %s, %s)
-    """
-    data = [
-        (1, "uuid", "name")
-    ]
-    conn.execute(query, data)
-
-    # Add payment method
-    query = """
-        INSERT INTO `payment_methods` (
-            `id`,
-            `name`,
-            `uuid`,
-            `banks_id`,
-            `payment_type_id`,
-            `deleted_at`
-        ) VALUES (%s, %s, %s, %s, %s, %s)
-    """
-    data = [
-        (1, "name", "uuid-payment-method", 1, 1, None),
-        (2, "other", "other-uuid-payment-method", 1, 1, datetime(2022, 1, 2)),
-    ]
-    conn.execute(query, data)
-
-    # Add payment requests
-    query = """
-        INSERT INTO `payment_requests` (
-            `id`,
-            `uuid`,
-            `sign`,
-            `date_to_calculate`,
-            `amount`,
-            `contact_id`,
-            `payment_method_id`,
-            `user_id`,
-            `is_debit`,
-            `meta_request`,
-            `meta_calculator`,
-            `is_calculated`,
-            `deleted_at`,
-            `credit_line_id`,
-            `updated_at`
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-    """
-    data = [
-        (1, "uuid1", "sign1", datetime(2022, 1, 1), 10000,
-            1, 1, 1, 1, "filepath/1", "filepath/1", 1, None, None, datetime(2022, 1, 1)),
-        (2, "uuid2", "sign2", datetime(2022, 1, 2), 20000,
-            1, 1, 1, 1, "filepath/2", "filepath/2", 1, datetime(2022, 1, 2), None, None),
-        (3, "uuid3", "sign3", datetime(2022, 1, 3), 30000,
-            1, 1, 1, 1, "filepath/3", "filepath/3", 1, None, "12345", datetime(2022, 1, 3)),
-        (4, "uuidtodelete", "signtodelete", datetime(2022, 1, 4), 400000,
-            1, 1, 1, 1, "filepath/todelete", "filepath/todelete", 1, None, "12345", None)
-    ]
-    conn.execute(query, data)
-
-    # Add payment returns
-    query = """
-        INSERT INTO `payment_returns` (
-            `id`,
-            `amount`,
-            `description`,
-            `payment_request_id`,
-            `refundable`,
-            `created_at`
-        ) VALUES (%s, %s, %s, %s, %s, %s)
-    """
-    data = [
-        (1, 1000, "description1", 1, 1, datetime(2022, 1, 1)),
-        (2, 2000, "description2", 2, 0, datetime(2022, 2, 2)),
-        (3, 3000, "description3", 3, 1, datetime(2022, 3, 3))
-    ]
-    conn.execute(query, data)
-
-    # Add payments
-    query = """
-        INSERT INTO `payments` (
-            `id`,
-            `uuid`,
-            `date_at`,
-            `original_amount`,
-            `applied_amount`,
-            `capital`,
-            `total_charges`,
-            `deleted_at`,
-            `updated_at`,
-            `disbursement_id`
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-    """
-    data = [
-        (1, "1-uuid", datetime(2022, 1, 1), 1000, 10000, 10000, 10000, None, datetime(2022, 1, 1), 1),
-        (2, "2-uuid", datetime(2022, 1, 2), 2000, 20000, 10000, 20000, None, datetime(2022, 1, 2), 1),
-        (3, "3-uuid", datetime(2022, 1, 3), 3000, 30000, 30000, 30000, datetime(2022, 3, 3), datetime(2022, 1, 3), 2),
-        (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000, 40000, 40000, None, datetime(2022, 1, 4), 2),
-        (5, "uuidtodelete", datetime(2022, 1, 5), 5000, 50000, 50000, 50000, None, datetime(2022, 1, 5), 1),
-    ]
-    conn.execute(query, data)
-
-
 @pytest.fixture(scope="session")
 def setup_database(connection, request):
     Base.metadata.bind = connection
     Base.metadata.drop_all()
     Base.metadata.create_all()
 
-    set_database_content(connection)
+    database_content.set_database_content(connection)
 
     def teardown():
         Base.metadata.drop_all()

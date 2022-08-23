@@ -159,7 +159,6 @@ class Payments(Base):
                 Payments.deleted_at.is_(None)
             )
 
-        print(query)
         payments = []
         total_record = 0
         total_pages = 1
