@@ -8,7 +8,7 @@ def handle_exceptions_payments(function):
     def wrapper(self, *args, **kw):
         try:
             return function(self, *args, **kw)
-        except Exception as e:
+        except Exception:
             if wrapper.__name__ == "validate_and_save_disbursements_and_paymets":
                 if self.session:
                     self.session.rollback()

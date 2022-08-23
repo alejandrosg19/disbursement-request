@@ -1284,7 +1284,6 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-
     def on_post_purge(self, request, response):
         """
         Run task
@@ -1296,8 +1295,10 @@ class TaskView:
             response.media = result
         except Exception as e:
             format_error(e, response)
-            
+
+
 class HealthViews:
+
     @api.validate(
         resp=Response(
             HTTP_200=None,

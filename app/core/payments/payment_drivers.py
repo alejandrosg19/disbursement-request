@@ -428,6 +428,7 @@ class HipotheticalBank(PaymentDriver):
         self.check_bank_info()
         self.check_disbursement_proof()
 
+
 class StpService(CommonManual):
     """[summary]
         'Driver example'
@@ -436,7 +437,7 @@ class StpService(CommonManual):
             'amount': '230000',
             'reference': reference_payment,
             'is_debit': 'true',
-            'credit_reference': '23423423', # credit line uid 
+            'credit_reference': '23423423', # credit line uid
             'user': '2423'
         }
     """
