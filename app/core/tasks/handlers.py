@@ -234,6 +234,19 @@ class TasksHandler:
         data = S3ServiceProvider.get(file_path, payment_bucket)
         return bytes_to_json(data)
 
+    @staticmethod
+    def purge(params) -> str:
+        """_summary_
+        Returns:
+            str: "Success"
+        """
+        if params.get("delete"):
+            redis.flushall()
+            redis.flushdb()
+            return "clean"
+
+        return redis.dbsize()
+
 
 @shared_task
 def send_reporter_test(data):

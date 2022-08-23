@@ -1,10 +1,8 @@
 import json
-import logging
-import traceback
 from os import environ
+from config import logger
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
-from sentry_sdk import capture_message, configure_scope
 from app.core.common.calculate_process import CalculateProcess
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.common.infraestructure.event_bridge_service_provider import (
@@ -19,7 +17,7 @@ from app.core.common.infraestructure.queryset import (
 class EventNotification:
 
     def notify_about_to_be_late_or_after(
-            app: dict, quota: dict, date_configuration: dict):
+            app: dict, _: dict, date_configuration: dict):
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
         credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})
@@ -77,13 +75,8 @@ class EventNotification:
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
-            capture_message("Final publicada info a: {}".format(email))
+            logger.info("Final publicada info a: {}".format(email))
         except Exception as e:
-            error = 'Error when notifying approximation of payment date {}'.format(
-                e)
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                scope.set_extra('data send', str(data_to_send))
-                capture_message(e)
-                logging.error(str(error))
+            error = 'Error when notifying approximation of payment date {} \n data send: {}'.format(
+                e, data_to_send)
+            logger.error(error)

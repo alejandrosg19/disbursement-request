@@ -1,8 +1,7 @@
 import bson
 import uuid
-import logging
 import importlib
-import traceback
+from config import logger
 from config import redis, settings, Session
 from app.core.common.models.mysql import PaymentRequest
 from app.core.common.utils import get_now, parse_date, meta_date, as_dict
@@ -20,10 +19,6 @@ from app.core.payments.exceptions import (
     PaymentRequestProcessDuplication,
     PaymentRequestReferenceNotFound,
     PreviousPaymentRequestsExist
-)
-from sentry_sdk import (
-    capture_message,
-    configure_scope
 )
 
 
@@ -115,13 +110,12 @@ class PaymentHandler:
         )
 
         if error:
-            with configure_scope() as scope:
-                scope.set_extra('errors', error)
-                scope.set_extra('error information', error_information)
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(error)
-                raise PreviousPaymentRequestsExist
+            error = "{} \n error information: {}".format(
+                error,
+                error_information
+            )
+            logger.error(error)
+            raise PreviousPaymentRequestsExist
 
         data = {
             'uuid': str(uuid.uuid4()),

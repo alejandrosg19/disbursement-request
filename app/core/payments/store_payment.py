@@ -2,11 +2,6 @@ import uuid
 import json
 from bson import ObjectId
 from config import logger
-import traceback
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from constants_and_utils.utils.helpers import recursive_get
 from sqlalchemy import desc
 
@@ -401,10 +396,6 @@ class StorePayment:
         except Exception as e:
             error = "NotifyTransaction error {}".format(e)
             logger.error(error)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
 
     def update_payment_request(self, algorithm_result):
         payment_request = self.session.query(PaymentRequest).filter_by(

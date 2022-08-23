@@ -13,6 +13,7 @@ from app.core.common.utils import get_now
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
+from app.core.product.handlers import ProductHandler
 from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
@@ -20,6 +21,7 @@ from app.core.products.purchase.process import PurchaseProcess
 
 from .serializers import (
     CreateDisbursementSerializer,
+    GetProducTransitionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
@@ -106,6 +108,25 @@ def _handle_exception(error, back_trace):
             logging.error(str(error))
 
     return (message, server_error)
+
+
+class ProductView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetProducTransitionsResponseSerializer,
+            HTTP_403=None
+        ), tags=['Product']
+    )
+    def on_get_product_transitions(self, request, response, uuid_product):
+        """
+        Get all transitions and actions from product
+        """
+        try:
+            result = ProductHandler.get_product_transitions(uuid_product)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 
 class DisbursementView:
@@ -1194,7 +1215,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get_get_redis(self, request, response, redis_key):
+    def on_get_get_redis(self, response, redis_key):
         """
         Run task
         """
@@ -1205,7 +1226,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_put_remove_redis_key(self, request, response, redis_key):
+    def on_put_remove_redis_key(self, response, redis_key):
         """
         Run task
         """
@@ -1264,6 +1285,18 @@ class TaskView:
             format_error(e, response)
 
 
+    def on_post_purge(self, request, response):
+        """
+        Run task
+        """
+        data = request.params if request.params else {}
+        try:
+            result = TasksHandler.purge(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+            
 class HealthViews:
     @api.validate(
         resp=Response(

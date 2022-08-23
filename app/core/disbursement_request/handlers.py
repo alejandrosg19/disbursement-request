@@ -1,12 +1,12 @@
 import uuid
 import json
 import os
-import logging
-import traceback
 import importlib
 from os import environ
+from config import logger
 from operator import itemgetter
 from app.core.common import utils
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from config import settings, redis
 from bson.objectid import ObjectId
 from app.core.common.utils import validate_bool
@@ -14,10 +14,6 @@ from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.disbursement_request.components.handler import ComponentsHandler
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
@@ -686,7 +682,10 @@ class DisbursementHandler:
                 single_application['disbursement'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
-
+                payment_bucket = environ.get('AWS_PAYMENT_BUCKET')
+                for key in single_application['disbursement']['payments_plan']:
+                    key['link'] = S3ServiceProvider.get_link(
+                        key['link'], payment_bucket, 40000)
                 query = {'disbursement_id': str(disbursement.id)}
                 payments = PaymentsQuerySet.find_all(query)
                 single_application['paymentsOnDb'] = DisbursementHandler \
@@ -2090,13 +2089,7 @@ class DisbursementHandler:
                                 "plan_start_date": plan_start_date,
                                 "flow_state_reason": "Reestore plan_start_date"
                             })
-
-                        with configure_scope() as scope:
-                            scope.set_extra("errors", str(error))
-                            scope.set_extra("back_trace",
-                                            str(traceback.format_exc()))
-                            capture_message(error)
-                            logging.error(str(error))
+                        logger.error(str(error))
 
         return disbursements_to_edit
 

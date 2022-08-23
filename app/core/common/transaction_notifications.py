@@ -3,13 +3,6 @@ from os import environ
 from config import settings, logger
 from celery import shared_task
 from functools import wraps
-import logging
-
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
-
 from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -24,10 +17,7 @@ def handle_exceptions_notify(function):
         try:
             return function(self, *args, **kw)
         except Exception as e:
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(e))
-                capture_message(e)
-                logging.error(str(e))
+            logger.error(e)
     return wrapper
 
 

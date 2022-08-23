@@ -1,4 +1,4 @@
-from .views import TaskView
+from .views import ProductView, TaskView
 from .views import HealthViews
 from .views import DisbursementView
 from .views import ApplicationPaymentPlanView
@@ -65,6 +65,10 @@ routes = {
     '/api/v1/meta': {
         'view': TaskView(),
         'suffix': 'meta'
+    },
+    '/api/v1/purge_redis': {
+        'view': TaskView(),
+        'suffix': 'purge'
     },
     # Disbursements
     '/api/v1/disbursements': {
@@ -133,6 +137,12 @@ routes = {
 
     # Contacts
     '/api/contacts/find_or_create': FindOrCreateContactView(),
+
+    # Product
+    '/api/v1/product/{uuid_product}': {
+        'view': ProductView(),
+        'suffix': 'product_transitions'
+    },
 
     # Credit line
     '/api/credit_line/client/{contact_id}': {
