@@ -6,8 +6,8 @@ from app.core.common.exceptions import (
 
 class Service:
     @staticmethod
-    def run(**kwards):
-        disbursement = kwards.get('disbursement')
+    def run(**kwargs):
+        disbursement = kwargs.get('disbursement')
 
         if not disbursement.contact_bank:
             raise BankInformationNotFound
