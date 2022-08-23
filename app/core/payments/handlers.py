@@ -1,7 +1,13 @@
 from app.core.common.utils import get_now
+from app.core.common.exceptions import (
+    PaymentNotFound,
+    AmortizedPaymentAlreadyExists
+)
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet,
+    CreditLinesQuerySet,
+    DisbursementQuerySet,
     PaymentsQuerySet
 )
 
@@ -75,13 +81,42 @@ class PaymentsHandler:
     @staticmethod
     def put_delete_payments(params):
         uuid = params.get("uuid", None)
-
+        
         if not uuid:
             return "return requered uuid"
 
-        query_pay = {
-            "uuid": uuid
+        query_pay = {"uuid": uuid}
+
+        payment = PaymentsQuerySet.find_first(query_pay)
+
+        if not payment:
+            raise PaymentNotFound(f"uuid payment: {uuid}")
+
+        last_payment = PaymentsQuerySet.find_all(
+            {'disbursement_id': payment.get('disbursement_id')}, True)[0]
+
+        if payment.get('id') != last_payment.get('id'):
+            raise AmortizedPaymentAlreadyExists
+
+        capital_return = float(payment.get('capital'))
+        disbursement = DisbursementQuerySet.find(
+            {'id': payment.get('disbursement_id')})
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement.credit_line_id})
+
+        query_credit_line = {
+            'uid': credit_line.uid
         }
+        data_to_update_credit_line = {
+            "amount_enabled": float(credit_line.amount_enabled) + capital_return,
+            "balance": float(credit_line.balance) - capital_return
+        }
+
+        CreditLinesQuerySet.update(
+            query_credit_line,
+            data_to_update_credit_line
+        )
+
         PaymentsQuerySet.delete(query_pay)
 
         return f"pay {uuid} deleted"
