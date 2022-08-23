@@ -81,7 +81,7 @@ def as_dict(model_instance, array_fields={}):
         ) if array_fields == {} else array_fields)}
 
 
-def get_date_from_str(date):
+def get_date_from_str(date: str) -> list:
     try:
         return date.replace("[", "").replace(
             "]", "").replace(" ", "").split(",")

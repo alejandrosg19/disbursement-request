@@ -152,14 +152,17 @@ def set_database_content(conn):
             `capital`,
             `total_charges`,
             `deleted_at`,
-            `updated_at`
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            `updated_at`,
+            `disbursement_id`
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     """
     data = [
-        (1, "1-uuid", datetime(2022, 1, 1), 1000, 10000, 10000, 10000, None, datetime(2022, 1, 1)),
-        (2, "2-uuid", datetime(2022, 1, 2), 2000, 20000, 10000, 20000, None, datetime(2022, 1, 2)),
-        (3, "3-uuid", datetime(2022, 1, 3), 3000, 30000, 30000, 30000, datetime(2022, 3, 3), datetime(2022, 1, 3)),
-        (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000, 40000, 40000, None, datetime(2022, 1, 4)),
+        (1, "1-uuid", datetime(2022, 1, 1), 1000, 10000, 10000, 10000, None, datetime(2022, 1, 1), 1),
+        (2, "2-uuid", datetime(2022, 1, 2), 2000, 20000, 10000, 20000, None, datetime(2022, 1, 2), 1),
+        (3, "3-uuid", datetime(2022, 1, 3), 3000, 30000, 30000, 30000, datetime(2022, 3, 3), datetime(2022, 1, 3), 2),
+        (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000, 40000, 40000, None, datetime(2022, 1, 4), 2),
+        (5, "uuidtodelete", datetime(2022, 1, 5), 5000, 50000, 50000, 50000, None, datetime(2022, 1, 5), 1),
+        
     ]
     conn.execute(query, data)
 
@@ -944,7 +947,6 @@ class TestPaymentsQuerySet(TestCase):
             'debt_left': 'None',
             'deleted_at': 'None',
             'updated_by': 'None',
-            'disbursement_id': 'None',
             'meta_calculate': 'None',
             'meta_charges': 'None',
             'deleted_by': 'None',
@@ -960,6 +962,7 @@ class TestPaymentsQuerySet(TestCase):
                 "capital": "10000.0000000000",
                 "total_charges": "10000.0000000000",
                 'updated_at': "2022-01-01 00:00:00",
+                "disbursement_id": "1",
                 **other_fields
             },
             {
@@ -970,7 +973,8 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "20000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "20000.0000000000",
-                'updated_at': "2022-01-02 00:00:00",
+                "updated_at": "2022-01-02 00:00:00",
+                "disbursement_id": "1",
                 **other_fields
             }
         ]
@@ -1042,7 +1046,6 @@ class TestPaymentsQuerySet(TestCase):
             'created_at': 'None',
             'debt_left': 'None',
             'deleted_at': 'None',
-            'disbursement_id': 'None',
             'meta_calculate': 'None',
             'meta_charges': 'None',
             'deleted_by': 'None',
@@ -1058,7 +1061,8 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "10000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "10000.0000000000",
-                'updated_at': "2022-01-01 00:00:00",
+                "updated_at": "2022-01-01 00:00:00",
+                "disbursement_id": "1",
                 **other_fields
             },
             {
@@ -1069,7 +1073,8 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "20000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "20000.0000000000",
-                'updated_at': "2022-01-02 00:00:00",
+                "updated_at": "2022-01-02 00:00:00",
+                "disbursement_id": "1",
                 **other_fields
             },
             {
@@ -1080,7 +1085,20 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "40000.0000000000",
                 "capital": "40000.0000000000",
                 "total_charges": "40000.0000000000",
-                'updated_at': "2022-01-04 00:00:00",
+                "updated_at": "2022-01-04 00:00:00",
+                "disbursement_id": "2",
+                **other_fields
+            },
+            {
+                "id": "5",
+                "uuid": "uuidtodelete",
+                "date_at": "2022-01-05",
+                "original_amount": "5000.0000000000",
+                "applied_amount": "50000.0000000000",
+                "capital": "50000.0000000000",
+                "total_charges": "50000.0000000000",
+                'updated_at': "2022-01-05 00:00:00",
+                "disbursement_id": "1",
                 **other_fields
             }
         ]
@@ -1105,7 +1123,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        expected_ids = (4, 2, 1)
+        expected_ids = (5, 4, 2, 1)
 
         # Run
         result = PaymentsQuerySet.find_all(query, is_order, is_format)
@@ -1115,27 +1133,412 @@ class TestPaymentsQuerySet(TestCase):
         assert result[0].id == expected_ids[0]
         assert result[1].id == expected_ids[1]
         assert result[2].id == expected_ids[2]
+        assert result[3].id == expected_ids[3]
         mock_session.assert_called_once_with()
 
-    # @patch(resolve_models_path("mysql.Session"))
-    # def test_get_meta(self, mock_session):
-    #     # Prepare models and request
-    #     query = {}
-    #     is_order = True
-    #     is_format = True
+    @patch(resolve_models_path("mysql.AWS"), {'payment_bucket': "bucket-test"})
+    @patch(resolve_models_path("mysql.S3ServiceProvider.get"))
+    def test_get_meta(self, mock_s3):
+        # Prepare models and request
+        path = "path-test"
 
-    #     # Mocks
-    #     mock_session.return_value = database_content.current_session
+        # Mocks
+        result = "s3_file"
+        mock_s3.return_value = result
 
-    #     # Expected
-    #     expected_ids = (4, 2, 1)
+        # Expected
+        expected = result
 
-    #     # Run
-    #     result = PaymentsQuerySet.find_all(query, is_order, is_format)
+        # Run
+        result = PaymentsQuerySet.get_meta(path)
 
-    #     # Asserts
-    #     assert type(result) == list
-    #     assert result[0].id == expected_ids[0]
-    #     assert result[1].id == expected_ids[1]
-    #     assert result[2].id == expected_ids[2]
-    #     mock_session.assert_called_once_with()
+        # Asserts
+        assert expected == result
+        mock_s3.assert_called_once_with(path, "bucket-test")
+
+    @patch(resolve_models_path("mysql.AWS"), {'payment_bucket': "bucket-test"})
+    @patch(resolve_models_path("mysql.get_now"))
+    @patch(resolve_models_path("mysql.meta_date"))
+    @patch(resolve_models_path("mysql.S3ServiceProvider.put"))
+    @patch(resolve_models_path("mysql.Session"))
+    def test_save_meta(
+        self,
+        mock_session,
+        mock_put_file,
+        mock_meta_date,
+        mock_get_now
+    ):
+        # Prepare models and request
+        query = {
+            'uuid': '1-uuid'
+        }
+        column = "meta_request"  # or meta_calculator
+        data = {
+            "soy": "data",
+            "de": "prueba",
+        }
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+        bucket = 'bucket-test'
+        mock_meta_date.return_value = 'meta-date-test'
+        now = datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+        filepath = f'payments/{column}/meta-date-test/1-uuid.json'
+
+        # Expected
+        other_fields =  {
+            'created_by': None,
+            'created_at': None,
+            'debt_left': None,
+            'deleted_at': None,
+            'meta_calculate': None,
+            'meta_charges': None,
+            'deleted_by': None,
+            'payment_request_id': None,
+            'updated_by': None
+        }
+        expected_attrs = {
+            "id": 1,
+            "uuid": "1-uuid",
+            "date_at": date(2022, 1, 1),
+            "original_amount": Decimal("1000.0000000000"),
+            "applied_amount": Decimal("10000.0000000000"),
+            "capital": Decimal("10000.0000000000"),
+            "total_charges": Decimal("10000.0000000000"),
+            "updated_at": datetime(2022, 1, 1),
+            "disbursement_id": "1",
+            **other_fields
+        }
+
+        # Run
+        result = PaymentsQuerySet.save_meta(query, column, data)
+
+        # Asserts
+        assert type(result) == Payments
+        for key in expected_attrs.keys():
+            assert getattr(result, key) == expected_attrs[key]
+
+        mock_session.assert_called_once_with()
+        mock_put_file.assert_called_once_with(
+            dumps(data),
+            filepath,
+            bucket
+        )
+        mock_meta_date.assert_called_once_with()
+        mock_get_now.assert_called_once_with()
+
+    @patch(resolve_models_path("mysql.get_now"))
+    @patch(resolve_models_path("mysql.NotifyTransaction.notify"))
+    @patch(resolve_models_path("mysql.Session"))
+    def test_update(self, mock_session, mock_notify, mock_get_now):
+        # Prepare models and request
+        query = {
+            'uuid': '1-uuid'
+        }
+        data = {
+            "total_charges": 100000.2,
+        }
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+        now = datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+
+        # Expected
+        other_fields =  {
+            'created_by': None,
+            'created_at': None,
+            'debt_left': None,
+            'deleted_at': None,
+            'meta_calculate': None,
+            'meta_charges': None,
+            'deleted_by': None,
+            'payment_request_id': None,
+            'updated_by': None
+        }
+        expected_attrs = {
+            "id": 1,
+            "uuid": "1-uuid",
+            "date_at": date(2022, 1, 1),
+            "original_amount": Decimal("1000.0000000000"),
+            "applied_amount": Decimal("10000.0000000000"),
+            "capital": Decimal("10000.0000000000"),
+            "total_charges": 100000.2000000000,
+            "updated_at": now,
+            "disbursement_id": "1",
+            **other_fields
+        }
+
+        # Run
+        result = PaymentsQuerySet.update(query, data)
+
+        # Asserts
+        assert type(result) == Payments
+        for key in expected_attrs.keys():
+            assert getattr(result, key) == expected_attrs[key]
+
+        mock_session.assert_called_once_with()
+        mock_notify.assert_called_once()
+
+    @patch(resolve_models_path("mysql.get_now"))
+    @patch(resolve_models_path("mysql.Session"))
+    def test_delete(self, mock_session, mock_now):
+        # Prepare models and request
+        query = {
+            "uuid": "uuidtodelete",
+        }
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+        now = datetime(2022, 1, 5)
+        mock_now.return_value = now
+
+        # Expected
+        other_fields =  {
+            'created_by': None,
+            'created_at': None,
+            'debt_left': None,
+            'meta_calculate': None,
+            'meta_charges': None,
+            'deleted_by': None,
+            'payment_request_id': None,
+            'updated_by': None
+        }
+        expected_attrs = {
+            "disbursement_id": "1",
+            "deleted_at": now,
+            "id": 5,
+            "uuid": "uuidtodelete",
+            "date_at": date(2022, 1, 5),
+            "original_amount": Decimal("5000.0000000000"),
+            "applied_amount": Decimal("50000.0000000000"),
+            "capital": Decimal("50000.0000000000"),
+            "total_charges": Decimal("50000.0000000000"),
+            "updated_at": datetime(2022, 1, 5),
+            **other_fields
+        }
+
+        # Run
+        result = PaymentsQuerySet.delete(query)
+
+        # Asserts
+        assert type(result) == Payments
+        for key in expected_attrs.keys():
+            assert getattr(result, key) == expected_attrs[key]
+        mock_session.assert_called_once_with()
+        mock_now.assert_called_once_with()
+
+    @patch(resolve_models_path("mysql.get_now"))
+    @patch(resolve_models_path("mysql.Session"))
+    def test_find_payments_by_disbursements_ids_with_date(
+        self,
+        mock_session,
+        mock_now
+    ):
+        # Prepare models and request
+        params = {
+            "params": {
+                "pageNumber": "1",
+                "paid_at": "[2022-01-02,2022-01-05]",
+                "perPage": "2"
+            },
+            "disbursements_ids": [
+                "1"
+            ]
+        }
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+        now = datetime(2022, 1, 5)
+        mock_now.return_value = now
+
+        # Expected
+        other_fields =  {
+            'created_by': 'None',
+            'created_at': 'None',
+            'debt_left': 'None',
+            'deleted_at': 'None',
+            'meta_calculate': 'None',
+            'meta_charges': 'None',
+            'deleted_by': 'None',
+            'payment_request_id': 'None',
+            'updated_by': 'None'
+        }
+        expected_payments = [
+            {
+                "id": "2",
+                "uuid": "2-uuid",
+                "date_at": "2022-01-02",
+                "original_amount": "2000.0000000000",
+                "applied_amount": "20000.0000000000",
+                "capital": "10000.0000000000",
+                "total_charges": "20000.0000000000",
+                'updated_at': "2022-01-02 00:00:00",
+                'disbursement_id': "1",
+                **other_fields
+            },
+            {
+                "id": "5",
+                "uuid": "uuidtodelete",
+                "date_at": "2022-01-05",
+                "original_amount": "5000.0000000000",
+                "applied_amount": "50000.0000000000",
+                "capital": "50000.0000000000",
+                "total_charges": "50000.0000000000",
+                'updated_at': "2022-01-05 00:00:00",
+                'disbursement_id': "1",
+                **other_fields
+            }
+        ]
+
+        expected = {
+            "payments": expected_payments,
+            "total_record": 2,
+            "total_pages": 1,
+            "per_page": 2,
+            "page_number": 1,
+        }
+
+
+        # Run
+        result = PaymentsQuerySet.find_payments_by_disbursements_ids(params)
+
+        # Asserts
+        assert result == expected
+        mock_session.assert_called_once_with()
+
+    @patch(resolve_models_path("mysql.get_now"))
+    @patch(resolve_models_path("mysql.Session"))
+    def test_find_payments_by_disbursements_ids_no_date(
+        self,
+        mock_session,
+        mock_now
+    ):
+        # Prepare models and request
+        params = {
+            "params": {
+                "pageNumber": "1",
+                "perPage": "2"
+            },
+            "disbursements_ids": [
+                "1"
+            ]
+        }
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+        now = datetime(2022, 1, 5)
+        mock_now.return_value = now
+
+        # Expected
+        other_fields =  {
+            'created_by': 'None',
+            'created_at': 'None',
+            'debt_left': 'None',
+            'deleted_at': 'None',
+            'meta_calculate': 'None',
+            'meta_charges': 'None',
+            'deleted_by': 'None',
+            'payment_request_id': 'None',
+            'updated_by': 'None'
+        }
+        expected_payments = [
+            {
+                "id": "1",
+                "uuid": "1-uuid",
+                "date_at": "2022-01-01",
+                "original_amount": "1000.0000000000",
+                "applied_amount": "10000.0000000000",
+                "capital": "10000.0000000000",
+                "total_charges": "10000.0000000000",
+                'updated_at': "2022-01-01 00:00:00",
+                'disbursement_id': "1",
+                **other_fields
+            },
+            {
+                "id": "2",
+                "uuid": "2-uuid",
+                "date_at": "2022-01-02",
+                "original_amount": "2000.0000000000",
+                "applied_amount": "20000.0000000000",
+                "capital": "10000.0000000000",
+                "total_charges": "20000.0000000000",
+                'updated_at': "2022-01-02 00:00:00",
+                'disbursement_id': "1",
+                **other_fields
+            },
+            {
+                "id": "5",
+                "uuid": "uuidtodelete",
+                "date_at": "2022-01-05",
+                "original_amount": "5000.0000000000",
+                "applied_amount": "50000.0000000000",
+                "capital": "50000.0000000000",
+                "total_charges": "50000.0000000000",
+                'updated_at': "2022-01-05 00:00:00",
+                'disbursement_id': "1",
+                **other_fields
+            }
+        ]
+
+        expected = {
+            "payments": expected_payments[:2],
+            "total_record": 3,
+            "total_pages": 2,
+            "per_page": 2,
+            "page_number": 1,
+        }
+
+
+        # Run
+        result = PaymentsQuerySet.find_payments_by_disbursements_ids(params)
+
+        # Asserts
+        assert result == expected
+        mock_session.assert_called_once_with()
+
+    @patch(resolve_models_path("mysql.Paginator"))
+    @patch(resolve_models_path("mysql.get_now"))
+    @patch(resolve_models_path("mysql.Session"))
+    def test_find_payments_by_disbursements_ids_exception(
+        self,
+        mock_session,
+        mock_now,
+        mock_paginator,
+    ):
+        # Prepare models and request
+        params = {
+            "params": {
+                "pageNumber": "1",
+                "perPage": "2"
+            },
+            "disbursements_ids": [
+                "1"
+            ]
+        }
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+        now = datetime(2022, 1, 5)
+        mock_now.return_value = now
+        mock_paginator.side_effect = TypeError()
+
+        # Expected
+        expected = {
+            "payments": [],
+            "total_record": 0,
+            "total_pages": 1,
+            "per_page": 2,
+            "page_number": 1,
+        }
+
+
+        # Run
+        result = PaymentsQuerySet.find_payments_by_disbursements_ids(params)
+
+        # Asserts
+        assert result == expected
+        mock_session.assert_called_once_with()
+        mock_paginator.assert_called_once()
+        mock_paginator.return_value.page.assert_not_called()

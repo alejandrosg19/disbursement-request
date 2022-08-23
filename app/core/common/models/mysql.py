@@ -134,7 +134,7 @@ class Payments(Base):
         per_page = int(params.get("params", {}).get("perPage", 15))
         disbursements_ids = params.get("disbursements_ids", [])
 
-        # format and validete date --------------------------------------------
+        # format and validate date --------------------------------------------
         date_from = (
             paid_at[0] if len(paid_at) > 0 and validate_date(
                 paid_at[0]) else None
@@ -159,6 +159,7 @@ class Payments(Base):
                 Payments.deleted_at.is_(None)
             )
 
+        print(query)
         payments = []
         total_record = 0
         total_pages = 1
