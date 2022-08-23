@@ -7,12 +7,16 @@ import pytest
 
 from unittest import TestCase
 from sqlalchemy import create_engine
-from sqlalchemy import create_engine
 from sqlalchemy.event import listens_for
 from app.core.common.models.mysql import PaymentRequest, PaymentReturns, Payments
 
 from config import Base, Session
-from app.core.common.infraestructure.queryset import PaymentMethodsSqlQuerySet, PaymentRequestSqlQuerySet, PaymentsQuerySet, PaymentsReturnQuerySet
+from app.core.common.infraestructure.queryset import (
+    PaymentMethodsSqlQuerySet,
+    PaymentRequestSqlQuerySet,
+    PaymentsQuerySet,
+    PaymentsReturnQuerySet,
+)
 
 
 def resolve_models_path(resource: str) -> str:
@@ -72,7 +76,7 @@ def set_database_content(conn):
         (1, "uuid", "name")
     ]
     conn.execute(query, data)
-    
+
     # Add payment method
     query = """
         INSERT INTO `payment_methods` (
@@ -89,7 +93,7 @@ def set_database_content(conn):
         (2, "other", "other-uuid-payment-method", 1, 1, datetime(2022, 1, 2)),
     ]
     conn.execute(query, data)
-    
+
     # Add payment requests
     query = """
         INSERT INTO `payment_requests` (
@@ -111,15 +115,14 @@ def set_database_content(conn):
         ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     """
     data = [
-        (1, "uuid1", "sign1", datetime(2022, 1, 1), 10000,\
+        (1, "uuid1", "sign1", datetime(2022, 1, 1), 10000,
             1, 1, 1, 1, "filepath/1", "filepath/1", 1, None, None, datetime(2022, 1, 1)),
-        (2, "uuid2", "sign2", datetime(2022, 1, 2), 20000,\
+        (2, "uuid2", "sign2", datetime(2022, 1, 2), 20000,
             1, 1, 1, 1, "filepath/2", "filepath/2", 1, datetime(2022, 1, 2), None, None),
-        (3, "uuid3", "sign3", datetime(2022, 1, 3), 30000,\
+        (3, "uuid3", "sign3", datetime(2022, 1, 3), 30000,
             1, 1, 1, 1, "filepath/3", "filepath/3", 1, None, "12345", datetime(2022, 1, 3)),
-        (4, "uuidtodelete", "signtodelete", datetime(2022, 1, 4), 400000,\
+        (4, "uuidtodelete", "signtodelete", datetime(2022, 1, 4), 400000,
             1, 1, 1, 1, "filepath/todelete", "filepath/todelete", 1, None, "12345", None)
-        
     ]
     conn.execute(query, data)
 
@@ -162,7 +165,6 @@ def set_database_content(conn):
         (3, "3-uuid", datetime(2022, 1, 3), 3000, 30000, 30000, 30000, datetime(2022, 3, 3), datetime(2022, 1, 3), 2),
         (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000, 40000, 40000, None, datetime(2022, 1, 4), 2),
         (5, "uuidtodelete", datetime(2022, 1, 5), 5000, 50000, 50000, 50000, None, datetime(2022, 1, 5), 1),
-        
     ]
     conn.execute(query, data)
 
@@ -174,6 +176,7 @@ def setup_database(connection, request):
     Base.metadata.create_all()
 
     set_database_content(connection)
+
     def teardown():
         Base.metadata.drop_all()
 
@@ -788,7 +791,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'deleted_at': 'None',
             'incoming_bank_id': 'None',
@@ -828,7 +831,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'deleted_at': 'None',
             'incoming_bank_id': 'None',
@@ -898,7 +901,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         mock_now.return_value = now
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': None,
             'deleted_at': None,
             'incoming_bank_id': None,
@@ -941,7 +944,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'created_at': 'None',
             'debt_left': 'None',
@@ -998,7 +1001,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'created_at': 'None',
             'debt_left': 'None',
@@ -1041,7 +1044,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'created_at': 'None',
             'debt_left': 'None',
@@ -1102,7 +1105,6 @@ class TestPaymentsQuerySet(TestCase):
                 **other_fields
             }
         ]
-
 
         # Run
         result = PaymentsQuerySet.find_all(query, is_order, is_format)
@@ -1187,7 +1189,7 @@ class TestPaymentsQuerySet(TestCase):
         filepath = f'payments/{column}/meta-date-test/1-uuid.json'
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': None,
             'created_at': None,
             'debt_left': None,
@@ -1246,7 +1248,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_get_now.return_value = now
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': None,
             'created_at': None,
             'debt_left': None,
@@ -1295,7 +1297,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_now.return_value = now
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': None,
             'created_at': None,
             'debt_left': None,
@@ -1354,7 +1356,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_now.return_value = now
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'created_at': 'None',
             'debt_left': 'None',
@@ -1400,7 +1402,6 @@ class TestPaymentsQuerySet(TestCase):
             "page_number": 1,
         }
 
-
         # Run
         result = PaymentsQuerySet.find_payments_by_disbursements_ids(params)
 
@@ -1432,7 +1433,7 @@ class TestPaymentsQuerySet(TestCase):
         mock_now.return_value = now
 
         # Expected
-        other_fields =  {
+        other_fields = {
             'created_by': 'None',
             'created_at': 'None',
             'debt_left': 'None',
@@ -1490,7 +1491,6 @@ class TestPaymentsQuerySet(TestCase):
             "page_number": 1,
         }
 
-
         # Run
         result = PaymentsQuerySet.find_payments_by_disbursements_ids(params)
 
@@ -1532,7 +1532,6 @@ class TestPaymentsQuerySet(TestCase):
             "per_page": 2,
             "page_number": 1,
         }
-
 
         # Run
         result = PaymentsQuerySet.find_payments_by_disbursements_ids(params)

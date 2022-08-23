@@ -9,7 +9,6 @@ from bson.objectid import ObjectId
 from os import environ
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-from app.core.products.purchase.process import PurchaseProcess
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -18,7 +17,7 @@ from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
     parse_date,
-    get_now, format_mongo_object,
+    format_mongo_object,
     get_now,
     info_dates_extract,
     info_dates_extract_product
@@ -536,4 +535,3 @@ def storage_of_lines_with_many_disbursements():
                 'validateRedis': False
             }})
         # PurchaseProcess.get_info(credit_line['uid'])
-

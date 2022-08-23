@@ -1,6 +1,6 @@
 from unittest import TestCase
 from app.core.payments.store_payment import StorePayment
-# TODO: Testear
+
 
 class TestAmortization(TestCase):
     def setUp(self):

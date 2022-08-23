@@ -1,5 +1,4 @@
 import json
-import random
 from os import environ
 from config import settings, logger
 from celery import shared_task

@@ -29,7 +29,6 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditRequestQuerySet,
     PaymentMethodsSqlQuerySet,
-    PrepaidQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -349,7 +348,7 @@ class DisbursementHandler:
             notification_types.append(
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
             )
-        
+
         # Delete data in redis
         DisbursementHandler.clean_data_of_line_in_redis(credit_line.id)
 
@@ -456,7 +455,7 @@ class DisbursementHandler:
         }
         CreditLinesQuerySet.update(record, data)
         return balance
-    
+
     @staticmethod
     def clean_data_of_line_in_redis(credit_line_id: str):
         key_proccess = f"credit_line_{credit_line_id}"
@@ -650,7 +649,9 @@ class DisbursementHandler:
 
             if origin_banks:
                 first_bank = [
-                    d for d in origin_banks if d['deleted_at'] == None]
+                    d for d in origin_banks
+                    if d['deleted_at'] is None
+                ]
 
             if first_bank:
                 info_bank_origen["name"] = first_bank[0].get("name")
@@ -803,7 +804,7 @@ class DisbursementHandler:
         key_process = "credit_line_{}_{}".format(
             str(credit_line_id),
             str_key
-        ).replace(' ','')
+        ).replace(' ', '')
 
         return key_process
 
@@ -970,9 +971,11 @@ class DisbursementHandler:
                     "todayToPay.total",
                     default=0
                 )
-            
-            uid_application = [str(app.uid) for app in disbursements 
-            if str(app.id) == payment["disbursement_id"]][0]
+
+            uid_application = [
+                str(app.uid) for app in disbursements
+                if str(app.id) == payment["disbursement_id"]
+            ][0]
 
             data_payment = {
                 "id": payment["id"],

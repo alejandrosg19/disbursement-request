@@ -304,6 +304,7 @@ def format_value(value):
         return "{:,}".format(float(value))
     return value
 
+
 def validate_bool(value):
     default_values = ["True", "true", True, 1, "1"]
 

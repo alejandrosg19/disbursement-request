@@ -6,7 +6,6 @@ from app.core.common.infraestructure.queryset import ProductsQuerySet
 from app.core.common.models.mongo import ProductsModel
 
 
-
 def resolve_models_path(resource: str) -> str:
     return f"app.core.common.models.{resource}"
 

@@ -6,7 +6,6 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.helpers import get_base_records
 from config.settings import (
     REDIS_TIME_OUT_REVERSE,
-    MAXIMUM_NUMBER_OF_DISBURSEMENTS
 )
 from app.core.common.utils import (
     validate_full_date,
@@ -74,7 +73,7 @@ class PurchaseProcess:
 
         if not contact:
             raise ContactNotFound(credit_line.contact_id)
-        
+
         name_process = DisbursementHandler.build_key_process_credit_line(
                     credit_line.id, {'states': json.dumps([DisbursementStatus.DISBURSED.value])})
 

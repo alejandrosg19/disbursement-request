@@ -112,7 +112,7 @@ def html_to_pdf(
         disbursement=None,
         base_template_other_pages=None,
         key_iterate=None,
-        pdf_in_base64 = False
+        pdf_in_base64=False
 ):
     """_summary_
 
@@ -216,7 +216,7 @@ def html_to_pdf(
 
     with open(output_final_pdf, 'wb') as out:
         merger.write(out)
-    
+
     # PDF to base_64______________________________
     if pdf_in_base64:
         pdf_to_base64 = render.pdf_to_base64(output_final_pdf)
@@ -241,7 +241,7 @@ def calculate_items_per_page(conf_pages, num_items) -> dict:
                 "1": (0, 2),
                 "2": (3, 5)
             }
-    """ 
+    """
     items_per_page = conf_pages.get("items_per_page", 100)
     items_principal_page = conf_pages.get("items_principal_page", 100)
 
@@ -263,7 +263,7 @@ def calculate_items_per_page(conf_pages, num_items) -> dict:
 
     for _ in range(0, pages):
         page = str(init_page)
-        if not page in query_per_page:
+        if page not in query_per_page:
             query_per_page.update(
                 {page: (page_from, page_from + items_per_page)})
         init_page += 1

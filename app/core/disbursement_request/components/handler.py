@@ -24,6 +24,7 @@ class ComponentsHandler:
         self.validate_component = kwargs.get('validate_component', True)
 
         self.extra_information_notificacion = {}
+
     def run(self):
         if not self.disbursement or not self.notification_types:
             if not self.credit_line:
