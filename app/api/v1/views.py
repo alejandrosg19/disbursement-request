@@ -890,7 +890,7 @@ class PaymentsView:
 
     def on_get_payments_request(self, request, response):
         """
-        Get payment methods
+        Get payment requests
         """
         try:
             payment_methods = PaymentsHandler.get_payment_requests(
@@ -1309,7 +1309,7 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v2.27".format(os.getenv('TITLE'))
+            "status": "{} v2.28".format(os.getenv('TITLE'))
         }
         params = request.params
         if params:
