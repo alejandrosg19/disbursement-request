@@ -1,4 +1,4 @@
-from app.core.common.utils import get_now
+from app.core.common.utils import get_now, as_dict
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.exceptions import (
     PaymentNotFound,
@@ -29,14 +29,18 @@ class PaymentsHandler:
 
     @staticmethod
     def get_payment_requests(params):
-        payment_requests = PaymentRequestSqlQuerySet.find_by_query(params)
-        if payment_requests:
-            date = get_now()
-            payments = PaymentsQuerySet.find(
-                date,
-                {"payment_request_id": payment_requests["id"]})
-            payment_requests["payments"] = payments
-        return payment_requests
+        payments_requests = PaymentRequestSqlQuerySet.find_all_by_query(params)
+        if payments_requests:
+            list_payments_request = []
+            for payment in payments_requests:
+                payment = as_dict(payment)
+                date = get_now()
+                total_payments = PaymentsQuerySet.find(
+                    date,
+                    {"payment_request_id": payment["id"]})
+                payment["payments"] = total_payments
+                list_payments_request.append(payment)
+        return list_payments_request
 
     @staticmethod
     def put_delete_payment_requests(params):
