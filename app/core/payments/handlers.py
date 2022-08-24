@@ -94,7 +94,7 @@ class PaymentsHandler:
             raise PaymentNotFound(f"uuid payment: {uuid}")
 
         last_payment = PaymentsQuerySet.find_all(
-            {'disbursement_id': payment.get('disbursement_id')}, True)[0]
+            {'disbursement_id': payment.get('disbursement_id')})[-1]
 
         if payment.get('id') != last_payment.get('id'):
             raise AmortizedPaymentAlreadyExists
