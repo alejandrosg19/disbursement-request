@@ -1,4 +1,5 @@
 from app.core.common.utils import get_now
+from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.exceptions import (
     PaymentNotFound,
     AmortizedPaymentAlreadyExists
@@ -104,18 +105,7 @@ class PaymentsHandler:
         credit_line = CreditLinesQuerySet.find(
             {'id': disbursement.credit_line_id})
 
-        query_credit_line = {
-            'uid': credit_line.uid
-        }
-        data_to_update_credit_line = {
-            "amount_enabled": float(credit_line.amount_enabled) + capital_return,
-            "balance": float(credit_line.balance) - capital_return
-        }
-
-        CreditLinesQuerySet.update(
-            query_credit_line,
-            data_to_update_credit_line
-        )
+        DisbursementHandler.take_amount_from_enabled(credit_line, capital_return)
 
         PaymentsQuerySet.delete(query_pay)
 
