@@ -3,6 +3,7 @@ omit =
     */envs/*
     */venv/*
     */tests/*
+    */test/*
     venv/*
     .venv/*
     app/api/*
