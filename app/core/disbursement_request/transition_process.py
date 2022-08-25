@@ -3,7 +3,6 @@ import importlib
 from config import settings
 from app.core.common.infraestructure.queryset import DisbursementQuerySet
 from app.core.disbursement_request.exceptions import IncorrectState
-from app.core.common.enums import DisbursementStatus
 
 
 class TransitionProcess:

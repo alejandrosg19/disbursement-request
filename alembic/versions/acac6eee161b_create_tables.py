@@ -1,7 +1,7 @@
 """create tables
 
 Revision ID: acac6eee161b
-Revises: 
+Revises:
 Create Date: 2021-09-08 15:13:19.907620
 
 """

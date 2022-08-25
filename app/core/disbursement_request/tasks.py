@@ -11,7 +11,7 @@ from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import (
     parse_date,
-    get_now, format_mongo_object,
+    format_mongo_object,
     get_now,
     info_dates_extract,
     info_dates_extract_product
@@ -519,4 +519,3 @@ def storage_of_lines_with_many_disbursements():
                 'validateRedis': False
             }})
         # PurchaseProcess.get_info(credit_line['uid'])
-

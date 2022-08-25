@@ -83,9 +83,7 @@ class TasksHandler:
             return response.json()
 
         except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}, confi: {}'.format(
-                e,
-            )
+            error = 'calculator error: {}'.format(e)
             return error
 
     @staticmethod
@@ -101,7 +99,7 @@ class TasksHandler:
             str: "Success"
         """
         send_reporter_test.delay(data)
-        return f"Collections send"
+        return "Collections send"
 
     @staticmethod
     def release_capital(credit_line_id: str) -> str:
@@ -135,7 +133,7 @@ class TasksHandler:
         data_to_update = {
             'flow_state': state,
         }
-        if is_active != None:
+        if is_active is not None:
             data_to_update["is_active"] = is_active
 
         DisbursementQuerySet.update(record, data_to_update)

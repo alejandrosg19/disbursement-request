@@ -25,7 +25,6 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditRequestQuerySet,
     PaymentMethodsSqlQuerySet,
-    PrepaidQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -646,7 +645,9 @@ class DisbursementHandler:
 
             if origin_banks:
                 first_bank = [
-                    d for d in origin_banks if d['deleted_at'] == None]
+                    d for d in origin_banks
+                    if d['deleted_at'] is None
+                ]
 
             if first_bank:
                 info_bank_origen["name"] = first_bank[0].get("name")
@@ -970,8 +971,10 @@ class DisbursementHandler:
                     default=0
                 )
 
-            uid_application = [str(app.uid) for app in disbursements
-                               if str(app.id) == payment["disbursement_id"]][0]
+            uid_application = [
+                str(app.uid) for app in disbursements
+                if str(app.id) == payment["disbursement_id"]
+            ][0]
 
             data_payment = {
                 "id": payment["id"],

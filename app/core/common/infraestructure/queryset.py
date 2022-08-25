@@ -217,72 +217,6 @@ class DisbursementQuerySet:
         return DisbursementsModel.delete_all(query, fields_to_get)
 
 
-class PaymentsQuerySet:
-    @staticmethod
-    def find(date, data):
-        result = Payments.find(date, data)
-        return result
-
-    @staticmethod
-    def find_first(data):
-        result = Payments.find_first(data)
-        return result
-
-    @staticmethod
-    def find_payments_by_disbursements_ids(request) -> dict:
-        """
-            Args:
-            request:
-                'params': {'perPage': '2', 'pageNumber': '1',
-                    paid_at=[2019-10-11, 2020-9-12]
-                    },
-                    'contactId': '111', Optional
-                    'disbursements_ids': [604]
-            }
-            Returns:
-                dict:
-                {
-                    "payments": [{}],
-                    "total_record": 15,
-                    "total_pages": 1,
-                    "per_page": 15,
-                    "page_number": 1
-                }
-        """
-
-        payments = Payments.find_payments_by_disbursements_ids(request)
-        return payments
-
-    @staticmethod
-    def find_all(query, not_order=None, format=False):
-        result = Payments.find_all(query, not_order, format)
-        return result
-
-    @staticmethod
-    def payments_capital_sum(query):
-        payments = Payments.find_all(query)
-        return sum(float(item['capital']) for item in payments)
-
-    @staticmethod
-    def get_meta(path):
-        return Payments.get_meta(path)
-
-    @staticmethod
-    def save_meta(query, column, data):
-        result = Payments.save_meta(query, column, json.dumps(data))
-        return result
-
-    @staticmethod
-    def update(query, data):
-        result = Payments.update(query, data)
-        return result
-
-    @staticmethod
-    def delete(query):
-        result = Payments.delete(query)
-        return result
-
-
 class CreditLinesQuerySet:
     @staticmethod
     def save_record(data):
@@ -516,6 +450,72 @@ class ReverseModelQuerySet:
         return ReverseModel.update(query, data)
 
 # QuerySet Sql --------------------------------
+
+
+class PaymentsQuerySet:
+    @staticmethod
+    def find(date, data):
+        result = Payments.find(date, data)
+        return result
+
+    @staticmethod
+    def find_first(data):
+        result = Payments.find_first(data)
+        return result
+
+    @staticmethod
+    def find_payments_by_disbursements_ids(request) -> dict:
+        """
+            Args:
+            request:
+                'params': {'perPage': '2', 'pageNumber': '1',
+                    paid_at=[2019-10-11, 2020-9-12]
+                    },
+                    'contactId': '111', Optional
+                    'disbursements_ids': [604]
+            }
+            Returns:
+                dict:
+                {
+                    "payments": [{}],
+                    "total_record": 15,
+                    "total_pages": 1,
+                    "per_page": 15,
+                    "page_number": 1
+                }
+        """
+
+        payments = Payments.find_payments_by_disbursements_ids(request)
+        return payments
+
+    @staticmethod
+    def find_all(query, not_order=None, format=False):
+        result = Payments.find_all(query, not_order, format)
+        return result
+
+    @staticmethod
+    def payments_capital_sum(query):
+        payments = Payments.find_all(query)
+        return sum(float(item['capital']) for item in payments)
+
+    @staticmethod
+    def get_meta(path):
+        return Payments.get_meta(path)
+
+    @staticmethod
+    def save_meta(query, column, data):
+        result = Payments.save_meta(query, column, json.dumps(data))
+        return result
+
+    @staticmethod
+    def update(query, data):
+        result = Payments.update(query, data)
+        return result
+
+    @staticmethod
+    def delete(query):
+        result = Payments.delete(query)
+        return result
 
 
 class CreditLineSqlQuerySet:

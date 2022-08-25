@@ -157,8 +157,6 @@ def repair_payments():
 
                     # Only procees again if not have paymeents
                     if not payments_validate_exist:
-                        query_pay_request_to_update = {
-                            "id": payment_request_to_calculate_again.id}
                         data_to_update = {
                             "is_calculated": False,
                             "processed_at": None,

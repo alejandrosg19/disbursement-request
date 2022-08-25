@@ -257,6 +257,7 @@ class CuentaBBVA(CommonManual):
     def __init__(self, incoming_data, payment_method_id) -> None:
         super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
+
 class CuentaBancoAzteca(CommonManual):
     """[summary]
         'Driver example'
@@ -308,7 +309,7 @@ class DebitoBancolombiaManual(CommonManual):
     data = {}
 
     def __init__(self, incoming_data, payment_method_id) -> None:
-        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)        
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
 
 class DebitoBancodeBogotaManual(CommonManual):
@@ -326,7 +327,7 @@ class DebitoBancodeBogotaManual(CommonManual):
     data = {}
 
     def __init__(self, incoming_data, payment_method_id) -> None:
-        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)        
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
 
 class DataLogicManual(CommonManual):
@@ -337,7 +338,7 @@ class DataLogicManual(CommonManual):
             'amount': '230000',
             'reference': reference_payment,
             'is_debit': 'true',
-            'credit_reference': '23423423', # credit line uid 
+            'credit_reference': '23423423', # credit line uid
             'user': '2423'
         }
     """
@@ -363,7 +364,7 @@ class PlurallPowwi(CommonManual):
             'amount': '230000',
             'reference': reference_payment,
             'is_debit': 'true',
-            'credit_reference': '23423423', # credit line uid 
+            'credit_reference': '23423423', # credit line uid
             'user': '2423'
         }
     """
@@ -427,6 +428,7 @@ class HipotheticalBank(PaymentDriver):
         self.check_bank_info()
         self.check_disbursement_proof()
 
+
 class StpService(CommonManual):
     """[summary]
         'Driver example'
@@ -435,7 +437,7 @@ class StpService(CommonManual):
             'amount': '230000',
             'reference': reference_payment,
             'is_debit': 'true',
-            'credit_reference': '23423423', # credit line uid 
+            'credit_reference': '23423423', # credit line uid
             'user': '2423'
         }
     """

@@ -3,9 +3,6 @@ import datetime
 import uuid
 import ast
 from config import logger
-from sentry_sdk import (
-    configure_scope
-)
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date, get_now
 from config import settings
@@ -157,7 +154,7 @@ class CalculateProcess:
 
         except ValueError as e:
             error = 'Calculator error {}, code: {}, reason: {}, text: {} data send:'.format(
-                e, response.status_code, response.reason, response.text, str(self.calculator_object)
+                e, response.status_code, response.reason, response.text
             )
             logger.error(error)
 

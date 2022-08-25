@@ -167,6 +167,7 @@ def slack_disbursement_in_process(**kwargs):
         data_to_send=data,
     )
 
+
 @celery_app.task()
 def email_quota_increase_approved(**kwargs):
     """[summary]
@@ -183,6 +184,7 @@ def email_quota_increase_approved(**kwargs):
         data_to_send=data,
     )
 
+
 @celery_app.task()
 def webhook_credit_line_creation(**kwargs):
     """[summary]
@@ -192,7 +194,7 @@ def webhook_credit_line_creation(**kwargs):
 
         }
     """
-    data_to_send =  BuildNotifiactionInformation.webhook_credit_line_creation(
+    data_to_send = BuildNotifiactionInformation.webhook_credit_line_creation(
         **kwargs)
     WebHookService.run(
         data_to_send=data_to_send,

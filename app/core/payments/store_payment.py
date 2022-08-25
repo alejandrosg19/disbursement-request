@@ -386,8 +386,8 @@ class StorePayment:
         )
 
         if payment.applied_amount > (payment.original_amount + margin_to_pay):
-            self.error = f"""Amount applied greater than the original 
-            disbursement_id: {str(disbursement.id)}, payment applied: 
+            self.error = f"""Amount applied greater than the original
+            disbursement_id: {str(disbursement.id)}, payment applied:
             {payment.applied_amount}, original payment: {payment.original_amount}"""
             raise ValueError
 

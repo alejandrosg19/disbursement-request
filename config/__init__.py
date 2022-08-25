@@ -1,5 +1,6 @@
 import os
 import logging
+from logging.handlers import RotatingFileHandler
 import falcon
 import redis
 import mongoengine as mongo
@@ -80,7 +81,7 @@ log_file_formatter = logging.Formatter(
     "%(asctime)s;%(levelname)s;%(message)s",
     "%Y-%m-%d %H:%M:%S")
 
-file_handler = logging.handlers.RotatingFileHandler(
+file_handler = RotatingFileHandler(
     filename=settings.FILE_LOGS,
     maxBytes=5 * 1024 * 1024,
     backupCount=1

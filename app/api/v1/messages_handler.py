@@ -22,7 +22,7 @@ def message_handler(msg):
         'STATE_CODE': 'State code',
         'STATE_FILTER': 'States to filter by',
         'SEARCH_PAGE_NUMBER': 'Search page number',
-        'TOTAL_DISBURSEMENT_VALUE':'Total disbursement value',
+        'TOTAL_DISBURSEMENT_VALUE': 'Total disbursement value',
         # Error handler products/opt/process
         'MSG_WALDOS_PAY': 'Waldo’s Pay'
     }
