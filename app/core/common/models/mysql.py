@@ -253,7 +253,40 @@ class Payments(Base):
         session.commit()
         session.close()
         return record
+    
+    @staticmethod
+    def filter_records(query, fields_to_get, order):
+        session = Session()
+        query['deleted_at'] = None
+        sub_query = session.query(Payments) \
+            .options(load_only(*fields_to_get)) \
+            .filter_by(**query)
+        
+        if order:
+            sub_query = sub_query \
+                .order_by(Payments.created_at) \
+        
+        sub_query.all()
+        session.close()
 
+        result = (
+            [as_dict(data, fields_to_get) for data in sub_query] if fields_to_get 
+            else [as_dict(data) for data in sub_query])
+
+        return result
+    
+    @staticmethod
+    def get_duplicate_payments():
+        query = """
+        select p.disbursement_id, p.payment_request_id from payments p 
+            where p.deleted_at is null group by p.payment_request_id, p.disbursement_id
+            HAVING COUNT(*) > 1;
+        """
+        session = Session()
+        result = session.execute(query)
+        session.close()
+
+        return [dict(r.items()) for r in result] if result else []
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
@@ -394,7 +427,6 @@ class PaymentRequest(Base):
         session.close()
 
         return [dict(r.items()) for r in result] if result else []
-
 
 class PaymentMethods(Base):
     __tablename__ = 'payment_methods'
