@@ -115,7 +115,7 @@ class EventNotification:
             "contact_dni": contact["document"]
         }
 
-        topic = environ.get("BUS_BILLING_TOPIC_ARN", None)
+        topic = environ.get("SOURCE_NOTIFICATION_BILLING", None)
 
         if topic is None:
             return
