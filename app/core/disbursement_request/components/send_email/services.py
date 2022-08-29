@@ -93,6 +93,13 @@ class Service:
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
+
+            data_to_log = "send email type: {} client: {}".format(
+                data.get('slug', ''),
+                email
+            )
+
+            logger.info(data_to_log)
         except Exception as e:
             error = 'Error when notifying email {} \ndata send: {}'.format(
                 e, data_to_send)
