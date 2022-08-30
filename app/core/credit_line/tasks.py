@@ -67,6 +67,7 @@ def create_credit_line(
     # }
     data = ""
     credit_line_id = ""
+    error = None
         
     try:
         data = json.loads(body_message['Message'])

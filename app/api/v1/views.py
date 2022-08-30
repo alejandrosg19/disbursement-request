@@ -22,6 +22,8 @@ from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
 
 from .serializers import (
+    CreateCreditLineBusSerializer,
+    CreateCreditLineResponseErrorSerializer,
     CreateDisbursementSerializer,
     GetProducTransitionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
@@ -424,6 +426,14 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=CreateCreditLineBusSerializer,
+        resp=Response(
+            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_403=None,
+            HTTP_500=CreateCreditLineResponseErrorSerializer
+        ), tags=['Credit Line']
+    )
 
     def on_post_create_credit_line(self, request, response):
         """
