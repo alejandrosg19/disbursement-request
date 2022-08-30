@@ -155,6 +155,11 @@ routes = {
         'view': CreditLineView(),
         'suffix': 'create'
     },
+    
+    '/api/credit_line/create': {
+        'view': CreditLineView(),
+        'suffix': 'create_credit_line'
+    },
 
     '/api/credit_line/client/{contact_id}'
     '/product/{product_id}': {

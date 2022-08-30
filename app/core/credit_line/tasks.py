@@ -66,6 +66,9 @@ def create_credit_line(
     #    }
     # }
     data = ""
+    credit_line_id = ""
+    error = None
+        
     try:
         data = json.loads(body_message['Message'])
         missing_paramater = validate_body(data)
@@ -103,15 +106,20 @@ def create_credit_line(
         run_automatic_transitions(credit_line_id, start_date=start_date)
     except Exception as e:
         error = 'Line creation bus error: {} \nreceived data: {}'.format(
-            e,
+            getattr(e, 'message', repr(e)),
             data
         )
         logger.error(error)
     finally:
-        SQSServiceProvider.delete_message(
-            incoming_payment_queue,
-            receipt_handle
-        )
+        if error:
+            raise RuntimeError(error)
+        if not receipt_handle and not incoming_payment_queue :
+            return credit_line_id
+        else:
+            SQSServiceProvider.delete_message(
+                incoming_payment_queue,
+                receipt_handle
+            )
 
 
 def validate_body(body: dict) -> str:
