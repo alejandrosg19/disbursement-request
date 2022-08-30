@@ -1,3 +1,4 @@
+import json
 import falcon
 import traceback
 import os
@@ -10,6 +11,7 @@ from sentry_sdk import (
 from spectree import Response
 from config import api
 from app.core.common.utils import get_now
+from app.core.credit_line.tasks import create_credit_line
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
@@ -106,7 +108,7 @@ def _handle_exception(error, back_trace):
             scope.set_extra('back_trace', str(back_trace))
             capture_message(error)
             logging.error(str(error))
-
+    message['error'] = str(error)
     return (message, server_error)
 
 
@@ -419,6 +421,22 @@ class CreditLineView:
             result = CreditLineHandler.create(params, data)
             response.status = falcon.HTTP_200
             response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
+    def on_post_create_credit_line(self, request, response):
+        """
+        Create credit line BUS
+        """
+        data = request.media
+
+        try:
+            res = create_credit_line(body_message={'Message': json.dumps(data['Message'])},
+                               receipt_handle=None,
+                               incoming_payment_queue=None)
+            response.status = falcon.HTTP_200
+            response.media = res
         except Exception as e:
             format_error(e, response)
 
