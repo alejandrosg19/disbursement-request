@@ -4,6 +4,7 @@ import math
 from operator import itemgetter
 from datetime import timedelta
 
+from app.core.common.enums import ReferenceTypes
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records
 from app.core.common.enums import DisbursementStatus
@@ -63,7 +64,16 @@ class ReleaseCapital:
             self.update_disbursement_quotas(disbursement, last_payments,
                                             paid_capital)
             late_quota = self.update_late_days(disbursement)
-            EventNotification.notify_quota_paid(disbursement)
+            EventNotification.notify_billing_quota_paid(
+                disbursement=disbursement,
+                last_payments=last_payments,
+                reference_type=ReferenceTypes.PAYMENT
+            )
+            EventNotification.notify_billing_credit_note(
+                disbursement=disbursement,
+                last_payments=last_payments,
+                reference_type=ReferenceTypes.PAYMENT
+            )
             at_least_one_is_late = True if late_quota else False
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)

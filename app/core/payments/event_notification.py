@@ -1,128 +1,161 @@
-from os import environ
 import json
+from os import environ
+from app.core.common.utils import bytes_to_json
+from functools import wraps
 from config import logger
-from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.utils import get_now
 
+from app.core.common.helpers import get_base_records
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet,
-    ContactQuerySet,
-    ProductsQuerySet,
-    PaymentRequestSqlQuerySet,
+    CreditLinesQuerySet,
+    CreditRequestQuerySet
 )
-from app.core.common.exceptions import (
-    PaymentsNotFound,
-    DisbursementNotFound,
-    ContactNotFound,
-    ProductNotFound,
-    PaymentRequestNotFound
+from app.core.common.infraestructure.event_bridge_service_provider import (
+    EventBridgeServiceProvider
 )
-from app.core.common.infraestructure.sns_service_provider import SNSServiceProvider
+
+
+def handle_exceptions_notify(function):
+    @wraps(function)
+    def wrapper(*args, **kw):
+        try:
+            return function(*args, **kw)
+        except Exception as e:
+            logger.error(f"Error publicando pagos y/o mora: {e}")
+    return wrapper
 
 
 class EventNotification:
 
     @staticmethod
-    def notify_quota_paid(disbursement: object) -> dict:
+    @handle_exceptions_notify
+    def notify_billing_quota_paid(disbursement: object,
+                                  last_payments: dict = None,
+                                  reference_type: object = None
+                                  ) -> dict:
+
+        source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
+        if not source:
+            print("source")
+            return
         updated_disbursement = DisbursementQuerySet \
             .find({'id': disbursement.id})
 
-        quotas = []
-        for quota in updated_disbursement.quotas:
-            if not quota['deleted_at'] and quota['is_late'] == 0:
-                quotas.append(quota)
+        if not updated_disbursement:
+            return
 
-        if not quotas:
-            return {
-                "quotas": quotas
-            }
-        last_quota = quotas[-1]
+        credit_line = CreditLinesQuerySet.find({
+            "id": updated_disbursement.credit_line_id
+        })
+        credi_request = CreditRequestQuerySet.find({
+            "code": credit_line.credit_request_id
+        })
+        _, product, _ = get_base_records({
+            "productId": credit_line.product_id
+        })
 
-        data = {
-            'application': str(disbursement.id),
-            'lastQuotaPaid': {
-                'quotaNumber': last_quota['quota_number'],
-                'lateTill': last_quota['late_till'],
-                'startDate': last_quota['start_date'],
-                'paymentDate': last_quota['payment_date']
-            }
+        data_to_publish = {
+            "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING",
+                                     "141093b9-5c85-4047-bbd8-60baab0ff183"),
+            "product_uuid": updated_disbursement.product_id,
+            "reference_uuid": updated_disbursement.uuid,
+            "reference_type": reference_type.value,
+            "date_at": str(updated_disbursement.updated_at),
+            "applications": [],
+            "contact": {},
+            "additional_information": {}
         }
 
-        return data
+        charges = {}
+        if reference_type.name == "PAYMENT":
+            if not last_payments:
+                return
+            data_to_publish["date_at"] = last_payments.get("date_at", "")
+            data_to_publish["reference_uuid"] = last_payments.get(
+                "date_at", "")
+
+            meta_chages = PaymentsQuerySet.get_meta(
+                last_payments.get("meta_charges"))
+            charges = bytes_to_json(meta_chages)
+            for charge in charges:
+                charge["code"] = charge.get("code", "").upper()
+                charge["name"] = "{} - APLICACI\u00f3N {}".format(
+                    charge.get("name", "").upper(),
+                    updated_disbursement.uid,
+                )
+
+        elif reference_type.name == "CREDIT_ARREARS":
+            # TODO
+            charges = []
+
+        data_app = {
+            "id": disbursement.uuid,
+            "charges": charges
+        }
+        data_to_publish["applications"].append(data_app)
+        # Contact info
+        data_to_publish["contact"]["dni"] = credi_request.contact.get(
+            "identifier")
+        data_to_publish["contact"]["dni_type"] = ""
+        data_to_publish["contact"]["country"] = ""
+
+        # additional_information
+        data_to_publish["additional_information"][
+            "credit_request_uid"] = credit_line.credit_request_id
+
+        data_to_publish["additional_information"][
+            "disbursement_uid"
+        ] = f"disbursement_uid_{updated_disbursement.uid}"
+
+        data_to_publish["additional_information"][
+            "credit_line_slug"] = product.slug
+
+        logger.info(f"Publicando data a source de pagos {source}")
+        EventBridgeServiceProvider.put_events(
+            source=source,
+            detail_type='Notification',
+            detail=json.dumps(data_to_publish)
+        )
+        logger.info(f"notify_quota_paid: {data_to_publish}")
+        return data_to_publish
 
     @staticmethod
-    def notify_billing_payment(payment_request_id: str):
-
-        payment_request = PaymentRequestSqlQuerySet.find({
-            "id": payment_request_id
-        }, True)
-
-        if not payment_request:
-            raise PaymentRequestNotFound
-
-        payments = PaymentsQuerySet.find_all({
-            "payment_request_id": payment_request_id
-        })
-        if not payments:
-            raise PaymentsNotFound(payment_request_id)
-
-        applications = []
-
-        for payment in payments:
-            applications.append({
-                "id": payment["disbursement_id"],
-                "charges": eval(
-                    PaymentsQuerySet.get_meta(payment["meta_charges"]))
-            })
-
-        disbursement = DisbursementQuerySet \
-            .find({'id': payments[0]["disbursement_id"]})
-
-        if not disbursement:
-            raise DisbursementNotFound
-
-        contact = ContactQuerySet.find({"id": disbursement.contact_id})
-        if not contact:
-            raise ContactNotFound(disbursement.contact_id)
-
-        product = ProductsQuerySet.find({"uuid": disbursement.product_id})
-        if not product:
-            raise ProductNotFound
-
-        rule_uuid = None
-        slug = None
-
-        if "billing_rules" in dir(product):
-            rule_uuid = recursive_get(
-                product.billing_rules,
-                'payment_process.rule_id',
-                default=False
-            )
-            slug = recursive_get(
-                product.billing_rules,
-                'payment_process.slug',
-                default=False
-            )
-
-        data = {
-            "rule_uuid": rule_uuid,
-            "product_uuid": disbursement.product_id,
-            "applications": applications,
-            "reference_uuid": payment_request.uuid,
-            "reference_type": slug,
-            "date_at": get_now(),
-            "contact_dni": contact["document"]
-        }
-
-        topic = environ.get("SOURCE_NOTIFICATION_BILLING", None)
-
-        if topic is None:
+    @handle_exceptions_notify
+    def notify_billing_credit_note(
+        disbursement: object,
+        last_payments: dict = None,
+        reference_type: object = None
+    ):
+        source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
+        if not source:
             return
-        try:
-            SNSServiceProvider.publish(
-                topic, json.dumps(data), "payment")
-        except Exception as e:
-            logger.error("Error el enviar pago: {}".format(e))
 
-        return "Success published"
+        updated_disbursement = DisbursementQuerySet \
+            .find({'id': disbursement.id})
+
+        if not updated_disbursement:
+            return
+
+        credit_line = CreditLinesQuerySet.find({
+            "id": updated_disbursement.credit_line_id
+        })
+        data_to_notify = {
+            "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING_CREDIT_NOTE",
+                                     None),
+            "product_uuid": credit_line.product_id,
+            "reference_uuid": disbursement.uuid,
+            "reference_type": reference_type.value
+        }
+        if reference_type.name == "PAYMENT":
+            if not last_payments:
+                return
+            data_to_notify["reference_uuid"] = last_payments.get("uuid")
+
+        EventBridgeServiceProvider.put_events(
+            source=source,
+            detail_type='Notification',
+            detail=json.dumps(data_to_notify)
+        )
+        logger.info("credit_note: {}: {}".format(source, data_to_notify))
+        return data_to_notify

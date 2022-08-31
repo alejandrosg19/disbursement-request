@@ -195,3 +195,15 @@ class CreditLinesRequestsType(str, Enum):
 
     DECREASE = "decrease"
     DECREASE_ES = "Decremento"
+
+
+@unique
+class ReferenceTypes(Enum):
+    """Class for enums of disbursement status"""
+
+    PAYMENT = "Modules\\Payment\\Entities\\PaymentModel"
+    CREDIT_ARREARS = "Modules\\CoreBanking\\Entities\\ApplicationQuotasModel"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, ReferenceTypes))
