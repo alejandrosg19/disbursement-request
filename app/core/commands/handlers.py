@@ -1,5 +1,6 @@
 from app.core.common.services import ProductsApi
 from app.core.common.infraestructure.credit_process import CreditProccess
+from app.core.common.infraestructure.queryset import CreditRequestQuerySet
 
 class CommandsHandler:
     @staticmethod
@@ -12,6 +13,7 @@ class CommandsHandler:
         if not code:
             raise RuntimeError("it is necessary to send a credit request")
 
+        CreditRequestQuerySet.delete({'code': str(code)})
         CreditProccess.find_and_save_credit_request(code)
         return "Credit request {} migrate".format(code)
 
