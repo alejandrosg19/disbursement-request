@@ -17,6 +17,8 @@ celery_app = Celery(
         'app.core.disbursement_request.tasks'
     ]
 )
+TIME_TO_CHECK_UNPROCESSED_PAYMENTS = environ.get(
+    'TIME_TO_CHECK_UNPROCESSED_PAYMENTS', 1)
 
 celery_app.conf.timezone = environ.get('TIMEZONE')
 celery_app.conf.enable_utc = True
@@ -37,7 +39,7 @@ celery_app.conf.beat_schedule = {
         'options': {
             'queue': 'payments-queue'
         },
-        'schedule': crontab(minute='*/5')
+        'schedule': crontab(minute='*/{}'.format(TIME_TO_CHECK_UNPROCESSED_PAYMENTS))
     },
     'check-late-quotas': {
         'task': 'app.core.disbursement_request.tasks.check_late_quotas',

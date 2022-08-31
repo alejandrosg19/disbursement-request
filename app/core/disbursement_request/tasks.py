@@ -9,6 +9,8 @@ from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import ReferenceTypes
 from app.core.common.utils import (
     parse_date,
     format_mongo_object,
@@ -28,10 +30,7 @@ from app.core.common.infraestructure.queryset import (
     PrepaidQuerySet,
     ProductsQuerySet
 )
-from app.core.common.models.mongo import (
-    DisbursementsModel,
-    CreditLinesModel
-)
+from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
 
 GENERAL_STRING_FORMATTING = "{}-{}"
@@ -80,11 +79,14 @@ def check_late_quotas() -> dict:
 
     # 2 Update credit_lines ------------------------------------------------
     if credit_lines:
-        CreditLinesModel._get_collection().update_many(
-            {"_id": {"$in": credit_lines}},
-            {"$set": {"is_blocked": True, 'updated_at': get_now()}}
-        )
-
+        for credit_line in credit_lines:
+            query_credit_line = {
+                "id": credit_line
+            }
+            CreditLinesQuerySet.update(record=query_credit_line, data={
+                "is_blocked": True,
+                "updated_at": get_now()
+            })
     return quota_info._UpdateResult__raw_result
 
 
@@ -344,6 +346,25 @@ def update_days_lates() -> dict:
                     'days_late': days_late.days
                 }
                 DisbursementQuerySet.update(record, data_to_update)
+                # Notify Blling arrears
+                if days_late.days == 1:
+                    last_quota = sorted(quotas_late,
+                                        key=itemgetter('quota_number'))[-1]
+
+                    disbursement = DisbursementQuerySet \
+                        .find({'id': disbursement["_id"]})
+
+                    EventNotification.notify_billing_quota_paid_or_arrears(
+                        disbursement=disbursement,
+                        last_payments=last_quota,
+                        reference_type=ReferenceTypes.CREDIT_ARREARS
+                    )
+
+                    EventNotification.notify_billing_credit_note(
+                        disbursement=disbursement,
+                        last_payments=None,
+                        reference_type=ReferenceTypes.CREDIT_ARREARS
+                    )
 
 
 @shared_task
