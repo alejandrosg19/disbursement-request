@@ -20,21 +20,30 @@ from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
+from app.core.serializers.disbursements import (
+    CalculatorDisbursementResponseSerializer,
+    CreateDisbursementSerializer,
+    CreateDisbursementResponseSerializer,
+    DisbursementIsActiveResponseSerializer,
+    DisbursementIsOpenResponseSerializer,
+    GetAllDisbursementResponseSerializer,
+    GetDisbursementFiltersResponseSerializer,
+    ItemsGetAllDisbursementFilters,
+    ItemsGetDisbursementFilters,
+    PrepaidSerializer,
+    UpdateCalculatorDisbursementSerializer,
+    UpdateContactDisbursementSerializer)
+from app.core.serializers.shared import GeneralContactBank, InfoSavesuccessfullySave
 
 from .serializers import (
     CreateCreditLineBusSerializer,
     CreateCreditLineResponseErrorSerializer,
-    CreateDisbursementSerializer,
     GetProducTransitionsResponseSerializer,
-    UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer,
     PaymentPlanSerializer,
     CreateCreditLineSerializer,
     UpdateCreditLineSerializer,
     ApplicationTransitionSerializer,
     DisbursementAmountToPaySerializer,
-    GeneralContactBank,
-    PrepaidSerializer,
     FindOrCreateContactSerializer,
     OtpSerializer,
     PurchaseSerializer,
@@ -54,24 +63,15 @@ from .serializers import (
     DisbursementPrepaidResponseSerializer,
     CompaniesDisbursementsByStateResponseSerializer,
     CompaniesDisbursementsResponseSerializer,
-    CalculatorDisbursementResponseSerializer,
-    CreateDisbursementResponseSerializer,
-    GetAllDisbursementResponseSerializer,
     CreateCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     PaymentPlanResponseSerializer,
-    DisbursementIsActiveResponseSerializer,
-    DisbursementIsOpenResponseSerializer,
-    GetDisbursementFiltersResponseSerializer,
     DisbursementAmountToPayResponseSerializer,
     FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementFilters,
-    ItemsGetAllDisbursementFilters,
     ItemsGetDisbursementCompanyFilters,
     ItemsGetLineFilters,
     ItemsGetTransactionFilters,
     ItemsGetCreditLinesRequestFilters,
-    InfoSavesuccessfullySave,
     OtpResponseSerializer,
     PurchaseResponseSerializer,
     ReverseResponseSerializer,
@@ -434,7 +434,6 @@ class CreditLineView:
             HTTP_500=CreateCreditLineResponseErrorSerializer
         ), tags=['Credit Line']
     )
-
     def on_post_create_credit_line(self, request, response):
         """
         Create credit line BUS
@@ -443,8 +442,8 @@ class CreditLineView:
 
         try:
             res = create_credit_line(body_message={'Message': json.dumps(data['Message'])},
-                               receipt_handle=None,
-                               incoming_payment_queue=None)
+                                     receipt_handle=None,
+                                     incoming_payment_queue=None)
             response.status = falcon.HTTP_200
             response.media = res
         except Exception as e:

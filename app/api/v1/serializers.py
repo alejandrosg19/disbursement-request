@@ -3,6 +3,9 @@ from datetime import date
 from pydantic import BaseModel, Field
 from typing import Dict, Optional, List, Any
 from app.api.v1.messages_handler import message_handler
+from app.core.serializers.disbursements import GeneralInfoDisbursement, InfoPaginationDisbursement
+from app.core.serializers.payments_plan_info import DayPay, ListConcepts, PaymentPlanResponse
+from app.core.serializers.shared import ContactForms, GeneralContactBank, InfoChargesDetail, InfoSavesuccessfullySave
 
 
 # AUXILIARY CLASSES OF AND RESPONSE BASE CLASSES------------------------------
@@ -62,12 +65,12 @@ class BadRequestSerializer(BaseModel):
     )
 
 
-class InfoSavesuccessfullySave(BaseModel):
+""" class InfoSavesuccessfullySave(BaseModel):
     message: str = Field(
         None,
         example="data saved successfully",
         description="The information has been saved successfully")
-
+ """
 
 class InfoForgive(BaseModel):
     forgivenAmount: float = Field(
@@ -96,7 +99,7 @@ class GeneralInfoAmount(BaseModel):
         description=message_handler('AMOUNT_NOT_PAID'))
 
 
-class ItemsGetDisbursementFilters(BaseModel):
+""" class ItemsGetDisbursementFilters(BaseModel):
     states: Optional[Any] = Field(
         None,
         example=["request-status"],
@@ -132,10 +135,10 @@ class ItemsGetDisbursementFilters(BaseModel):
         description=(
             "True: consult the calculator for the debt and payment plan of the"
             "disbursements in all the states. False(default): Query a"
-            "calculator for only disbursements in the disbursed state."))
+            "calculator for only disbursements in the disbursed state.")) """
 
 
-class ItemsGetAllDisbursementFilters(BaseModel):
+""" class ItemsGetAllDisbursementFilters(BaseModel):
     states: Optional[Any] = Field(
         None,
         example=["request-status"],
@@ -163,7 +166,7 @@ class ItemsGetAllDisbursementFilters(BaseModel):
     credit_request: str = Field(
         None,
         example="2319244433",
-        description="Credit application identification code")
+        description="Credit application identification code") """
 
 
 class ItemsGetDisbursementCompanyFilters(BaseModel):
@@ -272,7 +275,7 @@ class ItemsGetCreditLinesRequestFilters(BaseModel):
         description="credit line uid")
 
 
-class GeneralInfoConstants(BaseModel):
+""" class GeneralInfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         None,
         example=160000,
@@ -301,9 +304,9 @@ class GeneralInfoConstants(BaseModel):
         None,
         example=0,
         description="Value to pay of the constant capital")
+ """
 
-
-class InfoConstants(BaseModel):
+""" class InfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         ...,
         example=160000,
@@ -319,7 +322,7 @@ class InfoConstants(BaseModel):
     iva_constant: Optional[int] = Field(
         ...,
         example=0.10,
-        description="Value to pay of the constant periods")
+        description="Value to pay of the constant periods") """
 
 
 class SlugCreditLine(BaseModel):
@@ -346,7 +349,7 @@ class SlugCreditLine(BaseModel):
         description="Maximum amount of quotas allowed")
 
 
-class GeneralContactBank(BaseModel):
+""" class GeneralContactBank(BaseModel):
     destination_account_owner_name: Optional[str] = Field(
         None,
         example="Camilo",
@@ -378,10 +381,10 @@ class GeneralContactBank(BaseModel):
     origin_account_num: Optional[str] = Field(
         None,
         example="123429",
-        description="Origin account number")
+        description="Origin account number") """
 
 
-class GeneralContact(BaseModel):
+""" class GeneralContact(BaseModel):
     updated_at: Optional[date] = Field(
         None,
         example="2022-02-15",
@@ -405,11 +408,11 @@ class GeneralContact(BaseModel):
     name: str = Field(
         None,
         example="Test Name",
-        description="Contact second last name")
+        description="Contact second last name") """
 
 
 # Quotas Information
-class InfoCharges(BaseModel):
+""" class InfoCharges(BaseModel):
     capital: Optional[float] = Field(
         None,
         example=250000,
@@ -417,9 +420,9 @@ class InfoCharges(BaseModel):
     cuota: Optional[float] = Field(
         None,
         example=309229,
-        description="Total value of the quota")
+        description="Total value of the quota") """
 
-
+""" 
 class InfoQuotas(BaseModel):
     uuid: Optional[str] = Field(
         None,
@@ -446,11 +449,11 @@ class InfoQuotas(BaseModel):
     late_till: Optional[str] = Field(
         None,
         example="2021-08-04",
-        description="Late date the quota was paid")
+        description="Late date the quota was paid") """
 
 
 # Calculator config information
-class CalcultaorConfigPeriod(BaseModel):
+""" class CalculatorConfigPeriod(BaseModel):
     type: str = Field(
         None,
         example="month",
@@ -473,17 +476,17 @@ class CalculatorConfigOutput(BaseModel):
     filters: list = Field(
         None,
         example=["quota", "total", "payment"],
-        description="Filter list")
+        description="Filter list") """
 
 
-class CalculatorConfig(BaseModel):
+""" class CalculatorConfig(BaseModel):
     constants: GeneralInfoConstants
-    period: CalcultaorConfigPeriod
-    output: CalculatorConfigOutput
+    period: CalculatorConfigPeriod
+    output: CalculatorConfigOutput """
 
 
 # Contact information
-class ContactFormsContact(BaseModel):
+""" class ContactFormsContact(BaseModel):
     cedula: str = Field(
         None,
         example="1022399900",
@@ -511,10 +514,10 @@ class ContactFormsContact(BaseModel):
     cellphone: int = Field(
         None,
         example=3138303314,
-        description="Contact cell phone number")
+        description="Contact cell phone number") """
 
 
-class ContactFormsContactInfo(BaseModel):
+""" class ContactFormsContactInfo(BaseModel):
     home_phone: Optional[str] = Field(
         None,
         example="4567883",
@@ -590,10 +593,10 @@ class ContactFormsContactInfo(BaseModel):
     informed_by: Optional[str] = Field(
         None,
         example="Amigo",
-        description="Informed by")
+        description="Informed by") """
 
 
-class ContactFormsContactWork(BaseModel):
+""" class ContactFormsContactWork(BaseModel):
     employee_position: Optional[str] = Field(
         None,
         example="Otro",
@@ -626,10 +629,10 @@ class ContactFormsContactWork(BaseModel):
         None,
         example="Administración pública y defensa,"
         "educación y atención de la salud humana",
-        description="Economic sector in which it operates")
+        description="Economic sector in which it operates") """
 
 
-class ContactFormseExtra(BaseModel):
+""" class ContactFormseExtra(BaseModel):
     guarantee: str = Field(
         None,
         example="0006558608",
@@ -641,14 +644,14 @@ class ContactFormseExtra(BaseModel):
     grace_period: int = Field(
         None,
         example=98,
-        description="Grace period")
+        description="Grace period") """
 
 
-class ContactForms(BaseModel):
+""" class ContactForms(BaseModel):
     contact: Optional[ContactFormsContact]
     contact_info: Optional[ContactFormsContactInfo]
     contact_work: Optional[ContactFormsContactWork]
-    extra: Optional[ContactFormseExtra]
+    extra: Optional[ContactFormseExtra] """
 
 
 # Disbursement information
@@ -713,7 +716,7 @@ class InfoDisbursementWithProductVersion(BaseModel):
         description="Credit application identification code")
 
 
-class GeneralInfoDisbursement(BaseModel):
+""" class GeneralInfoDisbursement(BaseModel):
     uid: str = Field(
         None,
         example="101008982",
@@ -773,10 +776,10 @@ class GeneralInfoDisbursement(BaseModel):
     plan_finish_date: Optional[str] = Field(
         None,
         example="2021-09-22",
-        description="Disbursement payment plan end date")
+        description="Disbursement payment plan end date") """
 
 
-class GeneralInfoAllDisbursement(BaseModel):
+""" class GeneralInfoAllDisbursement(BaseModel):
     plan_start_date: str = Field(
         None,
         example="2021-07-22",
@@ -793,10 +796,10 @@ class GeneralInfoAllDisbursement(BaseModel):
         ...,
         example="529943761",
         description="identification number of the credit line configuration")
-    contact: GeneralContact
+    contact: GeneralContact """
 
 
-class InfoPaginationDisbursement(BaseModel):
+""" class InfoPaginationDisbursement(BaseModel):
     count: int = Field(
         None,
         example=1,
@@ -817,9 +820,9 @@ class InfoPaginationDisbursement(BaseModel):
         None,
         example=2,
         description="Total data")
+ """
 
-
-# Payment Plan Information
+""" # Payment Plan Information
 class Item(BaseModel):
     value: float = Field(
         None,
@@ -1066,10 +1069,10 @@ class DayPay(BaseModel):
     last_quota: float = Field(
         None,
         example=0.0,
-        description="Amount to pay for arrears")
+        description="Amount to pay for arrears") """
 
 
-class ListConcepts(BaseModel):
+""" class ListConcepts(BaseModel):
     payments: Optional[float] = Field(
         None,
         example=0.0,
@@ -1097,14 +1100,14 @@ class ListConcepts(BaseModel):
         description="Value of each payment")
     day: Optional[Day]
     daypay: Optional[DayPay]
+ """
 
-
-class PaymentPlanResponse(BaseModel):
-    numbers: Optional[List[ListConcepts]]
+""" class PaymentPlanResponse(BaseModel):
+    numbers: Optional[List[ListConcepts]] """
 
 
 # Get disbursement filter
-class Infotaxes(BaseModel):
+""" class Infotaxes(BaseModel):
     code: Optional[str] = Field(
         None,
         example="iva",
@@ -1124,10 +1127,10 @@ class Infotaxes(BaseModel):
     val: Optional[int] = Field(
         None,
         example="",
-        description="Total value of the tax")
+        description="Total value of the tax") """
 
 
-class InfoChargesDetail(BaseModel):
+""" class InfoChargesDetail(BaseModel):
     code: str = Field(
         None,
         example="administracion",
@@ -1164,10 +1167,10 @@ class InfoChargesDetail(BaseModel):
         None,
         example=0,
         description="Total amount to pay for charges")
-    taxes: Optional[List[Infotaxes]]
+    taxes: Optional[List[Infotaxes]] """
 
 
-class DisbursementFilterPaymentOndb(BaseModel):
+""" class DisbursementFilterPaymentOndb(BaseModel):
     id: int = Field(
         None,
         example=27391,
@@ -1196,10 +1199,10 @@ class DisbursementFilterPaymentOndb(BaseModel):
     paymentGateway: str = Field(
         None,
         example="PayU PSE Credicorp",
-        description="Payment method")
+        description="Payment method") """
 
 
-class GeneralInformationRedeableCharges(BaseModel):
+""" class GeneralInformationRedeableCharges(BaseModel):
     value: float = Field(
         None,
         example=0.0,
@@ -1214,18 +1217,18 @@ class GeneralInformationRedeableCharges(BaseModel):
         None,
         example=0.0,
         description="Total to pay per charge"
-    )
+    ) """
 
 
-class RedeableCharges(BaseModel):
+""" class RedeableCharges(BaseModel):
     mora: GeneralInformationRedeableCharges
     seguro: GeneralInformationRedeableCharges
     interes: GeneralInformationRedeableCharges
     admonitracion: GeneralInformationRedeableCharges
-    tecnologia: GeneralInformationRedeableCharges
+    tecnologia: GeneralInformationRedeableCharges """
 
 
-class ListMeta(BaseModel):
+""" class ListMeta(BaseModel):
     last_quota_capital: float = Field(
         None,
         example=0.0,
@@ -1257,7 +1260,7 @@ class DisbursementFilterResume(BaseModel):
         None,
         example=500000.0,
         description="Value payable to date")
-    meta: Optional[ListMeta]
+    meta: Optional[ListMeta] """
 
 
 class ListPaymentes(BaseModel):
@@ -1355,7 +1358,7 @@ class CreditLinesRequestGeneralResponseSerializer(BaseModel):
 # DATA VALIDATOR TO SEND-------------------------------------------------------
 
 
-class CreateDisbursementSerializer(BaseModel):
+""" class CreateDisbursementSerializer(BaseModel):
     principalAmount: str = Field(
         ...,
         example=500000,
@@ -1372,15 +1375,15 @@ class CreateDisbursementSerializer(BaseModel):
     concept: str = Field(
         ...,
         example="Example concept",
-        description="Concept by which the disbursement is created")
+        description="Concept by which the disbursement is created") """
 
 
-class UpdateCalculatorDisbursementSerializer(BaseModel):
-    constants: InfoConstants
+""" class UpdateCalculatorDisbursementSerializer(BaseModel):
+    constants: InfoConstants """
 
 
-class UpdateContactDisbursementSerializer(BaseModel):
-    forms: ContactForms
+""" class UpdateContactDisbursementSerializer(BaseModel):
+    forms: ContactForms """
 
 
 class PaymentPlanSerializer(BaseModel):
@@ -1509,7 +1512,7 @@ class DisbursementBankInfoSerializer(BaseModel):
         description="Origin account number")
 
 
-class TaxesPrepaidSeliazer(BaseModel):
+""" class TaxesPrepaidSeliazer(BaseModel):
     code: str = Field(
         None,
         example="ALIATU_COMMISSION_IVA",
@@ -1565,7 +1568,7 @@ class PrepaidSerializer(BaseModel):
         None,
         example=570,
         description="")
-    taxes: Optional[List[TaxesPrepaidSeliazer]]
+    taxes: Optional[List[TaxesPrepaidSeliazer]] """
 
 
 class FindOrCreateContactSerializer(BaseModel):
@@ -1721,17 +1724,17 @@ class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
     pagination: InfoPaginationDisbursement
 
 
-class CalculatorDisbursementResponseSerializer(BaseModel):
-    constants: InfoConstants
+""" class CalculatorDisbursementResponseSerializer(BaseModel):
+    constants: InfoConstants """
 
 
-class CreateDisbursementResponseSerializer(BaseModel):
-    uuid_disbursement: Optional[GeneralInfoDisbursement]
+""" class CreateDisbursementResponseSerializer(BaseModel):
+    uuid_disbursement: Optional[GeneralInfoDisbursement] """
 
 
-class GetAllDisbursementResponseSerializer(BaseModel):
+""" class GetAllDisbursementResponseSerializer(BaseModel):
     disbursement: Optional[GeneralInfoAllDisbursement]
-    pagination: InfoPaginationDisbursement
+    pagination: InfoPaginationDisbursement """
 
 
 class FormsResponseSerializer(BaseModel):
@@ -1808,28 +1811,28 @@ class DisbursementIsActiveIsOpen(BaseModel):
     uuid: Optional[GeneralInfoDisbursement]
 
 
-class DisbursementIsActiveResponseSerializer(BaseModel):
-    active_disbursements: Optional[DisbursementIsActiveIsOpen]
+""" class DisbursementIsActiveResponseSerializer(BaseModel):
+    active_disbursements: Optional[DisbursementIsActiveIsOpen] """
 
 
-class DisbursementIsOpenResponseSerializer(BaseModel):
-    open_disbursements: Optional[DisbursementIsActiveIsOpen]
+""" class DisbursementIsOpenResponseSerializer(BaseModel):
+    open_disbursements: Optional[DisbursementIsActiveIsOpen] """
 
 
-class GetDisbursementFilters(BaseModel):
+""" class GetDisbursementFilters(BaseModel):
     disbursement: Optional[GeneralInfoDisbursement]
     paymentOndb: Optional[List[DisbursementFilterPaymentOndb]]
     extra_charges: Optional[List[PrepaidSerializer]]
     paymentPlan: Optional[PaymentPlanResponse]
     paymentsDone: Optional[PaymentPlanResponse]
     todayToPay: Optional[DayPay]
-    chargesBeingCharged: Optional[ListConcepts]
+    chargesBeingCharged: Optional[ListConcepts] """
 
 
-class GetDisbursementFiltersResponseSerializer(BaseModel):
+""" class GetDisbursementFiltersResponseSerializer(BaseModel):
     disbursements: Optional[List[Optional[GetDisbursementFilters]]]
     resume: Optional[DisbursementFilterResume]
-    pagination: Optional[InfoPaginationDisbursement]
+    pagination: Optional[InfoPaginationDisbursement] """
 
 
 class DisbursementAmountToPayResponseSerializer(BaseModel):
