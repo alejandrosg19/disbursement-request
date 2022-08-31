@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from typing import Optional
 
 from app.api.v1.messages_handler import message_handler
-from app.core.serializers.payments_plan_info import *
+from app.core.serializers.payments import *
 
 
 # ENUMS---------------------------
@@ -15,6 +15,7 @@ class EnumDocumentType(str, Enum):
     ce = "CE"
     pa = "PA"
     nit = "NIT"
+
 
 class GeneralContactBank(BaseModel):
     destination_account_owner_name: Optional[str] = Field(
@@ -217,8 +218,8 @@ class ContactForms(BaseModel):
     contact_info: Optional[ContactFormsContactInfo]
     contact_work: Optional[ContactFormsContactWork]
     extra: Optional[ContactFormseExtra]
-    
-    
+
+
 class InfoConstants(BaseModel):
     administracion_constant: Optional[int] = Field(
         ...,
@@ -236,12 +237,14 @@ class InfoConstants(BaseModel):
         ...,
         example=0.10,
         description="Value to pay of the constant periods")
-    
+
+
 class InfoSavesuccessfullySave(BaseModel):
     message: str = Field(
         None,
         example="data saved successfully",
         description="The information has been saved successfully")
+
 
 class Infotaxes(BaseModel):
     code: Optional[str] = Field(
@@ -264,7 +267,8 @@ class Infotaxes(BaseModel):
         None,
         example="",
         description="Total value of the tax")
-    
+
+
 class InfoChargesDetail(BaseModel):
     code: str = Field(
         None,
@@ -303,4 +307,3 @@ class InfoChargesDetail(BaseModel):
         example=0,
         description="Total amount to pay for charges")
     taxes: Optional[List[Infotaxes]]
-    

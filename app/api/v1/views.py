@@ -20,69 +20,12 @@ from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
-from app.core.serializers.disbursements import (
-    CalculatorDisbursementResponseSerializer,
-    CreateDisbursementSerializer,
-    CreateDisbursementResponseSerializer,
-    DisbursementIsActiveResponseSerializer,
-    DisbursementIsOpenResponseSerializer,
-    GetAllDisbursementResponseSerializer,
-    GetDisbursementFiltersResponseSerializer,
-    ItemsGetAllDisbursementFilters,
-    ItemsGetDisbursementFilters,
-    PrepaidSerializer,
-    UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer)
+from app.core.serializers.disbursements import *
+from app.core.serializers.contact import FindOrCreateContactResponseSerializer, FindOrCreateContactSerializer
+from app.core.serializers.credit_line import BadRequestSerializer, CreateCreditLineBusSerializer, CreateCreditLineResponseErrorSerializer, CreateCreditLineResponseSerializer, CreateCreditLineSerializer, CreditInfoResponseSerializer, CreditLinesInfoResponseSerializer, CreditLinesReqResponseSerializer, CreditLinesRequestGeneralResponseSerializer, CreditLinesRequestSerializer, CreditLinesRequestUpdateApplySerializer, CreditLinesRequestUpdateSerializer, GetCreditLineResponseSerializer, ItemsGetCreditLinesRequestFilters, ItemsGetLineFilters, UpdateCreditLineSerializer
+from app.core.serializers.payments import CreatePaymentSerializer, OtpResponseSerializer, OtpSerializer, PaymentPlanResponseSerializer, PaymentPlanSerializer, PaymentMethodsResponseSerializer, PaymentReverseSerializer, PurchaseResponseSerializer, PurchaseSerializer, ReverseResponseSerializer, ReverseSerializer
 from app.core.serializers.shared import GeneralContactBank, InfoSavesuccessfullySave
-
-from .serializers import (
-    CreateCreditLineBusSerializer,
-    CreateCreditLineResponseErrorSerializer,
-    GetProducTransitionsResponseSerializer,
-    PaymentPlanSerializer,
-    CreateCreditLineSerializer,
-    UpdateCreditLineSerializer,
-    ApplicationTransitionSerializer,
-    DisbursementAmountToPaySerializer,
-    FindOrCreateContactSerializer,
-    OtpSerializer,
-    PurchaseSerializer,
-    ReverseSerializer,
-    ItemReturnSerializer,
-    CreatePaymentSerializer,
-    CreditLinesRequestSerializer,
-    CreditLinesRequestGeneralResponseSerializer,
-    CreditLinesRequestUpdateSerializer,
-    CreditLinesRequestUpdateApplySerializer,
-    # Responses
-    ApplicationTransitionResponseSerializer,
-    CreditLinesReqResponseSerializer,
-    DisbursementPaymentResponseSerializer,
-    DisbursementBankInfoResponseSerializer,
-    DisbursementForgiveResponseSerializer,
-    DisbursementPrepaidResponseSerializer,
-    CompaniesDisbursementsByStateResponseSerializer,
-    CompaniesDisbursementsResponseSerializer,
-    CreateCreditLineResponseSerializer,
-    GetCreditLineResponseSerializer,
-    PaymentPlanResponseSerializer,
-    DisbursementAmountToPayResponseSerializer,
-    FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementCompanyFilters,
-    ItemsGetLineFilters,
-    ItemsGetTransactionFilters,
-    ItemsGetCreditLinesRequestFilters,
-    OtpResponseSerializer,
-    PurchaseResponseSerializer,
-    ReverseResponseSerializer,
-    ItemReturnResponseSerializer,
-    PaymentMethodsResponseSerializer,
-    CreditInfoResponseSerializer,
-    BadRequestSerializer,
-    PaymentReverseSerializer,
-    TransactionsResponseSerializer,
-    CreditLinesInfoResponseSerializer
-)
+from app.core.serializers.product import GetProducTransitionsResponseSerializer
 
 
 def _handle_exception(error, back_trace):

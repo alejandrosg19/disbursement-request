@@ -1,37 +1,27 @@
-from enum import Enum
-from datetime import date
-from pydantic import BaseModel, Field
-from typing import Dict, Optional, List, Any
-from app.api.v1.messages_handler import message_handler
-from app.core.serializers.disbursements import GeneralInfoDisbursement, InfoPaginationDisbursement
-from app.core.serializers.payments_plan_info import DayPay, ListConcepts, PaymentPlanResponse
-from app.core.serializers.shared import ContactForms, GeneralContactBank, InfoChargesDetail, InfoSavesuccessfullySave
-
-
 # AUXILIARY CLASSES OF AND RESPONSE BASE CLASSES------------------------------
 
 
 # ENUMS---------------------------
-class EnumDocumentType(str, Enum):
+""" class EnumDocumentType(str, Enum):
     cc = "CC"
     ti = "TI"
     ce = "CE"
     pa = "PA"
     nit = "NIT"
+ """
 
-
-class CreditLinesRequestsType(str, Enum):
+""" class CreditLinesRequestsType(str, Enum):
     INCREASE = "increase"
-    DECREASE = "decrease"
+    DECREASE = "decrease" """
 
 
-class CreditLinesRequestsStatus(str, Enum):
+""" class CreditLinesRequestsStatus(str, Enum):
     ACCEPTED = "accepted"
-    REJECTED = "rejected"
+    REJECTED = "rejected" """
 
 
 # GENERAL RESPONSE----------------
-class InfoPagination(BaseModel):
+""" class InfoPagination(BaseModel):
     totalRecords: int = Field(
         None,
         example=2,
@@ -47,10 +37,10 @@ class InfoPagination(BaseModel):
     pageNumber: int = Field(
         None,
         example=3,
-        description="Page number")
+        description="Page number") """
 
 
-class BadRequestSerializer(BaseModel):
+""" class BadRequestSerializer(BaseModel):
     date: str = Field(
         None,
         example="2021-12-02 10:10:02"
@@ -63,7 +53,7 @@ class BadRequestSerializer(BaseModel):
         None,
         example="credit line not found"
     )
-
+ """
 
 """ class InfoSavesuccessfullySave(BaseModel):
     message: str = Field(
@@ -72,15 +62,15 @@ class BadRequestSerializer(BaseModel):
         description="The information has been saved successfully")
  """
 
-class InfoForgive(BaseModel):
+""" class InfoForgive(BaseModel):
     forgivenAmount: float = Field(
         None,
         example="10000",
-        description="forgiven amount")
+        description="forgiven amount") """
 
 
 # AUXILIARY CLASSES----------------
-class GeneralInfoAmount(BaseModel):
+""" class GeneralInfoAmount(BaseModel):
     amountAllowed: float = Field(
         None,
         example=1000000.0,
@@ -96,7 +86,7 @@ class GeneralInfoAmount(BaseModel):
     balance: float = Field(
         None,
         example=0.0,
-        description=message_handler('AMOUNT_NOT_PAID'))
+        description=message_handler('AMOUNT_NOT_PAID')) """
 
 
 """ class ItemsGetDisbursementFilters(BaseModel):
@@ -169,7 +159,7 @@ class GeneralInfoAmount(BaseModel):
         description="Credit application identification code") """
 
 
-class ItemsGetDisbursementCompanyFilters(BaseModel):
+""" class ItemsGetDisbursementCompanyFilters(BaseModel):
     perPage: Optional[int] = Field(
         None,
         example=1,
@@ -189,10 +179,10 @@ class ItemsGetDisbursementCompanyFilters(BaseModel):
     orderBy: Optional[str] = Field(
         None,
         example="asc(ej: created_at) desc(ej: -created_at)",
-        description="Organize information ascending or descending")
+        description="Organize information ascending or descending") """
 
 
-class ItemsGetLineFilters(BaseModel):
+""" class ItemsGetLineFilters(BaseModel):
     product: Optional[str] = Field(
         None,
         example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
@@ -200,10 +190,10 @@ class ItemsGetLineFilters(BaseModel):
     credit_line: Optional[str] = Field(
         None,
         example="101449965439",
-        description="Filter to find credit line by uid")
+        description="Filter to find credit line by uid") """
 
 
-class ItemsGetTransactionFilters(BaseModel):
+""" class ItemsGetTransactionFilters(BaseModel):
     date_from: Optional[str] = Field(
         None,
         example="AAAA-MM",
@@ -246,10 +236,10 @@ class ItemsGetTransactionFilters(BaseModel):
     disbursement_state: Optional[str] = Field(
         None,
         example="AAAA-MM",
-        description="Filter by disbursement_state")
+        description="Filter by disbursement_state") """
 
 
-class ItemsGetCreditLinesRequestFilters(BaseModel):
+""" class ItemsGetCreditLinesRequestFilters(BaseModel):
     uid: Optional[str] = Field(
         None,
         example="11122291",
@@ -272,7 +262,7 @@ class ItemsGetCreditLinesRequestFilters(BaseModel):
     credit_line_uid: Optional[str] = Field(
         None,
         example="11212",
-        description="credit line uid")
+        description="credit line uid") """
 
 
 """ class GeneralInfoConstants(BaseModel):
@@ -325,7 +315,7 @@ class ItemsGetCreditLinesRequestFilters(BaseModel):
         description="Value to pay of the constant periods") """
 
 
-class SlugCreditLine(BaseModel):
+""" class SlugCreditLine(BaseModel):
     amounts: GeneralInfoAmount
     credit_line: str = Field(
         None,
@@ -346,7 +336,7 @@ class SlugCreditLine(BaseModel):
     max_quotas_allowed: int = Field(
         None,
         example=10,
-        description="Maximum amount of quotas allowed")
+        description="Maximum amount of quotas allowed") """
 
 
 """ class GeneralContactBank(BaseModel):
@@ -655,7 +645,7 @@ class CalculatorConfigOutput(BaseModel):
 
 
 # Disbursement information
-class InfoDisbursementWithProductVersion(BaseModel):
+""" class InfoDisbursementWithProductVersion(BaseModel):
     uid: str = Field(
         None,
         example="361292011",
@@ -713,7 +703,7 @@ class InfoDisbursementWithProductVersion(BaseModel):
     credit_request_code: str = Field(
         None,
         example="2319244433",
-        description="Credit application identification code")
+        description="Credit application identification code") """
 
 
 """ class GeneralInfoDisbursement(BaseModel):
@@ -1263,7 +1253,7 @@ class DisbursementFilterResume(BaseModel):
     meta: Optional[ListMeta] """
 
 
-class ListPaymentes(BaseModel):
+""" class ListPaymentes(BaseModel):
     id: int = Field(
         None,
         example=27391,
@@ -1296,30 +1286,26 @@ class ListPaymentes(BaseModel):
     paymentGateway: str = Field(
         None,
         example="PayU PSE Credicorp",
-        description="Payment method")
+        description="Payment method") """
 
 
 # Disbursement amount to pay
-class DisbursementAmountStillOwed(BaseModel):
-    chargesDetails: InfoChargesDetail
+""" class DisbursementAmountStillOwed(BaseModel):
+    chargesDetails: InfoChargesDetail """
 
 
-class DisbursementAmountToPayCreditEnum(BaseModel):
-    num: ListConcepts
-
-
-class DisbursementAmountToPayCredit(BaseModel):
+""" class DisbursementAmountToPayCredit(BaseModel):
     credit: ListConcepts
     to_pay: DayPay
     still_owed: DisbursementAmountStillOwed
+ """
 
-
-class DisbursementAmountToPay(BaseModel):
+""" class DisbursementAmountToPay(BaseModel):
     disbursement: Optional[GeneralInfoDisbursement]
-    result: Optional[DisbursementAmountToPayCredit]
+    result: Optional[DisbursementAmountToPayCredit] """
 
 
-class CreditLinesRequestGeneralResponseSerializer(BaseModel):
+""" class CreditLinesRequestGeneralResponseSerializer(BaseModel):
     email: str = Field(
         None,
         example=message_handler('TEST_MAIL'),
@@ -1353,7 +1339,7 @@ class CreditLinesRequestGeneralResponseSerializer(BaseModel):
     created_at: str = Field(
         None,
         example="22-07-2021"
-    )
+    ) """
 
 # DATA VALIDATOR TO SEND-------------------------------------------------------
 
@@ -1386,7 +1372,7 @@ class CreditLinesRequestGeneralResponseSerializer(BaseModel):
     forms: ContactForms """
 
 
-class PaymentPlanSerializer(BaseModel):
+""" class PaymentPlanSerializer(BaseModel):
     principalAmount: str = Field(
         ...,
         example=500000,
@@ -1399,10 +1385,10 @@ class PaymentPlanSerializer(BaseModel):
     startDate: date = Field(
         ...,
         example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+        description=message_handler('DISBURSEMENT_START_DATE')) """
 
 
-class CreateCreditLineSerializer(BaseModel):
+""" class CreateCreditLineSerializer(BaseModel):
     amount: int = Field(
         ...,
         example=1000000,
@@ -1416,10 +1402,10 @@ class CreateCreditLineSerializer(BaseModel):
     credit_request_id: Optional[str] = Field(
         ...,
         example="529943761",
-        description="identification number of the credit line configuration")
+        description="identification number of the credit line configuration") """
 
 
-class CreateCreditLineBusSerializer(BaseModel):
+""" class CreateCreditLineBusSerializer(BaseModel):
     Message: Dict = Field(
         None,
         example={
@@ -1434,10 +1420,10 @@ class CreateCreditLineBusSerializer(BaseModel):
             "credit_request_id": "3251214984"
 
         },
-        description="Message body template")
+        description="Message body template") """
 
 
-class UpdateCreditLineSerializer(BaseModel):
+""" class UpdateCreditLineSerializer(BaseModel):
     payment_day: Optional[int] = Field(
         None,
         example=28,
@@ -1460,56 +1446,21 @@ class UpdateCreditLineSerializer(BaseModel):
     base: Optional[int] = Field(
         None,
         example=200000,
-        description="Value requested in the first time")
+        description="Value requested in the first time") """
 
 
-class ApplicationTransitionSerializer(BaseModel):
+""" class ApplicationTransitionSerializer(BaseModel):
     startDate: Optional[str] = Field(
         None,
         example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+        description=message_handler('DISBURSEMENT_START_DATE')) """
 
 
-class DisbursementAmountToPaySerializer(BaseModel):
+""" class DisbursementAmountToPaySerializer(BaseModel):
     startDate: date = Field(
         None,
         example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
-
-
-class DisbursementBankInfoSerializer(BaseModel):
-    destination_account_owner_name: Optional[str] = Field(
-        None,
-        example="Camilo",
-        description="Destination account owner name")
-    destination_bank_key: Optional[str] = Field(
-        None,
-        example="33",
-        description="Destination bank key")
-    destination_bank_name: Optional[str] = Field(
-        None,
-        example="Bancolombia",
-        description="Destination bank name")
-    destination_account_type: Optional[str] = Field(
-        None,
-        example="Ahorro",
-        description="Destination account type")
-    destination_account_num: Optional[str] = Field(
-        None,
-        example="123456",
-        description="Destination account number")
-    origin_bank_name: Optional[str] = Field(
-        None,
-        example="Bancolombia",
-        description="Origin bank name")
-    origin_account_type: Optional[str] = Field(
-        None,
-        example="Ahorros",
-        description="Origin account type")
-    origin_account_num: Optional[str] = Field(
-        None,
-        example="123429",
-        description="Origin account number")
+        description=message_handler('DISBURSEMENT_START_DATE')) """
 
 
 """ class TaxesPrepaidSeliazer(BaseModel):
@@ -1571,7 +1522,7 @@ class PrepaidSerializer(BaseModel):
     taxes: Optional[List[TaxesPrepaidSeliazer]] """
 
 
-class FindOrCreateContactSerializer(BaseModel):
+""" class FindOrCreateContactSerializer(BaseModel):
     document: str = Field(
         ...,
         example="1233459867",
@@ -1584,10 +1535,10 @@ class FindOrCreateContactSerializer(BaseModel):
     name: Optional[str] = Field(
         ...,
         example="Santiago Gonzalez",
-        description="Contact name")
+        description="Contact name") """
 
 
-class OtpSerializer(BaseModel):
+""" class OtpSerializer(BaseModel):
     code_otp: str = Field(
         None,
         example="123123"
@@ -1600,10 +1551,10 @@ class OtpSerializer(BaseModel):
         None,
         example=5,
         description="time in seconds"
-    )
+    ) """
 
 
-class PurchaseSerializer(BaseModel):
+""" class PurchaseSerializer(BaseModel):
     code: str = Field(
         example="121323",
         description="code otp"
@@ -1624,18 +1575,18 @@ class PurchaseSerializer(BaseModel):
                 "product_name": "name"
             }
         ],
-        description="Info to create products")
+        description="Info to create products") """
 
 
-class ReverseSerializer(BaseModel):
+""" class ReverseSerializer(BaseModel):
     code: str = Field(
         ...,
         example="121323",
         description="code otp"
     )
+ """
 
-
-class ItemReturnSerializer(BaseModel):
+""" class ItemReturnSerializer(BaseModel):
     purchase_id: str = Field(
         example="fa9def75-50cb-422b-b868-edf6b9f66476",
         description="Disbursment id"
@@ -1651,11 +1602,11 @@ class ItemReturnSerializer(BaseModel):
     meta: Dict = Field(
         None,
         example={"products": [], "cajero": 1},
-        description="Extra information")
+        description="Extra information") """
 # API RESPONSE--------------------------------------
 
 
-class ApplicationTransitionResponseSerializer(BaseModel):
+""" class ApplicationTransitionResponseSerializer(BaseModel):
     id: str = Field(
         None,
         example="60f9ce0c0c22e95fc74da002",
@@ -1663,10 +1614,10 @@ class ApplicationTransitionResponseSerializer(BaseModel):
     uid: str = Field(
         None,
         example="5a35ce00-84b0-4301-a4c8-7399460353bb",
-        description=message_handler('UNIQUE_IDENTIFIER_APP'))
+        description=message_handler('UNIQUE_IDENTIFIER_APP')) """
 
 
-class ListMicrocreditoResponseSerializer(BaseModel):
+""" class ListMicrocreditoResponseSerializer(BaseModel):
     uid: str = Field(
         None,
         example=123456,
@@ -1678,50 +1629,42 @@ class ListMicrocreditoResponseSerializer(BaseModel):
     plan_start_date: str = Field(
         None,
         example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+        description=message_handler('DISBURSEMENT_START_DATE')) """
 
 
-class PaymentsResponseSerializer(BaseModel):
-    payments: List[ListPaymentes]
-
-
-class MicrocreditoResponseSerializer(BaseModel):
-    microcredito: List[ListMicrocreditoResponseSerializer]
-
-
-class DisbursementPaymentList(BaseModel):
+""" class DisbursementPaymentList(BaseModel):
     payments: Optional[List[ListPaymentes]]
-    pagination: InfoPagination
+    pagination: InfoPagination """
 
 
-class DisbursementPaymentResponseSerializer(BaseModel):
-    data: DisbursementPaymentList
+""" class DisbursementPaymentResponseSerializer(BaseModel):
+    data: DisbursementPaymentList """
 
 
-class DisbursementBankInfoResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySave = "data saved successfully"
+""" class DisbursementBankInfoResponseSerializer(BaseModel):
+    data: InfoSavesuccessfullySave = "data saved successfully" """
 
 
-class DisbursementForgiveResponseSerializer(BaseModel):
-    data: InfoForgive
+""" class DisbursementForgiveResponseSerializer(BaseModel):
+    data: InfoForgive """
 
 
-class DisbursementPrepaidResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySave
+""" class DisbursementPrepaidResponseSerializer(BaseModel):
+    data: InfoSavesuccessfullySave """
 
 
-class CompaniesDisbursementsResponseSerializer(BaseModel):
+""" class CompaniesDisbursementsResponseSerializer(BaseModel):
     data: Optional[List[InfoDisbursementWithProductVersion]]
     pagination: Optional[InfoPagination]
+ """
 
-
-class CompaniesDisbursementsByStateCompanyName(BaseModel):
+""" class CompaniesDisbursementsByStateCompanyName(BaseModel):
     company_model: Optional[ListMicrocreditoResponseSerializer]
 
 
 class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
     data: Optional[CompaniesDisbursementsByStateCompanyName]
-    pagination: InfoPaginationDisbursement
+    pagination: InfoPaginationDisbursement """
 
 
 """ class CalculatorDisbursementResponseSerializer(BaseModel):
@@ -1737,17 +1680,13 @@ class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
     pagination: InfoPaginationDisbursement """
 
 
-class FormsResponseSerializer(BaseModel):
-    data: InfoSavesuccessfullySave
-
-
-class CreateCreditLineResponseSerializer(BaseModel):
+""" class CreateCreditLineResponseSerializer(BaseModel):
     uid: str = Field(
         None,
         example="60f9c720659df73d1738ae62",
-        description=message_handler('UNIQUE_IDENTIFIER_APP'))
-    
-class CreateCreditLineResponseErrorSerializer(BaseModel):
+        description=message_handler('UNIQUE_IDENTIFIER_APP')) """
+
+""" class CreateCreditLineResponseErrorSerializer(BaseModel):
     date: str = Field(
         None,
         example="2021-10-10 10:10:10",
@@ -1765,12 +1704,10 @@ class CreateCreditLineResponseErrorSerializer(BaseModel):
     error: str = Field(
         None,
         example="Error message"
-    )
-    
+    ) """
 
 
-
-class GetProducTransitionsResponseSerializer(BaseModel):
+""" class GetProducTransitionsResponseSerializer(BaseModel):
     request_init: Optional[dict] = Field(
         None,
         example=[
@@ -1793,22 +1730,18 @@ class GetProducTransitionsResponseSerializer(BaseModel):
             "request-paid"
         ],
         description="Product transitions actions")
+ """
+
+""" class GetCreditLineResponseSerializer(BaseModel):
+    uuid_product: Optional[SlugCreditLine] """
 
 
-class GetCreditLineResponseSerializer(BaseModel):
-    uuid_product: Optional[SlugCreditLine]
+""" class PaymentPlanResponseSerializer(BaseModel):
+    data: Optional[PaymentPlanResponse] """
 
 
-class PaymentPlanResponseSerializer(BaseModel):
-    data: Optional[PaymentPlanResponse]
-
-
-class FindOrCreateContactSerializerResponseSerializer(BaseModel):
-    data: SlugCreditLine
-
-
-class DisbursementIsActiveIsOpen(BaseModel):
-    uuid: Optional[GeneralInfoDisbursement]
+""" class DisbursementIsActiveIsOpen(BaseModel):
+    uuid: Optional[GeneralInfoDisbursement] """
 
 
 """ class DisbursementIsActiveResponseSerializer(BaseModel):
@@ -1835,22 +1768,18 @@ class DisbursementIsActiveIsOpen(BaseModel):
     pagination: Optional[InfoPaginationDisbursement] """
 
 
-class DisbursementAmountToPayResponseSerializer(BaseModel):
-    data: DisbursementAmountToPay
+""" class DisbursementAmountToPayResponseSerializer(BaseModel):
+    data: DisbursementAmountToPay """
 
 
-class FindOrCreateContactResponseSerializer(BaseModel):
+""" class FindOrCreateContactResponseSerializer(BaseModel):
     data: Dict[str, str] = Field(
         None,
         example={"id": "4665fcc5-e492-493e-9be1-9d8566e4c2c4"},
-        description="Unique identifier of the contact")
+        description="Unique identifier of the contact") """
 
 
-class DisbursementProofResponseSerializer(BaseModel):
-    path: Optional[str]
-
-
-class OtpResponseSerializer(BaseModel):
+""" class OtpResponseSerializer(BaseModel):
     message: str = Field(
         None,
         example="code otp will be validated"
@@ -1858,10 +1787,10 @@ class OtpResponseSerializer(BaseModel):
     status_code: str = Field(
         None,
         example="2000"
-    )
+    ) """
 
 
-class PurchaseResponseSerializer(BaseModel):
+""" class PurchaseResponseSerializer(BaseModel):
     customer_name: str = Field(
         None,
         example="User name")
@@ -1889,10 +1818,10 @@ class PurchaseResponseSerializer(BaseModel):
     created_at: str = Field(
         None,
         example="22-07-2021"
-    )
+    ) """
 
 
-class ReverseResponseSerializer(BaseModel):
+""" class ReverseResponseSerializer(BaseModel):
     customer_name: str = Field(
         None,
         example='Santiago',
@@ -1927,10 +1856,10 @@ class ReverseResponseSerializer(BaseModel):
         None,
         example=message_handler('TEST_DATE'),
         description="Date of completion of the process"
-    )
+    ) """
 
 
-class ItemReturnResponseSerializer(BaseModel):
+""" class ItemReturnResponseSerializer(BaseModel):
     credit_line: str = Field(
         None,
         example="101913074957"
@@ -1959,10 +1888,10 @@ class ItemReturnResponseSerializer(BaseModel):
         None,
         example=message_handler('TEST_DATE'),
         description="Date of completion of the process"
-    )
+    ) """
 
 
-class CreditInfoResponseSerializer(BaseModel):
+""" class CreditInfoResponseSerializer(BaseModel):
     credit_line: str = Field(
         None,
         example="101913074957"
@@ -1990,10 +1919,10 @@ class CreditInfoResponseSerializer(BaseModel):
         None,
         example=message_handler('TEST_DATE'),
         description="Creation date of the credit line"
-    )
+    ) """
 
 
-class CreditLinesResponse(BaseModel):
+""" class CreditLinesResponse(BaseModel):
     contact: str = Field(
         None,
         example='121313212'
@@ -2041,10 +1970,10 @@ class CreditLinesResponse(BaseModel):
         None,
         example=message_handler('TEST_DATE'),
         description="latest_increase"
-    )
+    ) """
 
 
-class PaymentMethods(BaseModel):
+""" class PaymentMethods(BaseModel):
     uuid: str = Field(
         ...,
         example="cf5c0101-ae05-4bee-8b92-c5f549bc1575",
@@ -2054,14 +1983,14 @@ class PaymentMethods(BaseModel):
         ...,
         example="Bancolombia - En linea",
         description="Payment method name"
-    )
+    ) """
 
 
-class PaymentMethodsResponseSerializer(BaseModel):
-    payment_methods: Optional[List[PaymentMethods]]
+""" class PaymentMethodsResponseSerializer(BaseModel):
+    payment_methods: Optional[List[PaymentMethods]] """
 
 
-class CreatePaymentSerializer(BaseModel):
+""" class CreatePaymentSerializer(BaseModel):
     date: str = Field(
         example="2021-10-10 10:10:10",
         description="Creation date of payment"
@@ -2080,10 +2009,10 @@ class CreatePaymentSerializer(BaseModel):
     credit_reference: str = Field(
         example='223323213',
         description="Credit line uid"
-    )
+    ) """
 
 
-class PaymentReverseSerializer(BaseModel):
+""" class PaymentReverseSerializer(BaseModel):
     status: str = Field(
         None,
         example="reversed payment",
@@ -2099,9 +2028,9 @@ class PaymentReverseSerializer(BaseModel):
         example="2021-12-02 10:10:02",
         description="Date the request was made"
     )
+ """
 
-
-class TransactionsResponseSerializer(BaseModel):
+""" class TransactionsResponseSerializer(BaseModel):
     data: Optional[dict] = Field(
         None,
         example={
@@ -2136,10 +2065,10 @@ class TransactionsResponseSerializer(BaseModel):
             "per_page": "items per page",
             "page": "actual page"
         }
-    )
+    ) """
 
 
-class CreditLinesRequestSerializer(BaseModel):
+""" class CreditLinesRequestSerializer(BaseModel):
     email: str = Field(
         example=message_handler('TEST_MAIL'),
         description=message_handler('CONTACT_EMAIL'),
@@ -2155,10 +2084,10 @@ class CreditLinesRequestSerializer(BaseModel):
 
     credit_line_uid: str = Field(
         example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+        description=message_handler('DISBURSEMENT_START_DATE')) """
 
 
-class CreditLinesRequestUpdateSerializer(BaseModel):
+""" class CreditLinesRequestUpdateSerializer(BaseModel):
     amount: float = Field(
         example=200.000,
         description=message_handler('AMOUNT_REQUEST'))
@@ -2170,24 +2099,24 @@ class CreditLinesRequestUpdateSerializer(BaseModel):
     email: str = Field(
         example="test@gmail.com",
         description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
+        regex=message_handler('REGEX')) """
 
 
-class CreditLinesRequestUpdateApplySerializer(BaseModel):
+""" class CreditLinesRequestUpdateApplySerializer(BaseModel):
     status: CreditLinesRequestsStatus = Field(
         example="accepted",
         description="status")
     email: str = Field(
         example="test@gmail.com",
         description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
+        regex=message_handler('REGEX')) """
 
 
-class CreditLinesInfoResponseSerializer(BaseModel):
+""" class CreditLinesInfoResponseSerializer(BaseModel):
     data: Optional[List[CreditLinesResponse]]
-    pagination: Optional[InfoPagination]
+    pagination: Optional[InfoPagination] """
 
 
-class CreditLinesReqResponseSerializer(BaseModel):
+""" class CreditLinesReqResponseSerializer(BaseModel):
     data: Optional[List[CreditLinesRequestGeneralResponseSerializer]]
-    pagination: Optional[InfoPagination]
+    pagination: Optional[InfoPagination] """

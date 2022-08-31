@@ -1,5 +1,10 @@
+from datetime import date
 from typing import Dict, Optional, List
 from pydantic import BaseModel, Field
+
+from app.api.v1.messages_handler import message_handler
+from app.core.serializers.shared import InfoChargesDetail
+
 
 class Item(BaseModel):
     value: float = Field(
@@ -249,6 +254,7 @@ class DayPay(BaseModel):
         example=0.0,
         description="Amount to pay for arrears")
 
+
 class ListConcepts(BaseModel):
     payments: Optional[float] = Field(
         None,
@@ -275,15 +281,15 @@ class ListConcepts(BaseModel):
         None,
         example={"0": 0.0},
         description="Value of each payment"
-        )
+    )
     day: Optional[Day]
     daypay: Optional[DayPay]
 
 
 class PaymentPlanResponse(BaseModel):
     numbers: Optional[List[ListConcepts]]
-    
-    
+
+
 class GeneralInformationRedeableCharges(BaseModel):
     value: float = Field(
         None,
@@ -308,3 +314,244 @@ class RedeableCharges(BaseModel):
     interes: GeneralInformationRedeableCharges
     admonitracion: GeneralInformationRedeableCharges
     tecnologia: GeneralInformationRedeableCharges
+
+
+class PaymentPlanSerializer(BaseModel):
+    principalAmount: str = Field(
+        ...,
+        example=500000,
+        description="Value of the loan to be disbursed")
+    numberOfPeriods: int = Field(
+        ...,
+        example=2,
+        description="Number of disbursement installments",
+        ge=1)
+    startDate: date = Field(
+        ...,
+        example="2021-07-22",
+        description=message_handler('DISBURSEMENT_START_DATE'))
+
+
+class PaymentPlanResponseSerializer(BaseModel):
+    data: Optional[PaymentPlanResponse]
+
+
+class ListPaymentes(BaseModel):
+    id: int = Field(
+        None,
+        example=27391,
+        description="Payment identifier")
+    disbursement: str = Field(
+        None,
+        example="60f9da1799c76f89b687bc86",
+        description=message_handler('DISBURSEMENT_IDENTIFIER'))
+    pay_at: str = Field(
+        None,
+        example="2021-07-20",
+        description="Date the payment was made")
+    amount: str = Field(
+        None,
+        example="180805.0",
+        description="Mont paid")
+    capital: str = Field(
+        None,
+        example="100000.0",
+        description="Value of the payment destined to capital")
+    total_charges: str = Field(
+        None,
+        example="82446.73",
+        description="Value of the payment destined to charges")
+    charges_detail: Optional[List[InfoChargesDetail]]
+    balance: int = Field(
+        None,
+        example=6261.9,
+        description="Balance")
+    paymentGateway: str = Field(
+        None,
+        example="PayU PSE Credicorp",
+        description="Payment method")
+
+
+class PaymentMethods(BaseModel):
+    uuid: str = Field(
+        ...,
+        example="cf5c0101-ae05-4bee-8b92-c5f549bc1575",
+        description="Payment method identifier"
+    )
+    name: list = Field(
+        ...,
+        example="Bancolombia - En linea",
+        description="Payment method name"
+    )
+
+
+class PaymentMethodsResponseSerializer(BaseModel):
+    payment_methods: Optional[List[PaymentMethods]]
+
+
+class ReverseSerializer(BaseModel):
+    code: str = Field(
+        ...,
+        example="121323",
+        description="code otp"
+    )
+
+
+class ReverseResponseSerializer(BaseModel):
+    customer_name: str = Field(
+        None,
+        example='Santiago',
+        description="Remained credit"
+    )
+    credit_line: str = Field(
+        None,
+        example='44ac94de-36c4-4cb9-a8b0-3e6696eeaeb3',
+        description="Credit line uuid identifier"
+    )
+    purchase_id: str = Field(
+        None,
+        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
+        description=message_handler('DISBURSEMENT_UUID')
+    )
+    balance: float = Field(
+        None,
+        example=0.0,
+        description=message_handler('AMOUNT_NOT_PAID')
+    )
+    status: str = Field(
+        None,
+        example='aproved',
+        description=message_handler('STATE_PROCESS')
+    )
+    status_code: str = Field(
+        None,
+        example='01',
+        description=message_handler('STATE_CODE')
+    )
+    created_at: str = Field(
+        None,
+        example=message_handler('TEST_DATE'),
+        description="Date of completion of the process"
+    )
+
+
+class OtpSerializer(BaseModel):
+    code_otp: str = Field(
+        None,
+        example="123123"
+    )
+    otp_info: str = Field(
+        None,
+        example="credit line ref"
+    )
+    ttl: str = Field(
+        None,
+        example=5,
+        description="time in seconds"
+    )
+
+
+class OtpResponseSerializer(BaseModel):
+    message: str = Field(
+        None,
+        example="code otp will be validated"
+    )
+    status_code: str = Field(
+        None,
+        example="2000"
+    )
+
+
+class PurchaseSerializer(BaseModel):
+    code: str = Field(
+        example="121323",
+        description="code otp"
+    )
+    pos_transaction_id: str = Field(example="12123")
+    store: str = Field(example="EDFE2L312")
+    date: str = Field(example="2021-10-01 10:10:00")
+    caja: str = Field(example="2")
+    cajero: str = Field(example="23232")
+    importe: str = Field(example="500000")
+    products: List = Field(
+        example=[
+            {
+                "quantity": "1",
+                "unit_value": "100000",
+                "total_value": "100000",
+                "reference": "1",
+                "product_name": "name"
+            }
+        ],
+        description="Info to create products")
+
+
+class PurchaseResponseSerializer(BaseModel):
+    customer_name: str = Field(
+        None,
+        example="User name")
+    credit_line: str = Field(
+        None,
+        example="1212221213")
+    purchase_id: str = Field(
+        None,
+        example="532221213",
+        description="Disbursment id"
+    )
+    balance: str = Field(
+        None,
+        example="500000",
+        description="remained credit"
+    )
+    status: str = Field(
+        None,
+        example="approved"
+    )
+    status_code: str = Field(
+        None,
+        example="01"
+    )
+    created_at: str = Field(
+        None,
+        example="22-07-2021"
+    )
+
+
+class CreatePaymentSerializer(BaseModel):
+    date: str = Field(
+        example="2021-10-10 10:10:10",
+        description="Creation date of payment"
+    )
+    amount: str = Field(
+        example='230001'
+    )
+    reference: str = Field(
+        example="3CD4L3DME",
+        description="Unique id that identifies the payment"
+    )
+    provider_id: str = Field(
+        example='223323213',
+        description="Unique ID to identify which provider sends the payment"
+    )
+    credit_reference: str = Field(
+        example='223323213',
+        description="Credit line uid"
+    )
+
+
+class PaymentReverseSerializer(BaseModel):
+    status: str = Field(
+        None,
+        example="reversed payment",
+        description="Transaction status"
+    )
+    status_code: str = Field(
+        None,
+        example="2000",
+        description="Transaction code"
+    )
+    created_at: str = Field(
+        None,
+        example="2021-12-02 10:10:02",
+        description="Date the request was made"
+    )
