@@ -1416,6 +1416,24 @@ class CreateCreditLineSerializer(BaseModel):
         description="identification number of the credit line configuration")
 
 
+class CreateCreditLineBusSerializer(BaseModel):
+    Message: Dict = Field(
+        None,
+        example={
+            "contact": {
+                "document": {
+                    "number": "12345678"
+                }
+            },
+            "approve_amount": 500000,
+            "product": "11c6f66d-1427-4edb-b817-a9598989f2c1",
+            "installments": 3,
+            "credit_request_id": "3251214984"
+
+        },
+        description="Message body template")
+
+
 class UpdateCreditLineSerializer(BaseModel):
     payment_day: Optional[int] = Field(
         None,
@@ -1725,6 +1743,28 @@ class CreateCreditLineResponseSerializer(BaseModel):
         None,
         example="60f9c720659df73d1738ae62",
         description=message_handler('UNIQUE_IDENTIFIER_APP'))
+    
+class CreateCreditLineResponseErrorSerializer(BaseModel):
+    date: str = Field(
+        None,
+        example="2021-10-10 10:10:10",
+        description="Error generation server date"
+    )
+    status_code: str = Field(
+        None,
+        example="500",
+        description="HTTP response status code"
+    )
+    message: str = Field(
+        None,
+        example="error sent to error logs"
+    )
+    error: str = Field(
+        None,
+        example="Error message"
+    )
+    
+
 
 
 class GetProducTransitionsResponseSerializer(BaseModel):

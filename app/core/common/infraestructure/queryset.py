@@ -339,6 +339,10 @@ class CreditRequestQuerySet:
     @staticmethod
     def save_data(data):
         return CreditRequestModel.save_data(data)
+    
+    @staticmethod
+    def delete(query):
+        return CreditRequestModel.delete(query)
 
 
 class PaymentMethodsQuerySet:
