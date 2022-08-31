@@ -64,7 +64,7 @@ class ReleaseCapital:
             self.update_disbursement_quotas(disbursement, last_payments,
                                             paid_capital)
             late_quota = self.update_late_days(disbursement)
-            EventNotification.notify_billing_quota_paid(
+            EventNotification.notify_billing_quota_paid_or_arrears(
                 disbursement=disbursement,
                 last_payments=last_payments,
                 reference_type=ReferenceTypes.PAYMENT

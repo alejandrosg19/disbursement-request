@@ -9,10 +9,14 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet,
     CreditLinesQuerySet,
-    CreditRequestQuerySet
+    CreditRequestQuerySet,
+    ProductsQuerySet
 )
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
+)
+from app.core.common.calculate_process import (
+    CalculateProcess
 )
 
 
@@ -30,17 +34,17 @@ class EventNotification:
 
     @staticmethod
     @handle_exceptions_notify
-    def notify_billing_quota_paid(disbursement: object,
-                                  last_payments: dict = None,
+    def notify_billing_quota_paid_or_arrears(disbursement: object,
+                                  last_payments: dict = {},
                                   reference_type: object = None
                                   ) -> dict:
 
         source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
         if not source:
-            print("source")
             return
+
         updated_disbursement = DisbursementQuerySet \
-            .find({'id': disbursement.id})
+            .find({'id': disbursement["id"]})
 
         if not updated_disbursement:
             return
@@ -56,8 +60,7 @@ class EventNotification:
         })
 
         data_to_publish = {
-            "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING",
-                                     "141093b9-5c85-4047-bbd8-60baab0ff183"),
+            "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING", None),
             "product_uuid": updated_disbursement.product_id,
             "reference_uuid": updated_disbursement.uuid,
             "reference_type": reference_type.value,
@@ -75,6 +78,7 @@ class EventNotification:
             data_to_publish["reference_uuid"] = last_payments.get(
                 "date_at", "")
 
+            # GET charges from pay
             meta_chages = PaymentsQuerySet.get_meta(
                 last_payments.get("meta_charges"))
             charges = bytes_to_json(meta_chages)
@@ -86,8 +90,25 @@ class EventNotification:
                 )
 
         elif reference_type.name == "CREDIT_ARREARS":
-            # TODO
-            charges = []
+            # GET charges from payment_date
+            params = {
+                "contactId": disbursement["contact_id"],
+                "productId": disbursement["product_id"],
+            }
+            contact, product, _ = get_base_records(params)
+            calculations_config = ProductsQuerySet.get_calculation_config(
+                product)
+
+            calculate_instance = CalculateProcess(
+                contact=contact,
+                product=product,
+                calculations_config=calculations_config,
+                disbursement=disbursement,
+                specific_date=last_payments.get("payment_date", None))
+            calculate_instance.process()
+
+            charges_detail = calculate_instance.payment_cascade(True)
+            charges = charges_detail["charges_detail"]
 
         data_app = {
             "id": disbursement.uuid,
