@@ -1,14 +1,11 @@
-from ast import Dict, List
-from enum import Enum
 from datetime import date
+from enum import Enum
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Dict, Optional
 
 from app.api.v1.messages_handler import message_handler
-from app.core.serializers.payments import *
 
 
-# ENUMS---------------------------
 class EnumDocumentType(str, Enum):
     cc = "CC"
     ti = "TI"
@@ -220,90 +217,24 @@ class ContactForms(BaseModel):
     extra: Optional[ContactFormseExtra]
 
 
-class InfoConstants(BaseModel):
-    administracion_constant: Optional[int] = Field(
+class FindOrCreateContactSerializer(BaseModel):
+    document: str = Field(
         ...,
-        example=160000,
-        description="Value to pay of the constant administration")
-    seguro_constant: Optional[int] = Field(
+        example="1233459867",
+        description="User document number")
+    email: str = Field(
         ...,
-        example=44.9,
-        description="Value to pay of the constant insurance")
-    interes_constant: Optional[int] = Field(
-        ...,
-        example=0.25,
-        description="Value to pay of the constant interest")
-    iva_constant: Optional[int] = Field(
-        ...,
-        example=0.10,
-        description="Value to pay of the constant periods")
-
-
-class InfoSavesuccessfullySave(BaseModel):
-    message: str = Field(
-        None,
-        example="data saved successfully",
-        description="The information has been saved successfully")
-
-
-class Infotaxes(BaseModel):
-    code: Optional[str] = Field(
-        None,
-        example="iva",
-        description="Tax code")
+        example=message_handler('TEST_MAIL'),
+        description=message_handler('CONTACT_EMAIL'),
+        regex=message_handler('REGEX'))
     name: Optional[str] = Field(
-        None,
-        example="iva",
-        description="Tax name")
-    tax: Optional[int] = Field(
-        None,
-        example="",
-        description="Tax percentage")
-    base: Optional[int] = Field(
-        None,
-        example="",
-        description="Basis for obtaining the tax value")
-    val: Optional[int] = Field(
-        None,
-        example="",
-        description="Total value of the tax")
+        ...,
+        example="Santiago Gonzalez",
+        description="Contact name")
 
 
-class InfoChargesDetail(BaseModel):
-    code: str = Field(
+class FindOrCreateContactResponseSerializer(BaseModel):
+    data: Dict[str, str] = Field(
         None,
-        example="administracion",
-        description="Code of the charge to apply")
-    name: str = Field(
-        None,
-        example="administracion",
-        description="Name of the charge to apply")
-    quantity: int = Field(
-        None,
-        example=1,
-        description="Amount of charge to apply")
-    unity_price: int = Field(
-        None,
-        example=0,
-        description="Unit price per charge")
-    base: int = Field(
-        None,
-        example=0,
-        description="Basis for the collection of the charge")
-    discount: int = Field(
-        None,
-        example=0,
-        description="Discount value")
-    neto: int = Field(
-        None,
-        example=0,
-        description="Neto per unit of charge with discount")
-    total_taxes: int = Field(
-        None,
-        example=0,
-        description="Total per charge")
-    total: int = Field(
-        None,
-        example=0,
-        description="Total amount to pay for charges")
-    taxes: Optional[List[Infotaxes]]
+        example={"id": "4665fcc5-e492-493e-9be1-9d8566e4c2c4"},
+        description="Unique identifier of the contact")

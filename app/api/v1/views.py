@@ -20,12 +20,37 @@ from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
-from app.core.serializers.disbursements import *
-from app.core.serializers.contact import FindOrCreateContactResponseSerializer, FindOrCreateContactSerializer
-from app.core.serializers.credit_line import BadRequestSerializer, CreateCreditLineBusSerializer, CreateCreditLineResponseErrorSerializer, CreateCreditLineResponseSerializer, CreateCreditLineSerializer, CreditInfoResponseSerializer, CreditLinesInfoResponseSerializer, CreditLinesReqResponseSerializer, CreditLinesRequestGeneralResponseSerializer, CreditLinesRequestSerializer, CreditLinesRequestUpdateApplySerializer, CreditLinesRequestUpdateSerializer, GetCreditLineResponseSerializer, ItemsGetCreditLinesRequestFilters, ItemsGetLineFilters, UpdateCreditLineSerializer
-from app.core.serializers.payments import CreatePaymentSerializer, OtpResponseSerializer, OtpSerializer, PaymentPlanResponseSerializer, PaymentPlanSerializer, PaymentMethodsResponseSerializer, PaymentReverseSerializer, PurchaseResponseSerializer, PurchaseSerializer, ReverseResponseSerializer, ReverseSerializer
-from app.core.serializers.shared import GeneralContactBank, InfoSavesuccessfullySave
-from app.core.serializers.product import GetProducTransitionsResponseSerializer
+from app.api.v1.serializers.contact import GeneralContactBank, FindOrCreateContactResponseSerializer, FindOrCreateContactSerializer
+from app.api.v1.serializers.disbursements import *
+from app.api.v1.serializers.credit_line import (
+    BadRequestSerializer,
+    CreateCreditLineBusSerializer,
+    CreateCreditLineResponseErrorSerializer,
+    CreateCreditLineResponseSerializer,
+    CreateCreditLineSerializer,
+    CreditInfoResponseSerializer,
+    CreditLinesInfoResponseSerializer,
+    CreditLinesReqResponseSerializer,
+    CreditLinesRequestGeneralResponseSerializer,
+    CreditLinesRequestSerializer,
+    CreditLinesRequestUpdateApplySerializer,
+    CreditLinesRequestUpdateSerializer,
+    GetCreditLineResponseSerializer,
+    ItemsGetCreditLinesRequestFilters,
+    ItemsGetLineFilters,
+    UpdateCreditLineSerializer)
+from app.api.v1.serializers.payments import (
+    CreatePaymentSerializer,
+    OtpResponseSerializer, OtpSerializer,
+    PaymentPlanResponseSerializer,
+    PaymentPlanSerializer,
+    PaymentMethodsResponseSerializer,
+    PaymentReverseSerializer,
+    PurchaseResponseSerializer,
+    PurchaseSerializer,
+    ReverseResponseSerializer,
+    ReverseSerializer)
+from app.api.v1.serializers.product import GetProducTransitionsResponseSerializer
 
 
 def _handle_exception(error, back_trace):

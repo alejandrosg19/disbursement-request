@@ -2,9 +2,9 @@ from datetime import date
 from typing import Any, Optional, List
 from pydantic import BaseModel, Field
 from app.api.v1.messages_handler import message_handler
-from app.core.serializers.pagination import InfoPagination
-from app.core.serializers.payments import DayPay, ListConcepts, ListPaymentes, PaymentPlanResponse, RedeableCharges
-from app.core.serializers.shared import ContactForms, GeneralContactBank, InfoChargesDetail, InfoConstants, InfoSavesuccessfullySave
+from app.api.v1.serializers.payments import DayPay, InfoChargesDetail, InfoConstants, InfoSavesuccessfullySave, ListConcepts, ListPaymentes, PaymentPlanResponse, RedeableCharges
+from app.api.v1.serializers.contact import ContactForms, GeneralContactBank
+from app.api.v1.serializers.pagination import InfoPagination
 
 
 class InfoCharges(BaseModel):

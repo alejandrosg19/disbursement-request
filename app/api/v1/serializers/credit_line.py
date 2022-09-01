@@ -3,7 +3,7 @@ from typing import Dict, Optional, List
 from pydantic import BaseModel, Field
 
 from app.api.v1.messages_handler import message_handler
-from app.core.serializers.pagination import InfoPagination
+from app.api.v1.serializers.pagination import InfoPagination
 
 
 class CreditLinesRequestsType(str, Enum):
@@ -285,7 +285,7 @@ class CreditLinesRequestUpdateSerializer(BaseModel):
         description=message_handler('TYPE_REQUEST'))
 
     email: str = Field(
-        example="test@gmail.com",
+        example=message_handler('TEST_MAIL'),
         description=message_handler('CONTACT_EMAIL'),
         regex=message_handler('REGEX'))
 
@@ -300,7 +300,7 @@ class CreditLinesRequestUpdateApplySerializer(BaseModel):
         example="accepted",
         description="status")
     email: str = Field(
-        example="test@gmail.com",
+        example=message_handler('TEST_MAIL'),
         description=message_handler('CONTACT_EMAIL'),
         regex=message_handler('REGEX'))
 
@@ -358,7 +358,7 @@ class ItemsGetCreditLinesRequestFilters(BaseModel):
         description="uid request")
     email: Optional[str] = Field(
         None,
-        example="test@hotmail.com",
+        example=message_handler('TEST_MAIL'),
         description="Filter date to")
 
     type_request: Optional[str] = Field(
