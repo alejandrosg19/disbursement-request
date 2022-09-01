@@ -71,6 +71,7 @@ class EventNotification:
         }
 
         charges = {}
+        quota_number = None
         if reference_type.name == "PAYMENT":
             if not last_payments:
                 return
@@ -109,11 +110,12 @@ class EventNotification:
 
             charges_detail = calculate_instance.payment_cascade(True)
             charges = charges_detail["charges_detail"]
+            quota_number = last_payments.get("quota_number", None)
 
         data_app = {
             "id": disbursement.uuid,
             "charges": charges,
-            "quota": last_payments.get("quota_number", None)
+            "quota": quota_number
         }
         data_to_publish["applications"].append(data_app)
         # Contact info
