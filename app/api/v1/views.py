@@ -402,6 +402,7 @@ class CreditLineView:
             HTTP_500=CreateCreditLineResponseErrorSerializer
         ), tags=['Credit Line']
     )
+    # TODO refactirng, View handler (CreditLineHandler) must be used
     def on_post_create_credit_line(self, request, response):
         """
         Create credit line BUS
@@ -1134,6 +1135,26 @@ class CommandsView:
         """
         try:
             result = CommandsHandler.migrate_products()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+    
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Commands']
+    )
+    def on_post_migrate_credit_request(self, request, response):
+        """
+        Migrate credit_request
+        """
+        data = request.media if request.media else {}
+        try:
+            result = CommandsHandler.migrate_credit_request(
+                code=data.get('code', None))
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

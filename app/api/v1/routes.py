@@ -24,6 +24,11 @@ routes = {
     # Commands
     '/api/v1/migrate_products': CommandsView(),
 
+    '/api/v1/migrate_credit_request':{
+        'view': CommandsView(),
+        'suffix': 'migrate_credit_request'
+    },
+
     # Commands
     '/api/v1/test_task': TaskView(),
     '/api/v1/test_calculadora': {

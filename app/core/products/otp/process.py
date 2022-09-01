@@ -69,6 +69,7 @@ class OtpProcess:
             }
         Returns: 200
         """
+        logger.info("Llega INF otp: {}".format(data))
         ttl = data.pop("ttl", 0)
 
         if len(data) < 2 or not data:
@@ -76,8 +77,14 @@ class OtpProcess:
 
         code_otp = data.get("code_otp", None)
         otp_info = data.get("otp_info", None)
+        validate_otp = data.get("validate_otp", 1)
 
-        validate_and_save_otp.delay(code_otp, otp_info, ttl=ttl)
+        validate_and_save_otp.delay(
+            code_otp,
+            otp_info,
+            ttl=ttl,
+            validate_otp=validate_otp
+        )
 
         return {
             "message": "code otp will be validated",

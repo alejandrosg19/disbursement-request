@@ -16,7 +16,7 @@ from app.core.common.utils import get_now
     default_retry_delay=3,  # retry in 3 seconds
     retry_kwargs={'max_retries': 3}
 )
-def validate_and_save_otp(otp_code: str, info: str, ttl: int):
+def validate_and_save_otp(otp_code: str, info: str, ttl: int, validate_otp: int = 1):
     """[summary]
 
     Args:
@@ -24,11 +24,14 @@ def validate_and_save_otp(otp_code: str, info: str, ttl: int):
         info (str):1111
         ttl: 12
     """
-    code, data = OtpServiceApi.get_otp(otp_code)
     otp_key = "{}{}".format(REDIS_OTP_KEY,
                             otp_code
                             )
+    if not validate_otp:
+        redis.set(otp_key, str(info), ex=ttl)
+        return
 
+    code, data = OtpServiceApi.get_otp(otp_code)
     if code not in [200, 400]:
         raise DataOtpNotFound(otp_code)
 
