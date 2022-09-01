@@ -112,7 +112,8 @@ class EventNotification:
 
         data_app = {
             "id": disbursement.uuid,
-            "charges": charges
+            "charges": charges,
+            "quota": last_payments.get("quota_number", None)
         }
         data_to_publish["applications"].append(data_app)
         # Contact info
