@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.api.v1.messages_handler import message_handler
 from app.api.v1.serializers.pagination import InfoPagination
+from app.api.v1.serializers.serializer_field_handler import field_handler
 
 
 class CreditLinesRequestsType(str, Enum):
@@ -92,18 +93,12 @@ class GeneralInfoAmount(BaseModel):
         None,
         example=1000000.0,
         description="Amount requested first time")
-    balance: float = Field(
-        None,
-        example=0.0,
-        description=message_handler('AMOUNT_NOT_PAID'))
+    balance: float = field_handler('BALANCE')
 
 
 class SlugCreditLine(BaseModel):
     amounts: GeneralInfoAmount
-    credit_line: str = Field(
-        None,
-        example="101499194971",
-        description="Credit line identifier")
+    credit_line: str = field_handler('CREDIT_LINE_UID')
     is_active: bool = Field(
         None,
         example=True,
@@ -203,13 +198,13 @@ class CreditLinesResponse(BaseModel):
     )
     created_at: str = Field(
         None,
-        example=message_handler('TEST_DATE'),
+        example=message_handler('TEST_FULL_DATE'),
         description="Creation date of the credit line"
     )
 
     latest_update_amount: str = Field(
         None,
-        example=message_handler('TEST_DATE'),
+        example=message_handler('TEST_FULL_DATE'),
         description="latest_increase"
     )
 
@@ -220,39 +215,17 @@ class CreditLinesInfoResponseSerializer(BaseModel):
 
 
 class CreditLinesRequestSerializer(BaseModel):
-    email: str = Field(
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
-
-    amount: float = Field(
-        example=200.000,
-        description=message_handler('AMOUNT_REQUEST'))
-
-    type_request: CreditLinesRequestsType = Field(
-        example="increase",
-        description=message_handler('TYPE_REQUEST'))
-
-    credit_line_uid: str = Field(
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    email: str = field_handler('EMAIL_REGEX', req=...)
+    amount: float = field_handler('AMOUNT', req=...)
+    type_request: CreditLinesRequestsType = field_handler(
+        'TYPE_REQUEST', req=...)
+    credit_line_uid: str = field_handler('START_DATE', req=...)
 
 
 class CreditLinesRequestGeneralResponseSerializer(BaseModel):
-    email: str = Field(
-        None,
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
-
-    amount: float = Field(
-        None,
-        example=200.000,
-        description=message_handler('AMOUNT_REQUEST'))
-    type_request: CreditLinesRequestsType = Field(
-        None,
-        example="increase",
-        description=message_handler('TYPE_REQUEST'))
+    email: str = field_handler('EMAIL_REGEX')
+    amount: float = field_handler('AMOUNT')
+    type_request: CreditLinesRequestsType = field_handler('TYPE_REQUEST')
     credit_line_uid: str = Field(
         None,
         example="2021-07-22",
@@ -276,18 +249,10 @@ class CreditLinesRequestGeneralResponseSerializer(BaseModel):
 
 
 class CreditLinesRequestUpdateSerializer(BaseModel):
-    amount: float = Field(
-        example=200.000,
-        description=message_handler('AMOUNT_REQUEST'))
-
-    type_request: CreditLinesRequestsType = Field(
-        example="increase",
-        description=message_handler('TYPE_REQUEST'))
-
-    email: str = Field(
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
+    amount: float = field_handler('AMOUNT', req=...)
+    type_request: CreditLinesRequestsType = field_handler(
+        'TYPE_REQUEST', req=...)
+    email: str = field_handler('EMAIL_REGEX', req=...)
 
 
 class CreditLinesReqResponseSerializer(BaseModel):
@@ -299,10 +264,7 @@ class CreditLinesRequestUpdateApplySerializer(BaseModel):
     status: CreditLinesRequestsStatus = Field(
         example="accepted",
         description="status")
-    email: str = Field(
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
+    email: str = field_handler('EMAIL_REGEX', req=...)
 
 
 class BadRequestSerializer(BaseModel):
@@ -321,24 +283,10 @@ class BadRequestSerializer(BaseModel):
 
 
 class CreditInfoResponseSerializer(BaseModel):
-    credit_line: str = Field(
-        None,
-        example="101913074957"
-    )
-    customer_name: str = Field(
-        None,
-        example='Customer name'
-    )
-    balance: float = Field(
-        None,
-        example=0.0,
-        description=message_handler('AMOUNT_NOT_PAID')
-    )
-    status: str = Field(
-        None,
-        example='aproved',
-        description=message_handler('STATE_PROCESS')
-    )
+    credit_line: str = field_handler('CREDIT_LINE_UID')
+    customer_name: str = field_handler('CUSTOMER_NAME')
+    balance: float = field_handler('BALANCE')
+    status: str = field_handler('STATUS')
     status_code: str = Field(
         None,
         example='01',
@@ -346,7 +294,7 @@ class CreditInfoResponseSerializer(BaseModel):
     )
     created_at: str = Field(
         None,
-        example=message_handler('TEST_DATE'),
+        example=message_handler('TEST_FULL_DATE'),
         description="Creation date of the credit line"
     )
 
@@ -360,17 +308,11 @@ class ItemsGetCreditLinesRequestFilters(BaseModel):
         None,
         example=message_handler('TEST_MAIL'),
         description="Filter date to")
-
-    type_request: Optional[str] = Field(
-        None,
-        example="increase",
-        description="increase or decrease")
-
+    type_request: Optional[str] = field_handler('TYPE_REQUEST')
     status: Optional[str] = Field(
         None,
         example="pending",
         description="pending,  accepted or rejected")
-
     credit_line_uid: Optional[str] = Field(
         None,
         example="11212",

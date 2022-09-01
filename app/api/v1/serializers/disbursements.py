@@ -2,123 +2,26 @@ from datetime import date
 from typing import Any, Optional, List
 from pydantic import BaseModel, Field
 from app.api.v1.messages_handler import message_handler
-from app.api.v1.serializers.payments import DayPay, InfoChargesDetail, InfoConstants, InfoSavesuccessfullySave, ListConcepts, ListPaymentes, PaymentPlanResponse, RedeableCharges
+from app.api.v1.serializers.payments import (
+    CalculatorConfig,
+    DayPay,
+    InfoChargesDetail,
+    InfoConstants,
+    InfoQuotas,
+    InfoSavesuccessfullySave,
+    ListConcepts,
+    ListPaymentes,
+    PaymentPlanResponse,
+    RedeableCharges
+)
 from app.api.v1.serializers.contact import ContactForms, GeneralContactBank
 from app.api.v1.serializers.pagination import InfoPagination
-
-
-class InfoCharges(BaseModel):
-    capital: Optional[float] = Field(
-        None,
-        example=250000,
-        description="Capital value of the quota")
-    cuota: Optional[float] = Field(
-        None,
-        example=309229,
-        description="Total value of the quota")
-
-
-class InfoQuotas(BaseModel):
-    uuid: Optional[str] = Field(
-        None,
-        example="eb002a07-dc4b-49c0-9c86-0c5766825fdd",
-        description="Unique quota identifier")
-    quota_number: Optional[int] = Field(
-        None,
-        example=1,
-        description="Quota number")
-    charges: Optional[InfoCharges]
-    start_date: Optional[str] = Field(
-        None,
-        example="2021-07-01",
-        description="Dues payment start date")
-    payment_date: Optional[str] = Field(
-        None,
-        example="2021-07-31",
-        description="Last payment date")
-    is_late: Optional[int] = Field(
-        None,
-        example=0,
-        description="Quota status: null -> not paid but not in arrears,"
-        "0 -> fee paid, 1 -> fee in arrears.")
-    late_till: Optional[str] = Field(
-        None,
-        example="2021-08-04",
-        description="Late date the quota was paid")
-
-
-class GeneralInfoConstants(BaseModel):
-    administracion_constant: Optional[int] = Field(
-        None,
-        example=160000,
-        description="Value to pay of the constant administration")
-    tecnologia_constant: Optional[int] = Field(
-        None,
-        example=800,
-        description="Value to pay of the constant technology")
-    seguro_constant: Optional[int] = Field(
-        None,
-        example=44.9,
-        description="Value to pay of the constant insurance")
-    interes_constant: Optional[int] = Field(
-        None,
-        example=0.25,
-        description="Value to pay of the constant interest")
-    iva_constant: Optional[int] = Field(
-        None,
-        example=0.10,
-        description="Value to pay of the constant periods")
-    periodos_constant: Optional[int] = Field(
-        None,
-        example=0,
-        description="Value to pay of the constant iva_constant")
-    capital_constant: Optional[int] = Field(
-        None,
-        example=0,
-        description="Value to pay of the constant capital")
-
-
-class CalculatorConfigPeriod(BaseModel):
-    type: str = Field(
-        None,
-        example="month",
-        description="Period type")
-    holidays: str = Field(
-        None,
-        example="holidays",
-        description="Holidays")
-
-
-class CalculatorConfigOutput(BaseModel):
-    constants: bool = Field(
-        None,
-        example=True,
-        description="Constant flag")
-    formulas: bool = Field(
-        None,
-        example=True,
-        description="Formulas flag")
-    filters: list = Field(
-        None,
-        example=["quota", "total", "payment"],
-        description="Filter list")
-
-
-class CalculatorConfig(BaseModel):
-    constants: GeneralInfoConstants
-    period: CalculatorConfigPeriod
-    output: CalculatorConfigOutput
+from app.api.v1.serializers.serializer_field_handler import field_handler
 
 
 class GeneralInfoDisbursement(BaseModel):
-    uid: str = Field(
-        None,
-        example="101008982",
-        description=message_handler('DISBURSEMENT_IDENTIFIER'))
-    uuid: str = Field(
-        None,
-        example="53c63eb6-d6b2-48e1-aa29-3c2b914d3215",
-        description=message_handler('DISBURSEMENT_IDENTIFIER'))
+    uid: str = field_handler('DISBURSEMENT_UID')
+    uuid: str = field_handler('DISBURSEMENT_UUID')
     policies: str = Field(
         None,
         example={'insurance_name': 'panamerican'},
@@ -131,10 +34,7 @@ class GeneralInfoDisbursement(BaseModel):
         None,
         example="disbursement request creation",
         description="Reason why the disbursement is in that state")
-    plan_start_date: str = Field(
-        None,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    plan_start_date: str = field_handler('START_DATE')
     quotas: Optional[List[InfoQuotas]]
     calculator_config: Optional[CalculatorConfig]
     contact_bank: GeneralContactBank
@@ -151,10 +51,7 @@ class GeneralInfoDisbursement(BaseModel):
         None,
         example=500000,
         description="Initial total disbursement amount")
-    periods: int = Field(
-        None,
-        example=2,
-        description=message_handler('AMOUNT_QUOTAS'))
+    periods: int = field_handler('PERIODS')
     period_type: str = Field(
         None,
         example="month",
@@ -183,10 +80,7 @@ class CreateDisbursementSerializer(BaseModel):
         example=2,
         description="Number of disbursement installments",
         ge=1)
-    startDate: date = Field(
-        ...,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    startDate: date = field_handler('START_DATE', req=...)
     concept: str = Field(
         ...,
         example="Example concept",
@@ -395,14 +289,8 @@ class ItemsGetDisbursementFilters(BaseModel):
         None,
         example=["AAAA-MM-DD", "AAAA-MM-DD"],
         description="Date filter, Start date to end date")
-    perPage: Optional[int] = Field(
-        None,
-        example=1,
-        description=message_handler('AMOUNT_PER_PAGE'))
-    pageNumber: Optional[int] = Field(
-        None,
-        example=1,
-        description=message_handler('SEARCH_PAGE_NUMBER'))
+    perPage: Optional[int] = field_handler('PER_PAGE')
+    pageNumber: Optional[int] = field_handler('PAGE_NUMBER')
     withCalculations: Optional[str] = Field(
         None,
         example="True or False",
@@ -434,37 +322,16 @@ class GeneralContact(BaseModel):
         None,
         example="2021-01-15",
         description="Contact creation date")
-    document: str = Field(
-        None,
-        example="12334895675",
-        description=message_handler('CONTACT_IDENTIFIER_NUMBER'))
-    uuid: str = Field(
-        None,
-        example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
-        description=message_handler('DISBURSEMENT_UUID'))
-    email: str = Field(
-        None,
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'))
-    name: str = Field(
-        None,
-        example="Test Name",
-        description="Contact second last name")
+    document: str = field_handler('CONTACT_DOCUMENT')
+    uuid: str = field_handler('DISBURSEMENT_UUID')
+    email: str = field_handler('EMAIL')
+    name: str = field_handler('CONTACT_NAME')
 
 
 class GeneralInfoAllDisbursement(BaseModel):
-    plan_start_date: str = Field(
-        None,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
-    principal: int = Field(
-        None,
-        example=500000,
-        description=message_handler('TOTAL_DISBURSEMENT_VALUE'))
-    periods: int = Field(
-        None,
-        example=2,
-        description=message_handler('AMOUNT_QUOTAS'))
+    plan_start_date: str = field_handler('START_DATE')
+    principal: int = field_handler('PRINCIPAL')
+    periods: int = field_handler('PERIODS')
     credit_request_id: Optional[str] = Field(
         ...,
         example="529943761",
@@ -482,14 +349,8 @@ class ItemsGetAllDisbursementFilters(BaseModel):
         None,
         example=["request-status"],
         description=message_handler('STATE_FILTER'))
-    perPage: Optional[int] = Field(
-        None,
-        example=1,
-        description=message_handler('AMOUNT_PER_PAGE'))
-    pageNumber: Optional[int] = Field(
-        None,
-        example=1,
-        description=message_handler('SEARCH_PAGE_NUMBER'))
+    perPage: Optional[int] = field_handler('PER_PAGE')
+    pageNumber: Optional[int] = field_handler('PAGE_NUMBER')
     contact_id: Optional[str] = Field(
         None,
         example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
@@ -509,10 +370,7 @@ class ItemsGetAllDisbursementFilters(BaseModel):
 
 
 class ApplicationTransitionSerializer(BaseModel):
-    startDate: Optional[str] = Field(
-        None,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    startDate: Optional[str] = field_handler('START_DATE')
 
 
 class ApplicationTransitionResponseSerializer(BaseModel):
@@ -620,10 +478,7 @@ class ItemsGetTransactionFilters(BaseModel):
 
 
 class DisbursementAmountToPaySerializer(BaseModel):
-    startDate: date = Field(
-        None,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    startDate: date = field_handler('START_DATE')
 
 
 class DisbursementAmountStillOwed(BaseModel):
@@ -661,22 +516,13 @@ class DisbursementForgiveResponseSerializer(BaseModel):
 
 
 class InfoDisbursementWithProductVersion(BaseModel):
-    uid: str = Field(
-        None,
-        example="361292011",
-        description=message_handler('DISBURSEMENT_IDENTIFIER'))
-    uuid: str = Field(
-        None,
-        example="1ddc4f6e-f31d-40ea-a2e3-2eef75812d57",
-        description=message_handler('DISBURSEMENT_UUID'))
+    uid: str = field_handler('DISBURSEMENT_UID')
+    uuid: str = field_handler('DISBURSEMENT_UUID')
     created_at: str = Field(
         None,
         example="2021-10-10",
         description="Disbursement creation date")
-    contact_document: str = Field(
-        None,
-        example="12334895675",
-        description=message_handler('CONTACT_IDENTIFIER_NUMBER'))
+    contact_document: str = field_handler('CONTACT_DOCUMENT')
     product_id: str = Field(
         None,
         example="2647b760-3fa0-4768-a96b-ce8c46a52d8c",
@@ -693,18 +539,9 @@ class InfoDisbursementWithProductVersion(BaseModel):
         None,
         example="month",
         description="Payment period")
-    periods: int = Field(
-        None,
-        example=2,
-        description=message_handler('AMOUNT_QUOTAS'))
-    principal: int = Field(
-        None,
-        example=500000,
-        description=message_handler('TOTAL_DISBURSEMENT_VALUE'))
-    plan_start_date: str = Field(
-        None,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    periods: int = field_handler('PERIODS')
+    principal: int = field_handler('PRINCIPAL')
+    plan_start_date: str = field_handler('START_DATE')
     plan_finish_date: Optional[str] = Field(
         None,
         example="2021-09-22",
@@ -727,14 +564,8 @@ class CompaniesDisbursementsResponseSerializer(BaseModel):
 
 
 class ItemsGetDisbursementCompanyFilters(BaseModel):
-    perPage: Optional[int] = Field(
-        None,
-        example=1,
-        description=message_handler('AMOUNT_PER_PAGE'))
-    pageNumber: Optional[int] = Field(
-        None,
-        example=1,
-        description=message_handler('SEARCH_PAGE_NUMBER'))
+    perPage: Optional[int] = field_handler('PER_PAGE')
+    pageNumber: Optional[int] = field_handler('PAGE_NUMBER')
     state: Optional[Any] = Field(
         None,
         example="request-init",
@@ -758,10 +589,7 @@ class ListMicrocreditoResponseSerializer(BaseModel):
         None,
         example="init",
         description="Disbursement status")
-    plan_start_date: str = Field(
-        None,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    plan_start_date: str = field_handler('START_DATE')
 
 
 class CompaniesDisbursementsByStateCompanyName(BaseModel):
@@ -774,10 +602,7 @@ class CompaniesDisbursementsByStateResponseSerializer(BaseModel):
 
 
 class ItemReturnSerializer(BaseModel):
-    purchase_id: str = Field(
-        example="fa9def75-50cb-422b-b868-edf6b9f66476",
-        description="Disbursment id"
-    )
+    purchase_id: str = field_handler('DISBURSEMENT_UUID')
     reverse_reference: str = Field(
         example="fa9def75-50cb-422b-b868-edf6b9f66476",
         description="reference that identifies that return"
@@ -793,25 +618,10 @@ class ItemReturnSerializer(BaseModel):
 
 
 class ItemReturnResponseSerializer(BaseModel):
-    credit_line: str = Field(
-        None,
-        example="101913074957"
-    )
-    purchase_id: str = Field(
-        None,
-        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
-        description=message_handler('DISBURSEMENT_UUID')
-    )
-    balance: float = Field(
-        None,
-        example=0.0,
-        description=message_handler('AMOUNT_NOT_PAID')
-    )
-    status: str = Field(
-        None,
-        example='aproved',
-        description=message_handler('STATE_PROCESS')
-    )
+    credit_line: str = field_handler('CREDIT_LINE_UID')
+    purchase_id: str = field_handler('DISBURSEMENT_UUID')
+    balance: float = field_handler('BALANCE')
+    status: str = field_handler('STATUS')
     status_code: str = Field(
         None,
         example='01',
@@ -819,7 +629,7 @@ class ItemReturnResponseSerializer(BaseModel):
     )
     created_at: str = Field(
         None,
-        example=message_handler('TEST_DATE'),
+        example=message_handler('TEST_FULL_DATE'),
         description="Date of completion of the process"
     )
 

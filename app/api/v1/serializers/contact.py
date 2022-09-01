@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from typing import Dict, Optional
 
 from app.api.v1.messages_handler import message_handler
+from app.api.v1.serializers.serializer_field_handler import field_handler
 
 
 class EnumDocumentType(str, Enum):
@@ -17,7 +18,7 @@ class EnumDocumentType(str, Enum):
 class GeneralContactBank(BaseModel):
     destination_account_owner_name: Optional[str] = Field(
         None,
-        example="Camilo",
+        example=message_handler('TEST_NAME'),
         description="Destination account owner name")
     destination_bank_key: Optional[str] = Field(
         None,
@@ -54,10 +55,7 @@ class ContactFormsContact(BaseModel):
         None,
         example="1022399900",
         description=message_handler('CONTACT_IDENTIFIER_NUMBER'))
-    first_name: str = Field(
-        None,
-        example="Camilo",
-        description="Contact first name")
+    first_name: str = field_handler('FIRST_NAME')
     middle_name: str = Field(
         None,
         example="Andres",
@@ -70,10 +68,7 @@ class ContactFormsContact(BaseModel):
         None,
         example="Nieto",
         description="Contact second last name")
-    email: str = Field(
-        None,
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'))
+    email: str = field_handler('EMAIL')
     cellphone: int = Field(
         None,
         example=3138303314,
@@ -222,15 +217,8 @@ class FindOrCreateContactSerializer(BaseModel):
         ...,
         example="1233459867",
         description="User document number")
-    email: str = Field(
-        ...,
-        example=message_handler('TEST_MAIL'),
-        description=message_handler('CONTACT_EMAIL'),
-        regex=message_handler('REGEX'))
-    name: Optional[str] = Field(
-        ...,
-        example="Santiago Gonzalez",
-        description="Contact name")
+    email: str = field_handler('EMAIL_REGEX', req=...)
+    name: Optional[str] = field_handler('CONTACT_NAME', req=...)
 
 
 class FindOrCreateContactResponseSerializer(BaseModel):

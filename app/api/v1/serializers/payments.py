@@ -3,6 +3,7 @@ from typing import Dict, Optional, List
 from pydantic import BaseModel, Field
 
 from app.api.v1.messages_handler import message_handler
+from app.api.v1.serializers.serializer_field_handler import field_handler
 
 
 class Item(BaseModel):
@@ -325,10 +326,7 @@ class PaymentPlanSerializer(BaseModel):
         example=2,
         description="Number of disbursement installments",
         ge=1)
-    startDate: date = Field(
-        ...,
-        example="2021-07-22",
-        description=message_handler('DISBURSEMENT_START_DATE'))
+    startDate: date = field_handler('START_DATE', req=...)
 
 
 class PaymentPlanResponseSerializer(BaseModel):
@@ -462,7 +460,7 @@ class ReverseSerializer(BaseModel):
 class ReverseResponseSerializer(BaseModel):
     customer_name: str = Field(
         None,
-        example='Santiago',
+        example=message_handler('TEST_NAME'),
         description="Remained credit"
     )
     credit_line: str = Field(
@@ -470,21 +468,9 @@ class ReverseResponseSerializer(BaseModel):
         example='44ac94de-36c4-4cb9-a8b0-3e6696eeaeb3',
         description="Credit line uuid identifier"
     )
-    purchase_id: str = Field(
-        None,
-        example='8745d216-0e7c-472e-8828-2894b4b7b0fc',
-        description=message_handler('DISBURSEMENT_UUID')
-    )
-    balance: float = Field(
-        None,
-        example=0.0,
-        description=message_handler('AMOUNT_NOT_PAID')
-    )
-    status: str = Field(
-        None,
-        example='aproved',
-        description=message_handler('STATE_PROCESS')
-    )
+    purchase_id: str = field_handler('DISBURSEMENT_UUID')
+    balance: float = field_handler('BALANCE')
+    status: str = field_handler('STATUS')
     status_code: str = Field(
         None,
         example='01',
@@ -492,7 +478,7 @@ class ReverseResponseSerializer(BaseModel):
     )
     created_at: str = Field(
         None,
-        example=message_handler('TEST_DATE'),
+        example=message_handler('TEST_FULL_DATE'),
         description="Date of completion of the process"
     )
 
@@ -549,17 +535,9 @@ class PurchaseSerializer(BaseModel):
 
 
 class PurchaseResponseSerializer(BaseModel):
-    customer_name: str = Field(
-        None,
-        example="User name")
-    credit_line: str = Field(
-        None,
-        example="1212221213")
-    purchase_id: str = Field(
-        None,
-        example="532221213",
-        description="Disbursment id"
-    )
+    customer_name: str = field_handler('CUSTOMER_NAME')
+    credit_line: str = field_handler('CREDIT_LINE_UID')
+    purchase_id: str = field_handler('DISBURSEMENT_UID')
     balance: str = Field(
         None,
         example="500000",
@@ -643,3 +621,106 @@ class InfoSavesuccessfullySave(BaseModel):
         None,
         example="data saved successfully",
         description="The information has been saved successfully")
+
+
+class InfoCharges(BaseModel):
+    capital: Optional[float] = Field(
+        None,
+        example=250000,
+        description="Capital value of the quota")
+    cuota: Optional[float] = Field(
+        None,
+        example=309229,
+        description="Total value of the quota")
+
+
+class InfoQuotas(BaseModel):
+    uuid: Optional[str] = Field(
+        None,
+        example="eb002a07-dc4b-49c0-9c86-0c5766825fdd",
+        description="Unique quota identifier")
+    quota_number: Optional[int] = Field(
+        None,
+        example=1,
+        description="Quota number")
+    charges: Optional[InfoCharges]
+    start_date: Optional[str] = Field(
+        None,
+        example="2021-07-01",
+        description="Dues payment start date")
+    payment_date: Optional[str] = Field(
+        None,
+        example="2021-07-31",
+        description="Last payment date")
+    is_late: Optional[int] = Field(
+        None,
+        example=0,
+        description="Quota status: null -> not paid but not in arrears,"
+        "0 -> fee paid, 1 -> fee in arrears.")
+    late_till: Optional[str] = Field(
+        None,
+        example="2021-08-04",
+        description="Late date the quota was paid")
+
+
+class GeneralInfoConstants(BaseModel):
+    administracion_constant: Optional[int] = Field(
+        None,
+        example=160000,
+        description="Value to pay of the constant administration")
+    tecnologia_constant: Optional[int] = Field(
+        None,
+        example=800,
+        description="Value to pay of the constant technology")
+    seguro_constant: Optional[int] = Field(
+        None,
+        example=44.9,
+        description="Value to pay of the constant insurance")
+    interes_constant: Optional[int] = Field(
+        None,
+        example=0.25,
+        description="Value to pay of the constant interest")
+    iva_constant: Optional[int] = Field(
+        None,
+        example=0.10,
+        description="Value to pay of the constant periods")
+    periodos_constant: Optional[int] = Field(
+        None,
+        example=0,
+        description="Value to pay of the constant iva_constant")
+    capital_constant: Optional[int] = Field(
+        None,
+        example=0,
+        description="Value to pay of the constant capital")
+
+
+class CalculatorConfigPeriod(BaseModel):
+    type: str = Field(
+        None,
+        example="month",
+        description="Period type")
+    holidays: str = Field(
+        None,
+        example="holidays",
+        description="Holidays")
+
+
+class CalculatorConfigOutput(BaseModel):
+    constants: bool = Field(
+        None,
+        example=True,
+        description="Constant flag")
+    formulas: bool = Field(
+        None,
+        example=True,
+        description="Formulas flag")
+    filters: list = Field(
+        None,
+        example=["quota", "total", "payment"],
+        description="Filter list")
+
+
+class CalculatorConfig(BaseModel):
+    constants: GeneralInfoConstants
+    period: CalculatorConfigPeriod
+    output: CalculatorConfigOutput
