@@ -113,6 +113,7 @@ class OtpProcess:
                 }
             }
         """
+        logger.info("PROCESANDO WALDOS: {}".format(info_transaction))
         otp_code = info_transaction.get("code", None)
         redis_otp_key = "{}{}".format(
             REDIS_OTP_KEY,
