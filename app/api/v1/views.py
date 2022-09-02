@@ -20,69 +20,37 @@ from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
-
-from .serializers import (
+from app.api.v1.serializers.contact import GeneralContactBank, FindOrCreateContactResponseSerializer, FindOrCreateContactSerializer
+from app.api.v1.serializers.disbursements import *
+from app.api.v1.serializers.credit_line import (
+    BadRequestSerializer,
     CreateCreditLineBusSerializer,
     CreateCreditLineResponseErrorSerializer,
-    CreateDisbursementSerializer,
-    GetProducTransitionsResponseSerializer,
-    UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer,
-    PaymentPlanSerializer,
-    CreateCreditLineSerializer,
-    UpdateCreditLineSerializer,
-    ApplicationTransitionSerializer,
-    DisbursementAmountToPaySerializer,
-    GeneralContactBank,
-    PrepaidSerializer,
-    FindOrCreateContactSerializer,
-    OtpSerializer,
-    PurchaseSerializer,
-    ReverseSerializer,
-    ItemReturnSerializer,
-    CreatePaymentSerializer,
-    CreditLinesRequestSerializer,
-    CreditLinesRequestGeneralResponseSerializer,
-    CreditLinesRequestUpdateSerializer,
-    CreditLinesRequestUpdateApplySerializer,
-    # Responses
-    ApplicationTransitionResponseSerializer,
-    CreditLinesReqResponseSerializer,
-    DisbursementPaymentResponseSerializer,
-    DisbursementBankInfoResponseSerializer,
-    DisbursementForgiveResponseSerializer,
-    DisbursementPrepaidResponseSerializer,
-    CompaniesDisbursementsByStateResponseSerializer,
-    CompaniesDisbursementsResponseSerializer,
-    CalculatorDisbursementResponseSerializer,
-    CreateDisbursementResponseSerializer,
-    GetAllDisbursementResponseSerializer,
     CreateCreditLineResponseSerializer,
-    GetCreditLineResponseSerializer,
-    PaymentPlanResponseSerializer,
-    DisbursementIsActiveResponseSerializer,
-    DisbursementIsOpenResponseSerializer,
-    GetDisbursementFiltersResponseSerializer,
-    DisbursementAmountToPayResponseSerializer,
-    FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementFilters,
-    ItemsGetAllDisbursementFilters,
-    ItemsGetDisbursementCompanyFilters,
-    ItemsGetLineFilters,
-    ItemsGetTransactionFilters,
-    ItemsGetCreditLinesRequestFilters,
-    InfoSavesuccessfullySave,
-    OtpResponseSerializer,
-    PurchaseResponseSerializer,
-    ReverseResponseSerializer,
-    ItemReturnResponseSerializer,
-    PaymentMethodsResponseSerializer,
+    CreateCreditLineSerializer,
     CreditInfoResponseSerializer,
-    BadRequestSerializer,
+    CreditLinesInfoResponseSerializer,
+    CreditLinesReqResponseSerializer,
+    CreditLinesRequestGeneralResponseSerializer,
+    CreditLinesRequestSerializer,
+    CreditLinesRequestUpdateApplySerializer,
+    CreditLinesRequestUpdateSerializer,
+    GetCreditLineResponseSerializer,
+    ItemsGetCreditLinesRequestFilters,
+    ItemsGetLineFilters,
+    UpdateCreditLineSerializer)
+from app.api.v1.serializers.payments import (
+    CreatePaymentSerializer,
+    OtpResponseSerializer, OtpSerializer,
+    PaymentPlanResponseSerializer,
+    PaymentPlanSerializer,
+    PaymentMethodsResponseSerializer,
     PaymentReverseSerializer,
-    TransactionsResponseSerializer,
-    CreditLinesInfoResponseSerializer
-)
+    PurchaseResponseSerializer,
+    PurchaseSerializer,
+    ReverseResponseSerializer,
+    ReverseSerializer)
+from app.api.v1.serializers.product import GetProducTransitionsResponseSerializer
 
 
 def _handle_exception(error, back_trace):
@@ -443,8 +411,8 @@ class CreditLineView:
 
         try:
             res = create_credit_line(body_message={'Message': json.dumps(data['Message'])},
-                               receipt_handle=None,
-                               incoming_payment_queue=None)
+                                     receipt_handle=None,
+                                     incoming_payment_queue=None)
             response.status = falcon.HTTP_200
             response.media = res
         except Exception as e:
