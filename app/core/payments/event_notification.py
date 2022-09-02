@@ -75,9 +75,9 @@ class EventNotification:
         if reference_type.name == "PAYMENT":
             if not last_payments:
                 return
-            data_to_publish["date_at"] = last_payments.get("date_at", "")
+            data_to_publish["date_at"] = "{} 00:00:00".format(last_payments.get("date_at", ""))
             data_to_publish["reference_uuid"] = last_payments.get(
-                "date_at", "")
+                "uuid", "")
 
             # GET charges from pay
             meta_chages = PaymentsQuerySet.get_meta(
@@ -130,7 +130,7 @@ class EventNotification:
 
         data_to_publish["additional_information"][
             "disbursement_uid"
-        ] = f"disbursement_uid_{updated_disbursement.uid}"
+        ] = updated_disbursement.uid
 
         data_to_publish["additional_information"][
             "credit_line_slug"] = product.slug
