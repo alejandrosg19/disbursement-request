@@ -23,6 +23,8 @@ from app.core.common.exceptions import (
 )
 from app.core.common.utils import date_with_milliseconds
 
+MEASURING_IN = '0.75in'
+
 
 def get_base_records(params) -> tuple:
     """
@@ -169,9 +171,9 @@ def html_to_pdf(
         options = {
             'page-size': 'A4',
             'margin-top': '0.2in',
-            'margin-right': '0.75in',
-            'margin-bottom': '0.75in',
-            'margin-left': '0.75in',
+            'margin-right': MEASURING_IN,
+            'margin-bottom': MEASURING_IN,
+            'margin-left': MEASURING_IN,
         }
         pdfkit.from_file(html_name, output_pdf_partial, options=options)
 

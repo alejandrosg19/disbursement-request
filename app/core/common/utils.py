@@ -13,6 +13,7 @@ time.tzset()
 GENERAL_TIME_FORMAT = '%Y-%m-%d'
 GENERAL_FULL_TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 GENERAL_DATE_FORMAT = "$date"
+GENERAL_SHORT_TIME_FORMAT = "%Y-%m"
 
 
 def get_now(no_time=None):
@@ -113,9 +114,9 @@ def dictionary_nearest_date(items: list, pivot: str, key_to_compare: str):
     Returns:
         [type]: [Dict of key nearest to pivot]
     """
-    pivot = datetime.datetime.strptime(pivot, "%Y-%m-%d")
+    pivot = datetime.datetime.strptime(pivot, GENERAL_TIME_FORMAT)
     date = min(items, key=lambda x: abs(
-        datetime.datetime.strptime(x[key_to_compare], "%Y-%m-%d") - pivot))
+        datetime.datetime.strptime(x[key_to_compare], GENERAL_TIME_FORMAT) - pivot))
     return date
 
 
@@ -257,7 +258,7 @@ def get_last_month():
     today = datetime.date.today()
     first = today.replace(day=1)
     last_month = first - datetime.timedelta(days=1)
-    return last_month.strftime("%Y-%m")
+    return last_month.strftime(GENERAL_SHORT_TIME_FORMAT)
 
 
 def info_dates_extract():
@@ -270,9 +271,9 @@ def info_dates_extract():
     today = datetime.date.today()
     last_month = today - datetime.timedelta(days=30)
     return (
-        str(today.strftime("%Y-%m-%d")),
-        str(last_month.strftime("%Y-%m-%d")),
-        str(last_month.strftime("%Y-%m")),
+        str(today.strftime(GENERAL_TIME_FORMAT)),
+        str(last_month.strftime(GENERAL_TIME_FORMAT)),
+        str(last_month.strftime(GENERAL_SHORT_TIME_FORMAT)),
     )
 
 
@@ -287,13 +288,13 @@ def info_dates_extract_product():
     last_month = today - datetime.timedelta(days=30)
     return (
         "{}-{}".format(
-            str(last_month.strftime("%Y-%m")),
-            last_day_month(str(last_month.strftime("%Y-%m")))
+            str(last_month.strftime(GENERAL_SHORT_TIME_FORMAT)),
+            last_day_month(str(last_month.strftime(GENERAL_SHORT_TIME_FORMAT)))
         ),
         "{}-01".format(
-            str(last_month.strftime("%Y-%m"))
+            str(last_month.strftime(GENERAL_SHORT_TIME_FORMAT))
         ),
-        str(last_month.strftime("%Y-%m")),
+        str(last_month.strftime(GENERAL_SHORT_TIME_FORMAT)),
     )
 
 
