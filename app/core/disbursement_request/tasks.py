@@ -99,7 +99,7 @@ def generate_extract_information_by_product() -> dict:
     Returns:
     """
     if not environ.get('MS_EXTRACTS_URL', None):
-        return
+        return {}
 
     actual_day = int(get_now(True).split("-")[2])
     products = ProductsQuerySet.find_all_query({
@@ -107,7 +107,7 @@ def generate_extract_information_by_product() -> dict:
         "extract_generation_configuration__extract_generation_cut_day": actual_day
     })
     if not products:
-        return "Not product info for extract"
+        return {'msg': "Not product info for extract"}
 
     list_products = [product["uuid"] for product in products]
 
@@ -126,7 +126,7 @@ def generate_extract_information_by_product() -> dict:
     )
 
     if not credit_lines:
-        return "Not credit info for extract"
+        return {'msg': "Not credit info for extract"}
     date_to, date_from, period = info_dates_extract_product()
     credit_lines = [str(credit_line.id) for credit_line in credit_lines]
 
@@ -149,13 +149,13 @@ def generate_extract_information_by_client() -> dict:
     Returns:
     """
     if not environ.get('MS_EXTRACTS_URL', None):
-        return
+        return {}
 
     products = ProductsQuerySet.find_all_query({
         "extract_generation_configuration__extract_generation_cut_by_product": False,
     })
     if not products:
-        return "Not product info for extract"
+        return {'msg': "Not product info for extract"}
 
     list_products = [product["uuid"] for product in products]
     query = {
@@ -492,7 +492,7 @@ def notify_disbursements_in_arrears() -> dict:
         line_data = {}
 
     if not data_to_send:
-        return
+        return {}
 
     try:
         EventBridgeServiceProvider.put_events(

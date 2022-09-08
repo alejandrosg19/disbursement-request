@@ -41,13 +41,13 @@ class EventNotification:
 
         source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
         if not source:
-            return
+            return {}
 
         updated_disbursement = DisbursementQuerySet \
             .find({'id': disbursement["id"]})
 
         if not updated_disbursement:
-            return
+            return {}
 
         credit_line = CreditLinesQuerySet.find({
             "id": updated_disbursement.credit_line_id
@@ -74,7 +74,7 @@ class EventNotification:
         quota_number = None
         if reference_type.name == "PAYMENT":
             if not last_payments:
-                return
+                return {}
             data_to_publish["date_at"] = "{} 00:00:00".format(last_payments.get("date_at", ""))
             data_to_publish["reference_uuid"] = last_payments.get(
                 "uuid", "")

@@ -835,7 +835,7 @@ class CreditLineHandler:
             raise CreditLineNotFound
 
         if not data:
-            return "Required data"
+            return {'msg': "Required data"}
 
         data['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)

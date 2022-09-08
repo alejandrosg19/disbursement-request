@@ -1,6 +1,7 @@
 import uuid
 import json
 from config import logger
+from typing import Union
 from celery import shared_task
 from app.core.common.utils import get_now
 from app.core.common.utils import format_mongo_object
@@ -122,7 +123,7 @@ def create_credit_line(
             )
 
 
-def validate_body(body: dict) -> str:
+def validate_body(body: dict) -> Union[str, None]:
     params = [
         "contact",
         "approve_amount",
