@@ -2,11 +2,7 @@ import requests
 import datetime
 import uuid
 import ast
-import logging
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
+from config import logger
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date, get_now
 from config import settings
@@ -119,24 +115,22 @@ class CalculateProcess:
         }
         try:
             if self.log_cal_sentry:
-                with configure_scope() as scope:
-                    scope.set_extra('Data to Calculator: ',
-                                    str(self.calculator_object))
-                    scope.set_extra("disbursement_uuid",
-                                    self.disbursement['uuid'])
-                    capture_message("Logs Calculator")
-
+                data_error = "Data to calculator {} disbursement:uuid {}".format(
+                    str(self.calculator_object),
+                    self.disbursement['uuid']
+                )
+                logger.info(data_error)
             response = requests.post(
                 url,
                 json=self.calculator_object,
                 headers=headers
             )
             if response.status_code == 500 or response.status_code == 400:
-                with configure_scope() as scope:
-                    scope.set_extra('errors', str(response.text))
-                    scope.set_extra('data send', str(self.calculator_object))
-                    capture_message(response.text)
-                    logging.error(str(response.text))
+                error = "error: {} data send {}".format(
+                    str(response.text),
+                    str(self.calculator_object)
+                )
+                logger.error(error)
 
                 if self.raise_error:
                     raise CalculatorError
@@ -151,7 +145,7 @@ class CalculateProcess:
                 e,
                 str(self.calculator_object)
             )
-            logging.error(str(error))
+            logger.error(error)
 
             if self.raise_error:
                 raise RuntimeError(error)
@@ -159,14 +153,10 @@ class CalculateProcess:
             return {}
 
         except ValueError as e:
-            error = 'Calculator error {}, code: {}, reason: {}, text: {}'.format(
+            error = 'Calculator error {}, code: {}, reason: {}, text: {} data send:'.format(
                 e, response.status_code, response.reason, response.text
             )
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(response.text))
-                scope.set_extra('data send', str(self.calculator_object))
-                capture_message(response.text)
-                logging.error(str(response.text))
+            logger.error(error)
 
             if self.raise_error:
                 raise CalculatorError
@@ -470,24 +460,25 @@ class CalculateExceptionDate:
                     .flow_state == DisbursementStatus.PAID.value:
                 dates["exceptionDate"] = nearest_date_quota.get("payment_date")
 
-            finish_date = disbursement.plan_finish_date
+            finish_date = str(disbursement["plan_finish_date"])
 
             if not finish_date:
                 periods_to_days = 0
 
-                if disbursement.period_type == "custom":
+                if disbursement["period_type"] == "custom":
                     period_length = (
-                        disbursement.calculator_config.get('constants')
+                        disbursement["calculator_config"].get('constants')
                         .get('period_length_constant', 0))
 
-                    periods_to_days = period_length * disbursement.periods
+                    periods_to_days = period_length * disbursement["periods"]
                 else:
-                    key = f"{disbursement.period_type}.days"
-                    periods_to_days = disbursement.periods * recursive_get(
+                    period_type = disbursement["period_type"]
+                    key = f"{period_type}.days"
+                    periods_to_days = disbursement["periods"] * recursive_get(
                         settings.PERIODICITY, key)
 
                 finish_date = parse_date(
-                    str(disbursement.plan_start_date)
+                    str(disbursement["plan_start_date"])
                 ) + datetime.timedelta(days=periods_to_days)
 
             if str(dates['exceptionDate']) > str(finish_date):

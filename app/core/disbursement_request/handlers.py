@@ -1,11 +1,12 @@
 import uuid
 import json
 import os
-import logging
-import traceback
 import importlib
+from os import environ
+from config import logger
 from operator import itemgetter
 from app.core.common import utils
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from config import settings, redis
 from bson.objectid import ObjectId
 from app.core.common.utils import validate_bool
@@ -13,10 +14,6 @@ from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.disbursement_request.components.handler import ComponentsHandler
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     DisbursementQuerySet,
@@ -28,8 +25,6 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditRequestQuerySet,
     PaymentMethodsSqlQuerySet,
-    PaymentTypeSqlQuerySet,
-    PrepaidQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -90,6 +85,7 @@ from app.core.common.infraestructure.utils import (
 )
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.common.enums import NotificationType, TypesCredit
+from app.core.common.services import DispersionApi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
@@ -349,6 +345,9 @@ class DisbursementHandler:
                 NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
             )
 
+        # Delete data in redis
+        DisbursementHandler.clean_data_of_line_in_redis(credit_line.id)
+
         # Notifying disbursement in process
         notify_disbursement_process = ComponentsHandler(
             notification_types=notification_types,
@@ -454,6 +453,14 @@ class DisbursementHandler:
         return balance
 
     @staticmethod
+    def clean_data_of_line_in_redis(credit_line_id: str):
+        key_proccess = f"credit_line_{credit_line_id}"
+        keys_in_redis = redis.keys(pattern='{}*'.format(key_proccess))
+
+        for key in keys_in_redis:
+            redis.delete(key)
+
+    @staticmethod
     def get_disbursement(params: dict) -> dict:
         """
         Method GET -> params by URL
@@ -529,7 +536,7 @@ class DisbursementHandler:
         check_states_in_cal = params.get('checkStatesInCal', False)
         validate_in_redis = validate_bool(params.get('validateRedis', True))
         key_process_redis = DisbursementHandler.build_key_process_credit_line(
-            credit_line.id, params, debt_date
+            credit_line.id, params
         )
 
         disbursement_storage = (
@@ -627,6 +634,27 @@ class DisbursementHandler:
         items_quotas_to_exclude = [
             "deleted_at"
         ]
+        info_bank_origen = {}
+        first_bank = []
+        if environ.get('FLAG_GET_INFO_ORIGIN_BANK', None):
+            company = product.company.get(
+                "uuid", None)
+
+            data = DispersionApi.get_origin_bank(company)
+            origin_banks = data.get("data", [])
+
+            if origin_banks:
+                first_bank = [
+                    d for d in origin_banks
+                    if d['deleted_at'] is None
+                ]
+
+            if first_bank:
+                info_bank_origen["name"] = first_bank[0].get("name")
+                info_bank_origen["account_type"] = first_bank[0].get(
+                    "account_type")
+                info_bank_origen["account"] = first_bank[0].get("account")
+
         total_purchases = len(info_disbursements.get("disbursements", []))
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
@@ -654,7 +682,10 @@ class DisbursementHandler:
                 single_application['disbursement'] = (
                     format_mongo_object(disbursement,
                                         items_disbursement_to_exclude))
-
+                payment_bucket = environ.get('AWS_PAYMENT_BUCKET')
+                for key in single_application['disbursement']['payments_plan']:
+                    key['link'] = S3ServiceProvider.get_link(
+                        key['link'], payment_bucket, 40000)
                 query = {'disbursement_id': str(disbursement.id)}
                 payments = PaymentsQuerySet.find_all(query)
                 single_application['paymentsOnDb'] = DisbursementHandler \
@@ -672,9 +703,22 @@ class DisbursementHandler:
                     'chargesBeingCharged'] = calculate_instance \
                     .accumulated(formatted=True) if calculate_instance else {}
 
+                if info_bank_origen:
+                    single_application['disbursement'][
+                        "contact_bank"]["origin_bank_name"] = info_bank_origen.get(
+                            "name", "N/A")
+
+                    single_application['disbursement'][
+                        "contact_bank"]["origin_account_type"] = info_bank_origen.get(
+                            "account_type", "N/A")
+
+                    single_application['disbursement'][
+                        "contact_bank"]["origin_account_num"] = info_bank_origen.get(
+                            "account", "N/A")
+
                 if single_application['chargesBeingCharged']:
                     itemized_charges = DisbursementHandler.sum_of_charges_itemized(
-                        single_application['chargesBeingCharged'])
+                        single_application['chargesBeingCharged'], itemized_charges)
 
                 today_to_pay = (single_application['todayToPay']
                                 if single_application['todayToPay'] else {})
@@ -699,12 +743,8 @@ class DisbursementHandler:
         }
 
         # save response in redis______________________________________________
-        if len(applications_payments) >= settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS:
-            DisbursementHandler.save_data_in_redis(
-                response, key_process_redis)
-        else:
-            if key_process_redis:
-                DisbursementHandler.delete_data_in_redis([key_process_redis])
+        DisbursementHandler.save_data_in_redis(
+            response, key_process_redis)
 
         if not response['credit_line']:
             response.pop('credit_line')
@@ -749,31 +789,26 @@ class DisbursementHandler:
     @staticmethod
     def build_key_process_credit_line(
             credit_line_id: str,
-            params: dict,
-            other_date: str = None):
+            params: dict):
 
-        states = params.get('states', None)
-        per_page = params.get("perPage", 15)
-        page_number = params.get("pageNumber", 1)
+        str_key = ""
 
-        str_states = ""
-        if states:
-            str_states = '_'.join(str(state) for state in json.loads(states))
+        for param in params:
+            if param not in settings.KEYS_NOT_SAVED_REDIS:
+                str_key += "_{}_{}".format(
+                    param,
+                    params[param]
+                )
 
-        key_process = "credit_line_{}_{}_{}_{}_{}".format(
+        key_process = "credit_line_{}_{}".format(
             str(credit_line_id),
-            other_date if other_date else get_now(True),
-            str_states,
-            (f"perPage_{per_page}"),
-            (f"pageNumber_{page_number}")
-        )
+            str_key
+        ).replace(' ', '')
 
         return key_process
 
     @staticmethod
-    def sum_of_charges_itemized(charges: dict) -> dict:
-        itemized_charges = {}
-
+    def sum_of_charges_itemized(charges: dict, itemized_charges: dict) -> dict:
         for key, value in charges.items():
             if not isinstance(value, dict):
                 if key in itemized_charges:
@@ -936,14 +971,20 @@ class DisbursementHandler:
                     default=0
                 )
 
+            uid_application = [
+                str(app.uid) for app in disbursements
+                if str(app.id) == payment["disbursement_id"]
+            ][0]
+
             data_payment = {
                 "id": payment["id"],
                 "application": payment["disbursement_id"],
-                'pay_at': payment["date_at"],
-                'amount': payment["original_amount"],
-                'capital': payment["capital"],
-                'totalCharges': payment["total_charges"],
-                'chargesDetail': inf_meta_charges,
+                "uid_application": uid_application,
+                'pay_at': str(payment['date_at']),
+                'amount': round(float(payment['original_amount']), 2),
+                'capital': round(float(payment['capital']), 2),
+                'total_charges': round(float(payment['total_charges']), 2),
+                'charges_detail': inf_meta_charges,
                 'balance': balance,
                 'paymentGateway': payment_methods.get("name", "")
             }
@@ -2048,13 +2089,7 @@ class DisbursementHandler:
                                 "plan_start_date": plan_start_date,
                                 "flow_state_reason": "Reestore plan_start_date"
                             })
-
-                        with configure_scope() as scope:
-                            scope.set_extra("errors", str(error))
-                            scope.set_extra("back_trace",
-                                            str(traceback.format_exc()))
-                            capture_message(error)
-                            logging.error(str(error))
+                        logger.error(str(error))
 
         return disbursements_to_edit
 

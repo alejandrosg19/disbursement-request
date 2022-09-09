@@ -1,6 +1,9 @@
 import importlib
 import requests
+import os
+from os import environ
 from config import settings, redis
+from app.core.common.utils import bytes_to_json
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
 
@@ -10,10 +13,14 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     ContactQuerySet,
     PaymentsQuerySet,
-    ReverseModelQuerySet
+    ReverseModelQuerySet,
+    PrepaidQuerySet
 )
 from app.core.common.transaction_notifications import (
     NotifyTransaction
+)
+from app.core.common.infraestructure.s3_service_provider import (
+    S3ServiceProvider
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.enums import DisbursementStatus
@@ -76,9 +83,7 @@ class TasksHandler:
             return response.json()
 
         except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}, confi: {}'.format(
-                e,
-            )
+            error = 'calculator error: {}'.format(e)
             return error
 
     @staticmethod
@@ -94,7 +99,7 @@ class TasksHandler:
             str: "Success"
         """
         send_reporter_test.delay(data)
-        return f"Collections send"
+        return "Collections send"
 
     @staticmethod
     def release_capital(credit_line_id: str) -> str:
@@ -110,6 +115,7 @@ class TasksHandler:
     def manual_update_disbursement(request) -> str:
         disbursement_uuid = request.get("uuid", None)
         state = request.get("state", None)
+        is_active = request.get("is_active", None)
 
         if not disbursement_uuid or not state:
             return "Required state and disbursement_uuid"
@@ -127,6 +133,9 @@ class TasksHandler:
         data_to_update = {
             'flow_state': state,
         }
+        if is_active is not None:
+            data_to_update["is_active"] = is_active
+
         DisbursementQuerySet.update(record, data_to_update)
 
         return "Suceess"
@@ -203,6 +212,41 @@ class TasksHandler:
 
         return f"success component {action}"
 
+    @staticmethod
+    def get_logs() -> str:
+        file = open(settings.FILE_LOGS, 'r')
+        lines = file.read().splitlines()
+        lines.reverse()
+        file.close()
+
+        file_size = os.path.getsize(settings.FILE_LOGS)
+        return lines, file_size
+
+    @staticmethod
+    def meta(request) -> str:
+        """_summary_
+        """
+        file_path = request.get("file_path", None)
+        if not file_path:
+            return "Required param file_path"
+
+        payment_bucket = environ.get('AWS_PAYMENT_BUCKET', None)
+        data = S3ServiceProvider.get(file_path, payment_bucket)
+        return bytes_to_json(data)
+
+    @staticmethod
+    def purge(params) -> str:
+        """_summary_
+        Returns:
+            str: "Success"
+        """
+        if params.get("delete"):
+            redis.flushall()
+            redis.flushdb()
+            return "clean"
+
+        return redis.dbsize()
+
 
 @shared_task
 def send_reporter_test(data):
@@ -222,6 +266,8 @@ def send_reporter_test(data):
         info = ContactQuerySet.find_all()
     elif collection == "revers":
         info = ReverseModelQuerySet.find_all()
+    elif collection == "prepaids":
+        info = PrepaidQuerySet.find_all()
 
     else:
         return "Collections not found"

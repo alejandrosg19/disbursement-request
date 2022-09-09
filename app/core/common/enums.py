@@ -19,7 +19,7 @@ class DisbursementStatus(Enum):
     DISBURSED = 'request-disbursed'
     REVERSED = 'request-reversed'
     BANK_REJECTED = "request-bank-rejected"
-    READY_TO_DISBURSE='request-ready-to-disburse'
+    READY_TO_DISBURSE = 'request-ready-to-disburse'
 
     @staticmethod
     def values():
@@ -170,6 +170,9 @@ class NotificationType(Enum):
 
     SLACK_DUSBURSEMENT_PROCESS = "slack_disbursement_in_process"
 
+    WEBHOOK_DISBURSEMENT_DISBURSED = "webhook_disbursement_disbursed"
+    WEBHOOK_CREDIT_LINE_CREATION = "webhook_credit_line_creation"
+
     @staticmethod
     def values():
         return list(map(lambda e: e.value, NotificationType))
@@ -192,3 +195,15 @@ class CreditLinesRequestsType(str, Enum):
 
     DECREASE = "decrease"
     DECREASE_ES = "Decremento"
+
+
+@unique
+class ReferenceTypes(Enum):
+    """Class for enums of disbursement status"""
+
+    PAYMENT = "Modules\\Payment\\Entities\\PaymentModel"
+    CREDIT_ARREARS = "Modules\\CoreBanking\\Entities\\ApplicationQuotasModel"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, ReferenceTypes))

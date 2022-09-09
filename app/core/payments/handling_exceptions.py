@@ -1,10 +1,6 @@
 from functools import wraps
+from config import logger
 from config import redis
-import logging
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 
 
 def handle_exceptions_payments(function):
@@ -12,14 +8,10 @@ def handle_exceptions_payments(function):
     def wrapper(self, *args, **kw):
         try:
             return function(self, *args, **kw)
-        except Exception as e:
+        except Exception:
             if wrapper.__name__ == "validate_and_save_disbursements_and_paymets":
                 if self.session:
                     self.session.rollback()
                 redis.delete(self.key_process)
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(self.error))
-                scope.set_extra('additional_information', str(self.extra))
-                capture_message(e)
-                logging.error(str(e))
+            logger.error(str(self.error))
     return wrapper

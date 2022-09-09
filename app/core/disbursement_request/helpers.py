@@ -1,4 +1,3 @@
-import os
 import math
 import datetime
 from config import settings
@@ -226,7 +225,6 @@ class BuildNotifiactionInformation:
         # __________________________________________________________
         base_template = recursive_get(
             settings.TEMPLATES, "plan_pagos_{}".format(product_name.lower()))
-        
         base_template_other_pages = recursive_get(
             settings.TEMPLATES, "other_pages_plan_pagos_{}".format(product_name.lower()))
 
@@ -240,7 +238,7 @@ class BuildNotifiactionInformation:
         conf_pages = recursive_get(
             settings.TEMPLATES, 'pages_{}'.format(
                 product_name.lower()))
-        
+
         footer_coordinates = footer_info.get("coordinates", None)
 
         file_path, pdf_to_base64 = html_to_pdf(
@@ -541,6 +539,36 @@ class BuildNotifiactionInformation:
                 "new_quota": kwargs.get('extra_information', {}).get('new_amount', "")
             }
         }
+
+    @staticmethod
+    def webhook_disbursement_state(**kwargs) -> dict:
+        disbursement = kwargs.get('disbursement', {})
+        extra_information_component = kwargs.get('component_information', {})
+
+        credit_line = CreditLinesQuerySet.find(
+            {'id': disbursement['credit_line_id']})
+
+        return {
+            "credit_line": credit_line.uid,
+            "uid": disbursement["uid"],
+            "state": extra_information_component.get("state", None),
+            "url": extra_information_component.get("url", None),
+        }
+
+    @staticmethod
+    def webhook_credit_line_creation(**kwargs) -> dict:
+        extra_information = kwargs.get("extra_information", {})
+        data_amounts = {}
+        for key, info in extra_information.items():
+            data_amounts = info.get("amounts", {})[0]
+
+        extra_information[key]["amounts"] = data_amounts
+        extra_information["url"] = kwargs.get(
+            "component_information", {}).get("url", "")
+
+        extra_information["uuid_product"] = extra_information.pop(key)
+
+        return extra_information
 
     @staticmethod
     def get_info_contact(code: str) -> dict:

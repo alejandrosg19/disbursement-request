@@ -1,24 +1,19 @@
 import json
-import logging
-import traceback
-from config import settings
+from os import environ
 from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
 from bson.objectid import ObjectId
-from os import environ
+from config import settings, logger
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
-from app.core.products.purchase.process import PurchaseProcess
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import ReferenceTypes
 from app.core.common.utils import (
     parse_date,
-    get_now, format_mongo_object,
+    format_mongo_object,
     get_now,
     info_dates_extract,
     info_dates_extract_product
@@ -35,10 +30,7 @@ from app.core.common.infraestructure.queryset import (
     PrepaidQuerySet,
     ProductsQuerySet
 )
-from app.core.common.models.mongo import (
-    DisbursementsModel,
-    CreditLinesModel
-)
+from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
 
 GENERAL_STRING_FORMATTING = "{}-{}"
@@ -87,11 +79,14 @@ def check_late_quotas() -> dict:
 
     # 2 Update credit_lines ------------------------------------------------
     if credit_lines:
-        CreditLinesModel._get_collection().update_many(
-            {"_id": {"$in": credit_lines}},
-            {"$set": {"is_blocked": True, 'updated_at': get_now()}}
-        )
-
+        for credit_line in credit_lines:
+            query_credit_line = {
+                "id": credit_line
+            }
+            CreditLinesQuerySet.update(record=query_credit_line, data={
+                "is_blocked": True,
+                "updated_at": get_now()
+            })
     return quota_info._UpdateResult__raw_result
 
 
@@ -103,6 +98,9 @@ def generate_extract_information_by_product() -> dict:
         date_to (str): AAAA-MM-DD
     Returns:
     """
+    if not environ.get('MS_EXTRACTS_URL', None):
+        return
+
     actual_day = int(get_now(True).split("-")[2])
     products = ProductsQuerySet.find_all_query({
         "extract_generation_configuration__extract_generation_cut_by_product": True,
@@ -119,7 +117,7 @@ def generate_extract_information_by_product() -> dict:
     }
     credit_lines = CreditLinesQuerySet.find_all(query)
 
-    capture_message(
+    logger.info(
         "Generando extracto del dia {} para {} Credit lines basado en: {}".format(
             actual_day,
             len(credit_lines),
@@ -150,6 +148,9 @@ def generate_extract_information_by_client() -> dict:
 
     Returns:
     """
+    if not environ.get('MS_EXTRACTS_URL', None):
+        return
+
     products = ProductsQuerySet.find_all_query({
         "extract_generation_configuration__extract_generation_cut_by_product": False,
     })
@@ -185,7 +186,7 @@ def generate_extract_information_by_client() -> dict:
             lines_to_generate_extract.append(str(credit_line.id))
 
     date_to, date_from, period = info_dates_extract()
-    capture_message(
+    logger.info(
         "Generando extracto del dia {} para {} Credit lines".format(
             actual_date,
             len(lines_to_generate_extract)
@@ -200,11 +201,7 @@ def generate_extract_information_by_client() -> dict:
         )
 
 
-@shared_task(
-    autoretry_for=(RuntimeError,),
-    default_retry_delay=60,
-    retry_kwargs={'max_retries': 3}
-)
+@shared_task()
 def build_and_send_extract_information(**kwargs: dict) -> dict:
     credit_line_id = kwargs.get("credit_line_id", None)
     date_from = kwargs.get("date_from", "")
@@ -277,7 +274,6 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
     stp_info = StpApi.get_stp_account(contact.get("document", None))
     if stp_info:
         stp_account = stp_info.get("number", "")
-    
 
     product_info = format_mongo_object(
         product,
@@ -350,6 +346,25 @@ def update_days_lates() -> dict:
                     'days_late': days_late.days
                 }
                 DisbursementQuerySet.update(record, data_to_update)
+                # Notify Blling arrears
+                if days_late.days == 1:
+                    last_quota = sorted(quotas_late,
+                                        key=itemgetter('quota_number'))[-1]
+
+                    disbursement = DisbursementQuerySet \
+                        .find({'id': disbursement["_id"]})
+
+                    EventNotification.notify_billing_quota_paid_or_arrears(
+                        disbursement=disbursement,
+                        last_payments=last_quota,
+                        reference_type=ReferenceTypes.CREDIT_ARREARS
+                    )
+
+                    EventNotification.notify_billing_credit_note(
+                        disbursement=disbursement,
+                        last_payments=None,
+                        reference_type=ReferenceTypes.CREDIT_ARREARS
+                    )
 
 
 @shared_task
@@ -407,14 +422,9 @@ def notify_disbursements_in_arrears() -> dict:
                     raise_error=False
                 )
             except Exception as e:
-                error = 'Error notify_disbursements_in_arrears {} uuid {}'.format(
-                    e, app.uuid)
-                with configure_scope() as scope:
-                    scope.set_extra('errors', str(error))
-                    scope.set_extra('backtrace', traceback.format_exc())
-                    scope.set_extra('data send', str(total_disbursements))
-                    capture_message(e)
-                    logging.error(str(error))
+                error = 'Error notify_disbursements_in_arrears {} uuid {} \ndata send: {}'.format(
+                    e, app.uuid, total_disbursements)
+                logger.error(str(error))
                 continue
 
             app = format_mongo_object(app)
@@ -469,7 +479,7 @@ def notify_disbursements_in_arrears() -> dict:
         line_data['payment_date'] = disbursement.get(
             "disbursements", {})[0].get(
                 "todayToPay", {}).get("date", None)
-        line_data['created_at'] = str(credit_line.get("created_at",""))
+        line_data['created_at'] = str(credit_line.get("created_at", ""))
         line_data['amount_disbursed'] = credit_line.get("balance")
         data_credit_request = {
             "code": credit_request.get("code", ""),
@@ -490,17 +500,12 @@ def notify_disbursements_in_arrears() -> dict:
             detail_type='communications',
             detail=json.dumps({"credit_lines": data_to_send})
         )
-        capture_message("Publicado {} lineas en mora".format(
+        logger.info("Publicado {} lineas en mora".format(
             len(data_to_send)))
     except Exception as e:
-        error = 'Error when notifying delinquent disbursements {}'.format(
-            e)
-        with configure_scope() as scope:
-            scope.set_extra('errors', str(error))
-            scope.set_extra('backtrace', traceback.format_exc())
-            scope.set_extra('data send', str(data_to_send))
-            capture_message(e)
-            logging.error(str(error))
+        error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
+            e, data_to_send)
+        logger.error(str(error))
 
 
 @shared_task
@@ -529,5 +534,9 @@ def storage_of_lines_with_many_disbursements():
         credit_line = CreditLinesQuerySet.find({'id': line['_id']})
         DisbursementHandler.get_disbursement({
             'contactId': credit_line['contact_id'],
-            'productId': credit_line['product_id']})
-        PurchaseProcess.get_info(credit_line['uid'])
+            'productId': credit_line['product_id'],
+            'params': {
+                'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS),
+                'validateRedis': False
+            }})
+        # PurchaseProcess.get_info(credit_line['uid'])

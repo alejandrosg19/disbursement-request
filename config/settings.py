@@ -26,7 +26,7 @@ AWS = {
 }
 
 
-def mysql_connection():
+def mysql_connection() -> str:
     user = environ.get('MYSQL_DATABASE_USER')
     password = environ.get('MYSQL_DATABASE_PASSWORD')
     name = environ.get('MYSQL_DATABASE_DB')
@@ -67,6 +67,10 @@ SOURCES = {
         "get_stp": '{}/api/v1/account/'.format(
             environ.get('STP_SERVICE_URL', None)
         )
+    },
+    "DISPERSION_SERVICE": {
+        "get_bank_origen": '{}/api/v1/companies/id_company/banks'.format(
+            environ.get('DISPERSION_SERVICE_URL', None))
     }
 }
 
@@ -78,7 +82,7 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
     "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
     "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', None),
-    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None)  # TODO
+    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None)
 }
 
 # Components
@@ -99,7 +103,7 @@ TEMPLATES = {
     'other_pages_plan_pagos_aliatu': 'other_pages_plan_pagos_aliatu.html',
     'plan_pagos_plurall': 'plan_pagos_plurall.html',
     'other_pages_plan_pagos_plurall': 'other_pages_plan_pagos_plurall.html',
-    
+
     # NAME PDF EMAIL
     'pdf_name_aliatu': {
         'name': 'plan_pagos'
@@ -117,7 +121,7 @@ TEMPLATES = {
         "file": 'footer_plurall.png',
         "coordinates": (60, 10, 460, 95),
     },
-    
+
     # CONF PAGES
     'pages_aliatu': {
         "items_principal_page": 12,
@@ -145,13 +149,17 @@ PERIODICITY = {
         'days': 30
     }
 }
-
+FILE_LOGS = "tmp.log"
 SCOPES_ALLOWED = ['prepaid', 'configuration']
 
 DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR = ['request-disbursed']
 
 STATES_TO_VALIDATE_IN_REDIS = ["request-init", "request-ready-to-disburse",
                                "request-disbursed", "request-rejected", "request-paid"]
+
+STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS = ["request-disbursed"]
+
+KEYS_NOT_SAVED_REDIS = ["logCalSentry", "checkStatesInCal", "validateRedis"]
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
 

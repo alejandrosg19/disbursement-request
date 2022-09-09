@@ -61,3 +61,25 @@ Ejecutar los siguientes comandos en terminales independientes
     ```
     $ python commands.py delete-tables-db yes
     ```
+
+### Run Test
+Execute
+```properties
+coverage run -m pytest -v
+```
+To see results execute
+```properties
+coverage report -m
+```
+or
+```properties
+coverage html
+```
+and open htmlcov/index.html with your browser
+
+
+### Run flake8
+Execute
+```
+flake8 --exclude venv/,config/ --max-line-length 120
+```

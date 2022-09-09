@@ -17,6 +17,8 @@ celery_app = Celery(
         'app.core.disbursement_request.tasks'
     ]
 )
+TIME_TO_CHECK_UNPROCESSED_PAYMENTS = environ.get(
+    'TIME_TO_CHECK_UNPROCESSED_PAYMENTS', 1)
 
 celery_app.conf.timezone = environ.get('TIMEZONE')
 celery_app.conf.enable_utc = True
@@ -37,7 +39,7 @@ celery_app.conf.beat_schedule = {
         'options': {
             'queue': 'payments-queue'
         },
-        'schedule': crontab(minute='*/5')
+        'schedule': crontab(minute='*/{}'.format(TIME_TO_CHECK_UNPROCESSED_PAYMENTS))
     },
     'check-late-quotas': {
         'task': 'app.core.disbursement_request.tasks.check_late_quotas',
@@ -65,10 +67,10 @@ celery_app.conf.beat_schedule = {
         '.delete_disbursements_and_prepaids_simulated',
         'schedule': crontab(minute='*/120')
     },
-    'generate-extracts-by-product': {
-        'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_product',
-        'schedule': crontab(minute='*/120')
-    },
+    # 'generate-extracts-by-product': {
+    #     'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_product',
+    #     'schedule': crontab(minute='*/120')
+    # },
     'generate-extracts-by-client': {
         'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_client',
         'schedule': crontab(minute='*/120')

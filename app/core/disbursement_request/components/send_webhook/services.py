@@ -1,0 +1,69 @@
+from config import logger
+from app.core.common.services import ExternalApi
+from app.core.common.utils import format_mongo_object
+from app.core.common.helpers import get_base_records
+from app.core.disbursement_request.helpers import BuildNotifiactionInformation
+
+
+class Service:
+    @staticmethod
+    def run(**kwargs):
+        """[summary]
+
+        Returns:
+            [params]: ['sms_successful_purchase'...]
+            params are loaded ONLY when executed from a transition
+        """
+
+        disbursement = kwargs.get('disbursement', {})
+        params = kwargs.get('params', [])
+        data_to_send = kwargs.get('data_to_send', {})
+
+        # executed from task
+        if not params and data_to_send:
+            Service.send_webhook(data_to_send)
+
+        # executed from transition
+        elif params and "__iter__" in dir(params):
+            disbursement = (
+                disbursement
+                if isinstance(disbursement, dict)
+                else format_mongo_object(disbursement))
+
+            contact, product, _ = get_base_records({
+                'contactId': disbursement.get("contact_id", {}),
+                'productId': disbursement.get("product_id", {})
+            })
+            extra_information = {
+                "contact": contact,
+                "product": product
+            }
+            component_information = {}
+            for component_to_execute in params:
+                if isinstance(component_to_execute, dict):
+                    key = list(component_to_execute.keys())[0]
+                    component_information = component_to_execute.get(key)
+
+                    component_to_execute = key
+                module = getattr(BuildNotifiactionInformation,
+                                 component_to_execute, None)
+                if module:
+                    data_to_send = module(
+                        disbursement=disbursement,
+                        extra_information=extra_information,
+                        component_information=component_information
+                    )
+                    Service.send_webhook(data_to_send)
+
+        return disbursement
+
+    @staticmethod
+    def send_webhook(data: dict):
+        try:
+            url = data.pop("url", None)
+            ExternalApi.send_data(url, data)
+
+        except Exception as e:
+            error = 'Error when notifying sms {} \n data send: {}'.format(
+                e, data)
+            logger.error(str(error))

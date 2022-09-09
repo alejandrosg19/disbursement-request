@@ -1,7 +1,9 @@
+import json
 import falcon
 import traceback
 import os
 import logging
+from config import logger
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -9,73 +11,46 @@ from sentry_sdk import (
 from spectree import Response
 from config import api
 from app.core.common.utils import get_now
+from app.core.credit_line.tasks import create_credit_line
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.credit_line.handlers import CreditLineHandler
 from app.core.commands.handlers import CommandsHandler
+from app.core.product.handlers import ProductHandler
 from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
-
-from .serializers import (
-    CreateDisbursementSerializer,
-    UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer,
-    PaymentPlanSerializer,
-    CreateCreditLineSerializer,
-    UpdateCreditLineSerializer,
-    ApplicationTransitionSerializer,
-    DisbursementAmountToPaySerializer,
-    GeneralContactBank,
-    PrepaidSerializer,
-    FindOrCreateContactSerializer,
-    OtpSerializer,
-    PurchaseSerializer,
-    ReverseSerializer,
-    ItemReturnSerializer,
-    CreatePaymentSerializer,
-    CreditLinesRequestSerializer,
-    CreditLinesRequestGeneralResponseSerializer,
-    CreditLinesRequestUpdateSerializer,
-    CreditLinesRequestUpdateApplySerializer,
-    # Responses
-    ApplicationTransitionResponseSerializer,
-    CreditLinesReqResponseSerializer,
-    DisbursementPaymentResponseSerializer,
-    DisbursementBankInfoResponseSerializer,
-    DisbursementForgiveResponseSerializer,
-    DisbursementPrepaidResponseSerializer,
-    CompaniesDisbursementsByStateResponseSerializer,
-    CompaniesDisbursementsResponseSerializer,
-    CalculatorDisbursementResponseSerializer,
-    CreateDisbursementResponseSerializer,
-    GetAllDisbursementResponseSerializer,
-    CreateCreditLineResponseSerializer,
-    GetCreditLineResponseSerializer,
-    PaymentPlanResponseSerializer,
-    DisbursementIsActiveResponseSerializer,
-    DisbursementIsOpenResponseSerializer,
-    GetDisbursementFiltersResponseSerializer,
-    DisbursementAmountToPayResponseSerializer,
-    FindOrCreateContactResponseSerializer,
-    ItemsGetDisbursementFilters,
-    ItemsGetAllDisbursementFilters,
-    ItemsGetDisbursementCompanyFilters,
-    ItemsGetLineFilters,
-    ItemsGetTransactionFilters,
-    ItemsGetCreditLinesRequestFilters,
-    InfoSavesuccessfullySave,
-    OtpResponseSerializer,
-    PurchaseResponseSerializer,
-    ReverseResponseSerializer,
-    ItemReturnResponseSerializer,
-    PaymentMethodsResponseSerializer,
-    CreditInfoResponseSerializer,
+from app.api.v1.serializers.contact import GeneralContactBank, FindOrCreateContactResponseSerializer, FindOrCreateContactSerializer
+from app.api.v1.serializers.disbursements import *
+from app.api.v1.serializers.credit_line import (
     BadRequestSerializer,
+    CreateCreditLineBusSerializer,
+    CreateCreditLineResponseErrorSerializer,
+    CreateCreditLineResponseSerializer,
+    CreateCreditLineSerializer,
+    CreditInfoResponseSerializer,
+    CreditLinesInfoResponseSerializer,
+    CreditLinesReqResponseSerializer,
+    CreditLinesRequestGeneralResponseSerializer,
+    CreditLinesRequestSerializer,
+    CreditLinesRequestUpdateApplySerializer,
+    CreditLinesRequestUpdateSerializer,
+    GetCreditLineResponseSerializer,
+    ItemsGetCreditLinesRequestFilters,
+    ItemsGetLineFilters,
+    UpdateCreditLineSerializer)
+from app.api.v1.serializers.payments import (
+    CreatePaymentSerializer,
+    OtpResponseSerializer, OtpSerializer,
+    PaymentPlanResponseSerializer,
+    PaymentPlanSerializer,
+    PaymentMethodsResponseSerializer,
     PaymentReverseSerializer,
-    TransactionsResponseSerializer,
-    CreditLinesInfoResponseSerializer
-)
+    PurchaseResponseSerializer,
+    PurchaseSerializer,
+    ReverseResponseSerializer,
+    ReverseSerializer)
+from app.api.v1.serializers.product import GetProducTransitionsResponseSerializer
 
 
 def _handle_exception(error, back_trace):
@@ -91,20 +66,39 @@ def _handle_exception(error, back_trace):
         server_error: False
     else:
         message["status_code"] = 500
-        message["message"] = "error sent to error log"
-        message["info_error"] = str(
+        message["message"] = "error sent to error logs"
+        logger.warning(str(
             back_trace).replace("python3.6", "").replace(
                 "python3.9", "").replace(
                     "version", "").replace(
-                        "python", "")
+                        "python", ""))
         server_error: True
         with configure_scope() as scope:
             scope.set_extra('errors', str(error))
             scope.set_extra('back_trace', str(back_trace))
             capture_message(error)
             logging.error(str(error))
-
+    message['error'] = str(error)
     return (message, server_error)
+
+
+class ProductView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetProducTransitionsResponseSerializer,
+            HTTP_403=None
+        ), tags=['Product']
+    )
+    def on_get_product_transitions(self, request, response, uuid_product):
+        """
+        Get all transitions and actions from product
+        """
+        try:
+            result = ProductHandler.get_product_transitions(uuid_product)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 
 class DisbursementView:
@@ -397,6 +391,30 @@ class CreditLineView:
             result = CreditLineHandler.create(params, data)
             response.status = falcon.HTTP_200
             response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=CreateCreditLineBusSerializer,
+        resp=Response(
+            HTTP_200=CreateCreditLineResponseSerializer,
+            HTTP_403=None,
+            HTTP_500=CreateCreditLineResponseErrorSerializer
+        ), tags=['Credit Line']
+    )
+    # TODO refactirng, View handler (CreditLineHandler) must be used
+    def on_post_create_credit_line(self, request, response):
+        """
+        Create credit line BUS
+        """
+        data = request.media
+
+        try:
+            res = create_credit_line(body_message={'Message': json.dumps(data['Message'])},
+                                     receipt_handle=None,
+                                     incoming_payment_queue=None)
+            response.status = falcon.HTTP_200
+            response.media = res
         except Exception as e:
             format_error(e, response)
 
@@ -868,7 +886,7 @@ class PaymentsView:
 
     def on_get_payments_request(self, request, response):
         """
-        Get payment methods
+        Get payment requests
         """
         try:
             payment_methods = PaymentsHandler.get_payment_requests(
@@ -1121,6 +1139,26 @@ class CommandsView:
             response.media = result
         except Exception as e:
             format_error(e, response)
+    
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Commands']
+    )
+    def on_post_migrate_credit_request(self, request, response):
+        """
+        Migrate credit_request
+        """
+        data = request.media if request.media else {}
+        try:
+            result = CommandsHandler.migrate_credit_request(
+                code=data.get('code', None))
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
 
 
 class TaskView:
@@ -1193,7 +1231,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get_get_redis(self, request, response, redis_key):
+    def on_get_get_redis(self, response, redis_key):
         """
         Run task
         """
@@ -1204,7 +1242,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_put_remove_redis_key(self, request, response, redis_key):
+    def on_put_remove_redis_key(self, response, redis_key):
         """
         Run task
         """
@@ -1238,8 +1276,45 @@ class TaskView:
             response.media = result
         except Exception as e:
             format_error(e, response)
-            
+
+    def on_get_logs(self, request, response):
+        """
+        Run task
+        """
+        try:
+            result = TasksHandler.get_logs()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get_meta(self, request, response):
+        """
+        Run task
+        """
+        data = request.params if request.params else {}
+        try:
+            result = TasksHandler.meta(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_purge(self, request, response):
+        """
+        Run task
+        """
+        data = request.params if request.params else {}
+        try:
+            result = TasksHandler.purge(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
 class HealthViews:
+
     @api.validate(
         resp=Response(
             HTTP_200=None,
@@ -1251,11 +1326,12 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v2.12".format(os.getenv('TITLE'))
+            "status": "{} v2.29".format(os.getenv('TITLE'))
         }
-        # if params:
-        #     key = list(params.keys())[0]
-        #     output[key] = os.getenv(key)
+        params = request.params
+        if params:
+            key = list(params.keys())[0]
+            logger.info({key: os.getenv(key)})
 
         response.media = output
         response.status = falcon.HTTP_200

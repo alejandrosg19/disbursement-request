@@ -395,6 +395,14 @@ class CreditRequestModel(DynamicDocument):
         record = CreditRequestModel(**data)
         record.save()
         return record
+    
+    @staticmethod
+    def delete(query):
+        record = CreditRequestModel.objects(**query)
+        if record:
+            record.delete()
+        
+        return record
 
 
 class CreditLinesHistoricalModel(DynamicDocument):
@@ -433,6 +441,11 @@ class PrepaidsModel(BaseDocument, Document):
             record.delete()
 
         return {'msg': 'record delete'}
+
+    @staticmethod
+    def find_all():
+        records = PrepaidsModel.objects.all()
+        return records
 
 
 class CompaniesModel(BaseDocument, Document):
@@ -560,3 +573,11 @@ class ReverseModel(BaseDocument, Document):
     def find_all_query(query):
         record = ReverseModel.objects.filter(**query)
         return record if record else []
+
+
+class LogsModel(DynamicDocument):
+    @staticmethod
+    def save_record(data):
+        record = LogsModel(**data)
+        record.save()
+        return "Success"

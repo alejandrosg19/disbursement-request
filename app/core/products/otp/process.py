@@ -1,4 +1,4 @@
-from config import redis
+from config import redis, logger
 from config.settings import REDIS_OTP_KEY
 from app.core.common.enums import (
     OtpTypes, TypesCredit, NotificationType
@@ -69,6 +69,7 @@ class OtpProcess:
             }
         Returns: 200
         """
+        logger.info("Llega INF otp: {}".format(data))
         ttl = data.pop("ttl", 0)
 
         if len(data) < 2 or not data:
@@ -76,8 +77,14 @@ class OtpProcess:
 
         code_otp = data.get("code_otp", None)
         otp_info = data.get("otp_info", None)
+        validate_otp = data.get("validate_otp", 1)
 
-        validate_and_save_otp.delay(code_otp, otp_info, ttl=ttl)
+        validate_and_save_otp.delay(
+            code_otp,
+            otp_info,
+            ttl=ttl,
+            validate_otp=validate_otp
+        )
 
         return {
             "message": "code otp will be validated",
@@ -106,6 +113,7 @@ class OtpProcess:
                 }
             }
         """
+        logger.info("PROCESANDO WALDOS: {}".format(info_transaction))
         otp_code = info_transaction.get("code", None)
         redis_otp_key = "{}{}".format(
             REDIS_OTP_KEY,
@@ -131,7 +139,8 @@ class OtpProcess:
 
         prod_type = product["product_type"].get("slug", {})
         if prod_type == TypesCredit.ORDINARY.value:
-            if amount != credit_line.amount_enabled:
+            if amount != float(credit_line.amount_enabled):
+                logger.error("ERROR OTP {}".format(info_transaction))
                 raise PurchaseNotAllowed
 
         data = {

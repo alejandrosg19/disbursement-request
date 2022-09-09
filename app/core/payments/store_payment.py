@@ -1,12 +1,7 @@
 import uuid
 import json
 from bson import ObjectId
-import logging
-import traceback
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
+from config import logger
 from constants_and_utils.utils.helpers import recursive_get
 from sqlalchemy import desc
 
@@ -40,6 +35,7 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 
+
 class StorePayment:
 
     def run(self, payment_request_id: str) -> str:
@@ -70,7 +66,7 @@ class StorePayment:
         # 2* get payment_request and disbursements  ---------------------------
         self.find_payment_request()
         if not self.payment_request:
-            capture_message("no payment request {} found".format(
+            logger.info("payment_request {} ya fue calulado".format(
                 self.payment_request_id))
             raise PaymentRequestNotFound
 
@@ -82,20 +78,27 @@ class StorePayment:
 
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
-            capture_message("Payment is already being processed {}".format(
-                procces_payment_request_id))
+            logger.info("{} en redis timeline con info {}".format(
+                self.key_process,
+                redis.ttl(self.key_process)
+            ))
+            if redis.ttl(self.key_process) > 910 or redis.ttl(self.key_process) == -1:
+                redis.delete(self.key_process)
+                logger.info("Eliminado de redis {} ".format(
+                    procces_payment_request_id))
             return False
 
         redis.set(
             self.key_process,
             str(self.payment_request_id),
-            ex=72000
+            ex=86400
         )
 
         self.get_disbursements()
         if not self.disbursements:
-            capture_message('no disbursements for {}'.format(self.payment_request_id))
             self.update_payment_request_and_make_return()
+            logger.info("No hay desembolsos para el payment request: {} ".format(
+                str(self.payment_request_id)))
             return True
 
         # 3* Calculate amortization and store base payment --------------------
@@ -156,7 +159,8 @@ class StorePayment:
 
     def find_payment_request(self):
         self.payment_request_query = {
-            "id": self.payment_request_id
+            "id": self.payment_request_id,
+            "is_calculated": False
         }
         self.payment_request = PaymentRequestSqlQuerySet.find(
             self.payment_request_query, True)
@@ -187,7 +191,7 @@ class StorePayment:
 
         self.disbursements = DisbursementQuerySet.find_all(query_disbursements)
         if not self.disbursements:
-            capture_message("no disbursements for: {}".format(
+            logger.info("no disbursements for: {}".format(
                 query_disbursements))
 
     def get_values_to_pay(self,
@@ -382,8 +386,8 @@ class StorePayment:
         )
 
         if payment.applied_amount > (payment.original_amount + margin_to_pay):
-            self.error = f"""Amount applied greater than the original 
-            disbursement_id: {str(disbursement.id)}, payment applied: 
+            self.error = f"""Amount applied greater than the original
+            disbursement_id: {str(disbursement.id)}, payment applied:
             {payment.applied_amount}, original payment: {payment.original_amount}"""
             raise ValueError
 
@@ -391,11 +395,7 @@ class StorePayment:
             NotifyTransaction.notify(payment)
         except Exception as e:
             error = "NotifyTransaction error {}".format(e)
-            with configure_scope() as scope:
-                scope.set_extra("errors", str(error))
-                scope.set_extra("back_trace", str(traceback.format_exc()))
-                capture_message(error)
-                logging.error(str(error))
+            logger.error(error)
 
     def update_payment_request(self, algorithm_result):
         payment_request = self.session.query(PaymentRequest).filter_by(

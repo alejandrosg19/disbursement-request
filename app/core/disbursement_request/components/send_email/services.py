@@ -1,10 +1,8 @@
 import json
-import logging
 from os import environ
-import traceback
+from config import logger
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import format_mongo_object
-from sentry_sdk import capture_message, configure_scope
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -57,12 +55,7 @@ class Service:
                         error = "{}{}".format(
                             "Error getting information from mail delivery module",
                             e)
-                        with configure_scope() as scope:
-                            scope.set_extra('errors', str(error))
-                            scope.set_extra(
-                                'backtrace', traceback.format_exc())
-                            capture_message(e)
-                            logging.error(str(error))
+                        logger.error(error)
 
         return disbursement
 
@@ -100,13 +93,14 @@ class Service:
                 detail_type='Notification',
                 detail=json.dumps(data_to_send)
             )
-        except Exception as e:
-            error = 'Error when notifying email {}'.format(
-                e)
 
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                scope.set_extra('data send', str(data_to_send))
-                capture_message(e)
-                logging.error(str(error))
+            data_to_log = "send email type: {} client: {}".format(
+                data.get('slug', ''),
+                email
+            )
+
+            logger.info(data_to_log)
+        except Exception as e:
+            error = 'Error when notifying email {} \ndata send: {}'.format(
+                e, data_to_send)
+            logger.error(error)

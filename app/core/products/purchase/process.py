@@ -6,7 +6,6 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.helpers import get_base_records
 from config.settings import (
     REDIS_TIME_OUT_REVERSE,
-    MAXIMUM_NUMBER_OF_DISBURSEMENTS
 )
 from app.core.common.utils import (
     validate_full_date,
@@ -74,7 +73,7 @@ class PurchaseProcess:
 
         if not contact:
             raise ContactNotFound(credit_line.contact_id)
-        
+
         name_process = DisbursementHandler.build_key_process_credit_line(
                     credit_line.id, {'states': json.dumps([DisbursementStatus.DISBURSED.value])})
 
@@ -137,7 +136,7 @@ class PurchaseProcess:
                                      else today_to_pay['last_quota'])
 
             itemized_charges = DisbursementHandler.sum_of_charges_itemized(
-                charges)
+                charges, itemized_charges)
 
             data_disbursements.append(single_application)
 
@@ -154,14 +153,8 @@ class PurchaseProcess:
             "status": PurchaseProcessStatusResponse.APPROVED.value,
             "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }
-
-        if len(data_disbursements) >= MAXIMUM_NUMBER_OF_DISBURSEMENTS:
-            DisbursementHandler.save_data_in_redis(
-                response, key_process_redis)
-        else:
-            DisbursementHandler.delete_data_in_redis(
-                [key_process_redis])
-
+        DisbursementHandler.save_data_in_redis(
+            response, key_process_redis)
         return response
 
     @staticmethod

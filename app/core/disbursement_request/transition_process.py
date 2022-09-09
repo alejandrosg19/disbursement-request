@@ -3,7 +3,6 @@ import importlib
 from config import settings
 from app.core.common.infraestructure.queryset import DisbursementQuerySet
 from app.core.disbursement_request.exceptions import IncorrectState
-from app.core.common.enums import DisbursementStatus
 
 
 class TransitionProcess:
@@ -30,9 +29,8 @@ class TransitionProcess:
         if 'after' in state_from_to and 'actions' in state_from_to['before']:
             self._execute_actions(state_from_to['after']['actions'])
 
-        # update disbursements stored in redis_______________________________
-        # if disbursement_next_state in DisbursementStatus.values():
-        #    self._execute_actions({'update_data_redis': []})
+        if self.disbursement['contact_id'] != '0':
+            self._execute_actions({'update_data_redis': []})
 
         update_result = self.disbursement
         return update_result

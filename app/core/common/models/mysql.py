@@ -102,12 +102,12 @@ class Payments(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(date, query):
+    def find(to_date, query):
         session = Session()
         query['deleted_at'] = None
         payments = session.query(Payments) \
             .filter_by(**query) \
-            .filter(Payments.date_at <= date) \
+            .filter(Payments.date_at <= to_date) \
             .all()
         session.close()
 
@@ -134,7 +134,7 @@ class Payments(Base):
         per_page = int(params.get("params", {}).get("perPage", 15))
         disbursements_ids = params.get("disbursements_ids", [])
 
-        # format and validete date --------------------------------------------
+        # format and validate date --------------------------------------------
         date_from = (
             paid_at[0] if len(paid_at) > 0 and validate_date(
                 paid_at[0]) else None
@@ -253,7 +253,40 @@ class Payments(Base):
         session.commit()
         session.close()
         return record
+    
+    @staticmethod
+    def filter_records(query, fields_to_get, order):
+        session = Session()
+        query['deleted_at'] = None
+        sub_query = session.query(Payments) \
+            .options(load_only(*fields_to_get)) \
+            .filter_by(**query)
+        
+        if order:
+            sub_query = sub_query \
+                .order_by(Payments.created_at) \
+        
+        sub_query.all()
+        session.close()
 
+        result = (
+            [as_dict(data, fields_to_get) for data in sub_query] if fields_to_get 
+            else [as_dict(data) for data in sub_query])
+
+        return result
+    
+    @staticmethod
+    def get_duplicate_payments():
+        query = """
+        select p.disbursement_id, p.payment_request_id from payments p 
+            where p.deleted_at is null group by p.payment_request_id, p.disbursement_id
+            HAVING COUNT(*) > 1;
+        """
+        session = Session()
+        result = session.execute(query)
+        session.close()
+
+        return [dict(r.items()) for r in result] if result else []
 
 class PaymentRequest(Base):
     __tablename__ = 'payment_requests'
@@ -287,7 +320,15 @@ class PaymentRequest(Base):
         session.close()
 
         return as_dict(payment_request) if payment_request else {}
-    
+
+    @staticmethod
+    def find_all_by_query(query):
+        session = Session()
+        payment_request = session.query(
+            PaymentRequest).filter_by(**query).all()
+
+        return payment_request
+
     @staticmethod
     def save_meta(query, column, data):
         query['deleted_at'] = None
@@ -332,6 +373,19 @@ class PaymentRequest(Base):
         return as_dict(record) if record else {}
 
     @staticmethod
+    def find_all_by_query_date(query):
+        date_from = query.get("date_from", None)
+        date_to = query.get("date_to", None)
+        session = Session()
+        payments_request = session.query(PaymentRequest).filter(
+            PaymentRequest.updated_at >= date_from,
+            PaymentRequest.updated_at <= date_to,
+            PaymentRequest.deleted_at.is_(None)
+        ).all()
+        session.close()
+        return payments_request
+
+    @staticmethod
     def update(query, data):
         session = Session()
         query['deleted_at'] = None
@@ -373,7 +427,6 @@ class PaymentRequest(Base):
         session.close()
 
         return [dict(r.items()) for r in result] if result else []
-
 
 class PaymentMethods(Base):
     __tablename__ = 'payment_methods'

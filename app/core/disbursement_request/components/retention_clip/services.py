@@ -1,12 +1,7 @@
 import requests
-import logging
-import traceback
+from config import logger
 from app.core.common.exceptions import NotDataCreditRequest
 from app.core.common.utils import format_mongo_object, format_date_rfc_3339
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     CreditRequestQuerySet
@@ -35,7 +30,7 @@ class Service:
                 error = f"""Credit request id:
                  {credit_line['credit_request_id']},
                  does not have merchant_disbursement"""
-                logging.error(error)
+                logger.error(error)
                 raise NotDataCreditRequest
 
             merchant_disbursement['provider_loan_id'] = disbursement['id']
@@ -77,10 +72,5 @@ class Service:
             error = 'Retention_clip error {}, code: {}, reason: {}, text: {}'.format(
                 e, response.status_code, response.reason, response.text
             )
-            print(error)
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(error))
-                scope.set_extra('backtrace', traceback.format_exc())
-                capture_message(e)
-                logging.error(str(error))
+            logger.error(str(error))
             raise RuntimeError(error)

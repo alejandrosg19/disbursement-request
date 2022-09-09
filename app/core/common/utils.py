@@ -81,7 +81,7 @@ def as_dict(model_instance, array_fields={}):
         ) if array_fields == {} else array_fields)}
 
 
-def get_date_from_str(date):
+def get_date_from_str(date: str) -> list:
     try:
         return date.replace("[", "").replace(
             "]", "").replace(" ", "").split(",")
@@ -303,6 +303,7 @@ def format_value(value):
         value = "{:2f}".format(float(value))
         return "{:,}".format(float(value))
     return value
+
 
 def validate_bool(value):
     default_values = ["True", "true", True, 1, "1"]

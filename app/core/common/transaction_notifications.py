@@ -1,20 +1,13 @@
 import json
-import random
 from os import environ
-from config import settings
+from config import settings, logger
 from celery import shared_task
 from functools import wraps
-import logging
-
-from sentry_sdk import (
-    capture_message,
-    configure_scope
-)
-
 from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
+from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import as_dict
 
 
@@ -24,10 +17,7 @@ def handle_exceptions_notify(function):
         try:
             return function(self, *args, **kw)
         except Exception as e:
-            with configure_scope() as scope:
-                scope.set_extra('errors', str(e))
-                capture_message(e)
-                logging.error(str(e))
+            logger.error(e)
     return wrapper
 
 
@@ -56,14 +46,26 @@ class NotifyTransaction:
         data["contract_id"] = settings.NOTIFICACTION_TRANSACTION_CONFIG.get(
             contract_name, None)
         data["deleted_at"] = data.get("deleted_at", None)
+        if data["deleted_at"] in ["None", "Null", "none", "False", False]:
+            data["deleted_at"] = None
 
         if not data["contract_id"]:
             return
 
-        # # Only for test
-        # documents_selected = ["203913", "238605", "454433", "4280179", "15717277"]
-        # if contract_name == "ContactsModel":
-        #     data["document"] = random.choice(documents_selected)
+        if contract_name == "CreditLinesModel":
+            if not data.get("contact_id", None):
+                return
+
+        if contract_name == "DisbursementsModel":
+            if not data.get("contact_id", None) or not data.get(
+                    "credit_line_id", None):
+                return
+            if data.get("flow_state", None) not in [
+                    DisbursementStatus.DISBURSED.value,
+                    DisbursementStatus.PAID.value]:
+                return
+            for quota in data.get("quotas", []):
+                quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
 
         send_notify_transaction.delay(data)
 
@@ -86,13 +88,14 @@ def send_notify_transaction(data_to_send: dict):
             detail_type='Notification',
             detail=json.dumps(data_to_send)
         )
-        capture_message(
+        logger.info(
             "Publicado en MS reporter, source: {} para el contract {}".format(
                 source,
                 data_to_send.get("contract_id", None)))
+        logger.info(data_to_send)
     except Exception as e:
         error = 'Error when notifying transaction {}'.format(
             e)
-        capture_message(error)
+        logger.info(error)
 
     return f"The information was successfully sent to {source}"

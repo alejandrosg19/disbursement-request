@@ -1,6 +1,6 @@
 from app.core.common.utils import format_mongo_object
 from app.core.disbursement_request.components import tasks
-from app.core.common.infraestructure.queryset import ProductsQuerySet
+from app.core.common.infraestructure.queryset import ProductsQuerySet, CreditLinesQuerySet
 
 
 class ComponentsHandler:
@@ -23,6 +23,8 @@ class ComponentsHandler:
         self.components_to_execute = []
         self.validate_component = kwargs.get('validate_component', True)
 
+        self.extra_information_notificacion = {}
+
     def run(self):
         if not self.disbursement or not self.notification_types:
             if not self.credit_line:
@@ -43,15 +45,23 @@ class ComponentsHandler:
                         if isinstance(self.credit_line, dict)
                         else format_mongo_object(self.credit_line)
                     ),
-                    extra_information=self.extra_information
+                    extra_information=self.extra_information,
+                    component_information=self.extra_information_notificacion.get(
+                        component_to_execute, None)
                 )
 
     def _validate_and_get_component_from_conf(self):
         product_id = ""
         if self.disbursement:
             product_id = self.disbursement["product_id"]
+
         elif self.credit_line:
-            product_id = self.credit_line["product_id"]
+            if not self.credit_line.get("product_id", None):
+                credit_info = CreditLinesQuerySet.find(
+                    {"uid": self.credit_line["uid"]})
+                product_id = credit_info["product_id"]
+            else:
+                product_id = self.credit_line["product_id"]
 
         product = ProductsQuerySet.find({
             'uuid': product_id
@@ -65,6 +75,10 @@ class ComponentsHandler:
 
         for notication in self.notification_types:
             for _, data in notification_config.items():
-                if data.get(notication, None) == 1:
-                    self.components_to_execute.append(notication)
+                if data.get(notication, 0) != 0:
+                    if notication not in self.components_to_execute:
+                        self.components_to_execute.append(notication)
+                        self.extra_information_notificacion.update({
+                            notication: data.get(notication, 0)
+                        })
                     continue
