@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plan de pagos Plurall</title>
+
+    <style>
+      body {
+        height: 98vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font-size: 14px;
+        font-family: system-ui;
+        background-color: #fff;
+        margin: 10px;
+        color: #0a3e32;
+      }
+      .d-none {
+        display: none;
+      }
+      .container {
+        width: calc(100% - 10px);
+      }
+      .bg-white {
+        background-color: rgb(255, 255, 255);
+      }
+      .column {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+      .flex {
+        display: flex;
+      }
+      .w-100 {
+        width: 100%;
+      }
+      .light {
+        font-weight: 100;
+      }
+      .semi-bold {
+        font-weight: 700;
+      }
+      .head {
+        padding: 0px 10px;
+      }
+      .head-body {
+        margin: 15px;
+        display: flex;
+      }
+      .header-img {
+        width: 100%;
+        height: 100px;
+        background-size: cover;
+        margin-left: -20px;
+      }
+      .th {
+        font-weight: bold;
+      }
+      .footer {
+        padding: 10px 0px;
+      }
+      .table-payment-plan {
+        font-family: arial, sans-serif;
+        border-collapse: collapse;
+        text-align: center;
+      }
+      .table-payment-plan-cell {
+        text-align: center;
+        padding: 14px;
+      }
+      .table-payment-plan-tr:nth-child(odd) {
+        background-color: #ebebeb;
+      }
+      .footer-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: calc(100% - 100px);
+      }
+      .footer-content-down {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 70% 30%;
+      }
+      .footer-content-down-start {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .footer-content-down-end {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div>
+      <main>
+        <div class="header-img">
+          <thead>
+            <tr>
+              <th>
+                <img
+                  style="
+                    width: 20%;
+                    float: left;
+                    margin-left: 2%;
+                    margin-top: 0%;
+                  "
+                  src="https://plurall.com/wp-content/uploads/2022/06/Logo-jpg.jpg"
+                  alt="Plurall"
+                />
+              </th>
+
+              <div
+                style="float: right; margin-top: 1%; text-align: center"
+              >
+                <strong> Fecha de expedición </strong>
+                <br />
+                {{expedition_date}}
+              </div>
+            </tr>
+          </thead>
+        </div>
+      </main>
+      <table class="head container bg-white" style="width: 100%">
+        <tbody class="head-body">
+          <tr>
+            <td>
+              <span class="semi-bold">Señor(a)</span><br />
+              {{ customer.name }} <br />
+              CC: {{ customer.documentNumber }} <br />
+              Celular: {{ customer.cellphone }} <br />
+            </td>
+            <td>
+              <span class="semi-bold" style="margin-left: 68%"
+                >Plan de pagos {{ product.name }}
+              </span>
+              <br />
+              <span class="semi-bold" style="margin-left: 68%"
+                >ID de Crédito
+              </span>
+              <span style="margin-left: 68%"># {{ product.creditId }} </span>
+              <span class="semi-bold" style="margin-left: 68%"
+                >Número de desembolso</span
+              >
+              <br />
+              <span style="margin-left: 68%"
+                ># {{ product.disbursementNumber }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="info-general container" style="width: 100%">
+        <caption class="d-none">
+          Información desembolso
+        </caption>
+        <thead class="info-general-head container">
+          <tr style="width: 100%; background-color: #dad8d8">
+            <th style="width: 33%">
+              <span>Valor del capital del crédito</span><br />
+              <span class="light" style="margin-top: 12px">
+                ${{ product.disbursedAmount }}
+              </span>
+            </th>
+            <th
+              style="width: 35%; background-color: #fe7829; text-align: center"
+            >
+              <span>Numero de cuotas</span><br />
+              <span class="light" style="margin-top: 12px">
+                {{ product.installmentsNumber }}
+              </span>
+            </th>
+            <th style="width: 33%">
+              <span>Fecha de desembolso</span><br />
+              <span class="light" style="margin-top: 12px">
+                {{ product.disbursedDate }}
+              </span>
+            </th>
+          </tr>
+        </thead>
+      </table>
+      <table class="table-payment-plan container bg-white" style="width: 100%">
+        <caption class="d-none">
+          Información de pagos
+        </caption>
+        <thead>
+          <tr id="columns-payment-plan">
+            <th class="table-payment-plan-cell">Cuota</th>
+            <th class="table-payment-plan-cell">Abono a capital</th>
+            <th class="table-payment-plan-cell">Interés</th>
+            <th class="table-payment-plan-cell">Seguro</th>
+            <th class="table-payment-plan-cell">Cuota total</th>
+          </tr>
+        </thead>
+        <tbody id="rows-payment-plan">
+          {% macro increment(dct, key, inc=1)%} {% if dct.update({key: dct[key]
+          + inc}) %} {% endif %} {% endmacro %} {% set iterable = {'quota':
+          initial_quota} %} {% for payment in payments%}
+          <tr class="table-payment-plan-tr">
+            <td class="table-payment-plan-cell">
+              {{ payment.feeDate }} <br />
+              {{ iterable['quota'] }}
+            </td>
+            <td class="table-payment-plan-cell">${{ payment.capitalBond }}</td>
+            <td class="table-payment-plan-cell">${{ payment.interest }}</td>
+            <td class="table-payment-plan-cell">${{ payment.insurance }}</td>
+            <td class="table-payment-plan-cell">${{ payment.totalFee }}</td>
+          </tr>
+          {{ increment(iterable, 'quota') }} {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
