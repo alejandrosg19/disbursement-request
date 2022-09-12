@@ -198,7 +198,7 @@ def bytes_to_json(object_bytes: object) -> dict:
 
 
 def check_email(email):
-    regex = r'^(\w|\.|\_|\-)+[@](\w|\_|\-|\.)+[.]\w{2,3}$'
+    regex = r'^[\w._-]+@[\w._-]+[.]\w{2,3}$'
     return True if re.search(regex, email) else False
 
 

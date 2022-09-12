@@ -214,7 +214,7 @@ class TasksHandler:
         return f"success component {action}"
 
     @staticmethod
-    def get_logs() -> str:
+    def get_logs() -> tuple:
         file = open(settings.FILE_LOGS, 'r')
         lines = file.read().splitlines()
         lines.reverse()

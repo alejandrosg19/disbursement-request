@@ -247,7 +247,7 @@ class StorePayment:
 
     def get_info_from_calculator(self,
                                  disbursement: dict,
-                                 payment_date: str
+                                 _: str
                                  ) -> object:
         """[summary]
 
