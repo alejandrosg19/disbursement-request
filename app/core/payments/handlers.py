@@ -86,7 +86,6 @@ class PaymentsHandler:
     @staticmethod
     def put_delete_payments(params):
         uuid = params.get("uuid", None)
-        
         if not uuid:
             return "return requered uuid"
 

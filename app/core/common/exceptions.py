@@ -510,13 +510,16 @@ class PurchaseNotAllowed(Exception):
         self.code = 2005
         self.message = "The amount of the purchase must be exactly equal to that available on the credit line"
 
+
 class PaymentNotFound(Exception):
     def __init__(self, value):
         self.code = 2006
         self.message = (
             f"payments not found data: {value}"
         )
+
+
 class AmortizedPaymentAlreadyExists(Exception):
-    def __init__(self): 
+    def __init__(self):
         self.code = 2007
         self.message = "The payment cannot be deleted, because it is not the last amortized"

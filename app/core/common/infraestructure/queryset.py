@@ -339,7 +339,7 @@ class CreditRequestQuerySet:
     @staticmethod
     def save_data(data):
         return CreditRequestModel.save_data(data)
-    
+
     @staticmethod
     def delete(query):
         return CreditRequestModel.delete(query)
@@ -520,15 +520,16 @@ class PaymentsQuerySet:
     def delete(query):
         result = Payments.delete(query)
         return result
-        
+
     @staticmethod
     def get_duplicate_payments():
         result = Payments.get_duplicate_payments()
         return result
-    
+
     @staticmethod
     def filter_records(query, fields_to_get={}, order=None):
         return Payments.filter_records(query, fields_to_get, order)
+
 
 class CreditLineSqlQuerySet:
     @staticmethod

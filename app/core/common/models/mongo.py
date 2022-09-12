@@ -395,13 +395,13 @@ class CreditRequestModel(DynamicDocument):
         record = CreditRequestModel(**data)
         record.save()
         return record
-    
+
     @staticmethod
     def delete(query):
         record = CreditRequestModel.objects(**query)
         if record:
             record.delete()
-        
+
         return record
 
 
