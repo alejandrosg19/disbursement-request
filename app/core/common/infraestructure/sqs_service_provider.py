@@ -40,6 +40,8 @@ class SQSServiceProvider:
 
     @staticmethod
     def delete_message(queue_url, receipt_handle):
+        if not queue_url or not receipt_handle:
+            return
         SQSServiceProvider.get_sqs_client().delete_message(
             QueueUrl=queue_url,
             ReceiptHandle=receipt_handle

@@ -61,7 +61,7 @@ class EventNotification:
 
         data_to_publish = {
             "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING", None),
-            "product_uuid": updated_disbursement.product_id,
+            "product_uuid": environ.get('PRODUCT_NOTIFY_BILLING', None),
             "reference_uuid": updated_disbursement.uuid,
             "reference_type": reference_type.value,
             "date_at": str(updated_disbursement.updated_at),
@@ -167,7 +167,7 @@ class EventNotification:
         data_to_notify = {
             "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING_CREDIT_NOTE",
                                      None),
-            "product_uuid": credit_line.product_id,
+            "product_uuid": environ.get('PRODUCT_NOTIFY_BILLING', None),
             "reference_uuid": disbursement.uuid,
             "reference_type": reference_type.value
         }
