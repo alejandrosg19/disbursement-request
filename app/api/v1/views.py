@@ -1305,7 +1305,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get_logs(self, response):
+    def on_get_logs(self,_, response):
         """
         Run task
         """
