@@ -63,7 +63,7 @@ class PrepaidCharges():
         return update_prepaids
 
     @staticmethod
-    def get_fng_commission(disbursement: dict, charges: dict = {}) -> list:
+    def get_fng_commission(disbursement: dict, charges: dict = {}) -> dict:
         amount = float(disbursement['principal'])
 
         constants = disbursement.get(

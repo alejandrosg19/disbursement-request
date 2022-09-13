@@ -199,7 +199,7 @@ def webhook_credit_line_creation(**kwargs):
     WebHookService.run(
         data_to_send=data_to_send,
     )
-    return
+    return {}
 
 
 @celery_app.task()
@@ -217,4 +217,4 @@ def webhook_disbursement_state(**kwargs):
     WebHookService.run(
         data_to_send=data,
     )
-    return
+    return {}

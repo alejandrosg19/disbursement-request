@@ -20,6 +20,16 @@ from app.core.common.infraestructure.queryset import (
 )
 
 
+FILE_PATH_1 = "filepath/1"
+FILE_PATH_2 = "filepath/2"
+FILE_PATH_3 = "filepath/3"
+FILE_PATH_4 = "filepath/4"
+FILE_PATH_DELETE = "filepath/todelete"
+SAMPLE_DATE_1 = "2022-01-02 00:00:00"
+SAMPLE_DATE_2 = "2022-01-01 00:00:00"
+SAMPLE_DATE_3 = "2022-01-05 00:00:00"
+
+
 def resolve_models_path(resource: str) -> str:
     return f'app.core.common.models.{resource}'
 
@@ -101,13 +111,13 @@ class DatabaseContent():
         """
         data = [
             (1, "uuid1", "sign1", datetime(2022, 1, 1), 10000,
-                1, 1, 1, 1, "filepath/1", "filepath/1", 1, None, None, datetime(2022, 1, 1)),
+                1, 1, 1, 1, FILE_PATH_1, FILE_PATH_1, 1, None, None, datetime(2022, 1, 1)),
             (2, "uuid2", "sign2", datetime(2022, 1, 2), 20000,
-                1, 1, 1, 1, "filepath/2", "filepath/2", 1, datetime(2022, 1, 2), None, None),
+                1, 1, 1, 1, FILE_PATH_2, FILE_PATH_2, 1, datetime(2022, 1, 2), None, None),
             (3, "uuid3", "sign3", datetime(2022, 1, 3), 30000,
-                1, 1, 1, 1, "filepath/3", "filepath/3", 1, None, "12345", datetime(2022, 1, 3)),
+                1, 1, 1, 1, FILE_PATH_3, FILE_PATH_3, 1, None, "12345", datetime(2022, 1, 3)),
             (4, "uuidtodelete", "signtodelete", datetime(2022, 1, 4), 400000,
-                1, 1, 1, 1, "filepath/todelete", "filepath/todelete", 1, None, "12345", None)
+                1, 1, 1, 1, FILE_PATH_DELETE, FILE_PATH_DELETE, 1, None, "12345", None)
         ]
         conn.execute(query, data)
 
@@ -145,12 +155,16 @@ class DatabaseContent():
             ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """
         data = [
-            (1, "1-uuid", datetime(2022, 1, 1), 1000, 10000, 10000, 10000, None, datetime(2022, 1, 1), 1),
-            (2, "2-uuid", datetime(2022, 1, 2), 2000, 20000, 10000, 20000, None, datetime(2022, 1, 2), 1),
+            (1, "1-uuid", datetime(2022, 1, 1), 1000, 10000,
+             10000, 10000, None, datetime(2022, 1, 1), 1),
+            (2, "2-uuid", datetime(2022, 1, 2), 2000, 20000,
+             10000, 20000, None, datetime(2022, 1, 2), 1),
             (3, "3-uuid", datetime(2022, 1, 3), 3000, 30000, 30000, 30000, datetime(2022, 3, 3),
                 datetime(2022, 1, 3), 2),
-            (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000, 40000, 40000, None, datetime(2022, 1, 4), 2),
-            (5, "uuidtodelete", datetime(2022, 1, 5), 5000, 50000, 50000, 50000, None, datetime(2022, 1, 5), 1),
+            (4, "4-uuid", datetime(2022, 1, 4), 4000, 40000,
+             40000, 40000, None, datetime(2022, 1, 4), 2),
+            (5, "uuidtodelete", datetime(2022, 1, 5), 5000,
+             50000, 50000, 50000, None, datetime(2022, 1, 5), 1),
         ]
         conn.execute(query, data)
 
@@ -292,7 +306,7 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
                 "payment_type_id": "1",
                 "created_at": "None",
                 "created_by": "None",
-                "deleted_at": "2022-01-02 00:00:00",
+                "deleted_at": SAMPLE_DATE_1,
                 "deleted_by": "None",
                 "updated_at": "None",
                 "updated_by": "None"
@@ -333,8 +347,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": 1,
             "user_id": 1,
             "is_debit": 1,
-            "meta_request": "filepath/1",
-            "meta_calculator": "filepath/1",
+            "meta_request": FILE_PATH_1,
+            "meta_calculator": FILE_PATH_1,
             "is_calculated": 1,
             "deleted_at": None
         }
@@ -370,11 +384,11 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": "1",
             "user_id": "1",
             "is_debit": "1",
-            "meta_request": "filepath/1",
-            "meta_calculator": "filepath/1",
+            "meta_request": FILE_PATH_1,
+            "meta_calculator": FILE_PATH_1,
             "is_calculated": "1",
             "deleted_at": "None",
-            'updated_at': "2022-01-01 00:00:00"
+            'updated_at': SAMPLE_DATE_2
         }
 
         no_required_fields = {
@@ -421,8 +435,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": 1,
             "user_id": 1,
             "is_debit": 1,
-            "meta_request": "filepath/2",
-            "meta_calculator": "filepath/2",
+            "meta_request": FILE_PATH_2,
+            "meta_calculator": FILE_PATH_2,
             "is_calculated": 1,
             "deleted_at": datetime(2022, 1, 2)
         }
@@ -458,10 +472,10 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": "1",
             "user_id": "1",
             "is_debit": "1",
-            "meta_request": "filepath/2",
-            "meta_calculator": "filepath/2",
+            "meta_request": FILE_PATH_2,
+            "meta_calculator": FILE_PATH_2,
             "is_calculated": "1",
-            "deleted_at": "2022-01-02 00:00:00"
+            "deleted_at": SAMPLE_DATE_1
         }
 
         no_required_fields = {
@@ -529,7 +543,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "user_id": 1,
             "is_debit": 1,
             "meta_request": filepath,
-            "meta_calculator": "filepath/1",
+            "meta_calculator": FILE_PATH_1,
             "is_calculated": 1,
             "deleted_at": None,
             "updated_at": now
@@ -565,8 +579,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": 1,
             "user_id": 1,
             "is_debit": 1,
-            "meta_request": "filepath/5",
-            "meta_calculator": "filepath/5",
+            "meta_request": FILE_PATH_4,
+            "meta_calculator": FILE_PATH_4,
             "is_calculated": 1,
         }
 
@@ -580,14 +594,14 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "id": "5",
             "uuid": "uuid5",
             "sign": "sign5",
-            "date_to_calculate": "2022-01-05 00:00:00",
+            "date_to_calculate": SAMPLE_DATE_3,
             "amount": "50000.0000000000",
             "contact_id": "1",
             "payment_method_id": "1",
             "user_id": "1",
             "is_debit": "1",
-            "meta_request": "filepath/5",
-            "meta_calculator": "filepath/5",
+            "meta_request": FILE_PATH_4,
+            "meta_calculator": FILE_PATH_4,
             "is_calculated": "1",
             'created_at': "2022-01-03 00:00:00",
         }
@@ -644,8 +658,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": 1,
             "user_id": 1,
             "is_debit": 1,
-            "meta_request": "filepath/3",
-            "meta_calculator": "filepath/3",
+            "meta_request": FILE_PATH_3,
+            "meta_calculator": FILE_PATH_3,
             "is_calculated": 1,
             'updated_at': datetime(2022, 1, 3),
             'credit_line_id': "12345",
@@ -699,8 +713,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "payment_method_id": 1,
             "user_id": 1,
             "is_debit": 1,
-            "meta_request": "filepath/todelete",
-            "meta_calculator": "filepath/todelete",
+            "meta_request": FILE_PATH_DELETE,
+            "meta_calculator": FILE_PATH_DELETE,
             "is_calculated": 1,
             'deleted_at': datetime(2022, 1, 4),
             'credit_line_id': "12345",
@@ -802,7 +816,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
             'updated_at': 'None'
         }
         expected = {
-            "created_at": "2022-01-01 00:00:00",
+            "created_at": SAMPLE_DATE_2,
             "id": "1",
             "amount": "1000.0000000000",
             "description": "description1",
@@ -857,7 +871,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
                 "description": "description1",
                 "payment_request_id": "1",
                 "refundable": "1",
-                "created_at": "2022-01-01 00:00:00",
+                "created_at": SAMPLE_DATE_2,
                 **other_fields
             },
         ]
@@ -965,7 +979,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "10000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "10000.0000000000",
-                'updated_at': "2022-01-01 00:00:00",
+                'updated_at': SAMPLE_DATE_2,
                 "disbursement_id": "1",
                 **other_fields
             },
@@ -977,7 +991,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "20000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "20000.0000000000",
-                "updated_at": "2022-01-02 00:00:00",
+                "updated_at": SAMPLE_DATE_1,
                 "disbursement_id": "1",
                 **other_fields
             }
@@ -1065,7 +1079,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "10000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "10000.0000000000",
-                "updated_at": "2022-01-01 00:00:00",
+                "updated_at": SAMPLE_DATE_2,
                 "disbursement_id": "1",
                 **other_fields
             },
@@ -1077,7 +1091,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "20000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "20000.0000000000",
-                "updated_at": "2022-01-02 00:00:00",
+                "updated_at": SAMPLE_DATE_1,
                 "disbursement_id": "1",
                 **other_fields
             },
@@ -1101,7 +1115,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "50000.0000000000",
                 "capital": "50000.0000000000",
                 "total_charges": "50000.0000000000",
-                'updated_at': "2022-01-05 00:00:00",
+                'updated_at': SAMPLE_DATE_3,
                 "disbursement_id": "1",
                 **other_fields
             }
@@ -1377,7 +1391,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "20000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "20000.0000000000",
-                'updated_at': "2022-01-02 00:00:00",
+                'updated_at': SAMPLE_DATE_1,
                 'disbursement_id': "1",
                 **other_fields
             },
@@ -1389,7 +1403,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "50000.0000000000",
                 "capital": "50000.0000000000",
                 "total_charges": "50000.0000000000",
-                'updated_at': "2022-01-05 00:00:00",
+                'updated_at': SAMPLE_DATE_3,
                 'disbursement_id': "1",
                 **other_fields
             }
@@ -1454,7 +1468,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "10000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "10000.0000000000",
-                'updated_at': "2022-01-01 00:00:00",
+                'updated_at': SAMPLE_DATE_2,
                 'disbursement_id': "1",
                 **other_fields
             },
@@ -1466,7 +1480,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "20000.0000000000",
                 "capital": "10000.0000000000",
                 "total_charges": "20000.0000000000",
-                'updated_at': "2022-01-02 00:00:00",
+                'updated_at': SAMPLE_DATE_1,
                 'disbursement_id': "1",
                 **other_fields
             },
@@ -1478,7 +1492,7 @@ class TestPaymentsQuerySet(TestCase):
                 "applied_amount": "50000.0000000000",
                 "capital": "50000.0000000000",
                 "total_charges": "50000.0000000000",
-                'updated_at': "2022-01-05 00:00:00",
+                'updated_at': SAMPLE_DATE_3,
                 'disbursement_id': "1",
                 **other_fields
             }

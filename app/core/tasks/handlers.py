@@ -2,6 +2,7 @@ import importlib
 import requests
 import os
 from os import environ
+from typing import Union
 from config import settings, redis
 from app.core.common.utils import bytes_to_json
 from celery import shared_task
@@ -108,7 +109,7 @@ class TasksHandler:
         return "Suceess realase"
 
     @staticmethod
-    def run_automatic_transition(credit_line_id: str) -> str:
+    def run_automatic_transition(credit_line_id: str) -> dict:
         return {}
 
     @staticmethod
@@ -141,7 +142,7 @@ class TasksHandler:
         return "Suceess"
 
     @staticmethod
-    def get_redis_key(redis_key) -> str:
+    def get_redis_key(redis_key) -> dict:
         """_summary_
 
         Args:
@@ -213,7 +214,7 @@ class TasksHandler:
         return f"success component {action}"
 
     @staticmethod
-    def get_logs() -> str:
+    def get_logs() -> tuple:
         file = open(settings.FILE_LOGS, 'r')
         lines = file.read().splitlines()
         lines.reverse()
