@@ -1,5 +1,6 @@
 import uuid
 import json
+from typing import Union
 from bson import ObjectId
 from config import logger
 from constants_and_utils.utils.helpers import recursive_get
@@ -38,7 +39,7 @@ from app.core.common.transaction_notifications import (
 
 class StorePayment:
 
-    def run(self, payment_request_id: str) -> str:
+    def run(self, payment_request_id: str) -> Union[str, bool]:
         """[summary]
 
         Args:
@@ -246,7 +247,7 @@ class StorePayment:
 
     def get_info_from_calculator(self,
                                  disbursement: dict,
-                                 payment_date: str
+                                 _: str
                                  ) -> object:
         """[summary]
 
