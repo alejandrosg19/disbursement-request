@@ -106,17 +106,19 @@
             <div class="header-img">
                 <thead>
                     <tr>
-                        <th >
+                        <th scope='logo'>
                             <img style="height:50%; width: 50%; float: left; margin-left: -8.5%; margin-top: 0%;"
-                            src="https://www.aliatu.com/home/logo-desktop.svg">
+                            src="https://www.aliatu.com/home/logo-desktop.svg" alt='Logo Desktop'>
                         </th>
                     </tr>
                 </thead>
             </div>
         </main>
         <table class="head container bg-white" style="width: 100%;">
+            <caption>Tabla plan de pagos</caption>
             <tbody class="head-body">
                 <tr>
+                    <th class="d-none"></th>
                     <td>
                         <span class="semi-bold">Señor(a)</span><br>
                         {{ customer.name }}  <br>

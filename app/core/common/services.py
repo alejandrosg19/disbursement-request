@@ -270,7 +270,7 @@ class MsExtractsApi:
                             default=False
                             )
         if not environ.get('MS_EXTRACTS_URL', None):
-            return
+            return {}
 
         try:
             response = requests.post(

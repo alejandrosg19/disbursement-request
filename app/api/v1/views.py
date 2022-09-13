@@ -55,8 +55,8 @@ from app.api.v1.serializers.disbursements import (
     PrepaidSerializer,
     TransactionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer,
-    InfoSavesuccessfullySave)
+    UpdateContactDisbursementSerializer
+    )
 from app.api.v1.serializers.credit_line import (
     BadRequestSerializer,
     CreateCreditLineBusSerializer,
@@ -76,6 +76,7 @@ from app.api.v1.serializers.credit_line import (
     UpdateCreditLineSerializer)
 from app.api.v1.serializers.payments import (
     CreatePaymentSerializer,
+    InfoSavesuccessfullySave,
     OtpResponseSerializer, OtpSerializer,
     PaymentPlanResponseSerializer,
     PaymentPlanSerializer,
@@ -1314,7 +1315,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get_logs(self, request, response):
+    def on_get_logs(self, response):
         """
         Run task
         """
