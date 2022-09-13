@@ -1858,7 +1858,9 @@ class DisbursementHandler:
             "meta_info",
             "principal",
             "periods",
-            "contact_bank"
+            "contact_bank",
+            "days_late",
+            "flow_state"
         ]
 
         type_payment = "payment"
