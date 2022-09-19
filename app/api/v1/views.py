@@ -20,8 +20,14 @@ from app.core.payments.handlers import PaymentsHandler
 from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
-from app.api.v1.serializers.contact import GeneralContactBank, FindOrCreateContactResponseSerializer, FindOrCreateContactSerializer
-from app.api.v1.serializers.product import GetProducTransitionsResponseSerializer
+from app.api.v1.serializers.contact import (
+    GeneralContactBank,
+    FindOrCreateContactResponseSerializer,
+    FindOrCreateContactSerializer,
+)
+from app.api.v1.serializers.product import (
+    GetProducTransitionsResponseSerializer
+    )
 from app.api.v1.serializers.disbursements import (
     ApplicationTransitionResponseSerializer,
     ApplicationTransitionSerializer,
@@ -49,7 +55,8 @@ from app.api.v1.serializers.disbursements import (
     PrepaidSerializer,
     TransactionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer)
+    UpdateContactDisbursementSerializer
+    )
 from app.api.v1.serializers.credit_line import (
     BadRequestSerializer,
     CreateCreditLineBusSerializer,
@@ -438,9 +445,11 @@ class CreditLineView:
         data = request.media
 
         try:
-            res = create_credit_line(body_message={'Message': json.dumps(data['Message'])},
-                                     receipt_handle=None,
-                                     incoming_payment_queue=None)
+            res = create_credit_line(
+                body_message={"Message": json.dumps(data["Message"])},
+                receipt_handle=None,
+                incoming_payment_queue=None,
+            )
             response.status = falcon.HTTP_200
             response.media = res
         except Exception as e:
@@ -616,12 +625,13 @@ class CreditLineView:
     @api.validate(
         json=CreditLinesRequestUpdateApplySerializer,
         resp=Response(
-            HTTP_200=CreditLinesRequestGeneralResponseSerializer,
-            HTTP_403=None
-        ), tags=['Credit Line Update request'],
-        query=None
+            HTTP_200=CreditLinesRequestGeneralResponseSerializer, HTTP_403=None
+        ),
+        tags=["Credit Line Update request"],
+        query=None,
     )
-    def on_post_update_request_apply(self, request, response, update_request_uid):
+    def on_post_update_request_apply(
+            self, request, response, update_request_uid):
         """
         Apply credit amount update request
         """

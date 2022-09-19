@@ -1,13 +1,12 @@
 import json
 from celery import shared_task
 from app.core.common.infraestructure.queryset import (
-    PaymentRequestSqlQuerySet, PaymentsQuerySet, CreditLinesQuerySet, LogsQuerySet
+    PaymentRequestSqlQuerySet,
 )
 from config import logger
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
 )
-from app.core.payments.event_notification import EventNotification
 from config.settings import PAYMENTS_INBOUND_QUEUE
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.payments.store_payment import StorePayment

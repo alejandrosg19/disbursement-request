@@ -24,7 +24,7 @@ routes = {
     # Commands
     '/api/v1/migrate_products': CommandsView(),
 
-    '/api/v1/migrate_credit_request':{
+    '/api/v1/migrate_credit_request': {
         'view': CommandsView(),
         'suffix': 'migrate_credit_request'
     },
@@ -160,7 +160,7 @@ routes = {
         'view': CreditLineView(),
         'suffix': 'create'
     },
-    
+
     '/api/credit_line/create': {
         'view': CreditLineView(),
         'suffix': 'create_credit_line'
