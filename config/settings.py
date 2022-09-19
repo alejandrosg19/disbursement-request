@@ -37,10 +37,13 @@ def mysql_connection() -> str:
 
 
 # Sources externals services
+CALCULATOR_VERSION = environ.get("CALCULATOR_VERSION","v1")
 SOURCES = {
     "CALCULATOR": {
-        "amortization": '{}/api/v1/amortization'.format(
-            environ.get('CALCULATOR_URL'))
+        "amortization": '{}/api/{}/amortization'.format(
+            environ.get('CALCULATOR_URL'),
+            CALCULATOR_VERSION
+            )
     },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
