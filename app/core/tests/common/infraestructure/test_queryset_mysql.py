@@ -839,13 +839,13 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         # Expected
         expected = [
             {
-                "id": '3',
+                "id": 3,
                 "uuid": "uuid3",
                 "sign": "sign3",
                 "date_to_calculate": date(2022, 1, 3),
                 "amount": Decimal('30000.0000000000'),
                 "contact_id": '1',
-                "payment_method_id": '1',
+                "payment_method_id": 1,
                 "user_id": 1,
                 "is_debit": 1,
                 "meta_request": FILE_PATH_3,
@@ -866,7 +866,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         assert len(result) == 1
         for key in expected[0].keys():
             assert result[0][key] == expected[0][key]
-        
+
 
 @pytest.mark.usefixtures("session")
 class TestPaymentsReturnSqlQuerySet(TestCase):
