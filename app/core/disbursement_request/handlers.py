@@ -519,6 +519,7 @@ class DisbursementHandler:
         query_credit_line = {
             'contact_id': contact['id'],
             'product_id': product['uuid'],
+            'is_active': True,
             'deleted_at': None
         }
         credit_line = CreditLinesQuerySet.get_by_line(query_credit_line)
