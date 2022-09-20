@@ -839,7 +839,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         # Expected
         expected = [
             {
-                "id": 3,
+                "id": '3',
                 "uuid": "uuid3",
                 "sign": "sign3",
                 "date_to_calculate": date(2022, 1, 3),
