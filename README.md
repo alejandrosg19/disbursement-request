@@ -83,3 +83,9 @@ Execute
 ```
 flake8 --exclude venv/,config/ --max-line-length 120
 ```
+
+## Run pre-commit
+Install
+```
+pre-commit install
+```
