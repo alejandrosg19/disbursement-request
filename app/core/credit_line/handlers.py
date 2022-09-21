@@ -515,6 +515,7 @@ class CreditLineHandler:
                 "credit_type": product["product_type"].get("slug", ""),
                 "contact": contact["document"],
                 "uid": credit_line.get("uid"),
+                "uuid": credit_line.get("uuid"),
                 "payments": len(info_credit["payments"]),
                 "payments_late": len(info_credit["quotas_late"]),
                 "is_active": credit_line["is_active"],
