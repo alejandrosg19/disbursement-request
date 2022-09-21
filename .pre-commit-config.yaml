@@ -12,3 +12,11 @@ repos:
     -   id: flake8
         args: # arguments to configure flake8
         -   "--max-line-length=120"
+-   repo: local
+    hooks:
+    -   id: pytest
+        name: pytest
+        entry: venv/bin/pytest
+        language: script
+        pass_filenames: false
+        always_run: true

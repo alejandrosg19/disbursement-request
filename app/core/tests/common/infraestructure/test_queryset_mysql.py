@@ -755,7 +755,26 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        expected_ids = 3, 4
+        expected = [
+            {
+                "id": 3,
+                "uuid": "uuid3",
+                "sign": "sign3",
+                "date_to_calculate": date(2022, 1, 3),
+                "amount": Decimal('30000.0000000000'),
+                "contact_id": '1',
+                "payment_method_id": 1,
+                "user_id": 1,
+                "is_debit": 1,
+                "meta_request": FILE_PATH_3,
+                "meta_calculator": FILE_PATH_3,
+                "is_calculated": 1,
+                "deleted_at": None,
+                "credit_line_id": "12345",
+                "updated_at": datetime(2022, 1, 3)
+            }
+
+        ]
 
         # Run
         result = PaymentRequestSqlQuerySet.find_all_by_query(query)
@@ -763,9 +782,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         # Asserts
         assert type(result) == list
         assert len(result) == 2
-        for record in result:
-            assert record.id in expected_ids
-        mock_session.assert_called_once_with()
+        for key in expected[0].keys():
+            assert getattr(result[0], key) == expected[0][key]
 
     @patch(resolve_models_path("mysql.Session"))
     def test_find_all_by_query_date(self, mock_session):
@@ -779,7 +797,26 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         mock_session.return_value = database_content.current_session
 
         # Expected
-        expected_ids = 1, 3
+        expected = [
+            {
+                "id": 1,
+                "uuid": "uuid1",
+                "sign": "sign1",
+                "date_to_calculate": date(2022, 1, 1),
+                "amount": Decimal('10000.0000000000'),
+                "contact_id": '1',
+                "payment_method_id": 1,
+                "user_id": 1,
+                "is_debit": 1,
+                "meta_request": FILE_PATH_1,
+                "meta_calculator": FILE_PATH_1,
+                "is_calculated": 1,
+                "deleted_at": None,
+                "credit_line_id": None,
+                "updated_at": datetime(2022, 1, 1)
+            }
+
+        ]
 
         # Run
         result = PaymentRequestSqlQuerySet.find_all_by_query_date(query)
@@ -787,9 +824,48 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         # Asserts
         assert type(result) == list
         assert len(result) == 2
-        for record in result:
-            assert record.id in expected_ids
+        for key in expected[0].keys():
+            assert getattr(result[0], key) == expected[0][key]
         mock_session.assert_called_once_with()
+
+    @patch(resolve_models_path("mysql.Session"))
+    def test_get_unprocessed_payments(self, mock_session):
+        # Prepare models and request
+        # method not query
+
+        # Mocks
+        mock_session.return_value = database_content.current_session
+
+        # Expected
+        expected = [
+            {
+                "id": 3,
+                "uuid": "uuid3",
+                "sign": "sign3",
+                "date_to_calculate": date(2022, 1, 3),
+                "amount": Decimal('30000.0000000000'),
+                "contact_id": '1',
+                "payment_method_id": 1,
+                "user_id": 1,
+                "is_debit": 1,
+                "meta_request": FILE_PATH_3,
+                "meta_calculator": FILE_PATH_3,
+                "is_calculated": 1,
+                "deleted_at": None,
+                "credit_line_id": "12345",
+                "updated_at": datetime(2022, 1, 3)
+            }
+
+        ]
+
+        # Run
+        result = PaymentRequestSqlQuerySet.get_unprocessed_payments()
+
+        # Asserts
+        assert type(result) == list
+        assert len(result) == 1
+        for key in expected[0].keys():
+            assert result[0][key] == expected[0][key]
 
 
 @pytest.mark.usefixtures("session")
