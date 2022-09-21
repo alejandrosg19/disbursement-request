@@ -115,6 +115,7 @@ class TasksHandler:
     @staticmethod
     def manual_update_disbursement(request) -> str:
         disbursement_uuid = request.get("uuid", None)
+        delete_quotas = request.get("delete_quotas", None)
         state = request.get("state", None)
         is_active = request.get("is_active", None)
 
@@ -136,6 +137,9 @@ class TasksHandler:
         }
         if is_active is not None:
             data_to_update["is_active"] = is_active
+        
+        if delete_quotas:
+            data_to_update["quotas"] = []
 
         DisbursementQuerySet.update(record, data_to_update)
 
