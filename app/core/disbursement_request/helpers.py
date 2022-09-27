@@ -1,5 +1,6 @@
 import math
 import datetime
+from os import environ
 from config import settings
 from operator import itemgetter
 from config.settings import AWS
@@ -269,7 +270,8 @@ class BuildNotifiactionInformation:
             {'payments_plan': key_payments_plan})
 
         return {
-            'slug': "aliatu-desembolso-exitoso",
+            'slug': environ.get("SLUG_SUCCESSFUL_DISBURSEMENT",
+                                "aliatu-desembolso-exitoso"),
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
             "data_to_send": {
