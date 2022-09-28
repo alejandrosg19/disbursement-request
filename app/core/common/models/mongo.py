@@ -6,7 +6,7 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 
-from config.settings import AWS
+from config.settings import AWS, TIME_EXPIRE_TMP_DATA
 from app.core.common.utils import meta_date
 import math
 import json
@@ -582,7 +582,7 @@ class TmpData(Document):
     data = StringField()
     meta = {
         'indexes': [
-            {'fields': ['created'], 'expireAfterSeconds': 3 * 24 * 60 * 60}
+            {'fields': ['created'], 'expireAfterSeconds': TIME_EXPIRE_TMP_DATA}
         ]
     }
 

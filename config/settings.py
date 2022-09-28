@@ -8,7 +8,7 @@ load_dotenv()
 
 # DB
 MONGO_URI = environ.get("MONGO_URI")
-
+TIME_EXPIRE_TMP_DATA = 3 * 24 * 60 * 60
 REDIS = {
     'host': environ.get("REDIS_HOST"),
     'port': int(environ.get("REDIS_PORT")),
@@ -37,13 +37,13 @@ def mysql_connection() -> str:
 
 
 # Sources externals services
-CALCULATOR_VERSION = environ.get("CALCULATOR_VERSION","v1")
+CALCULATOR_VERSION = environ.get("CALCULATOR_VERSION", "v1")
 SOURCES = {
     "CALCULATOR": {
         "amortization": '{}/api/{}/amortization'.format(
             environ.get('CALCULATOR_URL'),
             CALCULATOR_VERSION
-            )
+        )
     },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
