@@ -7,7 +7,7 @@ from config import logger
 from operator import itemgetter
 from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
-from config import settings, redis
+from config import settings
 from bson.objectid import ObjectId
 from app.core.common.utils import validate_bool
 from app.core.common.enums import DisbursementStatus
