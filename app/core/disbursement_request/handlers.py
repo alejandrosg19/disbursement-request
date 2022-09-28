@@ -25,6 +25,7 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditRequestQuerySet,
     PaymentMethodsSqlQuerySet,
+    TmpDataQuerySet
 )
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
@@ -454,11 +455,16 @@ class DisbursementHandler:
 
     @staticmethod
     def clean_data_of_line_in_redis(credit_line_id: str):
-        key_proccess = f"credit_line_{credit_line_id}"
-        keys_in_redis = redis.keys(pattern='{}*'.format(key_proccess))
-
-        for key in keys_in_redis:
-            redis.delete(key)
+        keys_to_delete = [
+            f"credit_line_{credit_line_id}",
+            f"purchase_process_credit_line_{credit_line_id}"
+        ]
+        for key_to_delete in keys_to_delete:
+            TmpDataQuerySet.delete_record({
+                "key": {
+                    '$regex': f'{key_to_delete}*'
+                }
+            })
 
     @staticmethod
     def get_disbursement(params: dict) -> dict:
@@ -756,11 +762,11 @@ class DisbursementHandler:
     def validate_disbursement_in_redis(
             key_process: str) -> object:
 
-        storage_disbursement = redis.get(key_process)
-
+        storage_disbursement = TmpDataQuerySet.get_record({
+            "key": key_process
+        })
         if not storage_disbursement:
             return None
-
         return json.loads(storage_disbursement)
 
     @staticmethod
@@ -771,11 +777,10 @@ class DisbursementHandler:
         if not key_process:
             return
 
-        redis.set(
-            key_process,
-            json.dumps(data),
-            ex=79200
-        )
+        TmpDataQuerySet.save_record({
+            "key": key_process,
+            "data": json.dumps(data)
+        })
 
     @staticmethod
     def delete_data_in_redis(
@@ -785,7 +790,9 @@ class DisbursementHandler:
             return
 
         for id_process in key_process:
-            redis.delete(id_process)
+            TmpDataQuerySet.delete_record({
+                "key": id_process
+            })
 
     @staticmethod
     def build_key_process_credit_line(

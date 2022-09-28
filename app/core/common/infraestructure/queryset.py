@@ -12,7 +12,8 @@ from app.core.common.models.mongo import (
     ExternalProducts,
     ReverseModel,
     CreditLinesRequestModel,
-    LogsModel
+    LogsModel,
+    TmpData
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -637,3 +638,19 @@ class LogsQuerySet:
     def save_record(data):
         result = LogsModel.save_record(data)
         return result
+
+
+class TmpDataQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = TmpData.save_record(data)
+        return result
+
+    @staticmethod
+    def get_record(data):
+        result = TmpData.find(data)
+        return result
+
+    @staticmethod
+    def delete_record(data):
+        TmpData.delete(data)

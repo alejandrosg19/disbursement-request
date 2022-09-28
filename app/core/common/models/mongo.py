@@ -1,3 +1,4 @@
+import datetime
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
@@ -573,6 +574,34 @@ class ReverseModel(BaseDocument, Document):
     def find_all_query(query):
         record = ReverseModel.objects.filter(**query)
         return record if record else []
+
+
+class TmpData(Document):
+    created = DateTimeField(default=datetime.datetime.utcnow)
+    key = StringField()
+    data = StringField()
+    meta = {
+        'indexes': [
+            {'fields': ['created'], 'expireAfterSeconds': 3 * 24 * 60 * 60}
+        ]
+    }
+
+    @staticmethod
+    def save_record(data):
+        record = TmpData(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def delete(query):
+        record = TmpData.objects(**query)
+        if record:
+            record.delete()
+
+    @staticmethod
+    def find(query):
+        record = TmpData.objects.filter(**query).first()
+        return format_mongo_object(record).get("data") if record else []
 
 
 class LogsModel(DynamicDocument):
