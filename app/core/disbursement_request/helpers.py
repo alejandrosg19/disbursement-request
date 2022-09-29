@@ -96,6 +96,18 @@ def rename_and_add_key_in_list_of_dict(
     return items
 
 
+def format_product_name(product_name: str):
+    product_name = product_name.lower()
+
+    if "aliatu" in product_name:
+        return "aliatu"
+
+    if "plurall" in product_name:
+        return "plurall"
+
+    return product_name
+
+
 class Paginator:
     def __init__(self,
                  object_list: list,
@@ -195,10 +207,10 @@ class BuildNotifiactionInformation:
         initial_quota = 0
         total_payments = []
 
-        product_name = product.company.get('name', '').upper()
+        product_name = format_product_name(product.company.get('name', ''))
         prefix = recursive_get(
             settings.TEMPLATES, 'pdf_name_{}.name'.format(
-                product_name.lower()))
+                product_name))
 
         name_file = "{}{}{}".format(
             prefix,
