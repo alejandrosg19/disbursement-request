@@ -8,7 +8,7 @@ load_dotenv()
 
 # DB
 MONGO_URI = environ.get("MONGO_URI")
-TIME_EXPIRE_TMP_DATA = 3 * 24 * 60 * 60
+TIME_EXPIRE_TMP_DATA = 1 * 24 * 60 * 60
 REDIS = {
     'host': environ.get("REDIS_HOST"),
     'port': int(environ.get("REDIS_PORT")),
