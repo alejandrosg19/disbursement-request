@@ -1315,7 +1315,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get_logs(self,_, response):
+    def on_get_logs(self, _, response):
         """
         Run task
         """
@@ -1364,7 +1364,7 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v2.29".format(os.getenv('TITLE'))
+            "status": "{} v2.30".format(os.getenv('TITLE'))
         }
         params = request.params
         if params:
