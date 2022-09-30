@@ -4,7 +4,7 @@ import os
 from os import environ
 from typing import Union
 from config import settings, redis
-from app.core.common.utils import bytes_to_json
+from app.core.common.utils import bytes_to_json, get_now
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
 
@@ -116,6 +116,7 @@ class TasksHandler:
     def manual_update_disbursement(request) -> str:
         disbursement_uuid = request.get("uuid", None)
         delete_quotas = request.get("delete_quotas", None)
+        delete_disbursement = request.get("delete_disbursement", None)
         state = request.get("state", None)
         is_active = request.get("is_active", None)
 
@@ -137,9 +138,12 @@ class TasksHandler:
         }
         if is_active is not None:
             data_to_update["is_active"] = is_active
-        
+
         if delete_quotas:
             data_to_update["quotas"] = []
+
+        if delete_disbursement:
+            data_to_update["deleted_at"] = get_now(no_time=True)
 
         DisbursementQuerySet.update(record, data_to_update)
 
