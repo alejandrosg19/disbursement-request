@@ -118,6 +118,7 @@ class DisbursementsModel(BaseDocument, Document):
     @staticmethod
     def find_and_return_paginator(params_paginator, query) -> dict:
         # Get default params -------------------------------------------------
+        query['deleted_at'] = None
         per_page = int(params_paginator.get("perPage", 15))
         page_number = int(params_paginator.get("pageNumber", 1))
         order = params_paginator.get('orderBy', 'created_at')
