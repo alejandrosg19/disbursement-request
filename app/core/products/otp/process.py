@@ -209,8 +209,9 @@ class OtpProcess:
             {"code": credit_line.credit_request_id})
 
         ComponentsHandler(
-            notification_types=[
-                NotificationType.SMS_SUCCESSFUL_PURCHASE.value],
+            # notification_types=[
+            #     NotificationType.SMS_SUCCESSFUL_PURCHASE.value],
+            notification_types=[],
             extra_information={
                 'contact': credit_request.contact,
                 'product': format_mongo_object(product),
@@ -342,7 +343,7 @@ class OtpProcess:
              })
         ComponentsHandler(
             notification_types=[
-                NotificationType.SMS_FULL_REFUND.value,
+                # NotificationType.SMS_FULL_REFUND.value,
                 NotificationType.EMAIL_PARTIAL_REFUND.value
             ],
             extra_information={
@@ -489,7 +490,7 @@ class OtpProcess:
 
             ComponentsHandler(
                 notification_types=[
-                    NotificationType.SMS_PARTIAL_REFUND.value,
+                    # NotificationType.SMS_PARTIAL_REFUND.value,
                     NotificationType.EMAIL_PARTIAL_REFUND.value
                 ],
                 extra_information={
