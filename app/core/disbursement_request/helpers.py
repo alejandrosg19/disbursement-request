@@ -272,7 +272,6 @@ class BuildNotifiactionInformation:
         file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put_file(file_path, file, bucket)
-        # url_pdf = S3ServiceProvider.get_link(file, bucket, 120)
 
         # Update disbursement _____________________________________________
         key_payments_plan = disbursement.get('payments_plan', [])
