@@ -2,6 +2,8 @@ import uuid
 import json
 import os
 import importlib
+from ast import literal_eval
+import operator
 from os import environ
 from config import logger
 from operator import itemgetter
@@ -90,6 +92,12 @@ from app.core.common.services import DispersionApi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
+OPERATION_ALLOWED = {
+    '>': operator.gt,
+    '>=': operator.ge,
+    '<': operator.lt,
+    '<=': operator.le
+}
 
 
 class DisbursementHandler:
@@ -111,11 +119,25 @@ class DisbursementHandler:
 
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculator_values = calculations_config.get('calculator_values', {})
+        calculator_rules = calculations_config.get('constants_rules', {})
         calculator_values['constants'] = {
             key: (int(value) if isinstance(
                 value, str) and value.isdigit() else value)
             for (key, value) in calculator_values['constants'].items()
         }
+
+        if calculator_rules:
+            input_data = {
+                "periodos_constant":  int(data.get('numberOfPeriods'))
+            }
+            array_rules = literal_eval(calculator_rules)
+            for single_rule in array_rules:
+                first_argument = input_data[single_rule[0]]
+                operacion = single_rule[1]
+                second_argument = single_rule[2]
+                if OPERATION_ALLOWED[operacion](first_argument, second_argument):
+                    calculator_values['constants'][single_rule[3]
+                                                   ] = single_rule[4]
 
         # Because at this point the disbursement does not exist in database
         # we need to simulate a disbursement
