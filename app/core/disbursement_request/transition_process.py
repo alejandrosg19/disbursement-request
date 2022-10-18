@@ -23,7 +23,7 @@ class TransitionProcess:
         if 'before' in state_from_to and 'actions' in state_from_to['before']:
             self._execute_actions(state_from_to['before']['actions'])
 
-        update_result = self._update_state(disbursement_id,
+        update_result = self._update_state(disbursement_id,  # NOSONAR
                                            disbursement_next_state)
 
         if 'after' in state_from_to and 'actions' in state_from_to['before']:

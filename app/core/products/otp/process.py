@@ -167,7 +167,7 @@ class OtpProcess:
 
         for disbursement_uuid, app in disbursement.items():
             disbursement_uid = app.get('uid', None)
-            continue
+            continue  # NOSONAR
 
         disbursement = disbursement[disbursement_uuid]
 

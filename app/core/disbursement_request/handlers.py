@@ -1332,7 +1332,7 @@ class DisbursementHandler:
         # Because an user that is not registered yet can ask
         # for a payment plan
 
-        contact = {
+        contact = {  # NOSONAR
             "id": 0,
             "uuid": 0,
             "name": "payment plan"

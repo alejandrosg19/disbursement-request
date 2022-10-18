@@ -197,8 +197,8 @@ class StorePayment:
 
     def get_values_to_pay(self,
                           disbursements: list,
-                          payment_date: str,
-                          payment_request: object) -> list:
+                          payment_date: str,  # NOSONAR
+                          payment_request: object) -> list:  # NOSONAR
         """[summary]
 
         Args:

@@ -27,7 +27,7 @@ from app.api.v1.serializers.contact import (
 )
 from app.api.v1.serializers.product import (
     GetProducTransitionsResponseSerializer
-    )
+)
 from app.api.v1.serializers.disbursements import (
     ApplicationTransitionResponseSerializer,
     ApplicationTransitionSerializer,
@@ -56,7 +56,7 @@ from app.api.v1.serializers.disbursements import (
     TransactionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer
-    )
+)
 from app.api.v1.serializers.credit_line import (
     BadRequestSerializer,
     CreateCreditLineBusSerializer,
@@ -1315,7 +1315,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_get_logs(self, _, response):
+    def on_get_logs(self, _, response):  # NOSONAR
         """
         Run task
         """

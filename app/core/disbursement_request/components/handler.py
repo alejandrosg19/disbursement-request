@@ -81,4 +81,4 @@ class ComponentsHandler:
                         self.extra_information_notificacion.update({
                             notication: data.get(notication, 0)
                         })
-                    continue
+                    continue  # NOSONAR

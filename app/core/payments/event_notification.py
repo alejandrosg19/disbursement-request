@@ -35,9 +35,9 @@ class EventNotification:
     @staticmethod
     @handle_exceptions_notify
     def notify_billing_quota_paid_or_arrears(disbursement: object,
-                                  last_payments: dict = {},
-                                  reference_type: object = None
-                                  ) -> dict:
+                                             last_payments: dict = {},
+                                             reference_type: object = None
+                                             ) -> dict:
 
         source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
         if not source:
@@ -75,7 +75,8 @@ class EventNotification:
         if reference_type.name == "PAYMENT":
             if not last_payments:
                 return {}
-            data_to_publish["date_at"] = "{} 00:00:00".format(last_payments.get("date_at", ""))
+            data_to_publish["date_at"] = "{} 00:00:00".format(
+                last_payments.get("date_at", ""))
             data_to_publish["reference_uuid"] = last_payments.get(
                 "uuid", "")
 
@@ -161,9 +162,6 @@ class EventNotification:
         if not updated_disbursement:
             return
 
-        credit_line = CreditLinesQuerySet.find({
-            "id": updated_disbursement.credit_line_id
-        })
         data_to_notify = {
             "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING_CREDIT_NOTE",
                                      None),

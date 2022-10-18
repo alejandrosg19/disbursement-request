@@ -261,7 +261,7 @@ def calculate_items_per_page(conf_pages, num_items) -> dict:
 
     init_page = 2
     page_from = items_principal_page
-    page_to = items_principal_page
+    page_to = items_principal_page  # NOSONAR
 
     for _ in range(0, pages):
         page = str(init_page)
@@ -271,5 +271,5 @@ def calculate_items_per_page(conf_pages, num_items) -> dict:
         init_page += 1
 
         page_from += items_per_page
-        page_to += items_per_page
+        page_to += items_per_page  # NOSONAR
     return query_per_page
