@@ -84,6 +84,19 @@ class EventNotification:
             meta_chages = PaymentsQuerySet.get_meta(
                 last_payments.get("meta_charges"))
             charges = bytes_to_json(meta_chages)
+            capital = float(last_payments.get("capital", 0))
+            charges.append({
+                "code": "capital",
+                "name": "capital",
+                "quantity": 1,
+                "unity_price": capital,
+                "base": capital,
+                "discount": 0,
+                "neto": capital,
+                "taxes": [],
+                "total_taxes": 0,
+                "total": capital
+            })
             for charge in charges:
                 charge["code"] = charge.get("code", "").upper()
                 charge["name"] = "{} - APLICACI\u00f3N {}".format(
