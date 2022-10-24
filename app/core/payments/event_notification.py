@@ -184,7 +184,7 @@ class EventNotification:
             "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING_CREDIT_NOTE",
                                      None),
             "product_uuid": credit_line.product_id,
-            "reference_uuid": disbursement.uuid,
+            "reference_uuid": updated_disbursement.uuid,
             "reference_type": reference_type.value
         }
         if reference_type.name == "PAYMENT":

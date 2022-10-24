@@ -11,6 +11,8 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet
 )
+from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import ReferenceTypes
 
 
 class PaymentsHandler:
@@ -112,4 +114,9 @@ class PaymentsHandler:
 
         PaymentsQuerySet.delete(query_pay)
 
+        EventNotification.notify_billing_credit_note(
+            disbursement=disbursement,
+            last_payments=last_payment,
+            reference_type=ReferenceTypes.PAYMENT
+        )
         return f"pay {uuid} deleted"
