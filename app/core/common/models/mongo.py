@@ -611,3 +611,60 @@ class LogsModel(DynamicDocument):
         record = LogsModel(**data)
         record.save()
         return "Success"
+
+
+class PaymentTypes(BaseDocument, Document):
+    uuid = StringField()
+    name = StringField()
+    deleted_by = StringField()
+    created_by = StringField()
+    updated_by = StringField()
+
+    @staticmethod
+    def find(query=None):
+        query = query if query else {}
+        query['deleted_at'] = None
+        pay_type = PaymentTypes.objects.filter(**query).first()
+
+        return format_mongo_object(pay_type)
+
+
+class PaymentReturns(BaseDocument, Document):
+    amount = StringField()
+    payment_request_id = StringField()
+    refunded_at = StringField()
+    refunded_by = StringField()
+    incoming_bank = StringField()
+    description = StringField()
+    outbound_bank_id = StringField()
+    created_by = StringField()
+    refundable = StringField()
+    updated_at = DateTimeField(required=False)
+
+    @staticmethod
+    def find(query):
+        query['deleted_at'] = None
+        payment_returns = PaymentReturns.objects.filter(**query).first()
+
+        return format_mongo_object(payment_returns)
+
+    @staticmethod
+    def update(query, data):
+        query['deleted_at'] = None
+        data["updated_at"] = datetime.datetime.utcnow
+        record = PaymentReturns.objects(**query).modify(**data)
+
+        for key, value in data.items():
+            setattr(record, key, value)
+
+        return record
+
+    @staticmethod
+    def find_all(query, not_order=None):
+        query['deleted_at'] = None
+        payments_return = PaymentReturns.objects.filter(**query).order_by(not_order).all()
+
+        if not_order:
+            payments_return = PaymentReturns.objects.filter(**query).all()
+
+        return [format_mongo_object(pay) for pay in payments_return]
