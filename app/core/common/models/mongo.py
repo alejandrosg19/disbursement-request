@@ -7,7 +7,7 @@ from app.core.common.transaction_notifications import (
 )
 
 from config.settings import AWS, TIME_EXPIRE_TMP_DATA
-from app.core.common.utils import meta_date
+from app.core.common.utils import get_now, meta_date
 import math
 import json
 from mongoengine import (
@@ -611,3 +611,152 @@ class LogsModel(DynamicDocument):
         record = LogsModel(**data)
         record.save()
         return "Success"
+
+
+class PaymentRequest(BaseDocument, Document):
+    uuid = StringField()
+    credit_line_id = StringField()
+    sign = StringField()
+    date_to_calculate = DateTimeField()
+    sign = StringField()
+    freezed_on = StringField()
+    amount = FloatField()
+    reference = StringField()
+    amount_applied = FloatField()
+    disbursement_id = StringField()
+    contact_id = StringField()
+    payment_id = StringField()
+    payment_method_id = IntField()
+    user_id = IntField()
+    is_debit = StringField()
+    meta_request = StringField()
+    meta_calculator = StringField()
+    application_amount = DictField()
+    is_calculated = IntField()
+    processed_at = DateTimeField()
+    created_at = DateTimeField()
+    updated_at = DateTimeField()
+    deleted_at = DateTimeField(default=None)
+
+    @staticmethod
+    def find(query, get_obj=None):
+        query['deleted_at'] = None
+        payment_request = PaymentRequest.objects.filter(**query).first()
+
+        if get_obj:
+            return payment_request
+        return format_mongo_object(payment_request) if payment_request else None
+
+    @staticmethod
+    def find_by_query(query, get_obj=None):
+        query['deleted_at'] = None
+        payment_request = PaymentRequest.objects.filter(**query).first()
+
+        if get_obj:
+            return payment_request
+        return format_mongo_object(payment_request) if payment_request else None
+
+    @staticmethod
+    def find_all_by_query(query):
+        payment_request = PaymentRequest.objects.filter(**query)
+        print(payment_request)
+        return json.loads(payment_request.to_json()) if payment_request else {}
+
+    @staticmethod
+    def save_meta(query, column, data):
+        query['deleted_at'] = None
+        record = PaymentRequest.objects.filter(**query).first()
+        file_path = (
+            f'payment_request/{column}/{meta_date()}/{record.sign}.json')
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put(data, file_path, bucket)
+        data = {}
+        data["updated_at"] = get_now()
+        data[column] = file_path
+
+        record = PaymentRequest.objects(**query).modify(**data)
+
+        return record.reload()
+
+    @staticmethod
+    def get_meta(query, column):
+        record = PaymentRequest.objects.filter(**query).first()
+        file_path = getattr(record, column)
+        bucket = AWS['payment_bucket']
+        data = S3ServiceProvider.get(file_path, bucket)
+        return data
+
+    @staticmethod
+    def save_record(data):
+        data["created_at"] = get_now()
+        record = PaymentRequest(**data)
+        record.save()
+        return format_mongo_object(record) if record else None
+
+    @staticmethod
+    def find_all_by_query_date(query):
+        date_from = query.get("date_from", None)
+        date_to = query.get("date_to", None)
+        payment_requests = PaymentRequest.objects.filter(**{
+            "updated_at__gte": date_from,
+            "updated_at__lte": date_to,
+            "deleted_at": None
+        })
+        return json.loads(payment_requests.to_json()) if payment_requests else {}
+
+    @staticmethod
+    def update(query, data):
+        query['deleted_at'] = None
+        data['updated_at'] = get_now()
+        record = PaymentRequest.objects(**query).modify(**data)
+        return record.reload() if record else {}
+
+    @staticmethod
+    def delete(query):
+        record = PaymentRequest.objects(**query).modify(**{
+            "deleted_at": get_now()
+        })
+        return record.reload() if record else {}
+
+    @staticmethod
+    def get_unprocessed_payments():
+        record = PaymentRequest._get_collection().aggregate(
+            [
+                {'$match': {
+                    "processed_at": None,
+                    "deleted_at": None,
+                    "credit_line_id__ne": None, }
+                 },
+                {'$group': {
+                    '_id': '$credit_line_id',
+                    'id': {'$first': '$_id'},
+                    'credit_line_id': {'$first': '$credit_line_id'},
+                    'date_to_calculate': {'$first': '$date_to_calculate'}, }
+                 },
+                {
+                    '$sort': {
+                        'date_to_calculate': 1
+                    }
+                }
+            ])
+
+        return [dict(pay) for pay in record] if record else []
+
+
+class PaymentMethods(BaseDocument, Document):
+    uuid = StringField()
+    name = StringField()
+    banks_id = IntField()
+    payment_type_id = IntField()
+    deleted__at = StringField(default=None)
+
+    @staticmethod
+    def find(query):
+        query['deleted_at'] = None
+        record = PaymentMethods.objects.filter(**query).first()
+        return format_mongo_object(record) if record else None
+
+    @staticmethod
+    def return_all_data():
+        payment_methods = PaymentMethods.objects().all()
+        return json.loads(payment_methods.to_json()) if payment_methods else {}
