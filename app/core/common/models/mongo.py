@@ -7,7 +7,12 @@ from app.core.common.transaction_notifications import (
 )
 
 from config.settings import AWS, TIME_EXPIRE_TMP_DATA
-from app.core.common.utils import meta_date
+from app.core.common.utils import (
+    get_date_from_str,
+    get_now,
+    meta_date,
+    validate_date
+    )
 import math
 import json
 from mongoengine import (
@@ -613,12 +618,193 @@ class LogsModel(DynamicDocument):
         return "Success"
 
 
+class Payments(BaseDocument, Document):
+    uuid = StringField()
+    payment_request_id = IntField()
+    disbursement_id = StringField()
+    date_at = DateTimeField()
+    original_amount = FloatField()
+    applied_amount = FloatField()
+    capital = FloatField()
+    total_charges = FloatField()
+    debt_left = StringField()
+    meta_charges = StringField()
+    meta_calculate = StringField()
+    created_by = DateTimeField()
+    updated_by = DateTimeField()
+    deleted_by = DateTimeField()
+
+    @staticmethod
+    def find(to_date, query):
+        query['deleted_at'] = None
+        query['date_at__lte'] = to_date
+        payments = Payments.objects.filter(**query)
+
+        return [format_mongo_object(pay) for pay in payments]
+
+    @staticmethod
+    def find_first(query):
+        query['deleted_at'] = None
+
+        payment = Payments.objects.filter(**query).all()
+        print(payment)
+        return format_mongo_object(payment[0]) if payment else None
+
+    @staticmethod
+    def find_payments_by_disbursements_ids(params) -> dict:
+        # Get default params -------------------------------------------------
+        page_number = int(params.get("params", {}).get("pageNumber", 1))
+        date_paid = params.get("params", {}).get("paid_at", [])
+        paid_at = get_date_from_str(
+            date_paid) if type(date_paid) == str else date_paid
+        per_page = int(params.get("params", {}).get("perPage", 15))
+        disbursements_ids = params.get("disbursements_ids", [])
+        offset = (page_number - 1) * per_page
+
+        # format and validate date --------------------------------------------
+        date_from = (
+            paid_at[0] if len(paid_at) > 0 and validate_date(
+                paid_at[0]) else None
+        )
+        date_to = (
+            paid_at[1] if len(paid_at) > 1 and validate_date(
+                paid_at[1]) else get_now()
+        )
+
+        # Build query ---------------------------------------------------------
+        query = {}
+        if date_from:
+            query = {
+                'disbursement_id__in': disbursements_ids,
+                'date_at__gte': date_from,
+                'date_at__lte': date_to,
+                'deleted_at': None
+            }
+        else:
+            query = {
+                'disbursement_id__in': disbursements_ids,
+                'deleted_at': None
+            }
+
+        payments = Payments.objects.filter(
+            **query).skip(offset).limit(per_page)
+
+        count = Payments.objects(**query).count()
+
+        return {
+            "payments": [format_mongo_object(pay) for pay in payments],
+            "total_record": len(payments),
+            "total_pages": math.ceil(count / per_page),
+            "per_page": per_page,
+            "page_number": page_number,
+        }
+
+    @staticmethod
+    def find_all(query, order=None, format=False):
+        query['deleted_at'] = None
+        query['updated_at__ne'] = None
+        sub_query = Payments.objects.filter(**query)
+
+        if order:
+            sub_query = Payments.objects.filter(
+                **query).order_by('-date_at')
+
+        payments = sub_query.all()
+
+        if format:
+            return payments
+
+        return [format_mongo_object(pay) for pay in payments]
+
+    @staticmethod
+    def get_meta(path):
+        bucket = AWS['payment_bucket']
+        data = S3ServiceProvider.get(path, bucket)
+        return data
+
+    @staticmethod
+    def save_meta(query, column, data):
+        query['deleted_at'] = None
+        record = Payments.objects.filter(**query).first()
+        file_path = (
+            f'payment_request/{column}/{meta_date()}/{record.sign}.json')
+        bucket = AWS['payment_bucket']
+        S3ServiceProvider.put(data, file_path, bucket)
+        data = {}
+        data["updated_at"] = get_now()
+        data[column] = file_path
+        record = Payments.objects(**query).modify(**data)
+        return record.reload()
+
+    @staticmethod
+    def update(query, data):
+        query['deleted_at'] = None
+        record = Payments.objects.filter(**query).first()
+        data["updated_at"] = get_now()
+        for key, value in data.items():
+            setattr(record, key, value)
+        NotifyTransaction.notify(record)
+        Payments.objects(**query).modify(**data)
+
+        return record
+
+    @staticmethod
+    def delete(query):
+        data = {}
+        data["deleted_at"] = get_now()
+        record = Payments.objects(**query).modify(**data)
+
+        for key, value in data.items():
+            setattr(record, key, value)
+
+        return record
+
+    @staticmethod
+    def filter_records(query, fields_to_get, order):
+        query['deleted_at'] = None
+        sub_query = Payments.objects(**query) \
+            .only(*fields_to_get)
+
+        if order:
+            sub_query = sub_query \
+                .order_by('-created_at') \
+
+        sub_query.all()
+
+        result = (
+            [format_mongo_object(data, fields_to_get) for data in sub_query]
+            if fields_to_get
+            else [format_mongo_object(data) for data in sub_query]
+        )
+
+        return result
+
+    @staticmethod
+    def get_duplicate_payments():
+
+        result = Payments._get_collection().aggregate([
+            {'$match': {
+                'deleted_at': None
+            }},
+            {'$group': {
+                '_id': {'payment_request_id': '$payment_request_id',
+                        'disbursement_id': '$disbursement_id'},
+                'count_payments': {'$sum': 1}
+            }},
+            {'$match': {
+                'count_payments': {'$gt': 1}
+            }},
+        ])
+
+        return [dict(pay['_id']) for pay in result] if result else []
+
+
 class PaymentTypes(BaseDocument, Document):
     uuid = StringField()
     name = StringField()
-    deleted_by = StringField()
-    created_by = StringField()
-    updated_by = StringField()
+    deleted_by = DateTimeField()
+    created_by = DateTimeField()
+    updated_by = DateTimeField()
 
     @staticmethod
     def find(query=None):
@@ -630,16 +816,17 @@ class PaymentTypes(BaseDocument, Document):
 
 
 class PaymentReturns(BaseDocument, Document):
-    amount = StringField()
-    payment_request_id = StringField()
-    refunded_at = StringField()
-    refunded_by = StringField()
-    incoming_bank = StringField()
+    amount = FloatField()
     description = StringField()
-    outbound_bank_id = StringField()
-    created_by = StringField()
-    refundable = StringField()
-    updated_at = DateTimeField(required=False)
+    payment_request_id = IntField()
+    incoming_bank = IntField()
+    outbound_bank_id = IntField()
+    refundable = IntField()
+    refunded_at = DateTimeField()
+    refunded_by = IntField()
+    created_by = IntField()
+    created_at = DateTimeField()
+    updated_at = DateTimeField()
 
     @staticmethod
     def find(query):
@@ -651,7 +838,7 @@ class PaymentReturns(BaseDocument, Document):
     @staticmethod
     def update(query, data):
         query['deleted_at'] = None
-        data["updated_at"] = datetime.datetime.utcnow
+        data["updated_at"] = get_now()
         record = PaymentReturns.objects(**query).modify(**data)
 
         for key, value in data.items():
@@ -662,7 +849,8 @@ class PaymentReturns(BaseDocument, Document):
     @staticmethod
     def find_all(query, not_order=None):
         query['deleted_at'] = None
-        payments_return = PaymentReturns.objects.filter(**query).order_by(not_order).all()
+        payments_return = PaymentReturns.objects.filter(
+            **query).order_by('-created_at')
 
         if not_order:
             payments_return = PaymentReturns.objects.filter(**query).all()
