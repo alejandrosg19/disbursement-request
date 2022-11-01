@@ -986,6 +986,9 @@ class DisbursementHandler:
                 "id": payment_request.get("payment_method_id", 0)
             })
 
+            meta_request = PaymentRequestSqlQuerySet.get_meta(
+               {"id": payment["payment_request_id"]}, 'meta_request')
+
             meta_calculate = PaymentsQuerySet.get_meta(
                 payment['meta_calculate'])
             info_meta_calculate = utils.bytes_to_json(meta_calculate)
@@ -1010,7 +1013,7 @@ class DisbursementHandler:
                 "id": payment["id"],
                 "application": payment["disbursement_id"],
                 "uid_application": uid_application,
-                'pay_at': str(payment['date_at']),
+                'pay_at': str(meta_request['date']),
                 'amount': round(float(payment['original_amount']), 2),
                 'capital': round(float(payment['capital']), 2),
                 'total_charges': round(float(payment['total_charges']), 2),
