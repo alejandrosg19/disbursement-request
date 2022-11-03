@@ -21,6 +21,7 @@ from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
 from app.api.v1.serializers.contact import (
+    DeleteInfoContactResponseSerializer,
     GeneralContactBank,
     FindOrCreateContactResponseSerializer,
     FindOrCreateContactSerializer,
@@ -541,6 +542,27 @@ class CreditLineView:
             result = CreditLineHandler.delete_credit_line(params)
             response.status = falcon.HTTP_200
             response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=DeleteInfoContactResponseSerializer,
+            HTTP_403=None
+        ), tags=['Delete info contact']
+    )
+    def on_delete_credit_line_payments_and_disbursements(self, request, response, contact_id):
+        """
+        Delete credit line, payments and disbursement
+        """
+        params = {
+            'contactId': contact_id
+        }
+        try:
+            result = CreditLineHandler.delete_credit_line_payments_and_disbursements(params)
+            response.status = falcon.HTTP_200
+            response.media = result
+
         except Exception as e:
             format_error(e, response)
 
