@@ -16,13 +16,16 @@ from app.core.common.infraestructure.utils import (
     credit_line_utils
 )
 from app.core.common.infraestructure.queryset import (
+    ContactQuerySet,
     CreditLinesQuerySet,
+    PaymentRequestSqlQuerySet,
     ProductsQuerySet,
     PaymentsQuerySet,
     DisbursementQuerySet,
     CreditLinesRequestQuerySet
 )
 from app.core.common.exceptions import (
+    ContactNotFound,
     ProductNotFound,
     CreditLineExist,
     InvalidAmount,
@@ -333,6 +336,75 @@ class CreditLineHandler:
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data_to_update)
 
         return {'uid': credit_line.uuid}
+
+    @staticmethod
+    def delete_credit_line_payments_and_disbursements(params: dict) -> dict:
+        contact_id = params.get('contactId')
+
+        contact = ContactQuerySet.find({
+            'document': contact_id,
+            'deleted_at': None
+        })
+
+        if not contact:
+            raise ContactNotFound(contact_id)
+
+        disbursements = DisbursementQuerySet.find_all({
+            'contact_id': contact['id'],
+            'deleted_at': None
+        })
+
+        credit_lines = CreditLinesQuerySet.find_all({
+            'contact_id': contact['id'],
+            'deleted_at': None,
+            'is_active': True
+        })
+
+        payment_requests = PaymentRequestSqlQuerySet.find_all_by_query({
+            'contact_id': contact['id'],
+            'deleted_at': None,
+        })
+
+        data = {
+            'deleted_at': get_now()
+        }
+
+        res = {
+            'message': 'Success'
+        }
+
+        if disbursements:
+            all_disbursements = []
+            for disbursement in disbursements:
+                DisbursementQuerySet.update({'uuid': disbursement.uuid}, data)
+                all_disbursements.append(disbursement.uuid)
+            res['disbursements_uid'] = all_disbursements
+
+        if credit_lines:
+            all_credit_lines = []
+            for credit_line in credit_lines:
+                CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
+                all_credit_lines.append(credit_line.uuid)
+            res['credit_line_uid'] = all_credit_lines
+
+        all_payments_uuid = []
+        if payment_requests:
+            all_payment_requests = []
+            for payment_request in payment_requests:
+                all_payment_requests.append(payment_request.uuid)
+                payments = PaymentsQuerySet.find_all({
+                    'payment_request_id': payment_request.id,
+                    'deleted_at': None
+                })
+                for payment in payments:
+                    all_payments_uuid.append(payment['uuid'])
+                    PaymentsQuerySet.update({'uuid': payment['uuid']}, data)
+                PaymentRequestSqlQuerySet.update({'uuid': payment_request.uuid}, data)
+
+            res['payment_requests_uid'] = all_payment_requests
+            res['payments_uid'] = all_payments_uuid
+
+        return res
 
     @staticmethod
     def delete_credit_line(params: dict) -> dict:

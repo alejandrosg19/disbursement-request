@@ -226,3 +226,15 @@ class FindOrCreateContactResponseSerializer(BaseModel):
         None,
         example={"id": "4665fcc5-e492-493e-9be1-9d8566e4c2c4"},
         description="Unique identifier of the contact")
+
+
+class DeleteInfoContact(BaseModel):
+    message: str = field_handler('SUCCESS', req=...)
+    disbursements_uid: str = field_handler('GENERAL_UUID')
+    credit_line_uid: str = field_handler('GENERAL_UUID')
+    payment_requests_uid: str = field_handler('GENERAL_UUID')
+    payments_uid: str = field_handler('GENERAL_UUID')
+
+
+class DeleteInfoContactResponseSerializer(BaseModel):
+    data: Optional[DeleteInfoContact]

@@ -972,15 +972,21 @@ class DisbursementHandler:
         info_payments = PaymentsQuerySet.find_payments_by_disbursements_ids(
             params)
         list_paymests = []
-
+        payment_request = None
+        meta_request = None
         for payment in info_payments.get("payments", []):
 
             if int(float(payment['original_amount'])) <= 0:
                 continue
 
-            payment_request = PaymentRequestSqlQuerySet.find({
-                "id": payment["payment_request_id"]
-            })
+            if (not payment_request or
+                    (payment_request and payment_request.get('id', None) != payment["payment_request_id"])):
+                payment_request = PaymentRequestSqlQuerySet.find({
+                    "id": payment["payment_request_id"]
+                })
+
+                meta_request = PaymentRequestSqlQuerySet.get_meta(
+                    {"id": payment["payment_request_id"]}, 'meta_request')
 
             payment_methods = PaymentMethodsQuerySet.find({
                 "id": payment_request.get("payment_method_id", 0)
@@ -1010,7 +1016,7 @@ class DisbursementHandler:
                 "id": payment["id"],
                 "application": payment["disbursement_id"],
                 "uid_application": uid_application,
-                'pay_at': str(payment['date_at']),
+                'pay_at': str(meta_request['date']),
                 'amount': round(float(payment['original_amount']), 2),
                 'capital': round(float(payment['capital']), 2),
                 'total_charges': round(float(payment['total_charges']), 2),

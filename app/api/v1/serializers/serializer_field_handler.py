@@ -88,6 +88,15 @@ def field_handler(field: str, req: str = None) -> Field:
             req,
             example='approved',
             description=message_handler('STATE_PROCESS')),
+        'GENERAL_UUID': Field(
+            req,
+            example=["53c63eb6-d6b2-67e1-aa29-3c2b914d3215"],
+            description=message_handler('GENERAL_UUID')),
+        'SUCCESS': Field(
+            req,
+            example='Success',
+            description=message_handler('STATE_PROCESS')),
+
     }
 
     return fields[field]
