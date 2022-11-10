@@ -537,7 +537,7 @@ def storage_of_lines_with_many_disbursements():
             'contactId': credit_line['contact_id'],
             'productId': credit_line['product_id'],
             'params': {
-                'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS),
+                # 'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS),
                 'validateRedis': False
             }})
         # PurchaseProcess.get_info(credit_line['uid'])
