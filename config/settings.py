@@ -165,7 +165,7 @@ STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS = ["request-disbursed"]
 KEYS_NOT_SAVED_REDIS = ["logCalSentry", "checkStatesInCal", "validateRedis"]
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = environ.get(
-        'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 1)
+        'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5)
 
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"
