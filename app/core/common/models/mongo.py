@@ -805,7 +805,6 @@ class PaymentRequest(BaseDocument, Document):
     sign = StringField()
     date_to_calculate = DateTimeField()
     freezed_on = DateTimeField()
-    sign = StringField()
     amount = FloatField()
     reference = StringField()
     amount_applied = FloatField()
@@ -845,8 +844,7 @@ class PaymentRequest(BaseDocument, Document):
     @staticmethod
     def find_all_by_query(query):
         payment_request = PaymentRequest.objects.filter(**query)
-        print(payment_request)
-        return json.loads(payment_request.to_json()) if payment_request else {}
+        return [*payment_request]
 
     @staticmethod
     def save_meta(query, column, data):
@@ -947,7 +945,11 @@ class PaymentMethods(BaseDocument, Document):
     @staticmethod
     def return_all_data():
         payment_methods = PaymentMethods.objects().all()
-        return json.loads(payment_methods.to_json()) if payment_methods else {}
+
+        if not payment_methods:
+            return []
+
+        return [format_mongo_object(pay_method) for pay_method in payment_methods]
 
 
 class PaymentReturns(BaseDocument, Document):

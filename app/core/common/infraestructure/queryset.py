@@ -13,14 +13,16 @@ from app.core.common.models.mongo import (
     ReverseModel,
     CreditLinesRequestModel,
     LogsModel,
-    TmpData
+    TmpData,
+    PaymentMethods,
+    PaymentRequest
 )
 from app.core.common.models.mysql import (
     Payments,
     PaymentReturns,
     CreditLines,
-    PaymentRequest,
-    PaymentMethods,
+    # PaymentRequest,
+    # PaymentMethods,
     ApplicationFreezes,
     PaymentType
 )
@@ -582,8 +584,8 @@ class PaymentRequestSqlQuerySet:
         return json.loads(result)
 
     @staticmethod
-    def save_record(query):
-        result = PaymentRequest.save_record(query)
+    def save_record(data):
+        result = PaymentRequest.save_record(data)
         return result
 
     @staticmethod
