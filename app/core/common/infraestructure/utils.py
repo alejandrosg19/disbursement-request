@@ -17,6 +17,7 @@ class credit_line_utils:
                         'balance': credit_line.balance
                     }
                 ],
+                'id': str(credit_line.id),
                 'credit_line': int(credit_line.uid),
                 'is_active': credit_line.is_active,
                 'is_blocked': credit_line.is_blocked,
