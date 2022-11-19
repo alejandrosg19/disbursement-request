@@ -397,13 +397,24 @@ class OtpProcess:
         meta["total_value"] = total_return
 
         query_disbursement = {
-            "uid": purchase_id,
-            "flow_state__in": [
-                DisbursementStatus.DISBURSED.value
-            ]
+            "uid": purchase_id
         }
+
         disbursement = DisbursementQuerySet.find(query_disbursement)
         if not disbursement:
+            raise DisbursementNotFound
+
+        if disbursement.flow_state == DisbursementStatus.REVERSED.value:
+            return {
+                "credit_line": "-",
+                "purchase_id": purchase_id,
+                "balance": "-",
+                "status": PurchaseProcessStatusResponse.APPROVED.value,
+                "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
+                "created_at": str(disbursement.updated_at)
+            }
+
+        if disbursement.flow_state != DisbursementStatus.DISBURSED.value:
             raise DisbursementNotFound
 
         if total_return < 0:
