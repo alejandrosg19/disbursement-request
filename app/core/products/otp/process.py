@@ -408,7 +408,7 @@ class OtpProcess:
             return {
                 "credit_line": "-",
                 "purchase_id": purchase_id,
-                "balance": "-",
+                "balance": 0,
                 "status": PurchaseProcessStatusResponse.APPROVED.value,
                 "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
                 "created_at": str(disbursement.updated_at)
