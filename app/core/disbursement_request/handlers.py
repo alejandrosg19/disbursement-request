@@ -559,6 +559,7 @@ class DisbursementHandler:
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
         debt_date = params.get('debtDate', "")
+        id_disbursement = params.get('idDisbursement', "")
 
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
@@ -582,6 +583,12 @@ class DisbursementHandler:
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid'])
         }
+
+        if id_disbursement:
+            if ObjectId.is_valid(id_disbursement):
+                disbursed_query['id'] = id_disbursement
+            else:
+                disbursed_query['uid'] = id_disbursement
 
         if disbursed:
             array_dates = (json.loads(disbursed)
@@ -617,6 +624,7 @@ class DisbursementHandler:
             params,
             disbursed_query
         )
+
         return DisbursementHandler.add_additional_information(
             info_disbursements=info_disbursements,
             product=product,
