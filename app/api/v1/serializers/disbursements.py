@@ -311,6 +311,12 @@ class ItemsGetDisbursementFilters(BaseModel):
             "True: consult the calculator for the debt and payment plan of the"
             "disbursements in all the states. False(default): Query a"
             "calculator for only disbursements in the disbursed state."))
+    idDisbursement: Optional[str] = Field(
+        None,
+        example="637cd9a4cbe2716e60f2dc38",
+        description=(
+            "This parameter is used to find the id of the disbursement quickly, "
+            "and only returns that disbursement if found, it receives both the ObjectId and the uid."))
 
 
 class GeneralContact(BaseModel):
