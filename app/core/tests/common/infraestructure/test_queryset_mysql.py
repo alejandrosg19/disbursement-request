@@ -11,12 +11,11 @@ from sqlalchemy.event import listens_for
 
 
 from config import Base, Session
-from app.core.common.models.mysql import PaymentRequest, PaymentReturns, Payments
+from app.core.common.models.mysql import PaymentRequest, Payments
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet,
-    PaymentsReturnQuerySet,
 )
 
 
@@ -828,7 +827,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             assert getattr(result[0], key) == expected[0][key]
         mock_session.assert_called_once_with()
 
-    @patch(resolve_models_path("mysql.Session"))
+    """ @patch(resolve_models_path("mysql.Session"))
     def test_get_unprocessed_payments(self, mock_session):
         # Prepare models and request
         # method not query
@@ -865,10 +864,10 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         assert type(result) == list
         assert len(result) == 1
         for key in expected[0].keys():
-            assert result[0][key] == expected[0][key]
+            assert result[0][key] == expected[0][key] """
 
 
-@pytest.mark.usefixtures("session")
+""" @pytest.mark.usefixtures("session")
 class TestPaymentsReturnSqlQuerySet(TestCase):
 
     @patch(resolve_models_path("mysql.Session"))
@@ -1018,6 +1017,8 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
         mock_session.assert_called_once_with()
+
+ """
 
 
 @pytest.mark.usefixtures("session")

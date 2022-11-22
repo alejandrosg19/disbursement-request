@@ -951,7 +951,7 @@ class PaymentMethods(BaseDocument, Document):
 
 
 class PaymentReturns(BaseDocument, Document):
-    amount = FloatField()
+    """ amount = FloatField()
     description = StringField()
     payment_request_id = IntField()
     incoming_bank = IntField()
@@ -959,14 +959,30 @@ class PaymentReturns(BaseDocument, Document):
     refundable = IntField()
     refunded_at = DateTimeField()
     refunded_by = IntField()
-    created_by = IntField()
-    created_at = DateTimeField()
-    updated_at = DateTimeField()
+    created_by = IntField() """
+    amount = StringField()
+    description = StringField()
+    payment_request_id = StringField()
+    incoming_bank_id = StringField()
+    outbound_bank_id = StringField()
+    refundable = StringField()
+    refunded_at = StringField()
+    refunded_by = StringField()
+    created_by = StringField()
 
     @staticmethod
     def find(query):
         query['deleted_at'] = None
         payment_returns = PaymentReturns.objects.filter(**query).first()
+
+        # TODO convert int to string, if None string None
+        # print(payment_returns.to_mongo(None).to_dict())
+        # print('######', json.loads(payment_returns.to_json()))
+        # print('######',payment_returns.to_json())
+
+        for x in payment_returns:
+            if payment_returns[x] is None:
+                payment_returns[x] = 'None'
 
         return format_mongo_object(payment_returns)
 
@@ -989,6 +1005,11 @@ class PaymentReturns(BaseDocument, Document):
 
         if not_order:
             payments_return = PaymentReturns.objects.filter(**query).all()
+
+        for payments in payments_return:
+            for x in payments:
+                if payments[x] is None:
+                    payments[x] = 'None'
 
         return [format_mongo_object(pay) for pay in payments_return]
 

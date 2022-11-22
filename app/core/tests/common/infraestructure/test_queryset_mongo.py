@@ -1,9 +1,11 @@
+import datetime
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from mongoengine import connect, disconnect
 
-from app.core.common.infraestructure.queryset import ProductsQuerySet
+from app.core.common.infraestructure.queryset import PaymentsReturnQuerySet, ProductsQuerySet
 from app.core.common.models.mongo import ProductsModel
+from app.core.common.models.mongo import PaymentReturns
 
 
 def resolve_models_path(resource: str) -> str:
@@ -118,3 +120,138 @@ class TestProductsQuerySet(TestCase):
 
         # Close
         ProductsModel.drop_collection()
+
+
+class TestPaymentsReturnQuerySet(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        disconnect()
+        connect('mongoenginetest', host='mongomock://localhost')
+
+    @classmethod
+    def tearDownClass(cls):
+        disconnect()
+
+    @patch('app.core.common.base_classes.get_now')
+    def test_find(self, mock_get_now):
+
+        # Prepare model and request
+        PaymentReturns.drop_collection()
+
+        # Prepare mock
+        now = datetime.datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+
+        # Expected
+        expected = {
+            "created_at": str(now),
+            "id": "1",
+            "amount": "1000.0000000000",
+            "description": "description1",
+            "payment_request_id": "1",
+            "refundable": "1",
+            "created_by": "None",
+            "incoming_bank_id": "1",
+            "outbound_bank_id": "2",
+            "refunded_at": "None",
+            "refunded_by": "None",
+            "updated_at": str(now)
+        }
+        save_to_mongo = {
+            "amount": "1000.0000000000",
+            "description": "description1",
+            "payment_request_id": "1",
+            "refundable": "1",
+            "created_by": None,
+            "incoming_bank_id": "1",
+            "outbound_bank_id": "2",
+            "refunded_at": None,
+            "refunded_by": None,
+        }
+
+        PaymentReturns(**save_to_mongo).save()
+
+        # Run
+        result = PaymentsReturnQuerySet.find({'payment_request_id': '1'})
+
+        # Asserts
+        expected['id'] = result['id']
+        assert result == expected
+        assert type(result) == dict
+        mock_get_now.assert_called_with()
+        assert mock_get_now.call_count == 2
+
+        # Close
+        PaymentReturns.drop_collection()
+
+    @patch('app.core.common.base_classes.get_now')
+    def test_find_all(self, mock_get_now):
+
+        # Prepare model and request
+        PaymentReturns.drop_collection()
+        query = {
+            'refundable': '1'
+        }
+        is_not_order = None
+
+        # Prepare mock
+        now = datetime.datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+
+        # Expected
+        expected = [{
+            "amount": "3000.0000000000",
+            "description": "description3",
+            "payment_request_id": "3",
+            "refundable": "1",
+            "created_at": str(now),
+            'created_by': 'None',
+            'incoming_bank_id': 'None',
+            'outbound_bank_id': 'None',
+            'refunded_at': 'None',
+            'refunded_by': 'None',
+            'updated_at': 'None'
+        }]
+        save_to_mongo = {
+            "amount": "3000.0000000000",
+            "description": "description3",
+            "payment_request_id": "3",
+            "refundable": "1",
+            "created_at": str(now),
+            'created_by': None,
+            'deleted_at': None,
+            'incoming_bank_id': None,
+            'outbound_bank_id': None,
+            'refunded_at': None,
+            'refunded_by': None,
+            }
+        """ save_to_mongo_two = {
+            "amount": "1000.0000000000",
+            "description": "description1",
+            "payment_request_id": "1",
+            "refundable": "1",
+            "created_at": str(now),
+            'created_by': None,
+            'deleted_at': None,
+            'incoming_bank_id': None,
+            'outbound_bank_id': None,
+            'refunded_at': None,
+            'refunded_by': None,
+            'updated_at': None
+        }, """
+
+        PaymentReturns(**save_to_mongo).save()
+        # PaymentReturns(**save_to_mongo_two).save()
+
+        # Run
+        result = PaymentsReturnQuerySet.find_all(query, is_not_order)
+
+        # Asserts
+        expected[0]['id'] = result[0]['id']
+        expected[0]['updated_at'] = result[0]['updated_at']
+        assert type(result) == list
+        assert expected == result
+        mock_get_now.assert_called_once_with()
+
+        # Close
+        PaymentReturns.drop_collection()
