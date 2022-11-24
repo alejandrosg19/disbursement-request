@@ -640,5 +640,9 @@ class ItemReturnResponseSerializer(BaseModel):
     )
 
 
+class GeneralInfoDisbursementResponseSerializer(BaseModel):
+    disbursement: GeneralInfoDisbursement
+
+
 class DisbursementBankInfoResponseSerializer(BaseModel):
     data: InfoSavesuccessfullySave = "data saved successfully"

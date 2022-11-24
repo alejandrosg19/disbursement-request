@@ -45,6 +45,7 @@ from app.api.v1.serializers.disbursements import (
     DisbursementIsOpenResponseSerializer,
     DisbursementPaymentResponseSerializer,
     DisbursementPrepaidResponseSerializer,
+    GeneralInfoDisbursementResponseSerializer,
     GetAllDisbursementResponseSerializer,
     GetDisbursementFiltersResponseSerializer,
     ItemReturnResponseSerializer,
@@ -402,6 +403,32 @@ class ApplicationTransitionView:
                 "id": str(disbursement_updated['id']),
                 "uid": disbursement_updated['uid']
             }
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=ApplicationTransitionSerializer,
+        resp=Response(
+            HTTP_200=GeneralInfoDisbursementResponseSerializer,
+            HTTP_403=None
+        ), tags=['Disbursement']
+    )
+    def on_post_change_state_line(self, request, response, credit_line, new_state):
+        """
+        Change disbursement status for line
+        """
+        data = request.media if request.media else {}
+        params = {
+            'creditLineId': credit_line,
+            'state': new_state,
+        }
+        try:
+            disbursement_updated = DisbursementHandler.change_state_for_line(
+                params,
+                data
+            )
+            response.status = falcon.HTTP_200
+            response.media = disbursement_updated
         except Exception as e:
             format_error(e, response)
 
