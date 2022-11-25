@@ -975,10 +975,7 @@ class PaymentReturns(BaseDocument, Document):
         query['deleted_at'] = None
         payment_returns = PaymentReturns.objects.filter(**query).first()
 
-        # TODO convert int to string, if None string None
-        # print(payment_returns.to_mongo(None).to_dict())
-        # print('######', json.loads(payment_returns.to_json()))
-        # print('######',payment_returns.to_json())
+        # TODO convert int to string, if None string 'None'
 
         for x in payment_returns:
             if payment_returns[x] is None:
@@ -1006,6 +1003,7 @@ class PaymentReturns(BaseDocument, Document):
         if not_order:
             payments_return = PaymentReturns.objects.filter(**query).all()
 
+        # TODO if None string 'None'
         for payments in payments_return:
             for x in payments:
                 if payments[x] is None:

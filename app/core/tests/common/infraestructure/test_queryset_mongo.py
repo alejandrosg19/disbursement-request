@@ -253,5 +253,59 @@ class TestPaymentsReturnQuerySet(TestCase):
         assert expected == result
         mock_get_now.assert_called_once_with()
 
-        # Close
+    @patch('app.core.common.base_classes.get_now')
+    def test_update(self, mock_get_now):
+
         PaymentReturns.drop_collection()
+
+        # Prepare mock
+        now = datetime.datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+
+        # Prepare models and request
+        query = {
+            'description': 'description2'
+        }
+        data = {
+            'description': 'description2.0'
+        }
+
+        # Expected
+        other_fields = {
+            'created_by': None,
+            'deleted_at': None,
+            'incoming_bank_id': None,
+            'outbound_bank_id': None,
+            'refunded_at': None,
+            'refunded_by': None,
+        }
+        expected_attrs = {
+            "description": "description2.0",
+            "amount": "2000.0000000000",
+            "payment_request_id": '2',
+            "refundable": '0',
+            "created_at": now,
+            **other_fields
+        }
+        save_to_mongo = {
+            "description": "description2",
+            "amount": "2000.0000000000",
+            "payment_request_id": '2',
+            "refundable": '0',
+            "created_at": now,
+            'updated_at': now,
+            **other_fields
+        }
+
+        PaymentReturns(**save_to_mongo).save()
+
+        # Run
+        result = PaymentsReturnQuerySet.update(query, data)
+
+        # Asserts
+        expected_attrs['id'] = result.id
+        expected_attrs['updated_at'] = result.updated_at
+        assert type(result) == PaymentReturns
+        for key in expected_attrs.keys():
+            assert getattr(result, key) == expected_attrs[key]
+        mock_get_now.assert_called_once_with()
