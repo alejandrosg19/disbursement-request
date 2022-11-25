@@ -101,8 +101,9 @@ def notify(data_to_publish: dict, dates: dict):
         quota = value['quota']
         date_configuration = dates_with_config[quota['payment_date']]
         if(str(os.environ.get('APP_ENV', None) != 'local')):
-            EventNotification.notify_about_to_be_late_or_after(
-                app, quota, date_configuration)
+            pass
+            # EventNotification.notify_about_to_be_late_or_after(
+            #    app, quota, date_configuration)
 
 
 @shared_task
