@@ -3,9 +3,8 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 from mongoengine import connect, disconnect
 
-from app.core.common.infraestructure.queryset import PaymentsReturnQuerySet, ProductsQuerySet
-from app.core.common.models.mongo import ProductsModel
-from app.core.common.models.mongo import PaymentReturns
+from app.core.common.infraestructure.queryset import PaymentTypeSqlQuerySet, PaymentsReturnQuerySet, ProductsQuerySet
+from app.core.common.models.mongo import PaymentTypes, ProductsModel, PaymentReturns
 
 
 def resolve_models_path(resource: str) -> str:
@@ -122,7 +121,7 @@ class TestProductsQuerySet(TestCase):
         ProductsModel.drop_collection()
 
 
-class TestPaymentsReturnQuerySet(TestCase):
+class TestPaymentReturnsQuerySet(TestCase):
     @classmethod
     def setUpClass(cls):
         disconnect()
@@ -162,11 +161,8 @@ class TestPaymentsReturnQuerySet(TestCase):
             "description": "description1",
             "payment_request_id": "1",
             "refundable": "1",
-            "created_by": None,
             "incoming_bank_id": "1",
             "outbound_bank_id": "2",
-            "refunded_at": None,
-            "refunded_by": None,
         }
 
         PaymentReturns(**save_to_mongo).save()
@@ -224,7 +220,7 @@ class TestPaymentsReturnQuerySet(TestCase):
             'outbound_bank_id': None,
             'refunded_at': None,
             'refunded_by': None,
-            }
+        }
         """ save_to_mongo_two = {
             "amount": "1000.0000000000",
             "description": "description1",
@@ -309,3 +305,53 @@ class TestPaymentsReturnQuerySet(TestCase):
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
         mock_get_now.assert_called_once_with()
+
+
+class TestPaymentTypeQuerySet(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        disconnect()
+        connect('mongoenginetest', host='mongomock://localhost')
+
+    @classmethod
+    def tearDownClass(cls):
+        disconnect()
+
+    @patch('app.core.common.base_classes.get_now')
+    def test_find(self, mock_get_now):
+
+        PaymentTypes.drop_collection()
+
+        # Prepare mock
+        now = datetime.datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+
+        # Prepare model, request and expected
+        expected = {
+            'uuid': '6d47e2ba-6cd9-11ed-a1eb-0242ac120002',
+            'name': 'En linea',
+            'created_at': str(now),
+            'updated_at': str(now),
+            'deleted_at': 'None',
+            'created_by': 'None',
+            'updated_by': 'None',
+            'deleted_by': 'None'
+        }
+        save_to_mongo = {
+            'uuid': '6d47e2ba-6cd9-11ed-a1eb-0242ac120002',
+            'name': 'En linea',
+        }
+
+        # Save to mongo and run query
+        PaymentTypes(**save_to_mongo).save()
+        result = PaymentTypeSqlQuerySet.find({'name': 'En linea'})
+
+        # Asserts
+        expected['id'] = result['id']
+        assert result == expected
+        assert type(result) == dict
+        mock_get_now.assert_called_with()
+        assert mock_get_now.call_count == 2
+
+        # Close
+        PaymentTypes.drop_collection()

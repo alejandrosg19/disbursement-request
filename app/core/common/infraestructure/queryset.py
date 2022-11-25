@@ -1,6 +1,7 @@
 import json
 from app.core.common.models.mongo import (
     PaymentReturns,
+    PaymentTypes,
     ProductsModel,
     DisbursementsModel,
     DisbursementHistoricalModel,
@@ -22,7 +23,7 @@ from app.core.common.models.mysql import (
     PaymentRequest,
     PaymentMethods,
     ApplicationFreezes,
-    PaymentType
+
 )
 
 from app.core.common.utils import get_now, format_mongo_object
@@ -629,7 +630,7 @@ class PaymentsReturnQuerySet:
 class PaymentTypeSqlQuerySet:
     @staticmethod
     def find(query):
-        result = PaymentType.find(query)
+        result = PaymentTypes.find(query)
         return result
 
 

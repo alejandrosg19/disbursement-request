@@ -1013,16 +1013,28 @@ class PaymentReturns(BaseDocument, Document):
 
 
 class PaymentTypes(BaseDocument, Document):
-    uuid = StringField()
+    """ uuid = StringField()
     name = StringField()
     deleted_by = DateTimeField()
     created_by = DateTimeField()
-    updated_by = DateTimeField()
+    updated_by = DateTimeField() """
+    uuid = StringField()
+    name = StringField()
+    deleted_by = StringField()
+    created_by = StringField()
+    updated_by = StringField()
+    # TODO review deleted_at
+    deleted_at = StringField()
 
     @staticmethod
     def find(query=None):
         query = query if query else {}
         query['deleted_at'] = None
-        pay_type = PaymentTypes.objects.filter(**query).first()
+        payment_type = PaymentTypes.objects.filter(**query).first()
 
-        return format_mongo_object(pay_type)
+        # TODO if None string 'None'
+        for x in payment_type:
+            if payment_type[x] is None:
+                payment_type[x] = 'None'
+
+        return format_mongo_object(payment_type)
