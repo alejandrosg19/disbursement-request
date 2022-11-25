@@ -70,7 +70,8 @@ from app.core.common.exceptions import (
     QueryRequiredParams,
     FutureDatedDisbursement,
     DisbursementDatePriorOneAlreadyActive,
-    ContactNotFound
+    ContactNotFound,
+    DisbursementNotFound
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -967,8 +968,13 @@ class DisbursementHandler:
             query['uid'] = credit_line_id
 
         credit_line = CreditLinesQuerySet.find(query)
+
         disbursement = DisbursementQuerySet.find(
             {'credit_line_id': str(credit_line.id)})
+
+        if not disbursement:
+            raise DisbursementNotFound
+
         _, product, _ = get_base_records(
             {'productId': credit_line.product_id})
 
@@ -983,7 +989,7 @@ class DisbursementHandler:
 
         result = DisbursementHandler.change_state(params_change_state, data)
 
-        return {"disbursement": result}
+        return format_mongo_object(result)
 
     @staticmethod
     def get_payments_by_client(params: dict) -> object:

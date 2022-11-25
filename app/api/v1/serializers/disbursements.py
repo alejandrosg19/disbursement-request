@@ -641,7 +641,7 @@ class ItemReturnResponseSerializer(BaseModel):
 
 
 class GeneralInfoDisbursementResponseSerializer(BaseModel):
-    disbursement: GeneralInfoDisbursement
+    disbursement: Optional[GeneralInfoDisbursement]
 
 
 class DisbursementBankInfoResponseSerializer(BaseModel):
