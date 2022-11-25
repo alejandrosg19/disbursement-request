@@ -36,7 +36,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         for day in days_before_late:
             date_to_search = meta_date(add_or_substract_time(
-                parse_date(get_now()), {"days": day}, "sum"), True)
+                parse_date(get_now()), {"days": day}), True)
             only_dates.append(date_to_search)
             dates_with_config[date_to_search] = {
                 'days': day,
@@ -46,7 +46,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         for day in days_after_late:
             date_to_search = meta_date(add_or_substract_time(
-                parse_date(get_now()), {"days": day}), True)
+                parse_date(get_now()), {"days": day}, "sum"), True)
             only_dates.append(date_to_search)
             dates_with_config[date_to_search] = {
                 'days': day,
@@ -100,10 +100,10 @@ def notify(data_to_publish: dict, dates: dict):
         app = value['application']
         quota = value['quota']
         date_configuration = dates_with_config[quota['payment_date']]
-        if(str(os.environ.get('APP_ENV', None) != 'local')):
-            pass
-            # EventNotification.notify_about_to_be_late_or_after(
-            #    app, quota, date_configuration)
+        if(str(os.environ.get('APP_ENV', None) != 'local')
+                and date_configuration['type'] == 'overdue'):
+            EventNotification.notify_about_to_be_late_or_after(
+               app, quota, date_configuration)
 
 
 @shared_task
