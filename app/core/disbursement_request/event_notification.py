@@ -1,13 +1,13 @@
-import json
-from os import environ
+# import json
+# from os import environ
 from config import logger
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import CalculateProcess
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
-from app.core.common.infraestructure.event_bridge_service_provider import (
-    EventBridgeServiceProvider
-)
+# from app.core.common.infraestructure.event_bridge_service_provider import (
+#     EventBridgeServiceProvider
+# )
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     CreditLinesQuerySet
@@ -67,15 +67,15 @@ class EventNotification:
             }
         }
         try:
-            source = environ.get(
-                'SOURCE_SEND_EMAIL',
-                'comunications.aliatu.email.templates')
-            EventBridgeServiceProvider.put_events(
-                source=source,
-                detail_type='Notification',
-                detail=json.dumps(data_to_send)
-            )
-            logger.info("Final publicada info a: {}".format(email))
+            # source = environ.get(
+            #     'SOURCE_SEND_EMAIL',
+            #     'comunications.aliatu.email.templates')
+            # EventBridgeServiceProvider.put_events(
+            #     source=source,
+            #     detail_type='Notification',
+            #     detail=json.dumps(data_to_send)
+            # )
+            logger.info("Final publicada info a: {} - desembolso: {}".format(email, app.get('uid', None)))
         except Exception as e:
             error = 'Error when notifying approximation of payment date {} \n data send: {}'.format(
                 e, data_to_send)
