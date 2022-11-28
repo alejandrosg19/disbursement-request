@@ -989,7 +989,7 @@ class DisbursementHandler:
 
         result = DisbursementHandler.change_state(params_change_state, data)
 
-        return format_mongo_object(result)
+        return result
 
     @staticmethod
     def get_payments_by_client(params: dict) -> object:
