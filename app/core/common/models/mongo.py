@@ -951,35 +951,20 @@ class PaymentMethods(BaseDocument, Document):
 
 
 class PaymentReturns(BaseDocument, Document):
-    """ amount = FloatField()
+    amount = FloatField()
     description = StringField()
     payment_request_id = IntField()
-    incoming_bank = IntField()
+    incoming_bank_id = IntField()
     outbound_bank_id = IntField()
     refundable = IntField()
     refunded_at = DateTimeField()
     refunded_by = IntField()
-    created_by = IntField() """
-    amount = StringField()
-    description = StringField()
-    payment_request_id = StringField()
-    incoming_bank_id = StringField()
-    outbound_bank_id = StringField()
-    refundable = StringField()
-    refunded_at = StringField()
-    refunded_by = StringField()
-    created_by = StringField()
+    created_by = IntField()
 
     @staticmethod
     def find(query):
         query['deleted_at'] = None
         payment_returns = PaymentReturns.objects.filter(**query).first()
-
-        # TODO convert int to string, if None string 'None'
-
-        for x in payment_returns:
-            if payment_returns[x] is None:
-                payment_returns[x] = 'None'
 
         return format_mongo_object(payment_returns)
 
@@ -1003,38 +988,20 @@ class PaymentReturns(BaseDocument, Document):
         if not_order:
             payments_return = PaymentReturns.objects.filter(**query).all()
 
-        # TODO if None string 'None'
-        for payments in payments_return:
-            for x in payments:
-                if payments[x] is None:
-                    payments[x] = 'None'
-
         return [format_mongo_object(pay) for pay in payments_return]
 
 
 class PaymentTypes(BaseDocument, Document):
-    """ uuid = StringField()
+    uuid = StringField()
     name = StringField()
     deleted_by = DateTimeField()
     created_by = DateTimeField()
-    updated_by = DateTimeField() """
-    uuid = StringField()
-    name = StringField()
-    deleted_by = StringField()
-    created_by = StringField()
-    updated_by = StringField()
-    # TODO review deleted_at
-    deleted_at = StringField()
+    updated_by = DateTimeField()
 
     @staticmethod
     def find(query=None):
         query = query if query else {}
         query['deleted_at'] = None
         payment_type = PaymentTypes.objects.filter(**query).first()
-
-        # TODO if None string 'None'
-        for x in payment_type:
-            if payment_type[x] is None:
-                payment_type[x] = 'None'
 
         return format_mongo_object(payment_type)

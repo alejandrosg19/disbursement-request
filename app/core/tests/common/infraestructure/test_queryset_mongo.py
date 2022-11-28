@@ -133,42 +133,36 @@ class TestPaymentReturnsQuerySet(TestCase):
 
     @patch('app.core.common.base_classes.get_now')
     def test_find(self, mock_get_now):
-
-        # Prepare model and request
         PaymentReturns.drop_collection()
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Expected
+        # Prepare expected and save
         expected = {
-            "created_at": str(now),
-            "id": "1",
-            "amount": "1000.0000000000",
-            "description": "description1",
-            "payment_request_id": "1",
-            "refundable": "1",
-            "created_by": "None",
-            "incoming_bank_id": "1",
-            "outbound_bank_id": "2",
-            "refunded_at": "None",
-            "refunded_by": "None",
-            "updated_at": str(now)
+            'updated_at': str(now),
+            'created_at': str(now),
+            'amount': 8000.0,
+            'description': 'description1',
+            'payment_request_id': 1,
+            'refundable': 0,
+            "incoming_bank_id": 1,
+            "outbound_bank_id": 2
         }
         save_to_mongo = {
-            "amount": "1000.0000000000",
+            "amount": 8000,
             "description": "description1",
-            "payment_request_id": "1",
-            "refundable": "1",
-            "incoming_bank_id": "1",
-            "outbound_bank_id": "2",
+            "payment_request_id": 1,
+            "refundable": 0,
+            "incoming_bank_id": 1,
+            "outbound_bank_id": 2,
         }
 
         PaymentReturns(**save_to_mongo).save()
 
         # Run
-        result = PaymentsReturnQuerySet.find({'payment_request_id': '1'})
+        result = PaymentsReturnQuerySet.find({"payment_request_id": 1})
 
         # Asserts
         expected['id'] = result['id']
@@ -182,11 +176,11 @@ class TestPaymentReturnsQuerySet(TestCase):
 
     @patch('app.core.common.base_classes.get_now')
     def test_find_all(self, mock_get_now):
+        PaymentReturns.drop_collection()
 
         # Prepare model and request
-        PaymentReturns.drop_collection()
         query = {
-            'refundable': '1'
+            'refundable': 0
         }
         is_not_order = None
 
@@ -194,64 +188,52 @@ class TestPaymentReturnsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Expected
+        # Prepare expected and save
         expected = [{
-            "amount": "3000.0000000000",
-            "description": "description3",
-            "payment_request_id": "3",
-            "refundable": "1",
+            "updated_at": str(now),
             "created_at": str(now),
-            'created_by': 'None',
-            'incoming_bank_id': 'None',
-            'outbound_bank_id': 'None',
-            'refunded_at': 'None',
-            'refunded_by': 'None',
-            'updated_at': 'None'
-        }]
-        save_to_mongo = {
-            "amount": "3000.0000000000",
-            "description": "description3",
-            "payment_request_id": "3",
-            "refundable": "1",
-            "created_at": str(now),
-            'created_by': None,
-            'deleted_at': None,
-            'incoming_bank_id': None,
-            'outbound_bank_id': None,
-            'refunded_at': None,
-            'refunded_by': None,
-        }
-        """ save_to_mongo_two = {
-            "amount": "1000.0000000000",
+            "amount": 8000.0,
             "description": "description1",
-            "payment_request_id": "1",
-            "refundable": "1",
+            "payment_request_id": 1,
+            "refundable": 0,
+            },
+            {
+            "updated_at": str(now),
             "created_at": str(now),
-            'created_by': None,
-            'deleted_at': None,
-            'incoming_bank_id': None,
-            'outbound_bank_id': None,
-            'refunded_at': None,
-            'refunded_by': None,
-            'updated_at': None
-        }, """
-
+            "amount": 3000.0,
+            "description": "description2",
+            "payment_request_id": 2,
+            "refundable": 0,
+            }
+        ]
+        save_to_mongo = {
+            "amount": 8000,
+            "description": "description1",
+            "payment_request_id": 1,
+            "refundable": 0,
+            }
+        save_to_mongo_two = {
+            "amount": 3000,
+            "description": "description2",
+            "payment_request_id": 2,
+            "refundable": 0,
+            }
         PaymentReturns(**save_to_mongo).save()
-        # PaymentReturns(**save_to_mongo_two).save()
+        PaymentReturns(**save_to_mongo_two).save()
 
         # Run
         result = PaymentsReturnQuerySet.find_all(query, is_not_order)
 
         # Asserts
-        expected[0]['id'] = result[0]['id']
-        expected[0]['updated_at'] = result[0]['updated_at']
+        for i, data in enumerate(result, start=0):
+            expected[i]['id'] = data['id']
         assert type(result) == list
         assert expected == result
-        mock_get_now.assert_called_once_with()
+        mock_get_now.assert_called_with()
+        assert mock_get_now.call_count == 4
 
     @patch('app.core.common.base_classes.get_now')
     def test_update(self, mock_get_now):
-
         PaymentReturns.drop_collection()
 
         # Prepare mock
@@ -260,37 +242,26 @@ class TestPaymentReturnsQuerySet(TestCase):
 
         # Prepare models and request
         query = {
-            'description': 'description2'
+            'description': 'description1'
         }
         data = {
-            'description': 'description2.0'
+            'description': 'description2'
         }
 
-        # Expected
-        other_fields = {
-            'created_by': None,
-            'deleted_at': None,
-            'incoming_bank_id': None,
-            'outbound_bank_id': None,
-            'refunded_at': None,
-            'refunded_by': None,
-        }
-        expected_attrs = {
-            "description": "description2.0",
-            "amount": "2000.0000000000",
-            "payment_request_id": '2',
-            "refundable": '0',
-            "created_at": now,
-            **other_fields
+        # Prepare expected and save
+        expected = {
+            'created_at': now,
+            'updated_at': now,
+            'amount': 8000.0,
+            'description': 'description2',
+            'payment_request_id': 1,
+            'refundable': 0,
         }
         save_to_mongo = {
-            "description": "description2",
-            "amount": "2000.0000000000",
-            "payment_request_id": '2',
-            "refundable": '0',
-            "created_at": now,
-            'updated_at': now,
-            **other_fields
+            "amount": 8000,
+            "description": "description1",
+            "payment_request_id": 1,
+            "refundable": 0,
         }
 
         PaymentReturns(**save_to_mongo).save()
@@ -299,12 +270,13 @@ class TestPaymentReturnsQuerySet(TestCase):
         result = PaymentsReturnQuerySet.update(query, data)
 
         # Asserts
-        expected_attrs['id'] = result.id
-        expected_attrs['updated_at'] = result.updated_at
+        expected['id'] = result.id
+        expected['updated_at'] = result.updated_at
         assert type(result) == PaymentReturns
-        for key in expected_attrs.keys():
-            assert getattr(result, key) == expected_attrs[key]
-        mock_get_now.assert_called_once_with()
+        for key in expected.keys():
+            assert getattr(result, key) == expected[key]
+        mock_get_now.assert_called_with()
+        assert mock_get_now.call_count == 2
 
 
 class TestPaymentTypeQuerySet(TestCase):
@@ -326,17 +298,13 @@ class TestPaymentTypeQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare model, request and expected
+        # Prepare expected and save
         expected = {
+            'updated_at': str(now),
+            'created_at': str(now),
             'uuid': '6d47e2ba-6cd9-11ed-a1eb-0242ac120002',
             'name': 'En linea',
-            'created_at': str(now),
-            'updated_at': str(now),
-            'deleted_at': 'None',
-            'created_by': 'None',
-            'updated_by': 'None',
-            'deleted_by': 'None'
-        }
+            }
         save_to_mongo = {
             'uuid': '6d47e2ba-6cd9-11ed-a1eb-0242ac120002',
             'name': 'En linea',
