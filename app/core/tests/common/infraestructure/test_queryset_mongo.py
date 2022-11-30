@@ -9,54 +9,20 @@ from app.core.common.infraestructure.queryset import (
     PaymentTypeSqlQuerySet,
     PaymentsQuerySet,
     PaymentsReturnQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    PaymentMethodsSqlQuerySet,
+    PaymentRequestSqlQuerySet
 )
-from app.core.common.models.mongo import PaymentTypes, Payments, ProductsModel, PaymentReturns
-from app.core.common.utils import format_mongo_object
-
-payment_to_mongo = {
-    'uuid': 'uuid_1',
-    'payment_request_id': 1,
-    'disbursement_id': 'disbursement_id_1',
-    'date_at': datetime.datetime(2022, 3, 4),
-    'original_amount': 100,
-    'applied_amount': 50,
-    'capital': 50,
-    'total_charges': 0,
-    'debt_left': '',
-    'meta_charges': 'meta_charges_1',
-    'meta_calculate': 'meta_calculate_1',
-}
-
-payment_to_mongo_two = {
-    'uuid': 'uuid_2',
-    'payment_request_id': 1,
-    'disbursement_id': 'disbursement_id_1',
-    'date_at': datetime.datetime(2022, 3, 4),
-    'original_amount': 600,
-    'applied_amount': 100,
-    'capital': 500,
-    'total_charges': 0,
-    'debt_left': '',
-    'meta_charges': 'meta_charges_1',
-    'meta_calculate': 'meta_calculate_1',
-}
-
-payment_return_to_mongo = {
-    "amount": 8000,
-    "description": "description1",
-    "payment_request_id": 1,
-    "refundable": 0,
-    "incoming_bank_id": 1,
-    "outbound_bank_id": 2,
-}
-
-payment_return_to_mongo_two = {
-    "amount": 3000,
-    "description": "description2",
-    "payment_request_id": 2,
-    "refundable": 0,
-}
+from app.core.common.models.mongo import (
+    PaymentTypes,
+    Payments,
+    ProductsModel,
+    PaymentReturns,
+    PaymentRequest,
+    PaymentMethods
+)
+from app.core.common.utils import add_or_substract_time, format_mongo_object, get_now, parse_date
+from app.core.tests import handler
 
 
 def resolve_models_path(resource: str) -> str:
@@ -173,6 +139,420 @@ class TestProductsQuerySet(TestCase):
         ProductsModel.drop_collection()
 
 
+class TestPaymentMethodsSqlQuerySet(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        disconnect()
+        connect('mongoenginetest', host='mongomock://localhost')
+
+    @classmethod
+    def tearDownClass(cls):
+        disconnect()
+
+    def test_find(self,):
+        # Prepare model and request
+        PaymentMethods.drop_collection()
+        data = {
+            'uuid': 'uuid1',
+            'name': 'name1',
+            'banks_id': 1,
+            'payment_type_id': 1,
+        }
+        record = PaymentMethods(**data).save()
+
+        # Run
+        result = PaymentMethodsSqlQuerySet.find({"uuid": "uuid1"})
+
+        # Checking database
+        payment_methods = PaymentMethods.objects()
+
+        # Asserts
+        assert len(payment_methods) == 1
+        assert result == format_mongo_object(record)
+        assert type(result) == dict
+
+        # Close
+        PaymentMethods.drop_collection()
+
+    def test_return_all_data(self,):
+        # Prepare model and request
+        PaymentMethods.drop_collection()
+        data1 = {
+            'uuid': 'uuid1',
+            'name': 'name1',
+            'banks_id': 1,
+            'payment_type_id': 1,
+        }
+        data2 = {
+            'uuid': 'uuid2',
+            'name': 'name2',
+            'banks_id': 1,
+            'payment_type_id': 1,
+        }
+        record1 = PaymentMethods(**data1).save()
+        record2 = PaymentMethods(**data2).save()
+
+        # Expected
+        expected = [format_mongo_object(record1), format_mongo_object(record2)]
+
+        # Run
+        result = PaymentMethodsSqlQuerySet.return_all_data()
+
+        # Checking database
+        payment_methods = PaymentMethods.objects()
+
+        # Asserts
+        assert len(payment_methods) == 2
+        assert result == expected
+        assert type(result) == list
+
+        # Close
+        PaymentMethods.drop_collection()
+
+
+class TestPaymentRequestSqlQuerySet(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        disconnect()
+        connect('mongoenginetest', host='mongomock://localhost')
+
+    @classmethod
+    def tearDownClass(cls):
+        disconnect()
+
+    def test_find_obj(self,):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+
+        # Run
+        result = PaymentRequestSqlQuerySet.find(
+            {"uuid": "uuid1"}, True)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert result == record
+        assert type(result) == PaymentRequest
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_find_no_obj(self,):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+
+        # Run
+        result = PaymentRequestSqlQuerySet.find(
+            {"uuid": "uuid1"})
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert result == format_mongo_object(record)
+        assert type(result) == dict
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_find_by_query_obj(self,):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+
+        # Run
+        query = {"uuid": "uuid1", "credit_line_id": "credit_line_id1"}
+        result = PaymentRequestSqlQuerySet.find_by_query(query, True)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert result == record
+        assert type(result) == PaymentRequest
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_find_by_query_no_obj(self,):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+
+        # Run
+        query = {"uuid": "uuid1", "credit_line_id": "credit_line_id1"}
+        result = PaymentRequestSqlQuerySet.find_by_query(query)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert result == format_mongo_object(record)
+        assert type(result) == dict
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_find_all_by_query(self,):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+
+        PaymentRequest(**data).save()
+
+        # Expected
+        expected = [data]
+
+        # Run
+        query = {"uuid": "uuid1", "credit_line_id": "credit_line_id1"}
+        result = PaymentRequestSqlQuerySet.find_all_by_query(query)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        for key in expected[0].keys():
+            assert getattr(result[0], key) == expected[0][key]
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    @patch(resolve_models_path("mongo.AWS"), {'payment_bucket': "bucket-test"})
+    @patch(resolve_models_path("mongo.get_now"))
+    @patch(resolve_models_path("mongo.meta_date"))
+    @patch(resolve_models_path("mongo.S3ServiceProvider.put"))
+    def test_save_meta(self, mock_put_file: Mock, mock_meta_date: Mock, mock_get_now: Mock):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+
+        query = {
+            "uuid": "uuid1",
+            "credit_line_id": "credit_line_id1"
+        }
+        data_s3 = {
+            'soy': 'data',
+            'de': 'prueba',
+        }
+        column = "meta_request"  # or meta_calculator
+
+        # Mocks
+        bucket = 'bucket-test'
+        mock_meta_date.return_value = 'meta_date'
+        now = datetime.datetime(2022, 1, 1)
+        mock_get_now.return_value = now
+        file_path = "payment_request/{}/{}/sign1.json".format(
+            column,
+            mock_meta_date.return_value
+        )
+
+        PaymentRequest(**data).save()
+
+        # Expected
+        expected = {
+            **data,
+            "meta_request": file_path,
+            "updated_at": now
+        }
+
+        # Run
+        result = PaymentRequestSqlQuerySet.save_meta(query, column, data_s3)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert type(result) == PaymentRequest
+        for key in expected.keys():
+            assert getattr(result, key) == expected[key]
+
+        mock_put_file.assert_called_once_with(
+            dumps(data_s3),
+            file_path,
+            bucket
+        )
+        mock_meta_date.assert_called_once_with()
+        mock_get_now.assert_called_once_with()
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    @patch(resolve_models_path("mongo.AWS"), {'payment_bucket': "bucket-test"})
+    @patch(resolve_models_path("mongo.S3ServiceProvider.get"))
+    def test_get_meta(self, mock_get_file: Mock):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+        query = {"uuid": "uuid1"}
+
+        # Mocks
+        column = "meta_request"  # or meta_calculator
+        bucket = 'bucket-test'
+        data_s3 = {
+            'soy': 'data',
+            'de': 'prueba',
+        }
+        file_path = getattr(record, column)
+        mock_get_file.return_value = json.dumps(data_s3)
+
+        # Expected
+        expected = {**data_s3}
+
+        # Run
+        result = PaymentRequestSqlQuerySet.get_meta(query, column)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert type(result) == dict
+        assert result == expected
+
+        mock_get_file.assert_called_once_with(
+            file_path,
+            bucket
+        )
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_save_record(self,):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+
+        # Run
+        result = PaymentRequestSqlQuerySet.save_record(data)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+        record_in_db = payment_request[0]
+
+        # Asserts
+        assert format_mongo_object(record_in_db) == result
+        assert len(payment_request) == 1
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_find_all_by_query_date(self):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+
+        # Run
+        query = {
+            "date_from": get_now(),
+            "date_to": add_or_substract_time(
+                parse_date(get_now()), {"days": 1}, "sum"),
+        }
+        result = PaymentRequestSqlQuerySet.find_all_by_query_date(query)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert result[0] == json.loads(record.to_json())
+        assert type(result[0]) == dict
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_update(self):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+        query = {"uuid": "uuid1"}
+        data_update = {"amount": 2000.0}
+
+        # Run
+        result = PaymentRequestSqlQuerySet.update(query, data_update)
+
+        # Expected
+        expected = {
+            **format_mongo_object(record),
+            **data_update,
+            "updated_at": get_now()
+        }
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert format_mongo_object(result) == expected
+        assert type(result) == PaymentRequest
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_delete(self):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        record = PaymentRequest(**data).save()
+        query = {"uuid": "uuid1"}
+
+        # Run
+        result = PaymentRequestSqlQuerySet.delete(query)
+        format_result = format_mongo_object(result)
+
+        # Expected
+        expected = {
+            **format_mongo_object(record),
+            "deleted_at": format_result['deleted_at']
+        }
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert format_result == expected
+        assert type(result) == PaymentRequest
+
+        # Close
+        PaymentRequest.drop_collection()
+
+    def test_get_unprocessed_payments(self):
+        # Prepare model and request
+        PaymentRequest.drop_collection()
+        data = handler.data_payment_request
+        PaymentRequest(**data).save()
+
+        # Run
+        result = PaymentRequestSqlQuerySet.get_unprocessed_payments()
+        print("result", result)
+
+        # Checking database
+        payment_request = PaymentRequest.objects()
+
+        # Asserts
+        assert len(payment_request) == 1
+        assert type(result) == list
+
+        # Close
+        PaymentRequest.drop_collection()
+
+
 class TestPaymentReturnsQuerySet(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -186,13 +566,14 @@ class TestPaymentReturnsQuerySet(TestCase):
     @patch('app.core.common.base_classes.get_now')
     def test_find(self, mock_get_now):
         PaymentReturns.drop_collection()
+        data = handler.payment_return_to_mongo
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
         # Prepare expected and save
-        record = PaymentReturns(**payment_return_to_mongo).save()
+        record = PaymentReturns(**data).save()
 
         # Run
         result = PaymentsReturnQuerySet.find({"payment_request_id": 1})
@@ -209,6 +590,8 @@ class TestPaymentReturnsQuerySet(TestCase):
     @patch('app.core.common.base_classes.get_now')
     def test_find_all(self, mock_get_now):
         PaymentReturns.drop_collection()
+        data = handler.payment_return_to_mongo
+        data2 = handler.payment_return_to_mongo_two
 
         # Prepare model and request
         query = {
@@ -221,10 +604,11 @@ class TestPaymentReturnsQuerySet(TestCase):
         mock_get_now.return_value = now
 
         # Prepare expected and save
-        record = PaymentReturns(**payment_return_to_mongo).save()
-        record_two = PaymentReturns(**payment_return_to_mongo_two).save()
+        record = PaymentReturns(**data).save()
+        record_two = PaymentReturns(**data2).save()
 
-        expected = [format_mongo_object(record), format_mongo_object(record_two)]
+        expected = [format_mongo_object(
+            record), format_mongo_object(record_two)]
 
         # Run
         result = PaymentsReturnQuerySet.find_all(query, is_not_order)
@@ -238,6 +622,7 @@ class TestPaymentReturnsQuerySet(TestCase):
     @patch('app.core.common.base_classes.get_now')
     def test_update(self, mock_get_now):
         PaymentReturns.drop_collection()
+        data = handler.payment_return_to_mongo
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
@@ -247,15 +632,15 @@ class TestPaymentReturnsQuerySet(TestCase):
         query = {
             'description': 'description1'
         }
-        data = {
+        data_update = {
             'description': 'description2'
         }
 
         # Prepare expected and save
-        record = PaymentReturns(**payment_return_to_mongo).save()
+        record = PaymentReturns(**data).save()
 
         # Run
-        result = PaymentsReturnQuerySet.update(query, data)
+        result = PaymentsReturnQuerySet.update(query, data_update)
 
         # Asserts
         record.updated_at = result.updated_at
@@ -319,17 +704,19 @@ class TestPaymentsQuerySet(TestCase):
     def test_find(self, mock_get_now):
 
         Payments.drop_collection()
-
+        data = handler.payment_to_mongo
+        data2 = handler.payment_to_mongo_two
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
         # Prepare expected, save to mongo and run query
-        record = Payments(**payment_to_mongo).save()
-        record_two = Payments(**payment_to_mongo_two).save()
+        record = Payments(**data).save()
+        record_two = Payments(**data2).save()
         result = PaymentsQuerySet.find('2022-03-04', {'payment_request_id': 1})
 
-        expected = [format_mongo_object(record), format_mongo_object(record_two)]
+        expected = [format_mongo_object(
+            record), format_mongo_object(record_two)]
 
         # Asserts
         assert result == expected
@@ -344,14 +731,16 @@ class TestPaymentsQuerySet(TestCase):
     def test_find_first(self, mock_get_now):
 
         Payments.drop_collection()
+        data = handler.payment_to_mongo
+        data2 = handler.payment_to_mongo_two
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
         # Save to mongo and run query
-        record = Payments(**payment_to_mongo).save()
-        Payments(**payment_to_mongo_two).save()
+        record = Payments(**data).save()
+        Payments(**data2).save()
         result = PaymentsQuerySet.find_first(
             {'uuid': 'uuid_1'})
 
@@ -368,6 +757,8 @@ class TestPaymentsQuerySet(TestCase):
     def test_find_payments_by_disbursements_ids(self, mock_get_now):
 
         Payments.drop_collection()
+        data = handler.payment_to_mongo
+        data2 = handler.payment_to_mongo_two
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
@@ -375,8 +766,8 @@ class TestPaymentsQuerySet(TestCase):
 
         # TODO Add others disbursements_ids
         # Prepare expected, save to mongo and run query
-        record = Payments(**payment_to_mongo).save()
-        record_two = Payments(**payment_to_mongo_two).save()
+        record = Payments(**data).save()
+        record_two = Payments(**data2).save()
         result = PaymentsQuerySet.find_payments_by_disbursements_ids(
             {'disbursements_ids': ['disbursement_id_1'], "params": {"perPage": 1}})
         result_two = PaymentsQuerySet.find_payments_by_disbursements_ids(
@@ -425,17 +816,20 @@ class TestPaymentsQuerySet(TestCase):
     def test_find_all(self, mock_get_now):
 
         Payments.drop_collection()
+        data = handler.payment_to_mongo
+        data2 = handler.payment_to_mongo_two
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
         # Prepare expected, save to mongo and run query
-        record = Payments(**payment_to_mongo).save()
-        record_two = Payments(**payment_to_mongo_two).save()
+        record = Payments(**data).save()
+        record_two = Payments(**data2).save()
         result = PaymentsQuerySet.find_all({'payment_request_id': 1})
 
-        expected = [format_mongo_object(record), format_mongo_object(record_two)]
+        expected = [format_mongo_object(
+            record), format_mongo_object(record_two)]
 
         # Asserts
         for i, data in enumerate(result, start=0):
@@ -455,6 +849,7 @@ class TestPaymentsQuerySet(TestCase):
     def test_save_meta(self, mock_put_file: Mock, mock_meta_date: Mock, mock_get_now: Mock):
         # Prepare model and request
         Payments.drop_collection()
+        data = handler.payment_to_mongo
 
         query = {
             "uuid": "uuid_1",
@@ -475,11 +870,11 @@ class TestPaymentsQuerySet(TestCase):
             mock_meta_date.return_value
         )
 
-        Payments(**payment_to_mongo).save()
+        Payments(**data).save()
 
         # Expected
         expected = {
-            **payment_to_mongo,
+            **data,
             "meta_calculate": file_path,
             "updated_at": now
         }
@@ -512,7 +907,8 @@ class TestPaymentsQuerySet(TestCase):
     def test_get_meta(self, mock_get_file: Mock):
         # Prepare model and request
         Payments.drop_collection()
-        record = Payments(**payment_to_mongo).save()
+        data = handler.payment_to_mongo
+        record = Payments(**data).save()
 
         # Mocks
         column = "meta_calculate"  # or meta_charges
@@ -549,6 +945,7 @@ class TestPaymentsQuerySet(TestCase):
     @patch('app.core.common.base_classes.get_now')
     def test_update(self, mock_get_now):
         Payments.drop_collection()
+        data = handler.payment_to_mongo
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
@@ -558,16 +955,16 @@ class TestPaymentsQuerySet(TestCase):
         query = {
             'payment_request_id': 1,
         }
-        data = {
+        data_update = {
             'capital': 25,
             'applied_amount': 175,
         }
 
         # Prepare expected, save to mongo and run query
-        record = Payments(**payment_to_mongo).save()
+        record = Payments(**data).save()
 
         # Run
-        result = PaymentsQuerySet.update(query, data)
+        result = PaymentsQuerySet.update(query, data_update)
 
         # Asserts
         record.updated_at = result.updated_at
@@ -581,13 +978,14 @@ class TestPaymentsQuerySet(TestCase):
     @patch('app.core.common.base_classes.get_now')
     def test_delete(self, mock_get_now):
         Payments.drop_collection()
+        data = handler.payment_to_mongo
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
         # Prepare expected, save to mongo and run query
-        record = Payments(**payment_to_mongo).save()
+        record = Payments(**data).save()
 
         # Run
         result = PaymentsQuerySet.delete({'payment_request_id': 1})
@@ -603,6 +1001,8 @@ class TestPaymentsQuerySet(TestCase):
     def test_filter_records(self, mock_get_now):
 
         Payments.drop_collection()
+        data = handler.payment_to_mongo
+        data2 = handler.payment_to_mongo_two
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
@@ -626,11 +1026,11 @@ class TestPaymentsQuerySet(TestCase):
         expected_ordered = [res2, res1]
 
         # Include 'created_at' for ordering tests
-        payment_to_mongo_two['created_at'] = datetime.datetime(2022, 3, 4)
+        data2['created_at'] = datetime.datetime(2022, 3, 4)
 
         # Save to mongo and run query
-        Payments(**payment_to_mongo).save()
-        Payments(**payment_to_mongo_two).save()
+        Payments(**data).save()
+        Payments(**data2).save()
         result = PaymentsQuerySet.filter_records(
             {'payment_request_id': 1},
             {'capital', 'original_amount'},
@@ -667,6 +1067,8 @@ class TestPaymentsQuerySet(TestCase):
     def test_get_duplicate_payments(self, mock_get_now):
 
         Payments.drop_collection()
+        data = handler.payment_to_mongo
+        data2 = handler.payment_to_mongo_two
 
         # Prepare mock
         now = datetime.datetime(2022, 1, 1)
@@ -680,13 +1082,13 @@ class TestPaymentsQuerySet(TestCase):
             'payment_request_id': 2,
             'disbursement_id': 'disbursement_id_2',
         }]
-        payment_to_mongo_two['payment_request_id'] = 2
-        payment_to_mongo_two['disbursement_id'] = 'disbursement_id_2'
+        data2['payment_request_id'] = 2
+        data2['disbursement_id'] = 'disbursement_id_2'
         # Save to mongo and run query
-        Payments(**payment_to_mongo).save()
-        Payments(**payment_to_mongo).save()
-        Payments(**payment_to_mongo_two).save()
-        Payments(**payment_to_mongo_two).save()
+        Payments(**data).save()
+        Payments(**data).save()
+        Payments(**data2).save()
+        Payments(**data2).save()
         result = PaymentsQuerySet.get_duplicate_payments()
 
         # Asserts

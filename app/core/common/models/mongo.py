@@ -846,7 +846,7 @@ class PaymentRequest(BaseDocument, Document):
     @staticmethod
     def find_all_by_query(query):
         payment_request = PaymentRequest.objects.filter(**query)
-        return json.loads(payment_request.to_json()) if payment_request else {}
+        return payment_request if payment_request else []
 
     @staticmethod
     def save_meta(query, column, data):
@@ -947,7 +947,11 @@ class PaymentMethods(BaseDocument, Document):
     @staticmethod
     def return_all_data():
         payment_methods = PaymentMethods.objects().all()
-        return json.loads(payment_methods.to_json()) if payment_methods else {}
+
+        list_payment_methods = [format_mongo_object(record)
+                                for record in payment_methods]
+
+        return list_payment_methods if list_payment_methods else []
 
 
 class PaymentReturns(BaseDocument, Document):

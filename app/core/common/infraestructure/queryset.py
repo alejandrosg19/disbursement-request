@@ -16,12 +16,12 @@ from app.core.common.models.mongo import (
     ReverseModel,
     CreditLinesRequestModel,
     LogsModel,
-    TmpData
+    TmpData,
+    PaymentRequest,
+    PaymentMethods
 )
 from app.core.common.models.mysql import (
     CreditLines,
-    PaymentRequest,
-    PaymentMethods,
     ApplicationFreezes
 )
 
