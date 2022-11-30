@@ -324,37 +324,9 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
-        save_to_mongo = {
-            'uuid': 'uuid_1',
-            'payment_request_id': 1,
-            'disbursement_id': 'disbursement_id_1',
-            'date_at': datetime.datetime(2022, 3, 4),
-            'original_amount': 100,
-            'applied_amount': 50,
-            'capital': 50,
-            'total_charges': 0,
-            'debt_left': '',
-            'meta_charges': 'meta_charges_1',
-            'meta_calculate': 'meta_calculate_1',
-        }
-        save_to_mongo_two = {
-            'uuid': 'uuid_2',
-            'payment_request_id': 1,
-            'disbursement_id': 'disbursement_id_1',
-            'date_at': datetime.datetime(2022, 3, 4),
-            'original_amount': 600,
-            'applied_amount': 100,
-            'capital': 500,
-            'total_charges': 0,
-            'debt_left': '',
-            'meta_charges': 'meta_charges_1',
-            'meta_calculate': 'meta_calculate_1',
-        }
-
-        # Save to mongo and run query
-        record = Payments(**save_to_mongo).save()
-        record_two = Payments(**save_to_mongo_two).save()
+        # Prepare expected, save to mongo and run query
+        record = Payments(**payment_to_mongo).save()
+        record_two = Payments(**payment_to_mongo_two).save()
         result = PaymentsQuerySet.find('2022-03-04', {'payment_request_id': 1})
 
         expected = [format_mongo_object(record), format_mongo_object(record_two)]
@@ -363,7 +335,7 @@ class TestPaymentsQuerySet(TestCase):
         assert result == expected
         assert type(result) == list
         mock_get_now.assert_called_with()
-        assert mock_get_now.call_count == 4
+        assert mock_get_now.call_count == 3
 
         # Close
         Payments.drop_collection()
@@ -377,37 +349,9 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
-        save_to_mongo = {
-            'uuid': 'uuid_1',
-            'payment_request_id': 1,
-            'disbursement_id': 'disbursement_id_1',
-            'date_at': datetime.datetime(2022, 3, 4),
-            'original_amount': 100,
-            'applied_amount': 50,
-            'capital': 50,
-            'total_charges': 0,
-            'debt_left': '',
-            'meta_charges': 'meta_charges_1',
-            'meta_calculate': 'meta_calculate_1',
-        }
-        save_to_mongo_two = {
-            'uuid': 'uuid_1',
-            'payment_request_id': 72,
-            'disbursement_id': 'disbursement_id_1',
-            'date_at': '2022-03-04',
-            'original_amount': 600,
-            'applied_amount': 100,
-            'capital': 600,
-            'total_charges': 0,
-            'debt_left': '',
-            'meta_charges': 'meta_charges_1',
-            'meta_calculate': 'meta_calculate_1',
-        }
-
         # Save to mongo and run query
-        record = Payments(**save_to_mongo).save()
-        Payments(**save_to_mongo_two).save()
+        record = Payments(**payment_to_mongo).save()
+        Payments(**payment_to_mongo_two).save()
         result = PaymentsQuerySet.find_first(
             {'uuid': 'uuid_1'})
 
@@ -415,7 +359,7 @@ class TestPaymentsQuerySet(TestCase):
         assert result == format_mongo_object(record)
         assert type(result) == dict
         mock_get_now.assert_called_with()
-        assert mock_get_now.call_count == 4
+        assert mock_get_now.call_count == 3
 
         # Close
         Payments.drop_collection()
@@ -429,10 +373,8 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
-
         # TODO Add others disbursements_ids
-        # Save to mongo and run query
+        # Prepare expected, save to mongo and run query
         record = Payments(**payment_to_mongo).save()
         record_two = Payments(**payment_to_mongo_two).save()
         result = PaymentsQuerySet.find_payments_by_disbursements_ids(
@@ -488,8 +430,7 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
-        # Save to mongo and run query
+        # Prepare expected, save to mongo and run query
         record = Payments(**payment_to_mongo).save()
         record_two = Payments(**payment_to_mongo_two).save()
         result = PaymentsQuerySet.find_all({'payment_request_id': 1})
@@ -622,7 +563,7 @@ class TestPaymentsQuerySet(TestCase):
             'applied_amount': 175,
         }
 
-        # Prepare expected and save
+        # Prepare expected, save to mongo and run query
         record = Payments(**payment_to_mongo).save()
 
         # Run
@@ -645,7 +586,7 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
+        # Prepare expected, save to mongo and run query
         record = Payments(**payment_to_mongo).save()
 
         # Run
@@ -667,7 +608,7 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
+        # Prepare expected, save to mongo and run query
         res1 = {
             'original_amount': 100.0,
             'capital': 50.0,
@@ -731,7 +672,7 @@ class TestPaymentsQuerySet(TestCase):
         now = datetime.datetime(2022, 1, 1)
         mock_get_now.return_value = now
 
-        # Prepare expected and save
+        # Prepare expected, save to mongo and run query
         expected = [{
             'payment_request_id': 1,
             'disbursement_id': 'disbursement_id_1',
