@@ -1,6 +1,7 @@
-import uuid
-import json
 import os
+import uuid
+import bson
+import json
 import importlib
 from ast import literal_eval
 import operator
@@ -55,6 +56,7 @@ from app.core.common.exceptions import (
     DisbursementNotBelong,
     DataRequiredBank,
     NotFileProof,
+    NotOrdinaryProduct,
     ScopeNotFound,
     DataRequredPrepaid,
     ProductConfigNotFound,
@@ -68,7 +70,8 @@ from app.core.common.exceptions import (
     QueryRequiredParams,
     FutureDatedDisbursement,
     DisbursementDatePriorOneAlreadyActive,
-    ContactNotFound
+    ContactNotFound,
+    DisbursementNotFound
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -559,6 +562,7 @@ class DisbursementHandler:
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
         debt_date = params.get('debtDate', "")
+        id_disbursement = params.get('idDisbursement', "")
 
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
@@ -582,6 +586,12 @@ class DisbursementHandler:
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid'])
         }
+
+        if id_disbursement:
+            if ObjectId.is_valid(id_disbursement):
+                disbursed_query['id'] = id_disbursement
+            else:
+                disbursed_query['uid'] = id_disbursement
 
         if disbursed:
             array_dates = (json.loads(disbursed)
@@ -617,6 +627,7 @@ class DisbursementHandler:
             params,
             disbursed_query
         )
+
         return DisbursementHandler.add_additional_information(
             info_disbursements=info_disbursements,
             product=product,
@@ -925,6 +936,58 @@ class DisbursementHandler:
         )
 
         result = transition_processor.run()
+
+        return result
+
+    @staticmethod
+    def change_state_for_line(params: dict, data: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'creditLineId': '111',
+                        'state': 'disbursement-request-completed'
+                        }
+
+                data (dict): Example
+                    ::
+                        {
+                            "startDate: "2021-12-31",
+                        }
+            Returns:
+                object disbursement or error
+        """
+
+        credit_line_id = params.get('creditLineId')
+        query = {}
+
+        if bson.objectid.ObjectId.is_valid(credit_line_id):
+            query['id'] = credit_line_id
+        else:
+            query['uid'] = credit_line_id
+
+        credit_line = CreditLinesQuerySet.find(query)
+
+        disbursement = DisbursementQuerySet.find(
+            {'credit_line_id': str(credit_line.id)})
+
+        if not disbursement:
+            raise DisbursementNotFound
+
+        _, product, _ = get_base_records(
+            {'productId': credit_line.product_id})
+
+        if product.product_type['slug'].lower() != settings.NAME_PRODUCT_ORDINARY:
+            raise NotOrdinaryProduct
+
+        params_change_state = {
+            'contactId': credit_line.contact_id,
+            'disbursedId': disbursement.uid,
+            'state': params.get('state'),
+        }
+
+        result = DisbursementHandler.change_state(params_change_state, data)
 
         return result
 

@@ -523,3 +523,9 @@ class AmortizedPaymentAlreadyExists(Exception):
     def __init__(self):
         self.code = 2007
         self.message = "The payment cannot be deleted, because it is not the last amortized"
+
+
+class NotOrdinaryProduct(Exception):
+    def __init__(self):
+        self.code = 2008
+        self.message = 'Not an ordinary product'

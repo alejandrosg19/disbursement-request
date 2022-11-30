@@ -429,6 +429,7 @@ class PrepaidsModel(BaseDocument, Document):
     def save_record(data):
         record = PrepaidsModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
@@ -439,6 +440,7 @@ class PrepaidsModel(BaseDocument, Document):
     @staticmethod
     def update(query, data):
         record = PrepaidsModel.objects(**query).modify(**data)
+        NotifyTransaction.notify(record)
         return record.reload()
 
     @staticmethod
