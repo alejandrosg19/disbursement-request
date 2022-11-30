@@ -155,6 +155,8 @@ def format_mongo_object(object_mongo: object,
             "created_at", {}).get(GENERAL_DATE_FORMAT, None)
         updated_at = dictionary.get(
             "updated_at", {}).get(GENERAL_DATE_FORMAT, None)
+        date_at = dictionary.get(
+            "date_at", {}).get(GENERAL_DATE_FORMAT, None)
     except AttributeError:
         pass
 
@@ -172,6 +174,9 @@ def format_mongo_object(object_mongo: object,
 
     if updated_at:
         dictionary["updated_at"] = str(object_mongo.updated_at)
+
+    if date_at:
+        dictionary["date_at"] = str(object_mongo.date_at)[0:10]
 
     if items_to_exclude and type(items_to_exclude) == list:
         for item in items_to_exclude:

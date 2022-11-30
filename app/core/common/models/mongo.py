@@ -645,10 +645,9 @@ class Payments(BaseDocument, Document):
     @staticmethod
     def find_first(query):
         query['deleted_at'] = None
+        payment = Payments.objects.filter(**query).first()
 
-        payment = Payments.objects.filter(**query).all()
-        print(payment)
-        return format_mongo_object(payment[0]) if payment else None
+        return format_mongo_object(payment) if payment else None
 
     @staticmethod
     def find_payments_by_disbursements_ids(params) -> dict:
@@ -727,7 +726,7 @@ class Payments(BaseDocument, Document):
         query['deleted_at'] = None
         record = Payments.objects.filter(**query).first()
         file_path = (
-            f'payment_request/{column}/{meta_date()}/{record.sign}.json')
+            f'payments/{column}/{meta_date()}/{record.uuid}.json')
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put(data, file_path, bucket)
         data = {}
@@ -845,7 +844,6 @@ class PaymentRequest(BaseDocument, Document):
     @staticmethod
     def find_all_by_query(query):
         payment_request = PaymentRequest.objects.filter(**query)
-        print(payment_request)
         return json.loads(payment_request.to_json()) if payment_request else {}
 
     @staticmethod

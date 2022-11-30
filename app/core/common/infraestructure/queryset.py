@@ -2,6 +2,7 @@ import json
 from app.core.common.models.mongo import (
     PaymentReturns,
     PaymentTypes,
+    Payments,
     ProductsModel,
     DisbursementsModel,
     DisbursementHistoricalModel,
@@ -18,12 +19,10 @@ from app.core.common.models.mongo import (
     TmpData
 )
 from app.core.common.models.mysql import (
-    Payments,
     CreditLines,
     PaymentRequest,
     PaymentMethods,
-    ApplicationFreezes,
-
+    ApplicationFreezes
 )
 
 from app.core.common.utils import get_now, format_mongo_object

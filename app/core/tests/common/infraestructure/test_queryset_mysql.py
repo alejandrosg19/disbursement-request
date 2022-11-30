@@ -11,11 +11,10 @@ from sqlalchemy.event import listens_for
 
 
 from config import Base, Session
-from app.core.common.models.mysql import PaymentRequest, Payments
+from app.core.common.models.mysql import PaymentRequest
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet,
-    PaymentsQuerySet,
 )
 
 
@@ -1021,7 +1020,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
  """
 
 
-@pytest.mark.usefixtures("session")
+""" @pytest.mark.usefixtures("session")
 class TestPaymentsQuerySet(TestCase):
 
     @patch(resolve_models_path("mysql.Session"))
@@ -1633,3 +1632,4 @@ class TestPaymentsQuerySet(TestCase):
         mock_session.assert_called_once_with()
         mock_paginator.assert_called_once()
         mock_paginator.return_value.page.assert_not_called()
+ """
