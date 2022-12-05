@@ -330,6 +330,12 @@ class URLNotFound(Exception):
         self.message = f"URL {flag} not found"
 
 
+class AppOrUrlsNotFound(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "application or urls not found"
+
+
 class InvalidOtp(Exception):
     def __init__(self):
         self.code = 1001

@@ -200,9 +200,9 @@ def html_to_pdf(
             page_render,
             name_final_pdf_file)
 
-        outputStream = open(output_pdf, "wb")
-        output.write(outputStream)
-        outputStream.close()
+        output_stream = open(output_pdf, "wb")
+        output.write(output_stream)
+        output_stream.close()
 
         files_to_delete.extend([html_name, output_pdf_partial, output_pdf])
         pdfs_to_merge.append(output_pdf)

@@ -59,17 +59,14 @@ class PaymentsHandler:
         is_calculated = str(payment_req.get("is_calculated", None))
 
         if not meta_calculator or meta_calculator != "/tmp":
-            pass
-            # return "payment request cannot be deleted"
+            return "payment request cannot be deleted"
 
         if is_calculated != "0":
-            pass
-            # return "payment request cannot be deleted is_calculated :{}".format(
-            #    is_calculated
-            #)
+            return "payment request cannot be deleted is_calculated :{}".format(
+               is_calculated
+            )
         if not payment_req:
-            pass
-            #return "payment_req not found"
+            return "payment_req not found"
 
         query_payments = {
             "payment_request_id": payment_req.get("id")
@@ -113,7 +110,8 @@ class PaymentsHandler:
         credit_line = CreditLinesQuerySet.find(
             {'id': disbursement.credit_line_id})
 
-        DisbursementHandler.take_amount_from_enabled(credit_line, capital_return)
+        DisbursementHandler.take_amount_from_enabled(
+            credit_line, capital_return)
 
         PaymentsQuerySet.delete(query_pay)
 
