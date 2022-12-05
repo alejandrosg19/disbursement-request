@@ -219,8 +219,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         "productId": credit_line.product_id,
         "perPage": 40,
         "flow_state__in": [
-            DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value
+            DisbursementStatus.DISBURSED.value
         ]
     }
     disbursements = DisbursementHandler.get_disbursement(params)
@@ -248,13 +247,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
     query_transactions = {
         "perPage": 100,
+        "get_active_disbursement": True,
         "contact_id": credit_line.contact_id,
         "credit_line_uid": credit_line.uid,
         "date_from": date_from,
         "date_to": date_to,
         "disbursement_state": "{},{}".format(
-            DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value
+            DisbursementStatus.DISBURSED.value
         ),
         "type_transactions": "payment,disbursement"
 
