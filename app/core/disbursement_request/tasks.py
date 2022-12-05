@@ -8,6 +8,7 @@ from config import settings, logger
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 from app.core.common.exceptions import CreditLineNotFound
+from app.core.products.purchase.process import PurchaseProcess
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import ReferenceTypes
@@ -540,4 +541,4 @@ def storage_of_lines_with_many_disbursements():
                 'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS),
                 'validateRedis': False
             }})
-        # PurchaseProcess.get_info(credit_line['uid'])
+        PurchaseProcess.get_info(credit_line['uid'])
