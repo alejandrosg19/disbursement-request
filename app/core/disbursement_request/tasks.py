@@ -522,6 +522,9 @@ def delete_disbursements_and_prepaids_simulated():
 
 @shared_task
 def storage_of_lines_with_many_disbursements():
+    logger.info("Corriendo tarea almacenamiento de deuda MNFD: {}".format(
+        settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS
+    ))
     lines_with_many_disbursements = DisbursementsModel._get_collection().aggregate(
         [
             {'$group': {
