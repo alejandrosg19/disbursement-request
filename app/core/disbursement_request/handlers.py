@@ -1,7 +1,10 @@
-import uuid
-import json
 import os
+import uuid
+import bson
+import json
 import importlib
+from ast import literal_eval
+import operator
 from os import environ
 from config import logger
 from operator import itemgetter
@@ -53,6 +56,7 @@ from app.core.common.exceptions import (
     DisbursementNotBelong,
     DataRequiredBank,
     NotFileProof,
+    NotOrdinaryProduct,
     ScopeNotFound,
     DataRequredPrepaid,
     ProductConfigNotFound,
@@ -66,7 +70,8 @@ from app.core.common.exceptions import (
     QueryRequiredParams,
     FutureDatedDisbursement,
     DisbursementDatePriorOneAlreadyActive,
-    ContactNotFound
+    ContactNotFound,
+    DisbursementNotFound
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -90,6 +95,12 @@ from app.core.common.services import DispersionApi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
+OPERATION_ALLOWED = {
+    '>': operator.gt,
+    '>=': operator.ge,
+    '<': operator.lt,
+    '<=': operator.le
+}
 
 
 class DisbursementHandler:
@@ -111,11 +122,25 @@ class DisbursementHandler:
 
         calculations_config = ProductsQuerySet.get_calculation_config(product)
         calculator_values = calculations_config.get('calculator_values', {})
+        calculator_rules = calculations_config.get('constants_rules', {})
         calculator_values['constants'] = {
             key: (int(value) if isinstance(
                 value, str) and value.isdigit() else value)
             for (key, value) in calculator_values['constants'].items()
         }
+
+        if calculator_rules:
+            input_data = {
+                "periodos_constant":  int(data.get('numberOfPeriods'))
+            }
+            array_rules = literal_eval(calculator_rules)
+            for single_rule in array_rules:
+                first_argument = input_data[single_rule[0]]
+                operacion = single_rule[1]
+                second_argument = single_rule[2]
+                if OPERATION_ALLOWED[operacion](first_argument, second_argument):
+                    calculator_values['constants'][single_rule[3]
+                                                   ] = single_rule[4]
 
         # Because at this point the disbursement does not exist in database
         # we need to simulate a disbursement
@@ -537,6 +562,7 @@ class DisbursementHandler:
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
         debt_date = params.get('debtDate', "")
+        id_disbursement = params.get('idDisbursement', "")
 
         with_calculations = params.get('withCalculations', True)
         log_cal_sentry = params.get('logCalSentry', False)
@@ -560,6 +586,12 @@ class DisbursementHandler:
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid'])
         }
+
+        if id_disbursement:
+            if ObjectId.is_valid(id_disbursement):
+                disbursed_query['id'] = id_disbursement
+            else:
+                disbursed_query['uid'] = id_disbursement
 
         if disbursed:
             array_dates = (json.loads(disbursed)
@@ -595,6 +627,7 @@ class DisbursementHandler:
             params,
             disbursed_query
         )
+
         return DisbursementHandler.add_additional_information(
             info_disbursements=info_disbursements,
             product=product,
@@ -906,6 +939,58 @@ class DisbursementHandler:
         return result
 
     @staticmethod
+    def change_state_for_line(params: dict, data: dict) -> object:
+        """
+            Args:
+                params (dict): Example
+                    ::
+                        {
+                        'creditLineId': '111',
+                        'state': 'disbursement-request-completed'
+                        }
+
+                data (dict): Example
+                    ::
+                        {
+                            "startDate: "2021-12-31",
+                        }
+            Returns:
+                object disbursement or error
+        """
+
+        credit_line_id = params.get('creditLineId')
+        query = {}
+
+        if bson.objectid.ObjectId.is_valid(credit_line_id):
+            query['id'] = credit_line_id
+        else:
+            query['uid'] = credit_line_id
+
+        credit_line = CreditLinesQuerySet.find(query)
+
+        disbursement = DisbursementQuerySet.find(
+            {'credit_line_id': str(credit_line.id)})
+
+        if not disbursement:
+            raise DisbursementNotFound
+
+        _, product, _ = get_base_records(
+            {'productId': credit_line.product_id})
+
+        if product.product_type['slug'].lower() != settings.NAME_PRODUCT_ORDINARY:
+            raise NotOrdinaryProduct
+
+        params_change_state = {
+            'contactId': credit_line.contact_id,
+            'disbursedId': disbursement.uid,
+            'state': params.get('state'),
+        }
+
+        result = DisbursementHandler.change_state(params_change_state, data)
+
+        return result
+
+    @staticmethod
     def get_payments_by_client(params: dict) -> object:
         """
             Args:
@@ -949,15 +1034,21 @@ class DisbursementHandler:
         info_payments = PaymentsQuerySet.find_payments_by_disbursements_ids(
             params)
         list_paymests = []
-
+        payment_request = None
+        meta_request = None
         for payment in info_payments.get("payments", []):
 
             if int(float(payment['original_amount'])) <= 0:
                 continue
 
-            payment_request = PaymentRequestSqlQuerySet.find({
-                "id": payment["payment_request_id"]
-            })
+            if (not payment_request or
+                    (payment_request and payment_request.get('id', None) != payment["payment_request_id"])):
+                payment_request = PaymentRequestSqlQuerySet.find({
+                    "id": payment["payment_request_id"]
+                })
+
+                meta_request = PaymentRequestSqlQuerySet.get_meta(
+                    {"id": payment["payment_request_id"]}, 'meta_request')
 
             payment_methods = PaymentMethodsQuerySet.find({
                 "id": payment_request.get("payment_method_id", 0)
@@ -987,7 +1078,7 @@ class DisbursementHandler:
                 "id": payment["id"],
                 "application": payment["disbursement_id"],
                 "uid_application": uid_application,
-                'pay_at': str(payment['date_at']),
+                'pay_at': str(meta_request['date']),
                 'amount': round(float(payment['original_amount']), 2),
                 'capital': round(float(payment['capital']), 2),
                 'total_charges': round(float(payment['total_charges']), 2),

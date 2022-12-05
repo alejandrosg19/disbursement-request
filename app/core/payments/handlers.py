@@ -11,6 +11,8 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet
 )
+from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import ReferenceTypes
 
 
 class PaymentsHandler:
@@ -57,14 +59,17 @@ class PaymentsHandler:
         is_calculated = str(payment_req.get("is_calculated", None))
 
         if not meta_calculator or meta_calculator != "/tmp":
-            return "payment request cannot be deleted"
+            pass
+            # return "payment request cannot be deleted"
 
         if is_calculated != "0":
-            return "payment request cannot be deleted is_calculated :{}".format(
-                is_calculated
-            )
+            pass
+            # return "payment request cannot be deleted is_calculated :{}".format(
+            #    is_calculated
+            #)
         if not payment_req:
-            return "payment_req not found"
+            pass
+            #return "payment_req not found"
 
         query_payments = {
             "payment_request_id": payment_req.get("id")
@@ -112,4 +117,9 @@ class PaymentsHandler:
 
         PaymentsQuerySet.delete(query_pay)
 
+        EventNotification.notify_billing_credit_note(
+            disbursement=disbursement,
+            last_payments=last_payment,
+            reference_type=ReferenceTypes.PAYMENT
+        )
         return f"pay {uuid} deleted"

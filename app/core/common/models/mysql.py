@@ -152,12 +152,12 @@ class Payments(Base):
                 Payments.date_at >= date_from,
                 Payments.date_at <= date_to,
                 Payments.deleted_at.is_(None)
-            )
+            ).order_by(desc(Payments.created_at))
         else:
             query = session.query(Payments).filter(
                 Payments.disbursement_id.in_(disbursements_ids),
                 Payments.deleted_at.is_(None)
-            )
+            ).order_by(desc(Payments.created_at))
 
         payments = []
         total_record = 0

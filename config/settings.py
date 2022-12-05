@@ -164,7 +164,8 @@ STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS = ["request-disbursed"]
 
 KEYS_NOT_SAVED_REDIS = ["logCalSentry", "checkStatesInCal", "validateRedis"]
 
-MAXIMUM_NUMBER_OF_DISBURSEMENTS = 5
+MAXIMUM_NUMBER_OF_DISBURSEMENTS = environ.get(
+        'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5)
 
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"
@@ -193,3 +194,4 @@ DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"
 PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
 REDIS_OTP_KEY = 'otp_code_'
 REDIS_TIME_OUT_REVERSE = environ.get('REDIS_TIME_OUT_REVERSE', 300)
+NAME_PRODUCT_ORDINARY = "ordinario"

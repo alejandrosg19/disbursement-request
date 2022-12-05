@@ -69,11 +69,6 @@ class ReleaseCapital:
                 last_payments=last_payments,
                 reference_type=ReferenceTypes.PAYMENT
             )
-            EventNotification.notify_billing_credit_note(
-                disbursement=disbursement,
-                last_payments=last_payments,
-                reference_type=ReferenceTypes.PAYMENT
-            )
             at_least_one_is_late = True if late_quota else False
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)

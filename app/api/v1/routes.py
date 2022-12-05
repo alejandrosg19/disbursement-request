@@ -75,11 +75,21 @@ routes = {
         'view': TaskView(),
         'suffix': 'purge'
     },
+    '/api/v1/delete_contact/{contact_id}': {
+        'view': CreditLineView(),
+        'suffix': 'credit_line_payments_and_disbursements'
+    },
     # Disbursements
     '/api/v1/disbursements': {
         'view': DisbursementView(),
         'suffix': 'all'
     },
+
+    '/api/v1/change-state-credit/{credit_line}/{new_state}': {
+        'view': ApplicationTransitionView(),
+        'suffix': 'change_state_line'
+    },
+
     '/api/contacts/{contact_id}/disbursement'
     '/{disbursement_id}/change-state/{state}': ApplicationTransitionView(),
 

@@ -21,6 +21,7 @@ from app.core.tasks.handlers import TasksHandler
 from app.core.products.otp.process import OtpProcess
 from app.core.products.purchase.process import PurchaseProcess
 from app.api.v1.serializers.contact import (
+    DeleteInfoContactResponseSerializer,
     GeneralContactBank,
     FindOrCreateContactResponseSerializer,
     FindOrCreateContactSerializer,
@@ -44,6 +45,7 @@ from app.api.v1.serializers.disbursements import (
     DisbursementIsOpenResponseSerializer,
     DisbursementPaymentResponseSerializer,
     DisbursementPrepaidResponseSerializer,
+    GeneralInfoDisbursementResponseSerializer,
     GetAllDisbursementResponseSerializer,
     GetDisbursementFiltersResponseSerializer,
     ItemReturnResponseSerializer,
@@ -404,6 +406,32 @@ class ApplicationTransitionView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=ApplicationTransitionSerializer,
+        resp=Response(
+            HTTP_200=GeneralInfoDisbursementResponseSerializer,
+            HTTP_403=None
+        ), tags=['Disbursement']
+    )
+    def on_post_change_state_line(self, request, response, credit_line, new_state):
+        """
+        Change disbursement status for line
+        """
+        data = request.media if request.media else {}
+        params = {
+            'creditLineId': credit_line,
+            'state': new_state,
+        }
+        try:
+            disbursement_updated = DisbursementHandler.change_state_for_line(
+                params,
+                data
+            )
+            response.status = falcon.HTTP_200
+            response.media = disbursement_updated
+        except Exception as e:
+            format_error(e, response)
+
 
 class CreditLineView:
     @api.validate(
@@ -541,6 +569,27 @@ class CreditLineView:
             result = CreditLineHandler.delete_credit_line(params)
             response.status = falcon.HTTP_200
             response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=DeleteInfoContactResponseSerializer,
+            HTTP_403=None
+        ), tags=['Delete info contact']
+    )
+    def on_delete_credit_line_payments_and_disbursements(self, request, response, contact_id):
+        """
+        Delete credit line, payments and disbursement
+        """
+        params = {
+            'contactId': contact_id
+        }
+        try:
+            result = CreditLineHandler.delete_credit_line_payments_and_disbursements(params)
+            response.status = falcon.HTTP_200
+            response.media = result
+
         except Exception as e:
             format_error(e, response)
 
@@ -1364,7 +1413,7 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v2.30".format(os.getenv('TITLE'))
+            "status": "{} v2.31".format(os.getenv('TITLE'))
         }
         params = request.params
         if params:
