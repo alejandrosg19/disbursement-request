@@ -9,6 +9,6 @@ class Service:
         disbursement = kwargs.get('disbursement')
         DisbursementHandler.clean_data_of_line_in_redis(disbursement['credit_line_id'])
         credit_line = CreditLinesQuerySet.find({'id': disbursement['credit_line_id']})
-        PurchaseProcess.get_info(credit_line.uid)
+        # PurchaseProcess.get_info(credit_line.uid)
 
         return disbursement
