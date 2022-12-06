@@ -152,9 +152,14 @@ class PaymentHandler:
         error_information = None
         date_payment_request = None
 
+        query = {
+            "credit_line_id": str(credit_line),
+            "deleted_at": None
+        }
+
         last_payment_request = as_dict(
             session_payment.query(PaymentRequest)
-            .filter(PaymentRequest.credit_line_id == str(credit_line))
+            .filter_by(**query)
             .order_by(PaymentRequest.id.desc()).first()
         )
 
