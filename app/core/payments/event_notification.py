@@ -39,7 +39,7 @@ class EventNotification:
                                              reference_type: object = None
                                              ) -> dict:
 
-        source = environ.get("SOURCE_NOTIFICATION_BILLINGG", None)
+        source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
         if not source:
             return {}
 
