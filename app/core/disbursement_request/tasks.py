@@ -545,3 +545,9 @@ def storage_of_lines_with_many_disbursements():
                 'validateRedis': False
             }})
         PurchaseProcess.get_info(credit_line['uid'])
+
+
+@shared_task
+def debt_storage_call(credit_line_uid: str):
+    PurchaseProcess.get_info(credit_line_uid)
+    logger.info('Debt storage called successfully')
