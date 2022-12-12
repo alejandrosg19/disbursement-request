@@ -1852,6 +1852,7 @@ class DisbursementHandler:
         date_from = params.get("date_from", None)
         date_to = params.get("date_to", None)
         exact_date = params.get("exact_date", None)
+        get_active_disbursement = params.get("get_active_disbursement", None)
 
         # Filters transactions
         type_transactions = params.get("type_transactions", "").split(",")
@@ -1944,10 +1945,15 @@ class DisbursementHandler:
             query_disbursements.pop("contact_id", {})
             query_disbursements.pop("product_id", {})
             query_disbursements.pop("credit_line_id", {})
-            query_disbursements.pop("plan_start_date", {})
+            query_disbursements.pop("plan_start_date__lte", {})
+            query_disbursements.pop("plan_start_date__gte", {})
 
             query_disbursements["uid"] = disbursement_number
             payment_date_at = []
+
+        if get_active_disbursement:
+            query_disbursements.pop("plan_start_date__lte", {})
+            query_disbursements.pop("plan_start_date__gte", {})
 
         disbursements_items_to_keep = [
             "id",
@@ -2119,6 +2125,8 @@ class DisbursementHandler:
         others_charges = {}
 
         # Data response
+
+        extra_data["date"] = payment.get("date", "")
         extra_data["capital"] = float(payment.pop("original_amount", None))
         extra_data["disbursement_id"] = disbusement.uid
         extra_data["origin_payment"] = method.get("name").replace("-", " ")
