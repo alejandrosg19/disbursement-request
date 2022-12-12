@@ -469,8 +469,8 @@ class TestPaymentRequestSqlQuerySet(TestCase):
 
         # Asserts
         assert len(payment_request) == 1
-        assert result[0] == json.loads(record.to_json())
-        assert type(result[0]) == dict
+        assert result[0] == record
+        assert type(result[0]) == PaymentRequest
 
         # Close
         PaymentRequest.drop_collection()
@@ -771,14 +771,14 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.find_payments_by_disbursements_ids(
             {'disbursements_ids': ['disbursement_id_1'], "params": {"perPage": 1}})
         result_two = PaymentsQuerySet.find_payments_by_disbursements_ids(
-            {'disbursements_ids': ['disbursement_id_1'], "params": {"perPage": 1, "pageNumber": 2}})
+            {'disbursements_ids': ['disbursement_id_2'], "params": {"perPage": 1, "pageNumber": 1}})
         result_three = PaymentsQuerySet.find_payments_by_disbursements_ids(
-            {'disbursements_ids': ['disbursement_id_1'], "params": {"perPage": 2}})
+            {'disbursements_ids': ['disbursement_id_1', 'disbursement_id_2'], "params": {"perPage": 1}})
 
         expected = {
             'payments': [format_mongo_object(record)],
             'total_record': 1,
-            'total_pages': 2,
+            'total_pages': 1,
             'per_page': 1,
             'page_number': 1
         }
@@ -786,16 +786,16 @@ class TestPaymentsQuerySet(TestCase):
         expected_two = {
             'payments': [format_mongo_object(record_two)],
             'total_record': 1,
-            'total_pages': 2,
+            'total_pages': 1,
             'per_page': 1,
-            'page_number': 2
+            'page_number': 1
         }
 
         expected_three = {
-            'payments': [format_mongo_object(record), format_mongo_object(record_two)],
-            'total_record': 2,
-            'total_pages': 1,
-            'per_page': 2,
+            'payments': [format_mongo_object(record_two)],
+            'total_record': 1,
+            'total_pages': 2,
+            'per_page': 1,
             'page_number': 1
         }
 
@@ -1033,12 +1033,12 @@ class TestPaymentsQuerySet(TestCase):
         Payments(**data2).save()
         result = PaymentsQuerySet.filter_records(
             {'payment_request_id': 1},
-            {'capital', 'original_amount'},
+            {'capital', 'original_amount', 'uuid'},
             False)
 
         result_ordered = PaymentsQuerySet.filter_records(
             {'payment_request_id': 1},
-            {'capital', 'original_amount'},
+            {'capital', 'original_amount', 'uuid'},
             True)
 
         result_two = PaymentsQuerySet.filter_records(
@@ -1048,10 +1048,10 @@ class TestPaymentsQuerySet(TestCase):
 
         # Asserts
         for i, data in enumerate(result, start=0):
-            expected[i]['id'] = data['id']
+            expected[i]['uuid'] = data['uuid']
 
         for i, data in enumerate(result_two, start=0):
-            expected_two[i]['id'] = data['id']
+            expected_two[i]['uuid'] = data['uuid']
 
         assert result == expected
         assert result_ordered == expected_ordered

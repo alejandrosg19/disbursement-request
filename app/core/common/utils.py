@@ -157,6 +157,12 @@ def format_mongo_object(object_mongo: object,
             "updated_at", {}).get(GENERAL_DATE_FORMAT, None)
         date_at = dictionary.get(
             "date_at", {}).get(GENERAL_DATE_FORMAT, None)
+        date_to_calculate = dictionary.get(
+            "date_to_calculate", {}).get(GENERAL_DATE_FORMAT, None)
+        freezed_on = dictionary.get(
+            "freezed_on", {}).get(GENERAL_DATE_FORMAT, None)
+        processed_at = dictionary.get(
+            "processed_at", {}).get(GENERAL_DATE_FORMAT, None)
     except AttributeError:
         pass
 
@@ -177,6 +183,15 @@ def format_mongo_object(object_mongo: object,
 
     if date_at:
         dictionary["date_at"] = str(object_mongo.date_at)[0:10]
+
+    if date_to_calculate:
+        dictionary["date_to_calculate"] = str(object_mongo.date_to_calculate)
+
+    if freezed_on:
+        dictionary["freezed_on"] = str(object_mongo.freezed_on)
+
+    if processed_at:
+        dictionary["processed_at"] = str(object_mongo.processed_at)
 
     if items_to_exclude and type(items_to_exclude) == list:
         for item in items_to_exclude:

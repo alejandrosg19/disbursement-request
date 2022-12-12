@@ -688,7 +688,7 @@ class Payments(BaseDocument, Document):
             }
 
         payments = Payments.objects.filter(
-            **query).skip(offset).limit(per_page)
+            **query).skip(offset).limit(per_page).order_by("-created_at")
 
         count = Payments.objects(**query).count()
 
@@ -763,8 +763,7 @@ class Payments(BaseDocument, Document):
     @staticmethod
     def filter_records(query, fields_to_get, order):
         query['deleted_at'] = None
-        sub_query = Payments.objects(**query) \
-            .only(*fields_to_get)
+        sub_query = Payments.objects(**query)
 
         if order:
             sub_query = sub_query \
@@ -773,7 +772,7 @@ class Payments(BaseDocument, Document):
         sub_query.all()
 
         result = (
-            [format_mongo_object(data, fields_to_get) for data in sub_query]
+            [format_mongo_object(data, None, fields_to_get) for data in sub_query]
             if fields_to_get
             else [format_mongo_object(data) for data in sub_query]
         )
@@ -888,7 +887,7 @@ class PaymentRequest(BaseDocument, Document):
             "updated_at__lte": date_to,
             "deleted_at": None
         })
-        return json.loads(payment_requests.to_json()) if payment_requests else {}
+        return payment_requests
 
     @staticmethod
     def update(query, data):

@@ -17,7 +17,7 @@ payment_to_mongo = {
 payment_to_mongo_two = {
     'uuid': 'uuid_2',
     'payment_request_id': 1,
-    'disbursement_id': 'disbursement_id_1',
+    'disbursement_id': 'disbursement_id_2',
     'date_at': datetime.datetime(2022, 3, 4),
     'original_amount': 600,
     'applied_amount': 100,
