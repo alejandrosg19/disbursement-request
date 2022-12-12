@@ -220,8 +220,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         "productId": credit_line.product_id,
         "perPage": 40,
         "flow_state__in": [
-            DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value
+            DisbursementStatus.DISBURSED.value
         ]
     }
     disbursements = DisbursementHandler.get_disbursement(params)
@@ -235,8 +234,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
         for disbursment in info_disbursemnts:
             uid = disbursment.get("disbursement", {}).get("uid", 0)
-            total = disbursment.get("todayToPay", {}).get("total", 0)
-            amounts_to_pay[uid] = total
+            amounts_to_pay[uid] = disbursment.get("todayToPay", {})
 
     resumen["date"] = date
     contact, product, _ = get_base_records({
@@ -249,13 +247,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
     query_transactions = {
         "perPage": 100,
+        "get_active_disbursement": True,
         "contact_id": credit_line.contact_id,
         "credit_line_uid": credit_line.uid,
         "date_from": date_from,
         "date_to": date_to,
-        "disbursement_state": "{},{}".format(
-            DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value
+        "disbursement_state": "{}".format(
+            DisbursementStatus.DISBURSED.value
         ),
         "type_transactions": "payment,disbursement"
 
@@ -269,7 +267,9 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
                 if transaction.get("type", None) == "disbursement":
                     transaction["balance"] = ""
                     transaction["balance"] = amounts_to_pay.get(
-                        transaction["uid"], 0)
+                        transaction["uid"], {}).get("total", 0)
+                    transaction["info_pay"] = amounts_to_pay.get(
+                        transaction["uid"], {})
 
     stp_account = ""
     stp_info = StpApi.get_stp_account(contact.get("document", None))

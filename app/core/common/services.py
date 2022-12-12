@@ -365,6 +365,11 @@ class StpApi:
                 url=url,
                 headers=StpApi.headers
             )
+            if response.status_code != 200:
+                error = "stp account error {}".format(response.text)
+                logger.error(error)
+                return {}
+
             return response.json()
         except requests.exceptions.RequestException as e:
             error = "stp account error {}".format(e)
