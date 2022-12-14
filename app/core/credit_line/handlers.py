@@ -351,7 +351,8 @@ class CreditLineHandler:
 
         disbursements = DisbursementQuerySet.find_all({
             'contact_id': contact['id'],
-            'deleted_at': None
+            'deleted_at': None,
+            'is_active': True
         })
 
         credit_lines = CreditLinesQuerySet.find_all({
@@ -366,7 +367,8 @@ class CreditLineHandler:
         })
 
         data = {
-            'deleted_at': get_now()
+            'deleted_at': get_now(),
+            'is_active': False
         }
 
         res = {
@@ -398,8 +400,8 @@ class CreditLineHandler:
                 })
                 for payment in payments:
                     all_payments_uuid.append(payment['uuid'])
-                    PaymentsQuerySet.update({'uuid': payment['uuid']}, data)
-                PaymentRequestSqlQuerySet.update({'uuid': payment_request.uuid}, data)
+                    PaymentsQuerySet.update({'uuid': payment['uuid']}, {'deleted_at': get_now()})
+                PaymentRequestSqlQuerySet.update({'uuid': payment_request.uuid}, {'deleted_at': get_now()})
 
             res['payment_requests_uid'] = all_payment_requests
             res['payments_uid'] = all_payments_uuid
