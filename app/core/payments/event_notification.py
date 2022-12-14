@@ -177,6 +177,9 @@ class EventNotification:
         if not updated_disbursement:
             return
 
+        credit_line = CreditLinesQuerySet.find({
+            "id": updated_disbursement.credit_line_id
+        })
         data_to_notify = {
             "rule_uuid": environ.get("RULE_UUID_NOTIFICATION_BILLING_CREDIT_NOTE",
                                      None),
