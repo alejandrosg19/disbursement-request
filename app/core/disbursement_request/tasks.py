@@ -8,6 +8,7 @@ from config import settings, logger
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 from app.core.common.exceptions import CreditLineNotFound
+from app.core.products.purchase.process import PurchaseProcess
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import ReferenceTypes
@@ -219,8 +220,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
         "productId": credit_line.product_id,
         "perPage": 40,
         "flow_state__in": [
-            DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value
+            DisbursementStatus.DISBURSED.value
         ]
     }
     disbursements = DisbursementHandler.get_disbursement(params)
@@ -234,8 +234,7 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
         for disbursment in info_disbursemnts:
             uid = disbursment.get("disbursement", {}).get("uid", 0)
-            total = disbursment.get("todayToPay", {}).get("total", 0)
-            amounts_to_pay[uid] = total
+            amounts_to_pay[uid] = disbursment.get("todayToPay", {})
 
     resumen["date"] = date
     contact, product, _ = get_base_records({
@@ -248,13 +247,13 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
 
     query_transactions = {
         "perPage": 100,
+        "get_active_disbursement": True,
         "contact_id": credit_line.contact_id,
         "credit_line_uid": credit_line.uid,
         "date_from": date_from,
         "date_to": date_to,
-        "disbursement_state": "{},{}".format(
-            DisbursementStatus.DISBURSED.value,
-            DisbursementStatus.PAID.value
+        "disbursement_state": "{}".format(
+            DisbursementStatus.DISBURSED.value
         ),
         "type_transactions": "payment,disbursement"
 
@@ -268,7 +267,9 @@ def build_and_send_extract_information(**kwargs: dict) -> dict:
                 if transaction.get("type", None) == "disbursement":
                     transaction["balance"] = ""
                     transaction["balance"] = amounts_to_pay.get(
-                        transaction["uid"], 0)
+                        transaction["uid"], {}).get("total", 0)
+                    transaction["info_pay"] = amounts_to_pay.get(
+                        transaction["uid"], {})
 
     stp_account = ""
     stp_info = StpApi.get_stp_account(contact.get("document", None))
@@ -521,6 +522,9 @@ def delete_disbursements_and_prepaids_simulated():
 
 @shared_task
 def storage_of_lines_with_many_disbursements():
+    logger.info("Corriendo tarea almacenamiento de deuda MNFD: {}".format(
+        settings.MAXIMUM_NUMBER_OF_DISBURSEMENTS
+    ))
     lines_with_many_disbursements = DisbursementsModel._get_collection().aggregate(
         [
             {'$group': {
@@ -540,4 +544,10 @@ def storage_of_lines_with_many_disbursements():
                 'states': json.dumps(settings.STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS),
                 'validateRedis': False
             }})
-        # PurchaseProcess.get_info(credit_line['uid'])
+        PurchaseProcess.get_info(credit_line['uid'])
+
+
+@shared_task
+def debt_storage_call(credit_line_uid: str):
+    PurchaseProcess.get_info(credit_line_uid)
+    logger.info('Debt storage called successfully')

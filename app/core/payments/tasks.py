@@ -1,8 +1,10 @@
 import json
 from celery import shared_task
 from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
     PaymentRequestSqlQuerySet,
 )
+from app.core.products.purchase.process import PurchaseProcess
 from config import logger
 from app.core.common.infraestructure.sqs_service_provider import (
     SQSServiceProvider
@@ -48,7 +50,10 @@ def process_payments(payment_request_id, credit_line_id):
 
     release_capital = ReleaseCapital()
     release_capital.execute(credit_line_id)
+
     DisbursementHandler.clean_data_of_line_in_redis(credit_line_id)
+    credit_line = CreditLinesQuerySet.find({'id': credit_line_id})
+    PurchaseProcess.get_info(credit_line.uid)
 
 
 @shared_task
