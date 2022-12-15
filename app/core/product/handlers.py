@@ -11,7 +11,6 @@ class ProductHandler:
 
         product = ProductsQuerySet.find(filters)
 
-        # TODO optimize
         result = {}
         for transition in product.transitions:
             value = product.transitions[transition]

@@ -341,11 +341,11 @@ class CalculateProcess:
         }
         current_payments = self._amortized_payments()
         if not current_payments:
-            raise data
+            raise data  # NOSONAR
 
         saved_quotas = self.disbursement.quotas
         if not saved_quotas:
-            raise data
+            raise data  # NOSONAR
 
         last_payment = current_payments[-1]
         last_payment_date = last_payment['date_at']

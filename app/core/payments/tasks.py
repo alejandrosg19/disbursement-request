@@ -104,4 +104,4 @@ def store_incoming_payment_request(
 
 @shared_task
 def repair_payments():
-    pass
+    pass  # NOSONAR

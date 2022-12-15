@@ -578,7 +578,7 @@ class DisbursementHandler:
         if disbursement_storage and validate_in_redis:
             return disbursement_storage
 
-        if(with_calculations and str(params.get('withCalculations'))
+        if (with_calculations and str(params.get('withCalculations'))
            .lower() == "false"):
             with_calculations = False
 
@@ -702,21 +702,20 @@ class DisbursementHandler:
             for disbursement in info_disbursements['disbursements']:
                 single_application = {}
                 calculate_instance = None
-                if with_calculations:
-                    if (disbursement.flow_state
-                        in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                            or check_states_in_cal):
-                        calculate_instance = CalculateProcess(
-                            contact=contact,
-                            product=product,
-                            calculations_config=calculations_config,
-                            disbursement=disbursement,
-                            specific_date=debt_date if debt_date else get_now(
-                                True),
-                            log_cal_sentry=log_cal_sentry,
-                            raise_error=raise_error
-                        )
-                        calculate_instance.process()
+                if with_calculations and (disbursement.flow_state
+                                          in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
+                                          or check_states_in_cal):
+                    calculate_instance = CalculateProcess(
+                        contact=contact,
+                        product=product,
+                        calculations_config=calculations_config,
+                        disbursement=disbursement,
+                        specific_date=debt_date if debt_date else get_now(
+                            True),
+                        log_cal_sentry=log_cal_sentry,
+                        raise_error=raise_error
+                    )
+                    calculate_instance.process()
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
                 single_application['disbursement'] = (
@@ -1424,7 +1423,7 @@ class DisbursementHandler:
         # Because an user that is not registered yet can ask
         # for a payment plan
 
-        contact = {
+        contact = {  # NOSONAR
             "id": 0,
             "uuid": 0,
             "name": "payment plan"

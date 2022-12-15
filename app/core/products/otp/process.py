@@ -167,7 +167,7 @@ class OtpProcess:
 
         for disbursement_uuid, app in disbursement.items():
             disbursement_uid = app.get('uid', None)
-            continue
+            continue  # NOSONAR
 
         disbursement = disbursement[disbursement_uuid]
 
@@ -209,8 +209,6 @@ class OtpProcess:
             {"code": credit_line.credit_request_id})
 
         ComponentsHandler(
-            # notification_types=[
-            #     NotificationType.SMS_SUCCESSFUL_PURCHASE.value],
             notification_types=[],
             extra_information={
                 'contact': credit_request.contact,

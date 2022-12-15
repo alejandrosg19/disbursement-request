@@ -13,7 +13,6 @@ from falcon_multipart.middleware import MultipartMiddleware
 import sentry_sdk
 from sentry_sdk.integrations.falcon import FalconIntegration
 from sentry_sdk.integrations.celery import CeleryIntegration
-# from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.redis import RedisIntegration
 
 from spectree import SpecTree
@@ -41,10 +40,6 @@ redis = redis.Redis(
     db=settings.REDIS['db'],
 )
 
-# sentry_logging = LoggingIntegration(
-#     level=logging.DEBUG,
-#     event_level=logging.DEBUG
-# )
 
 if os.environ.get('SENTRY_SDK_DNS'):
     sentry_sdk.init(
