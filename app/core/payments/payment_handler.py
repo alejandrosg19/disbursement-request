@@ -103,7 +103,10 @@ class PaymentHandler:
                 credit_line_id = credit_line['id']
                 contact_id = credit_line['contact_id']
 
-        date = meta_date(parse_date(payment_driver.get_date()), '%Y-%m-%d')
+        if len(payment_driver.get_date().split(" ")) > 1:
+            date = meta_date(parse_date(payment_driver.get_date()), '%Y-%m-%d')
+        else:
+            date = payment_driver.get_date()
 
         error, error_information = (
             PaymentHandler.validate_previous_payments(date, credit_line_id)
