@@ -1,4 +1,6 @@
 from app.core.common.utils import get_now, as_dict
+from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import DisbursementStatus, ReferenceTypes
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.exceptions import (
     PaymentNotFound,
@@ -11,8 +13,6 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet
 )
-from app.core.payments.event_notification import EventNotification
-from app.core.common.enums import ReferenceTypes
 
 
 class PaymentsHandler:
@@ -112,6 +112,11 @@ class PaymentsHandler:
 
         DisbursementHandler.take_amount_from_enabled(
             credit_line, capital_return)
+
+        if disbursement.flow_state == DisbursementStatus.PAID.value:
+            DisbursementQuerySet.update(
+                {"uuid": disbursement.uuid},
+                {"flow_state": DisbursementStatus.DISBURSED.value})
 
         PaymentsQuerySet.delete(query_pay)
 
