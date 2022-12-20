@@ -461,7 +461,7 @@ class DisbursementHandler:
 
     @staticmethod
     def take_amount_from_enabled(credit_line: object, amount_requested: float):
-        amount_enabled = int(credit_line.amount_enabled)
+        amount_enabled = float(credit_line.amount_enabled)
         new_amount = amount_enabled - amount_requested
 
         if new_amount < 0:
