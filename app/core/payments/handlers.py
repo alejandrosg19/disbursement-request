@@ -55,7 +55,7 @@ class PaymentsHandler:
         if not payment_req:
             return "payment_req not found"
 
-        meta_calculator = payment_req.get("meta_calculator", None)
+        """  meta_calculator = payment_req.get("meta_calculator", None)
         is_calculated = str(payment_req.get("is_calculated", None))
 
         if not meta_calculator or meta_calculator != "/tmp":
@@ -64,7 +64,7 @@ class PaymentsHandler:
         if is_calculated != "0":
             return "payment request cannot be deleted is_calculated :{}".format(
                is_calculated
-            )
+            ) """
         if not payment_req:
             return "payment_req not found"
 
