@@ -1,4 +1,6 @@
 from app.core.common.utils import get_now, as_dict
+from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import DisbursementStatus, ReferenceTypes
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.exceptions import (
     PaymentNotFound,
@@ -11,8 +13,6 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet
 )
-from app.core.payments.event_notification import EventNotification
-from app.core.common.enums import ReferenceTypes
 
 
 class PaymentsHandler:
@@ -55,7 +55,7 @@ class PaymentsHandler:
         if not payment_req:
             return "payment_req not found"
 
-        meta_calculator = payment_req.get("meta_calculator", None)
+        """  meta_calculator = payment_req.get("meta_calculator", None)
         is_calculated = str(payment_req.get("is_calculated", None))
 
         if not meta_calculator or meta_calculator != "/tmp":
@@ -64,7 +64,7 @@ class PaymentsHandler:
         if is_calculated != "0":
             return "payment request cannot be deleted is_calculated :{}".format(
                is_calculated
-            )
+            ) """
         if not payment_req:
             return "payment_req not found"
 
@@ -112,6 +112,11 @@ class PaymentsHandler:
 
         DisbursementHandler.take_amount_from_enabled(
             credit_line, capital_return)
+
+        if disbursement.flow_state == DisbursementStatus.PAID.value:
+            DisbursementQuerySet.update(
+                {"uuid": disbursement.uuid},
+                {"flow_state": DisbursementStatus.DISBURSED.value})
 
         PaymentsQuerySet.delete(query_pay)
 
