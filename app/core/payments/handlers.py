@@ -88,6 +88,9 @@ class PaymentsHandler:
     @staticmethod
     def put_delete_payments(params):
         uuid = params.get("uuid", None)
+        only_send_credit_note = params.get(
+            "only_send_credit_note", False)
+
         if not uuid:
             return "return requered uuid"
 
@@ -110,19 +113,20 @@ class PaymentsHandler:
         credit_line = CreditLinesQuerySet.find(
             {'id': disbursement.credit_line_id})
 
-        DisbursementHandler.take_amount_from_enabled(
-            credit_line, capital_return)
+        if not only_send_credit_note:
+            DisbursementHandler.take_amount_from_enabled(
+                credit_line, capital_return)
 
-        if disbursement.flow_state == DisbursementStatus.PAID.value:
-            DisbursementQuerySet.update(
-                {"uuid": disbursement.uuid},
-                {"flow_state": DisbursementStatus.DISBURSED.value})
+            if disbursement.flow_state == DisbursementStatus.PAID.value:
+                DisbursementQuerySet.update(
+                    {"uuid": disbursement.uuid},
+                    {"flow_state": DisbursementStatus.DISBURSED.value})
 
-        PaymentsQuerySet.delete(query_pay)
+            PaymentsQuerySet.delete(query_pay)
 
         EventNotification.notify_billing_credit_note(
             disbursement=disbursement,
             last_payments=last_payment,
             reference_type=ReferenceTypes.PAYMENT
         )
-        return f"pay {uuid} deleted"
+        return f"pay {uuid} deleted flag: {only_send_credit_note}"
