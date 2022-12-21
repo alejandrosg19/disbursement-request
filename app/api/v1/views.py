@@ -1434,7 +1434,7 @@ class HealthViews:
         Service status
         """
         output = {
-            "status": "{} v2.33".format(os.getenv('TITLE'))
+            "status": "{} v2.34".format(os.getenv('TITLE'))
         }
         params = request.params
         if params:
