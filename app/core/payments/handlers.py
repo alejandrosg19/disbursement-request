@@ -1,3 +1,4 @@
+import bson
 from app.core.common.utils import get_now, as_dict
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import DisbursementStatus, ReferenceTypes
@@ -43,6 +44,26 @@ class PaymentsHandler:
                 payment["payments"] = total_payments
                 list_payments_request.append(payment)
         return list_payments_request
+
+    @staticmethod
+    def get_payment_by_reference(params):
+        query = {}
+        payment_reference = params.get('paymentReference', None)
+
+        if bson.objectid.ObjectId.is_valid(payment_reference):
+            query["id"] = payment_reference
+        else:
+            query["uuid"] = payment_reference
+
+        payment = PaymentsQuerySet.find_first(query)
+
+        if not payment:
+            raise PaymentNotFound(f"payment reference: {payment_reference}")
+
+        disbursement = DisbursementQuerySet.find({'id': payment['disbursement_id']})
+        list_payment = DisbursementHandler.format_payments([payment], [disbursement])
+
+        return list_payment[0]
 
     @staticmethod
     def put_delete_payment_requests(params):

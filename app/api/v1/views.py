@@ -87,7 +87,8 @@ from app.api.v1.serializers.payments import (
     PurchaseResponseSerializer,
     PurchaseSerializer,
     ReverseResponseSerializer,
-    ReverseSerializer)
+    ReverseSerializer,
+    ListPayments)
 
 
 def _handle_exception(error, back_trace):
@@ -980,6 +981,26 @@ class PaymentsView:
                 request.params)
             response.status = falcon.HTTP_200
             response.media = payment_methods
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=ListPayments,
+            HTTP_400=None
+        ), tags=['Payments']
+    )
+    def on_get_by_payment_reference(self, request, response, payment_reference):
+        """
+        Get payment by payment reference
+        """
+        params = {
+            'paymentReference': payment_reference
+        }
+        try:
+            payment = PaymentsHandler.get_payment_by_reference(params)
+            response.status = falcon.HTTP_200
+            response.media = payment
         except Exception as e:
             format_error(e, response)
 

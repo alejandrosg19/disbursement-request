@@ -396,11 +396,15 @@ class InfoChargesDetail(BaseModel):
     taxes: Optional[List[Infotaxes]]
 
 
-class ListPaymentes(BaseModel):
+class ListPayments(BaseModel):
     id: int = Field(
         None,
         example=27391,
         description="Payment identifier")
+    uuid: str = Field(
+        None,
+        example="123abc",
+        description="Payment identifier uuid")
     disbursement: str = Field(
         None,
         example="60f9da1799c76f89b687bc86",

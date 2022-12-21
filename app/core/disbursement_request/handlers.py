@@ -1033,11 +1033,28 @@ class DisbursementHandler:
         params["disbursements_ids"] = disbursements_ids
         info_payments = PaymentsQuerySet.find_payments_by_disbursements_ids(
             params)
+
+        list_payments = DisbursementHandler.format_payments(
+            info_payments.get("payments", []),
+            disbursements)
+
+        return {
+            'payments': list_payments,
+            'pagination': {
+                'totalRecords': info_payments.get("total_record", 0),
+                'totalPages': info_payments.get("total_pages", 0),
+                'perPage': info_payments.get("per_page", 0),
+                'pageNumber': info_payments.get("page_number", 0)
+            },
+        }
+
+    @staticmethod
+    def format_payments(payments: dict, disbursements: object) -> list:
         list_paymests = []
         payment_request = None
         meta_request = None
-        for payment in info_payments.get("payments", []):
 
+        for payment in payments:
             if int(float(payment['original_amount'])) <= 0:
                 continue
 
@@ -1076,6 +1093,7 @@ class DisbursementHandler:
 
             data_payment = {
                 "id": payment["id"],
+                "uuid": payment["uuid"],
                 "application": payment["disbursement_id"],
                 "uid_application": uid_application,
                 'pay_at': str(meta_request['date']),
@@ -1088,15 +1106,7 @@ class DisbursementHandler:
             }
             list_paymests.append(data_payment)
 
-        return {
-            'payments': list_paymests,
-            'pagination': {
-                'totalRecords': info_payments.get("total_record", 0),
-                'totalPages': info_payments.get("total_pages", 0),
-                'perPage': info_payments.get("per_page", 0),
-                'pageNumber': info_payments.get("page_number", 0)
-            },
-        }
+        return list_paymests
 
     @staticmethod
     def update_calculator_configuration(params: dict, data: dict) -> dict:
