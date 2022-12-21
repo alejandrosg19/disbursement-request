@@ -153,8 +153,8 @@ class CalculateProcess:
             return {}
 
         except ValueError as e:
-            error = 'Calculator error {}, code: {}, reason: {}, text: {} data send:'.format(
-                e, response.status_code, response.reason, response.text
+            error = 'Calculator error {} data send:'.format(
+                e, self.calculator_object
             )
             logger.error(error)
 
