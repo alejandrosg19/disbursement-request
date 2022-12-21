@@ -44,7 +44,7 @@ class EventNotification:
             logger.info("No se notifica a Billing")
             return
 
-        source = environ.get("SOURCE_NOTIFICATION_BILLINGG", None)
+        source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
         if not source:
             return {}
 
