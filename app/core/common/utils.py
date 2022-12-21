@@ -4,6 +4,7 @@ import json
 import ast
 import re
 from os import environ
+import uuid
 from bson import json_util
 from dateutil import parser
 from datetime import timedelta
@@ -313,3 +314,11 @@ def validate_bool(value):
         return True
 
     return False
+
+
+def is_valid_uuid(value):
+    try:
+        uuid.UUID(str(value))
+        return True
+    except ValueError:
+        return False

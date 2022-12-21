@@ -1,5 +1,4 @@
-import bson
-from app.core.common.utils import get_now, as_dict
+from app.core.common.utils import get_now, as_dict, is_valid_uuid
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import DisbursementStatus, ReferenceTypes
 from app.core.disbursement_request.handlers import DisbursementHandler
@@ -50,10 +49,10 @@ class PaymentsHandler:
         query = {}
         payment_reference = params.get('paymentReference', None)
 
-        if bson.objectid.ObjectId.is_valid(payment_reference):
-            query["id"] = payment_reference
-        else:
+        if is_valid_uuid(payment_reference):
             query["uuid"] = payment_reference
+        else:
+            query["id"] = payment_reference
 
         payment = PaymentsQuerySet.find_first(query)
 
