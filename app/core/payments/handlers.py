@@ -104,7 +104,8 @@ class PaymentsHandler:
         last_payment = PaymentsQuerySet.find_all(
             {'disbursement_id': payment.get('disbursement_id')})[-1]
 
-        if payment.get('id') != last_payment.get('id'):
+        if payment.get('id') != last_payment.get(
+                'id') and not only_send_credit_note:
             raise AmortizedPaymentAlreadyExists
 
         capital_return = float(payment.get('capital'))
@@ -126,7 +127,7 @@ class PaymentsHandler:
 
         EventNotification.notify_billing_credit_note(
             disbursement=disbursement,
-            last_payments=last_payment,
+            last_payments=payment,
             reference_type=ReferenceTypes.PAYMENT
         )
         return f"pay {uuid} deleted flag: {only_send_credit_note}"
