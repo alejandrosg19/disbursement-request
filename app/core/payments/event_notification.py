@@ -39,6 +39,11 @@ class EventNotification:
                                              reference_type: object = None
                                              ) -> dict:
 
+        notify = environ.get("FLAG_ACTIVE_NOTIFICATION_BILLING", True)
+        if notify in ["0", 0, False, "False"]:
+            logger.info("No se notifica a Billing")
+            return
+
         source = environ.get("SOURCE_NOTIFICATION_BILLINGG", None)
         if not source:
             return {}
