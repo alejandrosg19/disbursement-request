@@ -223,7 +223,7 @@ routes = {
     '/api/companies/{companie_uuid}/'
     'disbursements/states/{flow_state}': CompaniesDisbuersementsByStateView(),
 
-    # payments
+    # payment methods
     '/api/payments/methods': PaymentsView(),
 
     # payments
@@ -239,6 +239,11 @@ routes = {
         'view': PaymentsView(),
         'suffix': 'delete_payments'
     },
+    '/api/v1/{payment_reference}/': {
+        'view': PaymentsView(),
+        'suffix': 'by_payment_reference'
+    },
+
     # Waldo's
     '/api/v1/otp': {
         'view': ExternalIntegrationView(),

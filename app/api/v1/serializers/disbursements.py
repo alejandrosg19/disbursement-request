@@ -10,7 +10,7 @@ from app.api.v1.serializers.payments import (
     InfoQuotas,
     InfoSavesuccessfullySave,
     ListConcepts,
-    ListPaymentes,
+    ListPayments,
     PaymentPlanResponse,
     RedeableCharges
 )
@@ -391,7 +391,7 @@ class ApplicationTransitionResponseSerializer(BaseModel):
 
 
 class DisbursementPaymentList(BaseModel):
-    payments: Optional[List[ListPaymentes]]
+    payments: Optional[List[ListPayments]]
     pagination: InfoPagination
 
 
