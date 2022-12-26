@@ -953,6 +953,24 @@ class FindOrCreateContactView:
         except Exception as e:
             format_error(e, response)
 
+    # TODO documentation
+    def on_get_all_info(self, request, response, contact_id):
+        """
+        Get all information contact
+        """
+
+        params = {
+            'contactId': contact_id
+        }
+
+        try:
+            result = DisbursementHandler.get_all_info(params)
+            response.status = falcon.HTTP_200
+            response.media = result
+
+        except Exception as e:
+            format_error(e, response)
+
 
 class PaymentsView:
     @api.validate(
