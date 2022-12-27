@@ -224,7 +224,7 @@ class CreditLineHandler:
         extra_information_webhook = CreditLineHandler.get_line({
             'contactId': str(contact['id'])
         })
-
+        extra_information_webhook[product['uuid']]['credit_line'] = str(uid)
         ComponentsHandler(
             notification_types=[
                 NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value
