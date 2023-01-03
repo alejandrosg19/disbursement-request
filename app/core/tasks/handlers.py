@@ -2,7 +2,6 @@ import importlib
 import requests
 import os
 from os import environ
-from typing import Union
 from config import settings, redis
 from app.core.common.utils import bytes_to_json, get_now
 from celery import shared_task
@@ -49,10 +48,15 @@ class TasksHandler:
         """
         location = request.get("location", None)
         mdel = request.get("module", None)
+        not_task = request.get("not_task", None)
 
         module = importlib.import_module(location)
 
-        getattr(module, mdel).delay()
+        if not_task:
+            getattr(module, mdel)()
+        else:
+            getattr(module, mdel).delay()
+
         return f"success run {mdel}"
 
     def calculator_api(request: dict) -> str:
