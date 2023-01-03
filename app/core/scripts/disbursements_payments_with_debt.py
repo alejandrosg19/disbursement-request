@@ -1,4 +1,5 @@
-from config import settings
+import json
+from config import settings, logger
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.disbursement_request.helpers import get_capital_paid
@@ -46,5 +47,9 @@ def get_disbursements_payments_with_debt():
         "total_disbursements": len(list_debt_disbursements),
         "total debt": total_debt_capital
     }
+
+    logger.info("publishing disbursements payments with debt: {}".format(
+        json.dumps(data)
+    ))
 
     return data
