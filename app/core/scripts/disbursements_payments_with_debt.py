@@ -1,4 +1,5 @@
 import json
+from app.core.common.utils import meta_date
 from config import settings, logger
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
@@ -37,8 +38,12 @@ def get_disbursements_payments_with_debt():
 
         total_debt_capital += actual_debt_disbursement
         add_disbursed = {
-            "uid_disbursement": disbursed['uid'],
-            "debt": actual_debt_disbursement
+            "disbursement": disbursed['uid'],
+            "disbursement_created_at": meta_date(disbursed['created_at']),
+            "contact": disbursed['contact_id'],
+            "product": disbursed['product_id'],
+            "credit_line": disbursed['credit_line_id'],
+            "debt": actual_debt_disbursement,
         }
         list_debt_disbursements.append(add_disbursed)
 
