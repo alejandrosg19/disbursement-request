@@ -179,7 +179,11 @@ class PurchaseProcess:
             data.get("credit_reference", None)
         )
 
+        disbursement_id = data.get('disbursement_id', None)
         data['is_debit'] = data.get('is_debit', "false")
+        if disbursement_id:
+            data["credit_reference"] = disbursement_id
+
         _, payment = PaymentHandler.run(data)
 
         reference = data.get("reference", None)
