@@ -109,7 +109,7 @@ class PaymentHandler:
             date = payment_driver.get_date()
 
         error, error_information = (
-            PaymentHandler.validate_previous_payments(date, credit_line_id)
+            PaymentHandler.validate_previous_payments(date, credit_line_id, disbursement_id)
         )
 
         if error:
@@ -149,7 +149,7 @@ class PaymentHandler:
         return record
 
     @staticmethod
-    def validate_previous_payments(date, credit_line):
+    def validate_previous_payments(date, credit_line, disbursement_id=None):
         session_payment = Session()
         error = None
         error_information = None
@@ -159,6 +159,9 @@ class PaymentHandler:
             "credit_line_id": str(credit_line),
             "deleted_at": None
         }
+
+        if disbursement_id:
+            query['disbursement_id'] = disbursement_id
 
         last_payment_request = as_dict(
             session_payment.query(PaymentRequest)
