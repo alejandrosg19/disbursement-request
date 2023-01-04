@@ -141,7 +141,10 @@ class PaymentsHandler:
             if disbursement.flow_state == DisbursementStatus.PAID.value:
                 DisbursementQuerySet.update(
                     {"uuid": disbursement.uuid},
-                    {"flow_state": DisbursementStatus.DISBURSED.value})
+                    {"flow_state": DisbursementStatus.DISBURSED.value,
+                     "is_active": True,
+                     "closed_at": None,
+                     "flow_state_reason": ""})
 
             PaymentsQuerySet.delete(query_pay)
 
