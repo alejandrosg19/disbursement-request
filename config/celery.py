@@ -14,7 +14,8 @@ celery_app = Celery(
         'app.core.payments.tasks',
         'app.core.credit_line.tasks',
         'app.core.disbursement_request.cron_task',
-        'app.core.disbursement_request.tasks'
+        'app.core.disbursement_request.tasks',
+        'app.core.scripts.poorly_amortized_disbursements'
     ]
 )
 TIME_TO_CHECK_UNPROCESSED_PAYMENTS = environ.get(

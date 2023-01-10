@@ -1,5 +1,6 @@
 import json
 from config import logger
+from celery import shared_task
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import CalculateProcess
@@ -11,6 +12,7 @@ from app.core.common.infraestructure.queryset import (
 )
 
 
+@shared_task
 def get_poorly_amortized_disbursements():
     disbursements_actives = DisbursementQuerySet.find_all({
         "flow_state": DisbursementStatus.DISBURSED.value,
