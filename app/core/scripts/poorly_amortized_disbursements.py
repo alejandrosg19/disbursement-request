@@ -16,12 +16,15 @@ from app.core.common.infraestructure.queryset import (
 def get_poorly_amortized_disbursements():
     disbursements_actives = DisbursementQuerySet.find_all({
         "flow_state": DisbursementStatus.DISBURSED.value,
-        "is_active": True,
-        "deleted_at": None,
-        "closed_at": None
+        "is_active": True
     })
 
+    logger.info("task poorly_amortized_disbursements amount of disbursements: {}".format(
+        len(disbursements_actives)
+    ))
+
     erroneous_disbursements = []
+    data = {}
     for disbursement in disbursements_actives:
         contact, product, _ = get_base_records({
             "contactId": disbursement['contact_id'],
@@ -78,6 +81,9 @@ def get_poorly_amortized_disbursements():
                 actual_debt_disbursement += actual_debt_pay
                 list_payments_for_disbursed.append(data_payment)
 
+        if not list_payments_for_disbursed:
+            continue
+
         data = {
             "uid_disbursement": disbursement['uid'],
             "id_disbursement": str(disbursement['id']),
@@ -91,7 +97,7 @@ def get_poorly_amortized_disbursements():
         erroneous_disbursements.append(data)
 
     logger.info("publishing poorly amortized disbursements: {}".format(
-        json.dumps(data)
+        json.dumps(erroneous_disbursements)
     ))
 
     return erroneous_disbursements
