@@ -372,6 +372,10 @@ def update_days_lates() -> dict:
 @shared_task
 def notify_disbursements_in_arrears() -> dict:
 
+    if not environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None):
+        logger.info("Env SOURCE_NOTIFICATION_LATE_DISBURSEMENTS, empty")
+        return
+
     credit_line_ids = DisbursementQuerySet.filter_records(
         {'days_late__gt': 0},
         {'credit_line_id'})
@@ -392,13 +396,6 @@ def notify_disbursements_in_arrears() -> dict:
         })
         product = format_mongo_object(product_object)
         days_late_line = None
-
-        # TODO pending validation from which field the product name comes out
-        name_product = (product.get("calculator_config", {}).get(
-            "calculator_values", {}).get("product", {}).get("name", ""))
-
-        if "aliatu" not in name_product.lower():
-            continue
 
         delinquent_disbursements = DisbursementQuerySet.find_all({
             'days_late__gt': 0,
