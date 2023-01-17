@@ -57,7 +57,9 @@ from app.api.v1.serializers.disbursements import (
     PrepaidSerializer,
     TransactionsResponseSerializer,
     UpdateCalculatorDisbursementSerializer,
-    UpdateContactDisbursementSerializer
+    UpdateContactDisbursementSerializer,
+    GetAllInfoContact,
+
     )
 from app.api.v1.serializers.credit_line import (
     BadRequestSerializer,
@@ -950,6 +952,30 @@ class FindOrCreateContactView:
             )
             response.status = falcon.HTTP_200
             response.media = info_contact
+        except Exception as e:
+            format_error(e, response)
+
+    # TODO documentation
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetAllInfoContact,
+            HTTP_403=None
+        ), tags=['Contact']
+    )
+    def on_get_all_info(self, request, response, contact_id):
+        """
+        Get all information contact
+        """
+
+        params = {
+            'contactId': contact_id
+        }
+
+        try:
+            result = DisbursementHandler.get_all_info(params)
+            response.status = falcon.HTTP_200
+            response.media = result
+
         except Exception as e:
             format_error(e, response)
 
