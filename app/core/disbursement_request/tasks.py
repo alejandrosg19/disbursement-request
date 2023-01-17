@@ -444,6 +444,7 @@ def notify_disbursements_in_arrears() -> dict:
             disbursement_data = {
                 "uid": app.get("uid", ""),
                 "uuid": app.get("uuid", ""),
+                "quotas": all_quotas,
                 "start_date": app.get("plan_start_date", "").split(" ")[0],
                 "created_at": app.get("created_at", "").split(" ")[0],
                 "principal": app.get("principal", ""),
@@ -494,6 +495,8 @@ def notify_disbursements_in_arrears() -> dict:
         return {}
 
     try:
+        logger.info("Publicado lineas en mora".format(
+            len(data_to_send)))
         EventBridgeServiceProvider.put_events(
             source=environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
             detail_type='communications',
