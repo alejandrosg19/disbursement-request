@@ -883,9 +883,11 @@ class DisbursementHandler:
             if pay['payment_request_id'] != 'None':
                 payment_request = PaymentRequestSqlQuerySet \
                     .find({'id': pay['payment_request_id']})
-                payment_method = PaymentMethodsQuerySet \
-                    .find({'id': payment_request['payment_method_id']})
-                payment_gateway = payment_method['name']
+
+                if payment_request.get("payment_method_id", None):
+                    payment_method = PaymentMethodsQuerySet \
+                        .find({'id': payment_request['payment_method_id']})
+                    payment_gateway = payment_method['name']
 
             data = {
                 'id': pay['id'],
@@ -2124,10 +2126,12 @@ class DisbursementHandler:
                 "quota_number")
 
         # Info payment
+        method = {}
         pay_req = PaymentRequestSqlQuerySet.find(
             {"id": payment.pop("payment_request_id")})
-        method = PaymentMethodsSqlQuerySet.find(
-            {"id": pay_req["payment_method_id"]})
+        if pay_req.get("payment_method_id", None):
+            method = PaymentMethodsSqlQuerySet.find(
+                {"id": pay_req["payment_method_id"]})
 
         # Info charges
         charges_default = {"fng": 0, "seguro": 0, "interes": 0, "iva": 0}
@@ -2138,7 +2142,7 @@ class DisbursementHandler:
         extra_data["date"] = payment.get("date", "")
         extra_data["capital"] = float(payment.pop("original_amount", None))
         extra_data["disbursement_id"] = disbusement.uid
-        extra_data["origin_payment"] = method.get("name").replace("-", " ")
+        extra_data["origin_payment"] = method.get("name", "").replace("-", " ")
         extra_data["quotas"] = f"{last_quota}/{periods}"
         extra_data["payment_capital"] = float(payment.pop("capital", 0))
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))

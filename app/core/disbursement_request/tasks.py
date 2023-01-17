@@ -371,7 +371,7 @@ def update_days_lates() -> dict:
 
 @shared_task
 def notify_disbursements_in_arrears() -> dict:
-
+    logger.info("Runing notify_disbursements_in_arrears")
     if not environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None):
         logger.info("Env SOURCE_NOTIFICATION_LATE_DISBURSEMENTS, empty")
         return
