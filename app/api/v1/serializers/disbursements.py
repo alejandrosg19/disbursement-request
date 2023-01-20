@@ -2,6 +2,7 @@ from datetime import date
 from typing import Any, Optional, List
 from pydantic import BaseModel, Field
 from app.api.v1.messages_handler import message_handler
+from app.api.v1.serializers.credit_line import CreditLinesResponse
 from app.api.v1.serializers.payments import (
     CalculatorConfig,
     DayPay,
@@ -646,3 +647,12 @@ class GeneralInfoDisbursementResponseSerializer(BaseModel):
 
 class DisbursementBankInfoResponseSerializer(BaseModel):
     data: InfoSavesuccessfullySave = "data saved successfully"
+
+
+class GetAllInfoContact(BaseModel):
+    message: str = field_handler('SUCCESS', req=...)
+    disbursements: Optional[List[GeneralInfoDisbursement]]
+    credit_line: Optional[List[CreditLinesResponse]]
+    credit_requests: Optional[List[dict]]
+    payment_requests: Optional[List[dict]]
+    payments: Optional[List[dict]]
