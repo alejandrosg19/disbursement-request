@@ -150,6 +150,10 @@ routes = {
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'forgive': DisbursementForgiveView(),
 
+    '/api/v1/disbursement/{disbursment_uid}/{date}': {
+        'view': DisbursementView(),
+        'suffix': 'calculator_detail'
+    },
     # Contacts
     '/api/contacts/find_or_create': FindOrCreateContactView(),
     '/api/contacts/get_all_info/{contact_id}': {

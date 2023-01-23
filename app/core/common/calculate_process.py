@@ -34,7 +34,7 @@ class CalculateProcess:
         self.quotas = None
         self.charges_detail = None
         self.accumulated_charges = None
-
+        self.error_ms_calculator = ""
         if not self.specific_date:
             date_now = str(get_now(no_time=True))
             self.specific_date = date_now
@@ -134,7 +134,7 @@ class CalculateProcess:
 
                 if self.raise_error:
                     raise CalculatorError
-
+                self.error_ms_calculator = error
                 return {}
 
             self.result = response.json()
@@ -149,7 +149,7 @@ class CalculateProcess:
 
             if self.raise_error:
                 raise RuntimeError(error)
-
+            self.error_ms_calculator = error
             return {}
 
         except ValueError as e:
@@ -160,7 +160,7 @@ class CalculateProcess:
 
             if self.raise_error:
                 raise CalculatorError
-
+            self.error_ms_calculator = error
             return {}
 
     def _amortized_payments(self):

@@ -7,6 +7,7 @@ from ast import literal_eval
 import operator
 from os import environ
 from config import logger
+import falcon
 from operator import itemgetter
 from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
@@ -2330,3 +2331,52 @@ class DisbursementHandler:
             res['payments'] = all_payments
 
         return res
+
+    @staticmethod
+    def disbursement_calculator_object(params: dict) -> dict:
+        """_summary_
+
+        Args:
+            params (dict): {
+                date: "AAAA-MM-DD",
+                "disbursement:"1192328123"
+                }
+
+        Returns:
+            dict: _description_
+        """
+
+        disbursement = DisbursementQuerySet.find({
+            "uid": params.get("disbursement", None)
+        })
+        if not disbursement:
+            raise DisbursementNotFound
+
+        calculations_config = {
+            "calculation_steps": []
+        }
+        contact, product, _ = get_base_records({
+            'productId': disbursement.product_id,
+            'contactId': disbursement.contact_id
+        })
+
+        disbursement = format_mongo_object(disbursement)
+        calculate_instance = CalculateProcess(
+            contact=contact,
+            product=product,
+            calculations_config=calculations_config,
+            disbursement=disbursement,
+            raise_error=False,
+            specific_date=params.get("date", None)
+        )
+        calculate_instance.process()
+        if not calculate_instance.result:
+            return falcon.HTTP_400, {
+                "error": calculate_instance.error_ms_calculator,
+                "data_sent": calculate_instance.calculator_object
+            }
+
+        return falcon.HTTP_200, {
+            "response":  calculate_instance.result,
+            "data_sent": calculate_instance.calculator_object
+        }

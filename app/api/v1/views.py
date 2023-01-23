@@ -352,6 +352,27 @@ class DisbursementView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Disbursement']
+    )
+    def on_get_calculator_detail(self, _, response, disbursment_uid, date):
+        """
+        Create disbursement
+        """
+        params = {
+            'disbursement': disbursment_uid,
+            'date': date
+        }
+        try:
+            code, data = DisbursementHandler.disbursement_calculator_object(params)
+            response.status = code
+            response.media = data
+        except Exception as e:
+            format_error(e, response)
 
 class ApplicationPaymentPlanView:
     @api.validate(
