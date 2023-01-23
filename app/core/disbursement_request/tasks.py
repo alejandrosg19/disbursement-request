@@ -384,7 +384,9 @@ def notify_disbursements_in_arrears() -> dict:
     data_to_send = []
     line_data = {}
     days_late_line = 0
+    logger.info("Logging {} set_ids".format(len(set_ids)))
     for line_id in set_ids:
+        logger.info(f"Logging {line_id} line_id")
         credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
         credit_line = format_mongo_object(credit_line_object)
         credit_request = format_mongo_object(CreditRequestQuerySet.find(
@@ -489,6 +491,7 @@ def notify_disbursements_in_arrears() -> dict:
         }
         line_data['credit_request'] = data_credit_request
         data_to_send.append(line_data)
+        logger.info("late append: {}".format(data_to_send))
         line_data = {}
 
     if not data_to_send:
@@ -502,8 +505,6 @@ def notify_disbursements_in_arrears() -> dict:
             detail_type='communications',
             detail=json.dumps({"credit_lines": data_to_send})
         )
-        logger.info("Publicado {} lineas en mora".format(
-            len(data_to_send)))
     except Exception as e:
         error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
             e, data_to_send)
