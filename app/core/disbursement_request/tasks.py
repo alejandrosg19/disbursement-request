@@ -491,25 +491,26 @@ def notify_disbursements_in_arrears() -> dict:
         }
         line_data['credit_request'] = data_credit_request
         data_to_send.append(line_data)
-        logger.info("late append: {}".format(data_to_send))
         line_data = {}
 
-        if not data_to_send:
-            return {}
+    if not data_to_send:
+        return {}
 
-        try:
-            logger.info("Publicado lineas en mora")
-            EventBridgeServiceProvider.put_events(
-                source=environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
-                detail_type='communications',
-                detail=json.dumps({"credit_lines": data_to_send})
-            )
-            logger.info("Publicado con exito lineas en mora")
-        except Exception as e:
-            error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
-                e, data_to_send)
-            logger.error(str(error))
-        data_to_send = []
+    try:
+        logger.info("Publicado lineas en mora".format(
+            len(data_to_send)))
+        EventBridgeServiceProvider.put_events(
+            source=environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
+            detail_type='communications',
+            detail=json.dumps({"credit_lines": data_to_send})
+        )
+        logger.info("Publicado {} lineas en mora".format(
+            len(data_to_send)))
+    except Exception as e:
+        error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
+            e, data_to_send)
+        logger.error(str(error))
+
 
 @shared_task
 def delete_disbursements_and_prepaids_simulated():
