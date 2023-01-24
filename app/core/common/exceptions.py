@@ -535,3 +535,9 @@ class NotOrdinaryProduct(Exception):
     def __init__(self):
         self.code = 2008
         self.message = 'Not an ordinary product'
+
+
+class PaymentNotProcessedForInactiveDisbursements(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'Payment cannot be applied, no active disbursements'
