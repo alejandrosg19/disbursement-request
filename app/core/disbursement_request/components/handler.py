@@ -26,6 +26,12 @@ class ComponentsHandler:
         self.extra_information_notificacion = {}
 
     def run(self):
+        if self.credit_line:
+            self.credit_line = (
+                self.credit_line
+                if isinstance(self.credit_line, dict)
+                else format_mongo_object(self.credit_line)
+            )
         if not self.disbursement or not self.notification_types:
             if not self.credit_line:
                 return
