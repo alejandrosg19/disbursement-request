@@ -30,7 +30,8 @@ from app.core.common.exceptions import (
     ContactNotFound,
     CreditLineNotFound,
     InvalidFormatDate,
-    PaymentRequestNotFound
+    PaymentRequestNotFound,
+    PaymentNotProcessedForInactiveDisbursements
 )
 from app.core.common.enums import (
     PurchaseProcessStatusResponse,
@@ -240,11 +241,15 @@ class PurchaseProcess:
 
         query_disbursements = {
             "credit_line_id": str(credit_line.id),
-            "flow_state": DisbursementStatus.DISBURSED.value
+            "flow_state": DisbursementStatus.DISBURSED.value,
+            "is_active": True
         }
         disbursements = DisbursementQuerySet.find_all(
             query_disbursements
         )
+
+        if not disbursements:
+            raise PaymentNotProcessedForInactiveDisbursements
 
         return credit_line, disbursements
 
