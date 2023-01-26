@@ -541,3 +541,9 @@ class PaymentNotProcessedForInactiveDisbursements(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'Payment cannot be applied, no active disbursements'
+
+
+class DataRequredContactOrCredit(Exception):
+    def __init__(self):
+        self.code = 404
+        self.message = "require contact_id or credit_line_uid"

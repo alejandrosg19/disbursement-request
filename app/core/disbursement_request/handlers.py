@@ -13,13 +13,12 @@ from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from config import settings
 from bson.objectid import ObjectId
-from app.core.common.utils import as_dict, validate_bool
+from app.core.common.utils import validate_bool
 from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records, validate_keys_in_dict
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.infraestructure.queryset import (
-    ContactQuerySet,
     ProductsQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
@@ -73,7 +72,8 @@ from app.core.common.exceptions import (
     FutureDatedDisbursement,
     DisbursementDatePriorOneAlreadyActive,
     ContactNotFound,
-    DisbursementNotFound
+    DisbursementNotFound,
+    DataRequredContactOrCredit
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -2271,66 +2271,54 @@ class DisbursementHandler:
 
     @staticmethod
     def get_all_info(params: dict) -> dict:
-        contact_id = params.get('contactId')
+        contact_id = params.get('contact_id')
+        credit_line_uid = params.get('credit_line_uid')
 
-        contact = ContactQuerySet.find({
-            'document': contact_id,
-            'deleted_at': None
-        })
+        if not credit_line_uid and not contact_id:
+            raise DataRequredContactOrCredit
+        
+        contact = None
+        if contact_id:
+            contact, _, _ = get_base_records({
+                'contactId': contact_id
+            })
+            if not contact:
+                raise ContactNotFound(contact_id)
 
-        if not contact:
-            raise ContactNotFound(contact_id)
-
-        res = {
-            'message': 'Success'
+        query = {
         }
+        response = {}
+        if contact:
+            query["contact_id"] = contact['id']
 
-        disbursements = DisbursementQuerySet.find_all({
-            'contact_id': contact['id'],
-        })
+        if credit_line_uid:
+            query["uid"] = credit_line_uid
 
-        credit_lines = CreditLinesQuerySet.find_all({
-            'contact_id': contact['id'],
-        })
+        credit_lines = CreditLinesQuerySet.find_all(query)
 
-        payment_requests = PaymentRequestSqlQuerySet.find_all_by_query({
-            'contact_id': contact['id'],
-        })
+        for credit_line in credit_lines:
+            credit_line_data = {}
+            credit_line_data = format_mongo_object(credit_line)
+            credit_line_data["disbursements"] = []
 
-        if disbursements:
-            all_disbursements = []
+            disbursements = DisbursementQuerySet.find_all({
+                'credit_line_id': str(credit_line.id)
+            })
+
             for disbursement in disbursements:
-                all_disbursements.append(format_mongo_object(disbursement))
-            res['disbursements'] = all_disbursements
+                disbursement = format_mongo_object(disbursement)
 
-        all_credit_request = []
-        if credit_lines:
-            all_credit_lines = []
-            for credit_line in credit_lines:
-                all_credit_lines.append(format_mongo_object(credit_line))
-                credit_requests = CreditRequestQuerySet.find({
-                    'code': credit_line.credit_request_id,
-                })
-                all_credit_request.append(format_mongo_object(credit_requests))
-
-            res['credit_line'] = all_credit_lines
-            res['credit_requests'] = all_credit_request
-
-        all_payments = []
-        if payment_requests:
-            all_payment_requests = []
-            for payment_request in payment_requests:
-                all_payment_requests.append(as_dict(payment_request))
                 payments = PaymentsQuerySet.find_all({
-                    'payment_request_id': payment_request.id,
+                    'disbursement_id': str(disbursement.get("id")),
                 })
+                disbursement["payments"] = []
                 for payment in payments:
-                    all_payments.append(format_mongo_object(payment))
+                    disbursement["payments"] = format_mongo_object(payment)
 
-            res['payment_requests'] = all_payment_requests
-            res['payments'] = all_payments
+                credit_line_data["disbursements"].append(disbursement)
+            response.update({credit_line_data["uid"]: credit_line_data})
 
-        return res
+        return response
 
     @staticmethod
     def disbursement_calculator_object(params: dict) -> dict:

@@ -156,9 +156,9 @@ routes = {
     },
     # Contacts
     '/api/contacts/find_or_create': FindOrCreateContactView(),
-    '/api/contacts/get_all_info/{contact_id}': {
+    '/api/v1/contacts/get_all_info': {
         'view': FindOrCreateContactView(),
-        'suffix': 'all_info',
+        'suffix': 'all_info'
     },
     # Product
     '/api/v1/product/{uuid_product}': {

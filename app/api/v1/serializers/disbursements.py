@@ -438,6 +438,127 @@ class TransactionsResponseSerializer(BaseModel):
     )
 
 
+class GeneralInfoResponseSerializer(BaseModel):
+    data: Optional[dict] = Field(
+        None,
+        example={
+            "101000000485": {
+                "updated_at": "2023-01-23 15:27:28",
+                "created_at": "2023-01-23 15:27:28",
+                "uuid": "64213461-9365-44e8-899c-f4d86be8292a",
+                "uid": "101000000485",
+                "contact_id": "6380cd51ded6abfae923d471",
+                "product_id": "1a625c74-fb65-4f87-a8f8-d09852543ebc",
+                "is_active": True,
+                "is_blocked": False,
+                "state": "allowed",
+                "payment_day": 1,
+                "base": 1000000.0,
+                "amount_allowed": 1000000.0,
+                "amount_enabled": 500000.0,
+                "balance": 500000.0,
+                "max_quotas_allowed": 1,
+                "credit_request_id": "1111111111",
+                "id": "63ceedb05b643c2a01e5f9be",
+                "disbursements": [
+                    {
+                        "updated_at": "2023-01-23 15:29:14",
+                        "created_at": "2023-01-23 15:27:33",
+                        "uid": "790545337",
+                        "uuid": "40c34e39-0101-43fd-9b37-857cb2cb5f08",
+                        "contact_id": "6380cd51ded6abfae923d471",
+                        "product_id": "1a625c74-fb65-4f87-a8f8-d09852543ebc",
+                        "credit_line_id": "63ceedb05b643c2a01e5f9be",
+                        "policies": "we need that products api give us this key",
+                        "flow_state": "request-disbursed",
+                        "flow_state_reason": "",
+                        "request_date": "2022-03-25 00:00:00",
+                        "plan_start_date": "2023-01-23 00:00:00",
+                        "plan_finish_date": "2023-02-22 00:00:00",
+                        "quotas": [
+                            {
+                                "uuid": "73080b94-b63f-4cc9-8c6e-1bf2867bdafa",
+                                "quota_number": 1,
+                                "charges": {
+                                    "capital": 500000.0,
+                                    "interes": 9384.63,
+                                    "administracion": 0,
+                                    "administracion_iva": 0.0,
+                                    "tecnologia": 0,
+                                    "tecnologia_iva": 0.0,
+                                    "seguro": 75.0,
+                                    "fng": 1950.0,
+                                    "fng_iva": 370.5,
+                                    "iva": 370.5,
+                                    "cuota": 511780.13,
+                                    "disponible": 500000.0
+                                },
+                                "start_date": "2023-01-23",
+                                "payment_date": "2023-02-22",
+                                "is_late": None,
+                                "late_till": None,
+                                "deleted_at": None
+                            }
+                        ],
+                        "calculator_config": {
+                            "constants": {
+                                "fng_iva_constant": 0.19,
+                                "seguro_constant": 0.015,
+                                "administracion_constant": 0,
+                                "dias_gracia_interes": 0,
+                                "periodos_constant": 2,
+                                "fng_value": 0.39,
+                                "dias_gracia_capital": 0,
+                                "capital_constant": 1000000000,
+                                "tecnologia_constant": 0,
+                                "fng_type": "mensual",
+                                "iva_constant": 0.19,
+                                "decimal_presition_constant": 2,
+                                "interes_constant": 0.25,
+                                "period_length_constant": 30
+                            },
+                            "period": {
+                                "type": "month",
+                                "holidays": ""
+                            },
+                            "output": {
+                                "constants": True,
+                                "formulas": True,
+                                "filters": [
+                                    "quota",
+                                    "total"
+                                ]
+                            },
+                            "product": {
+                                "name": "aliatu-cuota-variable-estandar",
+                                "id": "487ff50c-f49a-11eb-9a03-0242ac130003"
+                            }
+                        },
+                        "contact_bank": {},
+                        "contact_forms": {},
+                        "concept": "Example concept",
+                        "meta_info": {},
+                        "principal": 500000.0,
+                        "original_principal": 500000.0,
+                        "periods": 1,
+                        "period_type": "month",
+                        "days_late": 0,
+                        "is_active": True,
+                        "payments_plan": [
+                            {
+                                "link": "payments_plan/2023/01/23/40c34e39-0101-43fd-9b37-857cb2cb5f08.pdf",
+                                "date": "2023-01-23 15:29:14"
+                            }
+                        ],
+                        "id": "63ceedb55b643c2a01e5f9c0",
+                        "payments": []
+                    }
+                ]
+            }
+        }
+    )
+
+
 class ItemsGetTransactionFilters(BaseModel):
     date_from: Optional[str] = Field(
         None,
@@ -650,9 +771,4 @@ class DisbursementBankInfoResponseSerializer(BaseModel):
 
 
 class GetAllInfoContact(BaseModel):
-    message: str = field_handler('SUCCESS', req=...)
-    disbursements: Optional[List[GeneralInfoDisbursement]]
-    credit_line: Optional[List[CreditLinesResponse]]
-    credit_requests: Optional[List[dict]]
-    payment_requests: Optional[List[dict]]
-    payments: Optional[List[dict]]
+    credit_line_uuid: Optional[GeneralInfoDisbursement]

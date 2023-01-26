@@ -983,17 +983,12 @@ class FindOrCreateContactView:
             HTTP_403=None
         ), tags=['Contact']
     )
-    def on_get_all_info(self, request, response, contact_id):
+    def on_get_all_info(self, request, response):
         """
         Get all information contact
         """
-
-        params = {
-            'contactId': contact_id
-        }
-
         try:
-            result = DisbursementHandler.get_all_info(params)
+            result = DisbursementHandler.get_all_info(request.params)
             response.status = falcon.HTTP_200
             response.media = result
 
