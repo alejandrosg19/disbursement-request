@@ -51,18 +51,22 @@ class ReleaseCapital:
             raise DisbursementNotFound
         total_capital = 0
         paid_capital = 0
+        paid_capital_disbursement = 0
         at_least_one_is_late = False
         late_quota = None
         for disbursement in active_disbursements:
             total_capital += float(disbursement.principal)
             payments = self.get_disbursement_payments(disbursement)
+
             if not payments:
                 continue
-            paid_capital += get_capital_paid(payments)
+
+            paid_capital_disbursement = get_capital_paid(payments)
+            paid_capital += paid_capital_disbursement
             last_payments = payments[-1]
             self.close_disbursement_if_apply(disbursement, last_payments)
             self.update_disbursement_quotas(disbursement, last_payments,
-                                            paid_capital)
+                                            paid_capital_disbursement)
             late_quota = self.update_late_days(disbursement)
             EventNotification.notify_billing_quota_paid_or_arrears(
                 disbursement=disbursement,
@@ -205,7 +209,6 @@ class ReleaseCapital:
         if status is False and quota['is_late'] and int(quota['is_late']) == 1:
             if date > quota['payment_date']:
                 quota['late_till'] = date
-
         quota['is_late'] = 1 if status else 0 if status is False else status
         quota['updated_at'] = get_now()
 
