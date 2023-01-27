@@ -381,11 +381,11 @@ def notify_disbursements_in_arrears() -> dict:
         {'credit_line_id'})
     set_ids = set([list(dict_id.values())[0] for dict_id in credit_line_ids])
 
-    data_to_send = []
     line_data = {}
     days_late_line = 0
     logger.info("Logging {} set_ids".format(len(set_ids)))
     for line_id in set_ids:
+        data_to_send = []
         logger.info(f"Logging {line_id} line_id")
         credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
         credit_line = format_mongo_object(credit_line_object)
@@ -493,23 +493,24 @@ def notify_disbursements_in_arrears() -> dict:
         data_to_send.append(line_data)
         line_data = {}
 
-    if not data_to_send:
-        return {}
+        if not data_to_send:
+            return {}
 
-    try:
-        logger.info("Publicado lineas en mora".format(
-            len(data_to_send)))
-        EventBridgeServiceProvider.put_events(
-            source=environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
-            detail_type='communications',
-            detail=json.dumps({"credit_lines": data_to_send})
-        )
-        logger.info("Publicado {} lineas en mora".format(
-            len(data_to_send)))
-    except Exception as e:
-        error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
-            e, data_to_send)
-        logger.error(str(error))
+        try:
+            logger.info("Publicado lineas en mora".format(
+                len(data_to_send)))
+            EventBridgeServiceProvider.put_events(
+                source=environ.get(
+                    'SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
+                detail_type='communications',
+                detail=json.dumps({"credit_lines": data_to_send})
+            )
+            logger.info("Publicado {} lineas en mora".format(
+                len(data_to_send)))
+        except Exception as e:
+            error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
+                e, data_to_send)
+            logger.error(str(error))
 
 
 @shared_task
