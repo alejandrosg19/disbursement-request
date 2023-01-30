@@ -44,7 +44,7 @@ SOURCES = {
             environ.get('CALCULATOR_URL'),
             CALCULATOR_VERSION
         ),
-        "payment_plan": '{}api/v1/payment_plan'.format(
+        "payment_plan": '{}/api/v1/payment_plan'.format(
             environ.get('CALCULATOR_URL', None)
         )
     },
