@@ -200,6 +200,7 @@ class DisbursementHandler:
             product=product,
             calculations_config=calculations_config,
             disbursement=disbursement_update,
+            use_payment_plan_url=True,
             specific_date=get_now(True)
         )
 
