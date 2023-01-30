@@ -113,9 +113,7 @@ class CalculateProcess:
                             default=False
                             )
 
-        if self.use_payment_plan_url and environ.get(
-                'PAYMENT_PLAN_CALCULATOR_URL', None):
-
+        if self.use_payment_plan_url:
             logger.info("Usando URL del payment Plan")
             url = recursive_get(settings.SOURCES,
                                 'CALCULATOR.payment_plan',
