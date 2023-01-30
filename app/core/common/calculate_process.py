@@ -37,6 +37,7 @@ class CalculateProcess:
         self.accumulated_charges = None
         self.error_ms_calculator = ""
         self.use_payment_plan_url = args.get('use_payment_plan_url', False)
+        self.use_payment_plan_url = False
         if not self.specific_date:
             date_now = str(get_now(no_time=True))
             self.specific_date = date_now
