@@ -497,16 +497,17 @@ def notify_disbursements_in_arrears() -> dict:
             return {}
 
         try:
-            logger.info("Publicado lineas en mora".format(
-                len(data_to_send)))
+            source = environ.get(
+                'SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None)
             EventBridgeServiceProvider.put_events(
-                source=environ.get(
-                    'SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None),
+                source=source,
                 detail_type='communications',
                 detail=json.dumps({"credit_lines": data_to_send})
             )
-            logger.info("Publicado {} lineas en mora".format(
-                len(data_to_send)))
+            logger.info("Publicada linea {} en mora a source: {}".format(
+                credit_line.get("uid", ""),
+                source
+            ))
         except Exception as e:
             error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
                 e, data_to_send)
