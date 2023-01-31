@@ -18,7 +18,6 @@ from app.core.disbursement_request.handlers import DisbursementHandler
 
 @shared_task
 def check_unprocessed_payments():
-    return {}
     records = PaymentRequestSqlQuerySet.get_unprocessed_payments()
     logger.info("PAGOS TOTALES A PROCESAR: {}".format(len(records)))
 
