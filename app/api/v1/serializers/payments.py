@@ -728,3 +728,14 @@ class CalculatorConfig(BaseModel):
     constants: GeneralInfoConstants
     period: CalculatorConfigPeriod
     output: CalculatorConfigOutput
+
+
+class DisbursementToAmortize(BaseModel):
+    disbursement: int = Field(
+        None,
+        Example=123456,
+        description="Payment identifier to amortize")
+
+
+class ReAmortizationPaymentsSerializer(BaseModel):
+    amortization: List[DisbursementToAmortize]

@@ -18,12 +18,14 @@ class Service:
         disbursement = kwargs.get('disbursement')
         data = kwargs.get('data')
         product = kwargs.get('product')
+        params = kwargs.get('params', {})
 
         contact = ContactQuerySet.find({'id': disbursement['contact_id']})
         if contact is None:
             raise ContactNotFound(disbursement['contact_id'])
 
-        if disbursement['quotas']:
+        validate_quotas = params.get('validate_quotas', True)
+        if validate_quotas and disbursement['quotas']:
             return disbursement
 
         disbursement = Service._update_disbursement_start_date(

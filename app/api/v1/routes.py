@@ -156,9 +156,9 @@ routes = {
     },
     # Contacts
     '/api/contacts/find_or_create': FindOrCreateContactView(),
-    '/api/v1/contacts/get_all_info': {
+    '/api/contacts/get_all_info/{contact_id}': {
         'view': FindOrCreateContactView(),
-        'suffix': 'all_info'
+        'suffix': 'all_info',
     },
     # Product
     '/api/v1/product/{uuid_product}': {
@@ -249,6 +249,11 @@ routes = {
     '/api/v1/payment_detail/{payment_reference}/': {
         'view': PaymentsView(),
         'suffix': 'by_payment_reference'
+    },
+
+    '/api/v1/re-amortization-payments': {
+        'view': PaymentsView(),
+        'suffix': 're_amortization_payments'
     },
 
     # Waldo's
