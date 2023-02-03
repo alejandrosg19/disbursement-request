@@ -193,7 +193,7 @@ class CreditLineHandler:
             data.get('credit_request_id', None))
 
         uids_mongo = CreditLinesQuerySet \
-            .filter_records({'is_active': True}, {'uid'})
+            .filter_records({}, {'uid'})
 
         uid = number_luhn.get_number(product['num_prefix'], uids_mongo)
 
