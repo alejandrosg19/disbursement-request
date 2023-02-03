@@ -88,6 +88,7 @@ from app.api.v1.serializers.payments import (
     PaymentReverseSerializer,
     PurchaseResponseSerializer,
     PurchaseSerializer,
+    ReAmortizationPaymentsSerializer,
     ReverseResponseSerializer,
     ReverseSerializer,
     ListPayments)
@@ -373,6 +374,7 @@ class DisbursementView:
             response.media = data
         except Exception as e:
             format_error(e, response)
+
 
 class ApplicationPaymentPlanView:
     @api.validate(
@@ -1067,6 +1069,24 @@ class PaymentsView:
                 request.params)
             response.status = falcon.HTTP_200
             response.media = payment_methods
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=ReAmortizationPaymentsSerializer,
+        resp=Response(
+            HTTP_400=None
+        ), tags=['Payments']
+    )
+    def on_post_re_amortization_payments(self, request, response):
+        """
+        Re amortization payments
+        """
+        data = request.media
+        try:
+            result = PaymentsHandler.re_amortization_payments(data)
+            response.status = falcon.HTTP_200
+            response.media = result
         except Exception as e:
             format_error(e, response)
 

@@ -1,7 +1,13 @@
-from app.core.common.utils import get_now, as_dict, is_valid_uuid
+import random
+import importlib
+from asyncio.log import logger
+from config import Session, settings
+from app.core.common.helpers import get_base_records
+from app.core.products.purchase.process import PurchaseProcess
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import DisbursementStatus, ReferenceTypes
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.utils import get_now, as_dict, is_valid_uuid, long_date, meta_date
 from app.core.common.exceptions import (
     PaymentNotFound,
     AmortizedPaymentAlreadyExists
@@ -12,6 +18,9 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet
+)
+from app.core.common.models.mysql import (
+    Payments,
 )
 
 
@@ -154,3 +163,133 @@ class PaymentsHandler:
             reference_type=ReferenceTypes.PAYMENT
         )
         return f"pay {uuid} deleted flag: {only_send_credit_note}"
+
+    @staticmethod
+    def re_amortization_payments(params):
+        amortization_request = params.get('amortization')
+        is_amortized = params.get('is_amortized', False)
+        base_payments = {}
+
+        # Choosing the oldest payment of each disbursement if you send more
+        # than one payment per disbursement
+        for amortization in amortization_request:
+            disbursement = list(amortization)[0]
+            value_request = amortization[disbursement]
+
+            if disbursement not in list(base_payments):
+                base_payments[disbursement] = value_request
+                continue
+
+            value_data = base_payments[disbursement]
+            base_payments[disbursement] = (value_request
+                                           if value_request < value_data
+                                           else value_data)
+
+        # Creating the body of the payments to be amortized
+        data_to_amortized = []
+        session = Session()
+        for uid_disbursement, id_pay in base_payments.items():
+            _, _, disbursement = get_base_records({"disbursedId": uid_disbursement})
+            _, product, _ = get_base_records({"productId": disbursement.product_id})
+
+            payments_to_delete = session.query(Payments).filter(
+                Payments.disbursement_id == str(disbursement.id),
+                Payments.id >= id_pay).all()
+
+            payments_to_amortize = PaymentsHandler.creation_data_for_payments(payments_to_delete)
+            disbursement_payments = {
+                uid_disbursement: {
+                    "payment_base_eliminated": id_pay,
+                    "payments_to_amortize": payments_to_amortize
+                }
+            }
+            data_to_amortized.append(disbursement_payments)
+
+            if not is_amortized:
+                continue
+
+            # Updating disbursement quotas and payment plan_______________
+            PaymentsHandler.run_standalone_component(
+                component="create_quotas",
+                data={
+                    "disbursement": disbursement,
+                    "data": {"startDate": meta_date(disbursement['plan_start_date'], True)},
+                    "product": product,
+                    "params": {"validate_quotas": False}
+                }
+            )
+
+            # Amortization payments_______________________________________
+            PaymentsHandler.deletion_and_creation_of_new_payments(payments_to_delete, payments_to_amortize)
+
+        session.close()
+        return {
+            "made_amortization": is_amortized,
+            "data": data_to_amortized
+        }
+
+    @staticmethod
+    def creation_data_for_payments(payments: list) -> dict:
+        list_data_payments = []
+        payment_request = {}
+        payment_method = {}
+
+        for pay in payments:
+            dict_pay = as_dict(pay)
+            reference = random.randint(100000, 10000000)
+
+            payment_request = PaymentRequestSqlQuerySet.find({"id": dict_pay['payment_request_id']})
+            payment_method = PaymentMethodsSqlQuerySet.find({"id": payment_request['payment_method_id']})
+
+            data_for_pay = {
+                "date": long_date(dict_pay['date_at']),
+                "amount": dict_pay['original_amount'],
+                "reference": reference,
+                "is_debit": 'true',
+                "provider_id": payment_method['uuid'],
+                "credit_reference": payment_request['credit_line_id'],
+                "disbursement_id": dict_pay['disbursement_id']
+            }
+            list_data_payments.append(data_for_pay)
+
+        return list_data_payments
+
+    @staticmethod
+    def run_standalone_component(component: str, data: dict):
+        service_location = settings.DISBURSEMENTS_COMPONENTS.format(
+            component)
+        module = importlib.import_module(service_location)
+        try:
+            getattr(module, 'Service').run(**data)
+        except Exception as error:
+            data_error = "Error in run_standalone_component, component: {}, data: {}, error: {}".format(
+                component,
+                data,
+                error
+            )
+            logger.error(str(data_error))
+
+    @staticmethod
+    def deletion_and_creation_of_new_payments(payments_to_delete: list, payments_to_amortize: dict):
+        # Eliminated payments__________________________________
+        for pay in reversed(payments_to_delete):
+            PaymentsHandler.put_delete_payments(
+                params={"uuid": pay.uuid}
+            )
+
+            payments_for_request = PaymentsQuerySet.find_all({
+                "payment_request_id": pay.payment_request_id
+            })
+
+            if payments_for_request:
+                continue
+
+            payment_request = PaymentRequestSqlQuerySet.find({
+                "id": pay.payment_request_id
+            })
+            PaymentsHandler.put_delete_payment_requests(
+                params={"sign": payment_request['sign']}
+            )
+        # Create payments_____________________________________
+        for pay_to_amortize in payments_to_amortize:
+            PurchaseProcess.make_payment(pay_to_amortize)

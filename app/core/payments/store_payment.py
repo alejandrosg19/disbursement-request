@@ -357,6 +357,10 @@ class StorePayment:
         charges_detail['lastPaidToCapital'] = last_paid_to_capital
         payment.capital = charges_detail['lastPaidToCapital']
 
+        # The meta calculate here is changed because before it prevented the storage
+        # of charges in the payment
+        meta_calculate["calculatorObject"] = calculator_info_obj.calculator_object
+
         # Store in AWS --------------------------------------------------------
         query_payment = {
             "id": payment.id
