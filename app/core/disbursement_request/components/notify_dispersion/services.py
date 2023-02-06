@@ -47,7 +47,8 @@ class Service:
                 "is_active": (1 if disbursement.get("is_active") else 0),
                 "contact_bank": disbursement.get("contact_bank"),
                 "credit_request_code": credit_line["credit_request_id"],
-                "company": product["company"]["uuid"]
+                "company": product["company"]["uuid"],
+                "disperison": getattr(product, 'dispersion', None)
             }
             source = environ.get(
                 "SOURCE_NOTIFICATIONS_DISPERSION_DISBURSEMENTS", None)

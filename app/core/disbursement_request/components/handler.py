@@ -16,7 +16,7 @@ class ComponentsHandler:
         """
         # To get data from conf
         self.notification_types = kwargs.get('notification_types', [])
-        # Data to buld info
+        # Data to buld information
         self.extra_information = kwargs.get('extra_information', {})
         self.disbursement = kwargs.get('disbursement', None)
         self.credit_line = kwargs.get('credit_line', None)

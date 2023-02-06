@@ -20,6 +20,8 @@ class DisbursementStatus(Enum):
     REVERSED = 'request-reversed'
     BANK_REJECTED = "request-bank-rejected"
     READY_TO_DISBURSE = 'request-ready-to-disburse'
+    REFINANCED = 'request-refinanced'
+    REFILL = 'request-refill'
 
     @staticmethod
     def values():
@@ -35,6 +37,8 @@ class CreditLineStatus(Enum):
     PENALIZED = "penalized"
     PAID = "paid"
     REJECTED = "rejected"
+    REFINANCED = "refinanced"
+    REFILL = "refill"
 
     @staticmethod
     def values():
