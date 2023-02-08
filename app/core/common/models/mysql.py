@@ -122,7 +122,8 @@ class Payments(Base):
             .all()
         session.close()
 
-        return as_dict(payment[0]) if payment else None
+        # return as_dict(payment[0]) if payment else None
+        return payment
 
     @staticmethod
     def find_payments_by_disbursements_ids(params) -> dict:
