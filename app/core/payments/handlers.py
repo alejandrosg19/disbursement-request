@@ -194,7 +194,8 @@ class PaymentsHandler:
 
             payments_to_delete = session.query(Payments).filter(
                 Payments.disbursement_id == str(disbursement.id),
-                Payments.id >= id_pay).all()
+                Payments.id >= id_pay,
+                Payments.deleted_at.is_(None)).all()
 
             payments_to_amortize = PaymentsHandler.creation_data_for_payments(payments_to_delete)
             disbursement_payments = {
@@ -215,7 +216,7 @@ class PaymentsHandler:
                     "disbursement": disbursement,
                     "data": {"startDate": meta_date(disbursement['plan_start_date'], True)},
                     "product": product,
-                    "params": {"validate_quotas": False}
+                    "params": ["validate_quotas"]
                 }
             )
 
