@@ -972,6 +972,8 @@ class DisbursementHandler:
             query['uid'] = credit_line_id
 
         credit_line = CreditLinesQuerySet.find(query)
+        if not credit_line:
+            raise CreditLineNotFound
 
         disbursement = DisbursementQuerySet.find(
             {'credit_line_id': str(credit_line.id)})
@@ -2277,7 +2279,7 @@ class DisbursementHandler:
 
         if not credit_line_uid and not contact_id:
             raise DataRequredContactOrCredit
-        
+
         contact = None
         if contact_id:
             contact, _, _ = get_base_records({
