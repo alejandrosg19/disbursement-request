@@ -194,7 +194,8 @@ class PaymentsHandler:
 
             payments_to_delete = session.query(Payments).filter(
                 Payments.disbursement_id == str(disbursement.id),
-                Payments.id >= id_pay).all()
+                Payments.id >= id_pay,
+                Payments.deleted_at.is_(None)).all()
 
             total_value_return = sum(float(pay.amount)
                                      for pay in payments_to_delete)
@@ -219,7 +220,7 @@ class PaymentsHandler:
                     "disbursement": disbursement,
                     "data": {"startDate": meta_date(disbursement['plan_start_date'], True)},
                     "product": product,
-                    "params": {"validate_quotas": False}
+                    "params": ["validate_quotas"]
                 }
             )
 
