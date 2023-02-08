@@ -1,6 +1,7 @@
 import random
 import importlib
 from config import logger
+from bson.objectid import ObjectId
 from config import Session, settings
 from app.core.common.helpers import get_base_records
 from app.core.products.purchase.process import PurchaseProcess
@@ -9,8 +10,10 @@ from app.core.common.enums import DisbursementStatus, ReferenceTypes
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.utils import get_now, as_dict, is_valid_uuid, long_date, meta_date
 from app.core.common.exceptions import (
+    CreditLineNotFound,
     PaymentNotFound,
-    AmortizedPaymentAlreadyExists
+    AmortizedPaymentAlreadyExists,
+    TotalPaymentsError
 )
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
@@ -69,8 +72,10 @@ class PaymentsHandler:
         if not payment:
             raise PaymentNotFound(f"payment reference: {payment_reference}")
 
-        disbursement = DisbursementQuerySet.find({'id': payment['disbursement_id']})
-        list_payment = DisbursementHandler.format_payments([payment], [disbursement])
+        disbursement = DisbursementQuerySet.find(
+            {'id': payment['disbursement_id']})
+        list_payment = DisbursementHandler.format_payments(
+            [payment], [disbursement])
 
         return list_payment[0]
 
@@ -190,8 +195,10 @@ class PaymentsHandler:
         data_to_amortized = []
         session = Session()
         for uid_disbursement, id_pay in base_payments.items():
-            _, _, disbursement = get_base_records({"disbursedId": uid_disbursement})
-            _, product, _ = get_base_records({"productId": disbursement.product_id})
+            _, _, disbursement = get_base_records(
+                {"disbursedId": uid_disbursement})
+            _, product, _ = get_base_records(
+                {"productId": disbursement.product_id})
 
             payments_to_delete = session.query(Payments).filter(
                 Payments.disbursement_id == str(disbursement.id),
@@ -201,19 +208,31 @@ class PaymentsHandler:
             total_value_return = sum(float(as_dict(pay)["amount"])
                                      for pay in payments_to_delete)
 
-            payments_to_amortize = PaymentsHandler.creation_data_for_payments(payments_to_delete)
+            payments_to_amortize = PaymentsHandler.creation_data_for_payments(
+                payments_to_delete)
+
+            credit_line = CreditLinesQuerySet.find({
+                "id": ObjectId(disbursement.credit_line_id)
+            })
+            if not credit_line:
+                raise CreditLineNotFound
+
+            amount_enabled = float(credit_line.amount_enabled)
             disbursement_payments = {
                 uid_disbursement: {
                     "payment_base_eliminated": id_pay,
                     "payments_to_amortize": payments_to_amortize,
-                    "total_value_return": total_value_return
+                    "total_value_return": total_value_return,
+                    "credit_allowed": amount_enabled
                 }
             }
-            data_to_amortized.append(disbursement_payments)
 
+            data_to_amortized.append(disbursement_payments)
             if not is_amortized:
                 continue
 
+            if total_value_return > amount_enabled:
+                raise TotalPaymentsError(amount_enabled, total_value_return)
             # Updating disbursement quotas and payment plan_______________
             PaymentsHandler.run_standalone_component(
                 component="create_quotas",
@@ -226,7 +245,8 @@ class PaymentsHandler:
             )
 
             # Amortization payments_______________________________________
-            PaymentsHandler.deletion_and_creation_of_new_payments(payments_to_delete, payments_to_amortize)
+            PaymentsHandler.deletion_and_creation_of_new_payments(
+                payments_to_delete, payments_to_amortize)
 
         session.close()
         return {
@@ -244,8 +264,10 @@ class PaymentsHandler:
             dict_pay = as_dict(pay)
             reference = random.randint(100000, 10000000)
 
-            payment_request = PaymentRequestSqlQuerySet.find({"id": dict_pay['payment_request_id']})
-            payment_method = PaymentMethodsSqlQuerySet.find({"id": payment_request['payment_method_id']})
+            payment_request = PaymentRequestSqlQuerySet.find(
+                {"id": dict_pay['payment_request_id']})
+            payment_method = PaymentMethodsSqlQuerySet.find(
+                {"id": payment_request['payment_method_id']})
 
             data_info = ("Re amorization payments: \n\n" +
                          "Payment: {}\nPayment Request: {}\nPayment Method: {}").format(

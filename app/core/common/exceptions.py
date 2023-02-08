@@ -547,3 +547,9 @@ class DataRequredContactOrCredit(Exception):
     def __init__(self):
         self.code = 404
         self.message = "require contact_id or credit_line_uid"
+
+
+class TotalPaymentsError(Exception):
+    def __init__(self, enable, total_payments):
+        self.code = 403
+        self.message = f"credit line enable: {enable} sum total payments {total_payments}"
