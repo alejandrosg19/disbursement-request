@@ -198,7 +198,7 @@ class PaymentsHandler:
                 Payments.id >= id_pay,
                 Payments.deleted_at.is_(None)).all()
 
-            total_value_return = sum(float(pay.amount)
+            total_value_return = sum(float(as_dict(pay)["amount"])
                                      for pay in payments_to_delete)
 
             payments_to_amortize = PaymentsHandler.creation_data_for_payments(payments_to_delete)
