@@ -244,7 +244,7 @@ class PaymentsHandler:
             data_info = ("Re amorization payments: \n\n" +
                          "Payment: {}\nPayment Request: {}\nPayment Method: {}").format(
                 dict_pay,
-                payment_method,
+                payment_request,
                 payment_method
             )
             logger.info(data_info)
