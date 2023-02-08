@@ -196,11 +196,15 @@ class PaymentsHandler:
                 Payments.disbursement_id == str(disbursement.id),
                 Payments.id >= id_pay).all()
 
+            total_value_return = sum(float(pay.amount)
+                                     for pay in payments_to_delete)
+
             payments_to_amortize = PaymentsHandler.creation_data_for_payments(payments_to_delete)
             disbursement_payments = {
                 uid_disbursement: {
                     "payment_base_eliminated": id_pay,
-                    "payments_to_amortize": payments_to_amortize
+                    "payments_to_amortize": payments_to_amortize,
+                    "total_value_return": total_value_return
                 }
             }
             data_to_amortized.append(disbursement_payments)
