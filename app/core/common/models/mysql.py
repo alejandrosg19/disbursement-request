@@ -102,9 +102,12 @@ class Payments(Base):
     id = Column(Integer, primary_key=True)
 
     @staticmethod
-    def find(to_date, query):
+    def find(to_date, query,
+             get_payment_delete=False):
         session = Session()
-        query['deleted_at'] = None
+        if not get_payment_delete:
+            query['deleted_at'] = None
+
         payments = session.query(Payments) \
             .filter_by(**query) \
             .filter(Payments.date_at <= to_date) \

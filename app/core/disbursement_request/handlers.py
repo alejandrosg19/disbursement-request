@@ -812,6 +812,9 @@ class DisbursementHandler:
         if not key_process:
             return
 
+        TmpDataQuerySet.delete_record({
+            "key": key_process
+        })
         TmpDataQuerySet.save_record({
             "key": key_process,
             "data": json.dumps(data)

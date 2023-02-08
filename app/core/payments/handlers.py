@@ -48,7 +48,8 @@ class PaymentsHandler:
                 date = get_now()
                 total_payments = PaymentsQuerySet.find(
                     date,
-                    {"payment_request_id": payment["id"]})
+                    {"payment_request_id": payment["id"]},
+                    True)
                 payment["payments"] = total_payments
                 list_payments_request.append(payment)
         return list_payments_request

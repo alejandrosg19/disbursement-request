@@ -459,7 +459,7 @@ class ReverseModelQuerySet:
 
 class PaymentsQuerySet:
     @staticmethod
-    def find(date, data):
+    def find(date, data, get_payment_delete=False):
         result = Payments.find(date, data)
         return result
 
