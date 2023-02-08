@@ -24,7 +24,7 @@ class Service:
         if contact is None:
             raise ContactNotFound(disbursement['contact_id'])
 
-        validate_quotas = params.get('validate_quotas', True)
+        validate_quotas = True if 'validate_quotas' in params else False
         if validate_quotas and disbursement['quotas']:
             return disbursement
 
