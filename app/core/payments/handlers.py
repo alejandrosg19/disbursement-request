@@ -1,6 +1,6 @@
 import random
 import importlib
-from asyncio.log import logger
+from config import logger
 from config import Session, settings
 from app.core.common.helpers import get_base_records
 from app.core.products.purchase.process import PurchaseProcess
@@ -240,6 +240,14 @@ class PaymentsHandler:
 
             payment_request = PaymentRequestSqlQuerySet.find({"id": dict_pay['payment_request_id']})
             payment_method = PaymentMethodsSqlQuerySet.find({"id": payment_request['payment_method_id']})
+
+            data_info = ("Re amorization payments: \n\n" +
+                         "Payment: {}\nPayment Request: {}\nPayment Method: {}").format(
+                dict_pay,
+                payment_request,
+                payment_method
+            )
+            logger.info(data_info)
 
             data_for_pay = {
                 "date": long_date(dict_pay['date_at']),
