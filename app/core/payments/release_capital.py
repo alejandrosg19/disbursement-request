@@ -64,6 +64,9 @@ class ReleaseCapital:
             if not payments:
                 continue
 
+            logger.info("disbursement: {} recorriendo for".format(
+                disbursement['uid']
+            ))
             paid_capital_disbursement = get_capital_paid(payments)
             paid_capital += paid_capital_disbursement
             last_payments = payments[-1]
@@ -77,6 +80,9 @@ class ReleaseCapital:
                 reference_type=ReferenceTypes.PAYMENT
             )
             at_least_one_is_late = True if late_quota else False
+            logger.info("disbursement: {} OK".format(
+                disbursement['uid']
+            ))
 
         logger.info("Total capital: {}, paid capital: {}".format(
             total_capital,
