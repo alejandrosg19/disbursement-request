@@ -77,7 +77,7 @@ class PaymentsHandler:
         list_payment = DisbursementHandler.format_payments(
             [payment], [disbursement])
 
-        return list_payment[0]
+        return list_payment[0] if list_payment else []
 
     @staticmethod
     def put_delete_payment_requests(params):
