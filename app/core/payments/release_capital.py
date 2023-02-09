@@ -274,7 +274,7 @@ class ReleaseCapital:
             "amount_enabled": amount_enabled
         }
 
-        logger.info("Data release capital: \n" + data_balance)
+        logger.info("Data release capital: \n {}".format(data_balance))
 
         balance_tolerance_value = recursive_get(
             settings.TOLERANCE_VALUES,
