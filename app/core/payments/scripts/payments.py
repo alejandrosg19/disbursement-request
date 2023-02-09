@@ -2,6 +2,7 @@ import requests
 # INFO PYMENTS
 """
 
+YA QUEDOOOO
 *****************************************************************
 **Desembolso [671889506 - 636a91349950a41d0a7214c3]:
 **Credit line [632b6499d4fecb61599bfcd4]:
@@ -27,11 +28,12 @@ date_at: 2023-01-11
 delete_at: 2023-02-08 12:12:53
 capital: 59.94
 
-
+YA QUEDOOOO MAN
 *****************************************************************
 **Desembolso [611457116] - 63a5f934b6c6e8875247768f:
 **Credit line [632b6499d4fecb61599bfcd4]:
 Desembolso no tiene pagos eliminados
+
 
 *****************************************************************
 **Desembolso [927549544] - 63275e42eacb1e0364c939f8:
@@ -171,9 +173,9 @@ Desembolso No tiene pagos eliminados
 """
 
 payments_to_recalculate = [
-    # {"671889506": "1202"}, #The value 59.94 exceeds
-    # {"611457116": "1461"}, #The value 20.82 exceeds # BIEN
-    # {"927549544": "719"}, The value 366.39
+    # {"671889506": "1202"}, #The value 59.94 exceeds - LISTO OK
+    # {"611457116": "1461"}, #The value 20.82 exceeds # LISTO OK
+    # {"927549544": "719"}, #The value 366.39
     # {"261643166": "1332"}, #The value 184.41
     # {"038776368": "781"}, # The value 30.07 exceeds
     # {"020787431": "914"}, # The value 99.49 exceeds
