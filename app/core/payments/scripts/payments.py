@@ -6,17 +6,20 @@ import requests
 **Desembolso [671889506 - 636a91349950a41d0a7214c3]:
 **Credit line [632b6499d4fecb61599bfcd4]:
 
-**Pagos Ya eliminados, 
+**Pagos Ya eliminados,
 
+Ya esta hecho ID: 1702
 ID: 1202
 date_at: 2022-12-07
 delete_at: 2023-02-08 12:14:16
+amount: 9.72
 capital: 0E-10
 
-
+Ya esta hecho ID: 1703
 ID: 1303
 date_at: 2022-12-19
 delete_at: 2023-02-08 12:14:16
+amount: 43.38
 capital: 34.41
 
 ID: 1460
@@ -63,7 +66,7 @@ capital: 0E-10
 *****************************************************************
 **Desembolso [262383269] - 634c6fe2fd81b7d4683f83e9:
 **Credit line [63287f7ce3b61a25869bf715]:
-Desembolso No tiene pagos eliminados 
+Desembolso No tiene pagos eliminados
 
 *****************************************************************
 **Desembolso [000698636] - 636eb5fc8181333e4bdf6797:

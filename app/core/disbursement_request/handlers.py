@@ -669,7 +669,6 @@ class DisbursementHandler:
         items_disbursement_to_exclude = [
             "request_date",
             "updated_at",
-            "created_at",
             "contact_id",
             "product_id",
             "credit_line_id"
