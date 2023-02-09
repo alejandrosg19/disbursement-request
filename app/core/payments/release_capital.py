@@ -77,6 +77,11 @@ class ReleaseCapital:
                 reference_type=ReferenceTypes.PAYMENT
             )
             at_least_one_is_late = True if late_quota else False
+
+        logger.info("Total capital: {}, paid capital: {}".format(
+            total_capital,
+            paid_capital
+        ))
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)
 
