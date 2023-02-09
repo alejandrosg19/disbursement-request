@@ -1,6 +1,7 @@
 import os
 import json
 import math
+from config import logger
 from operator import itemgetter
 from datetime import timedelta
 
@@ -40,6 +41,7 @@ class ReleaseCapital:
     @handle_exceptions_payments
     def execute(self, credit_line_id: object):
         self.credit_line = self.get_credit_line(credit_line_id)
+        logger.info("Release capital, credit_line: ", self.credit_line['uid'])
 
         if not self.credit_line:
             self.error = CreditLineNotFound().message
@@ -262,6 +264,17 @@ class ReleaseCapital:
         balance = total_capital - paid_capital
         amount_enabled = amount_allowed - balance
         amount_enabled = 0 if amount_enabled < 0 else amount_enabled
+
+        data_balance = {
+            "Credit_line": self.credit_line['uid'],
+            "amount_allowed": amount_allowed,
+            "total_capital": total_capital,
+            "paid_capital": paid_capital,
+            "balance": balance,
+            "amount_enabled": amount_enabled
+        }
+
+        logger.info("Data release capital: \n" + data_balance)
 
         balance_tolerance_value = recursive_get(
             settings.TOLERANCE_VALUES,
