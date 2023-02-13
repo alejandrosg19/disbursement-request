@@ -164,6 +164,7 @@ class NotificationType(Enum):
     EMAIL_DISBURSEMENT_PROCESS = "email_disbursement_in_process"
     EMAIL_QUOTA_INCREASE_APPROVED = "email_quota_increase_approved"
     EMAIL_SUCCESSFULL_PURCHASE = "email_successful_purchase"
+    EMAIL_SUCCESSFULL_PURCHASES = "email_successful_purchases"
     EMAIL_FAILED_PURCHASE = "email_failed_purchase"
     EMAIL_PARTIAL_REFUND = "email_partial_refund"
     EMAIL_FULL_REFUND = "email_full_refund"
