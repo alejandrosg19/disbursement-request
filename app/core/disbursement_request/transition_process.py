@@ -26,7 +26,7 @@ class TransitionProcess:
         update_result = self._update_state(disbursement_id,  # NOSONAR
                                            disbursement_next_state)
 
-        if 'after' in state_from_to and 'actions' in state_from_to['before']:
+        if 'after' in state_from_to and 'actions' in state_from_to['after']:
             self._execute_actions(state_from_to['after']['actions'])
 
         if self.disbursement['contact_id'] != '0':

@@ -296,6 +296,48 @@ class BuildNotifiactionInformation:
         }
 
     @staticmethod
+    def email_successful_purchases(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        contact = kwargs.get('extra_information', {}).get('contact', {})
+        disbursement = kwargs.get('disbursement', {})
+        credit_line = CreditLinesQuerySet.find({
+            'id': disbursement['credit_line_id']
+        })
+        hook = ""
+        if credit_line:
+            credit_request = CreditRequestQuerySet.find({
+                "code": credit_line.credit_request_id
+            })
+            if credit_request:
+                credit_request = format_mongo_object(credit_request)
+                hook = credit_request.get(
+                    "form_process", {}).get("credit", {}).get("hook", "")
+
+        return {
+            'slug': environ.get("SLUG_SUCCESSFUL_PURCHASES",
+                                "waldos-motos-compra-exitosa"),
+            'name': contact.get('name', ''),
+            'email': contact.get('email', ''),
+            "data_to_send": {
+                "nombre": contact.get('name', ''),
+                "name_store": disbursement.get("meta_info", {}).get("store", ""),
+                "date_time": disbursement.get("created_at", "").split(" ")[0],
+                "credit_amount": disbursement.get("original_principal", ""),
+                "down_payment_amount": hook
+            }
+            #     "snipett": ("Es momento de "
+            #                 "cumplir tus proyectos."
+            #                 "Tu desembolso está listo."),
+            # }
+        }
+
+    @staticmethod
     def email_failed_purchase(**kwargs):
         """[summary]
             kwargs: {

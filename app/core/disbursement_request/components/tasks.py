@@ -24,6 +24,24 @@ def email_successful_purchase(**kwargs):
 
 
 @celery_app.task()
+def email_successful_purchases(**kwargs):
+    """[Waldos]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    disbursement = kwargs.get('disbursement', None)
+    data = BuildNotifiactionInformation.email_successful_purchases(
+        kwargs)
+    EmailService.run(
+        disbursement=disbursement,
+        data_to_send=data,
+    )
+
+
+@celery_app.task()
 def email_failed_purchase(**kwargs):
     """[summary]
         kwargs: {
