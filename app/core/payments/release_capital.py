@@ -64,9 +64,6 @@ class ReleaseCapital:
             if not payments:
                 continue
 
-            logger.info("disbursement: {} recorriendo for".format(
-                disbursement['uid']
-            ))
             paid_capital_disbursement = get_capital_paid(payments)
             paid_capital += paid_capital_disbursement
             last_payments = payments[-1]
@@ -80,14 +77,10 @@ class ReleaseCapital:
                 reference_type=ReferenceTypes.PAYMENT
             )
             at_least_one_is_late = True if late_quota else False
-            logger.info("disbursement: {} OK".format(
+            logger.info("Release capital, disbursement: {} OK".format(
                 disbursement['uid']
             ))
 
-        logger.info("Total capital: {}, paid capital: {}".format(
-            total_capital,
-            paid_capital
-        ))
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)
 
@@ -277,7 +270,7 @@ class ReleaseCapital:
         amount_enabled = amount_allowed - balance
         amount_enabled = 0 if amount_enabled < 0 else amount_enabled
 
-        data_balance = {
+        data_log = {
             "Credit_line": self.credit_line['uid'],
             "amount_allowed": amount_allowed,
             "total_capital": total_capital,
@@ -286,7 +279,7 @@ class ReleaseCapital:
             "amount_enabled": amount_enabled
         }
 
-        logger.info("Data release capital: \n {}".format(data_balance))
+        logger.info("Data release capital: \n {}".format(data_log))
 
         balance_tolerance_value = recursive_get(
             settings.TOLERANCE_VALUES,
