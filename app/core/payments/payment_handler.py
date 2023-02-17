@@ -20,6 +20,7 @@ from app.core.payments.exceptions import (
     PaymentRequestReferenceNotFound,
     PreviousPaymentRequestsExist
 )
+from app.core.common.enums import DisbursementStatus
 
 
 class PaymentHandler:
@@ -109,7 +110,8 @@ class PaymentHandler:
             date = payment_driver.get_date()
 
         error, error_information = (
-            PaymentHandler.validate_previous_payments(date, credit_line_id, disbursement_id)
+            PaymentHandler.validate_previous_payments(
+                date, credit_line_id, disbursement_id)
         )
 
         if error:
@@ -170,7 +172,8 @@ class PaymentHandler:
         )
 
         if last_payment_request:
-            date_payment_request = last_payment_request.get('date_to_calculate', None)
+            date_payment_request = last_payment_request.get(
+                'date_to_calculate', None)
 
         if (date_payment_request and date < date_payment_request):
             error = ("Error it is not possible to amortize a payment "
@@ -178,6 +181,21 @@ class PaymentHandler:
             error_information = {
                 "Payment date": date,
                 "Date last payment": last_payment_request['date_to_calculate']
+            }
+
+        query_disbursements = {
+            "credit_line_id": str(credit_line),
+            "flow_state": DisbursementStatus.DISBURSED.value,
+            "is_active": True
+        }
+        disbursements = DisbursementQuerySet.find_all(
+            query_disbursements
+        )
+        if not disbursements:
+            error = (
+                "Unable to save payment request , no active disbursements found")
+            error_information = {
+                "Query": str(query_disbursements)
             }
 
         return (error, error_information)

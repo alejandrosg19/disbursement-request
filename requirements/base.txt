@@ -19,6 +19,7 @@ first==2.0.2
 idna==2.10
 importlib-metadata==3.10.0
 importlib-resources==5.2.2
+log4mongo==1.7.0
 Jinja2==3.0.3
 jmespath==0.10.0
 kombu==5.0.2
