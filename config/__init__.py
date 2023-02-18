@@ -1,6 +1,8 @@
 import os
 import logging
-from logging.handlers import RotatingFileHandler
+from log4mongo.handlers import MongoHandler
+from log4mongo.handlers import BufferedMongoHandler
+
 import falcon
 import redis
 import mongoengine as mongo
@@ -68,19 +70,9 @@ api = SpecTree(
 )
 
 # create logger
-logger = logging.getLogger("Disbursements")
-logger.setLevel(level=logging.DEBUG)
 
-# set formatter
-log_file_formatter = logging.Formatter(
-    "%(asctime)s;%(levelname)s;%(message)s",
-    "%Y-%m-%d %H:%M:%S")
-
-file_handler = RotatingFileHandler(
-    filename=settings.FILE_LOGS,
-    maxBytes=5 * 1024 * 1024,
-    backupCount=1
-)
-file_handler.setFormatter(log_file_formatter)
-file_handler.setLevel(level=logging.INFO)
-logger.addHandler(file_handler)
+# logger = logging.getLogger('test')
+# logger.setLevel(logging.DEBUG)
+# logger.addHandler(MongoHandler(host=settings.MONGO_URI))
+# logger.info('INFORMACION FFF')
+# logger.error('error')
