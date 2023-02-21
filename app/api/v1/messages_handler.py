@@ -30,7 +30,8 @@ def message_handler(msg: str) -> str:
         'TOTAL_DISBURSEMENT_VALUE': 'Total disbursement value',
         'PRODUCT_TRANSITIONS': 'Product transitions actions',
         # Error handler products/opt/process
-        'MSG_WALDOS_PAY': 'Waldo’s Pay'
+        'MSG_WALDOS_PAY': 'Waldo’s Pay',
+        'CREDIT_REQUEST_CODE': 'Credit request code identifier'
     }
 
     return messages[msg]

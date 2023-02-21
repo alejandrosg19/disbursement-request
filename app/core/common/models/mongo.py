@@ -411,6 +411,36 @@ class CreditRequestModel(DynamicDocument):
 
         return record
 
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None) -> dict:
+        # Get default params -------------------------------------------------
+        query['deleted_at'] = None
+        per_page = int(params_paginator.get("perPage", 15))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderBy', 'created_at')
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        credit_request = CreditRequestModel.objects(
+            **query).order_by(order).skip(offset).limit(per_page)
+
+        count = CreditRequestModel.objects(**query).count()
+
+        credit_request = credit_request if credit_request else []
+
+        if credit_request and not_object:
+            credit_request = [json.loads(record.to_json()) for record in credit_request]
+
+        return {
+            "credit_request": credit_request,
+            "pagination": {
+                "count": len(credit_request),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
+
 
 class CreditLinesHistoricalModel(DynamicDocument):
     @staticmethod

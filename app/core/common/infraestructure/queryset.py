@@ -345,6 +345,14 @@ class CreditRequestQuerySet:
     def delete(query):
         return CreditRequestModel.delete(query)
 
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None):
+        return CreditRequestModel.find_and_return_paginator(
+            params_paginator,
+            query,
+            not_object
+        )
+
 
 class PaymentMethodsQuerySet:
     @staticmethod

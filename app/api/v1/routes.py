@@ -1,4 +1,4 @@
-from .views import ProductView, TaskView
+from .views import CreditRequestView, ProductView, TaskView
 from .views import HealthViews
 from .views import DisbursementView
 from .views import ApplicationPaymentPlanView
@@ -297,5 +297,8 @@ routes = {
     '/api/v1/transactions': {
         'view': DisbursementPaymentView(),
         'suffix': 'transactions'
-    }
+    },
+
+    # Credit Request
+    '/api/v1/credit_request': CreditRequestView()
 }

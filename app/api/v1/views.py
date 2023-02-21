@@ -1,25 +1,26 @@
+import os
 import json
 import falcon
-import traceback
-import os
 import logging
+import traceback
+from config import api
 from config import logger
+from spectree import Response
+from app.core.common.utils import get_now
+from app.core.tasks.handlers import TasksHandler
+from app.core.product.handlers import ProductHandler
+from app.core.products.otp.process import OtpProcess
+from app.core.payments.handlers import PaymentsHandler
+from app.core.commands.handlers import CommandsHandler
+from app.core.credit_line.tasks import create_credit_line
+from app.core.credit_line.handlers import CreditLineHandler
+from app.core.products.purchase.process import PurchaseProcess
+from app.core.credit_request.handlers import CreditRequestHandler
+from app.core.disbursement_request.handlers import DisbursementHandler
 from sentry_sdk import (
     capture_message,
     configure_scope
 )
-from spectree import Response
-from config import api
-from app.core.common.utils import get_now
-from app.core.credit_line.tasks import create_credit_line
-from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.credit_line.handlers import CreditLineHandler
-from app.core.commands.handlers import CommandsHandler
-from app.core.product.handlers import ProductHandler
-from app.core.payments.handlers import PaymentsHandler
-from app.core.tasks.handlers import TasksHandler
-from app.core.products.otp.process import OtpProcess
-from app.core.products.purchase.process import PurchaseProcess
 from app.api.v1.serializers.contact import (
     DeleteInfoContactResponseSerializer,
     GeneralContactBank,
@@ -92,6 +93,10 @@ from app.api.v1.serializers.payments import (
     ReverseResponseSerializer,
     ReverseSerializer,
     ListPayments)
+from app.api.v1.serializers.credit_request import (
+    CreditRequestResponde,
+    ItemsGetCreditRequestFilters
+)
 
 
 def _handle_exception(error, back_trace):
@@ -1327,6 +1332,27 @@ class CommandsView:
                 code=data.get('code', None))
             response.status = falcon.HTTP_200
             response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
+class CreditRequestView:
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=CreditRequestResponde,
+            HTTP_403=None
+        ), tags=['Credit Request'],
+        query=ItemsGetCreditRequestFilters
+    )
+    def on_get(self, request, response):
+        """
+        Get Credit Request
+        """
+        try:
+            credit_requests = CreditRequestHandler.get_credit_request(request.params)
+            response.status = falcon.HTTP_200
+            response.media = credit_requests
         except Exception as e:
             format_error(e, response)
 
