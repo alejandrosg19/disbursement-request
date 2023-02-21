@@ -56,7 +56,7 @@ def check_late_quotas() -> dict:
 
     # GET credit_lines to update before update is_late
     disbursements = DisbursementsModel._get_collection().find({
-        "quotas.payment_date": yesterday,
+        "quotas.payment_date": {"$lte": yesterday},
         "flow_state": DisbursementStatus.DISBURSED.value,
         "quotas.is_late": None
     },
@@ -68,7 +68,7 @@ def check_late_quotas() -> dict:
                     for quota in disbursements]
     # 1 Update quotas ------------------------------------------------------
     array_filters = {
-        "quota.payment_date": yesterday,
+        "quota.payment_date": {"$lte": yesterday},
         "quota.is_late": None
     }
 

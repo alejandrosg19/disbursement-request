@@ -43,11 +43,13 @@ class PaymentsHandler:
 
     @staticmethod
     def get_payment_requests(params):
+        list_payments_request = []
         payments_requests = PaymentRequestSqlQuerySet.find_all_by_query(params)
         if payments_requests:
-            list_payments_request = []
             for payment in payments_requests:
                 payment = as_dict(payment)
+                payment["amount"] = float(payment["amount"])
+                payment["amount_applied"] = float(payment["amount_applied"])
                 date = get_now()
                 total_payments = PaymentsQuerySet.find(
                     date,
