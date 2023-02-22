@@ -13,7 +13,8 @@ from app.core.common.models.mongo import (
     ReverseModel,
     CreditLinesRequestModel,
     LogsModel,
-    TmpData
+    TmpData,
+    UpdateCreditRequestModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -352,6 +353,17 @@ class CreditRequestQuerySet:
             query,
             not_object
         )
+
+
+class UpdateCreditRequestQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = UpdateCreditRequestModel.save_record(data)
+        return result
+
+    @staticmethod
+    def find(query):
+        return UpdateCreditRequestModel.find(query)
 
 
 class PaymentMethodsQuerySet:

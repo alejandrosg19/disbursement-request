@@ -149,7 +149,7 @@ class DisbursementHandler:
         start_date = str(parse_date(data.get('startDate'), True))
         disbursement_data = {
             "uuid": str(uuid.uuid4()),
-            "uid": disbursement_utils.get_random_number(9),
+            "uid": disbursement_utils.get_random_number(9, DisbursementQuerySet),
             "product_id": product.uuid,
             "principal": int(data.get('principalAmount')),
             "original_principal": int(data.get('principalAmount')),
@@ -327,7 +327,7 @@ class DisbursementHandler:
         credit_configuration = CreditRequestQuerySet \
             .get_credit_configuration(credit_line)
 
-        uid = disbursement_utils.get_random_number(9)
+        uid = disbursement_utils.get_random_number(9, DisbursementQuerySet)
 
         disbursement_data = {
             'uid': uid,

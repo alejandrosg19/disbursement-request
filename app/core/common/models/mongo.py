@@ -231,9 +231,9 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def filter_records(query, fields_to_get):
-        uids = CreditLinesModel.objects(**query) \
+        data = CreditLinesModel.objects(**query) \
             .only(*fields_to_get).exclude('id')
-        json_data = uids.to_json()
+        json_data = data.to_json()
         json_load = json.loads(json_data)
         return json_load
 
@@ -440,6 +440,26 @@ class CreditRequestModel(DynamicDocument):
                 "total": count
             }
         }
+
+
+class UpdateCreditRequestModel(BaseDocument, Document):
+    uid = StringField()
+    code_credit_request = StringField()
+    status = StringField()
+    data_to_update = DictField()
+    previous_credit_request = DictField()
+
+    @staticmethod
+    def save_record(data):
+        record = UpdateCreditRequestModel(**data)
+        record.save()
+        NotifyTransaction.notify(record)
+        return record
+
+    @staticmethod
+    def find(query):
+        record = UpdateCreditRequestModel.objects.filter(**query).first()
+        return record
 
 
 class CreditLinesHistoricalModel(DynamicDocument):

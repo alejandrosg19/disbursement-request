@@ -212,3 +212,16 @@ class ReferenceTypes(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, ReferenceTypes))
+
+
+@unique
+class UpdateCreditRequestTypes(Enum):
+    """Class for enums of request update credit_request status"""
+
+    ACCEPTED = "request-accepted"
+    REJECTED = "request-rejected"
+    PENDING = "request-pending"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, UpdateCreditRequestTypes))

@@ -725,9 +725,9 @@ class CalculatorConfigOutput(BaseModel):
 
 
 class CalculatorConfig(BaseModel):
-    constants: GeneralInfoConstants
-    period: CalculatorConfigPeriod
-    output: CalculatorConfigOutput
+    constants: Optional[GeneralInfoConstants]
+    period: Optional[CalculatorConfigPeriod]
+    output: Optional[CalculatorConfigOutput]
 
 
 class DisbursementToAmortize(BaseModel):

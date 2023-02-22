@@ -31,7 +31,8 @@ def message_handler(msg: str) -> str:
         'PRODUCT_TRANSITIONS': 'Product transitions actions',
         # Error handler products/opt/process
         'MSG_WALDOS_PAY': 'Waldo’s Pay',
-        'CREDIT_REQUEST_CODE': 'Credit request code identifier'
+        'CREDIT_REQUEST_CODE': 'Credit request code identifier',
+        'UPDATE_CREDIT_REQUEST_IDENTIFIER': 'General uid identifier for update requests'
     }
 
     return messages[msg]

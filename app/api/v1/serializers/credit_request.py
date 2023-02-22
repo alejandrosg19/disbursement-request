@@ -3,6 +3,7 @@ from typing import List, Optional, Dict
 from app.api.v1.messages_handler import message_handler
 from app.api.v1.serializers.pagination import InfoPagination
 from app.api.v1.serializers.serializer_field_handler import field_handler
+from app.api.v1.serializers.payments import CalculatorConfig, GeneralInfoConstants
 
 
 # PARAMS
@@ -20,44 +21,12 @@ class ItemsGetCreditRequestFilters(BaseModel):
         description="Organize information ascending or descending")
 
 
+# BODY
+class CreateUpdateRequestSerializer(BaseModel):
+    constants: Optional[GeneralInfoConstants]
+
+
 # RESPONSE
-class Constants(BaseModel):
-    fng_iva_constant: Optional[float]
-    seguro_constant: Optional[float]
-    administracion_constant: Optional[float]
-    dias_gracia_interes: Optional[int]
-    periodos_constant: Optional[int]
-    fng_value: Optional[float]
-    dias_gracia_capital: Optional[int]
-    capital_constant: Optional[float]
-    tecnologia_constant: Optional[float]
-    fng_type: Optional[str]
-    iva_constant: Optional[float]
-    decimal_presition_constant: Optional[int]
-    interes_constant: Optional[float]
-    period_length_constant: Optional[int]
-
-
-class CalculatorValues(BaseModel):
-    period: Optional[Dict[str, str]]
-    constants: Optional[Constants]
-    output: Optional[dict]
-    user: Optional[dict]
-    product: Optional[dict]
-    applications: Optional[List[dict]]
-    specificDate: Optional[str]
-    exceptionDate: Optional[str]
-    monthly_fng_date: Optional[str]
-
-
-class CalculatorConfig(BaseModel):
-    calculator_values: Optional[CalculatorValues]
-    calculation_steps: Optional[List[str]]
-    charges_configuration: Optional[dict]
-    charges_prepaid: Optional[list]
-    taxes_types: Optional[list]
-
-
 class ProductConfig(BaseModel):
     automatic_transitions: Optional[list]
     calculator_config: Optional[CalculatorConfig]
@@ -101,3 +70,8 @@ class CreditRequest(BaseModel):
 class CreditRequestResponde(BaseModel):
     credit_request: Optional[List[Optional[CreditRequest]]]
     paginator: Optional[InfoPagination]
+
+
+class CreateUpdateRequestResponse(BaseModel):
+    request_update: str = field_handler('UPDATE_CREDIT_REQUEST_UID')
+    msg: str = field_handler('MESSAGE_SUCCESS')
