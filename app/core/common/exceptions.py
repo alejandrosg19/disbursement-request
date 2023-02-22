@@ -578,3 +578,9 @@ class AddingMoreConstantsIsNotAllowed(Exception):
         self.code = 400
         self.message = (f"It is not allowed to add new constants ({constant}) to those already " +
                         "previously configured in the credit application")
+
+
+class UpdateRequestsNotFound(Exception):
+    def __init__(self):
+        self.code = 403
+        self.message = "Request update not found"

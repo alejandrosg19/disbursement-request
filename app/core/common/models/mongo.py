@@ -428,7 +428,7 @@ class CreditRequestModel(DynamicDocument):
         credit_request = credit_request if credit_request else []
 
         if credit_request and not_object:
-            credit_request = [json.loads(record.to_json()) for record in credit_request]
+            credit_request = [format_mongo_object(record) for record in credit_request]
 
         return {
             "credit_request": credit_request,
@@ -460,6 +460,36 @@ class UpdateCreditRequestModel(BaseDocument, Document):
     def find(query):
         record = UpdateCreditRequestModel.objects.filter(**query).first()
         return record
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None) -> dict:
+        # Get default params -------------------------------------------------
+        query['deleted_at'] = None
+        per_page = int(params_paginator.get("perPage", 15))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderBy', 'created_at')
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        requests_update = UpdateCreditRequestModel.objects(
+            **query).order_by(order).skip(offset).limit(per_page)
+
+        count = UpdateCreditRequestModel.objects(**query).count()
+
+        requests_update = requests_update if requests_update else []
+
+        if requests_update and not_object:
+            requests_update = [format_mongo_object(record) for record in requests_update]
+
+        return {
+            "requests_update": requests_update,
+            "pagination": {
+                "count": len(requests_update),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
 
 
 class CreditLinesHistoricalModel(DynamicDocument):

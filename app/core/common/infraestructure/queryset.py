@@ -365,6 +365,14 @@ class UpdateCreditRequestQuerySet:
     def find(query):
         return UpdateCreditRequestModel.find(query)
 
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None):
+        return UpdateCreditRequestModel.find_and_return_paginator(
+            params_paginator,
+            query,
+            not_object
+        )
+
 
 class PaymentMethodsQuerySet:
     @staticmethod

@@ -301,5 +301,9 @@ routes = {
 
     # Credit Request
     '/api/v1/credit_request': CreditRequestView(),
-    '/api/v1/credit_request/update_request/{code}': CreditRequestView()
+    '/api/v1/credit_request/update_request/{code}': CreditRequestView(),
+    '/api/v1/get_update_request': {
+        'view': CreditRequestView(),
+        'suffix': 'update_request'
+    }
 }

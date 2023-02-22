@@ -103,6 +103,11 @@ def field_handler(field: str, req: str = None) -> Field:
             example="101008982",
             description=message_handler('UPDATE_CREDIT_REQUEST_IDENTIFIER')),
 
+        'UPDATE_REQUEST_ID_MONGO': Field(
+            req,
+            example="101008982",
+            description=message_handler('REQUEST_UPDATE_IDENTIFIER_MONGO')),
+
         # General
         'MESSAGE_SUCCESS': Field(
             req,

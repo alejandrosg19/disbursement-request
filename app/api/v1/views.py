@@ -94,10 +94,12 @@ from app.api.v1.serializers.payments import (
     ReverseSerializer,
     ListPayments)
 from app.api.v1.serializers.credit_request import (
-    CreditRequestResponde,
+    GetCreditRequestResponde,
+    GetRequestUpdateResponde,
     CreateUpdateRequestResponse,
     ItemsGetCreditRequestFilters,
-    CreateUpdateRequestSerializer
+    ItemsGetUpdateRequestsFilters,
+    CreateUpdateRequestSerializer,
 )
 
 
@@ -1342,7 +1344,7 @@ class CreditRequestView:
 
     @api.validate(
         resp=Response(
-            HTTP_200=CreditRequestResponde,
+            HTTP_200=GetCreditRequestResponde,
             HTTP_403=None
         ), tags=['Credit Request'],
         query=ItemsGetCreditRequestFilters
@@ -1374,6 +1376,24 @@ class CreditRequestView:
             result = CreditRequestHandler.create_update_request(code, data_update)
             response.status = falcon.HTTP_200
             response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=GetRequestUpdateResponde,
+            HTTP_403=None
+        ), tags=['Credit Request'],
+        query=ItemsGetUpdateRequestsFilters
+    )
+    def on_get_update_request(self, request, response):
+        """
+        Get request update
+        """
+        try:
+            update_requests = CreditRequestHandler.get_update_request(request.params)
+            response.status = falcon.HTTP_200
+            response.media = update_requests
         except Exception as e:
             format_error(e, response)
 

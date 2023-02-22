@@ -11,6 +11,7 @@ from app.core.common.exceptions import (
     ThereAreNoActiveLines,
     CreditRequestNotFound,
     NoDataReceivedToUpdate,
+    UpdateRequestsNotFound,
     AddingMoreConstantsIsNotAllowed,
 )
 
@@ -79,3 +80,17 @@ class CreditRequestHandler:
             "request_update": result.uid,
             "msg": "update request created successfully"
         }
+
+    @staticmethod
+    def get_update_request(params: dict) -> dict:
+        query = dict(filter(lambda item: 'uid' in item, params.items()))
+
+        result_paginator = UpdateCreditRequestQuerySet.find_and_return_paginator(
+            params,
+            query,
+            not_object=True)
+
+        if not result_paginator['requests_update']:
+            raise UpdateRequestsNotFound
+
+        return result_paginator
