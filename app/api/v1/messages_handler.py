@@ -30,7 +30,10 @@ def message_handler(msg: str) -> str:
         'TOTAL_DISBURSEMENT_VALUE': 'Total disbursement value',
         'PRODUCT_TRANSITIONS': 'Product transitions actions',
         # Error handler products/opt/process
-        'MSG_WALDOS_PAY': 'Waldo’s Pay'
+        'MSG_WALDOS_PAY': 'Waldo’s Pay',
+        'CREDIT_REQUEST_CODE': 'Credit request code identifier',
+        'UPDATE_CREDIT_REQUEST_IDENTIFIER': 'General uid identifier for update requests',
+        'REQUEST_UPDATE_IDENTIFIER_MONGO': 'Request update identifier mongo'
     }
 
     return messages[msg]

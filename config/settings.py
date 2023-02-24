@@ -167,6 +167,8 @@ STATES_TO_VALIDATE_IN_REDIS_FOR_PAYMENTS = ["request-disbursed"]
 
 KEYS_NOT_SAVED_REDIS = ["logCalSentry", "checkStatesInCal", "validateRedis"]
 
+PARAMS_PAGINATOR = ['perPage', 'pageNumber', 'orderBy']
+
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = environ.get(
         'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5)
 
@@ -198,3 +200,4 @@ PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
 REDIS_OTP_KEY = 'otp_code_'
 REDIS_TIME_OUT_REVERSE = environ.get('REDIS_TIME_OUT_REVERSE', 300)
 NAME_PRODUCT_ORDINARY = "ordinario"
+PATH_CONSTANTS_CREDIT_REQUEST = "product_config.calculator_config.calculator_values.constants"

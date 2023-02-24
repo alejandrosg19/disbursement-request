@@ -13,7 +13,8 @@ from app.core.common.models.mongo import (
     ReverseModel,
     CreditLinesRequestModel,
     LogsModel,
-    TmpData
+    TmpData,
+    UpdateCreditRequestModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -344,6 +345,44 @@ class CreditRequestQuerySet:
     @staticmethod
     def delete(query):
         return CreditRequestModel.delete(query)
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None):
+        return CreditRequestModel.find_and_return_paginator(
+            params_paginator,
+            query,
+            not_object
+        )
+
+    @staticmethod
+    def update(record, data):
+        result = CreditRequestModel.update(record, data)
+        return result
+
+
+class UpdateCreditRequestQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = UpdateCreditRequestModel.save_record(data)
+        return result
+
+    @staticmethod
+    def find(query):
+        return UpdateCreditRequestModel.find(query)
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None):
+        return UpdateCreditRequestModel.find_and_return_paginator(
+            params_paginator,
+            query,
+            not_object
+        )
+
+    @staticmethod
+    def update(record, data):
+        data['updated_at'] = get_now()
+        result = UpdateCreditRequestModel.update(record, data)
+        return result
 
 
 class PaymentMethodsQuerySet:

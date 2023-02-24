@@ -357,7 +357,7 @@ class OtpTypeNotFound(Exception):
 class CouldNotUpdateOtp(Exception):
     def __init__(self, code):
         self.code = 1001
-        self.mesage = f"Could not update otp code {code}"
+        self.message = f"Could not update otp code {code}"
 
 
 class NotDisbursementWithCodeOTP(Exception):
@@ -553,3 +553,58 @@ class TotalPaymentsError(Exception):
     def __init__(self, enable, total_payments):
         self.code = 403
         self.message = f"credit line enable: {enable} sum total payments {total_payments}"
+
+
+class NoDataReceivedToUpdate(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "no data received to update"
+
+
+class ThereAreNoActiveLines(Exception):
+    def __init__(self, code):
+        self.code = 400
+        self.message = f"There are no active lines for this credit request: {code}"
+
+
+class UpdateRequestPending(Exception):
+    def __init__(self, code):
+        self.code = 400
+        self.message = f"There is an update request in pending status for this credit application: {code}"
+
+
+class AddingMoreConstantsIsNotAllowed(Exception):
+    def __init__(self, constant):
+        self.code = 400
+        self.message = (f"It is not allowed to add new constants ({constant}) to those already " +
+                        "previously configured in the credit application")
+
+
+class UpdateRequestsNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "Request update not found"
+
+
+class NoStatusReceived(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "no status received"
+
+
+class UpdateRequestNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "Update request not found"
+
+
+class UpdateRequestNotPendingDStatus(Exception):
+    def __init__(self, status):
+        self.code = 400
+        self.message = f"Update request is already in status {status}"
+
+
+class StatusNotAllowedForUpdateRequest(Exception):
+    def __init__(self, state, list_states):
+        self.code = 400
+        self.message = f"The state [{state}] is not part of the valid states {list_states}"

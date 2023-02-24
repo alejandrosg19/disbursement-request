@@ -1,7 +1,6 @@
 import random
 from app.core.common.enums import CreditLineStatus
 from app.core.common import utils
-from app.core.common.infraestructure.queryset import DisbursementQuerySet
 
 
 class credit_line_utils:
@@ -112,7 +111,7 @@ class disbursement_utils:
     def query_update_calculator_config(query_set, data):
         query = {}
         for key, value in data.items():
-            new_key = f'{query_set}__{key}__'
+            new_key = f'{query_set}__{key}'
             query[new_key] = value
         return query
 
@@ -168,14 +167,14 @@ class disbursement_utils:
         return data
 
     @staticmethod
-    def get_random_number(number_length):
+    def get_random_number(number_length, object_queryset):
         is_unique = False
         uid_candidate = None
 
         while(not is_unique):
             uid_candidate = (disbursement_utils.
                              generate_random_number_in_range(number_length))
-            is_unique = (True if DisbursementQuerySet.find(
+            is_unique = (True if object_queryset.find(
                 {'uid': uid_candidate}) is None else False)
 
         return uid_candidate

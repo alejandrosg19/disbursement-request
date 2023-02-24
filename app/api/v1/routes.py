@@ -1,4 +1,4 @@
-from .views import ProductView, TaskView
+from .views import CreditRequestView, ProductView, TaskView
 from .views import HealthViews
 from .views import DisbursementView
 from .views import ApplicationPaymentPlanView
@@ -297,5 +297,17 @@ routes = {
     '/api/v1/transactions': {
         'view': DisbursementPaymentView(),
         'suffix': 'transactions'
+    },
+
+    # Credit Request
+    '/api/v1/credit_request': CreditRequestView(),
+    '/api/v1/credit_request/update_request/{code}': CreditRequestView(),
+    '/api/v1/get_update_request': {
+        'view': CreditRequestView(),
+        'suffix': 'update_request'
+    },
+    '/api/v1/update_request/accept_denny/{uid}': {
+        'view': CreditRequestView(),
+        'suffix': 'accept_denny_update_request'
     }
 }

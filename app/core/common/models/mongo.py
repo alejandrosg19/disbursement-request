@@ -231,9 +231,9 @@ class CreditLinesModel(BaseDocument, Document):
 
     @staticmethod
     def filter_records(query, fields_to_get):
-        uids = CreditLinesModel.objects(**query) \
+        data = CreditLinesModel.objects(**query) \
             .only(*fields_to_get).exclude('id')
-        json_data = uids.to_json()
+        json_data = data.to_json()
         json_load = json.loads(json_data)
         return json_load
 
@@ -410,6 +410,98 @@ class CreditRequestModel(DynamicDocument):
             record.delete()
 
         return record
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None) -> dict:
+        # Get default params -------------------------------------------------
+        query['deleted_at'] = None
+        per_page = int(params_paginator.get("perPage", 15))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderBy', 'created_at')
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        credit_request = CreditRequestModel.objects(
+            **query).order_by(order).skip(offset).limit(per_page)
+
+        count = CreditRequestModel.objects(**query).count()
+
+        credit_request = credit_request if credit_request else []
+
+        if credit_request and not_object:
+            credit_request = [format_mongo_object(record) for record in credit_request]
+
+        return {
+            "credit_request": credit_request,
+            "pagination": {
+                "count": len(credit_request),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
+
+    @staticmethod
+    def update(record, data):
+        record = CreditRequestModel.objects(**record).modify(**data)
+        NotifyTransaction.notify(record.reload())
+        return record.reload()
+
+
+class UpdateCreditRequestModel(BaseDocument, Document):
+    uid = StringField()
+    code_credit_request = StringField()
+    status = StringField()
+    data_to_update = DictField()
+    previous_credit_request = DictField()
+
+    @staticmethod
+    def save_record(data):
+        record = UpdateCreditRequestModel(**data)
+        record.save()
+        NotifyTransaction.notify(record)
+        return record
+
+    @staticmethod
+    def find(query):
+        record = UpdateCreditRequestModel.objects.filter(**query).first()
+        return record
+
+    @staticmethod
+    def find_and_return_paginator(params_paginator, query, not_object=None) -> dict:
+        # Get default params -------------------------------------------------
+        query['deleted_at'] = None
+        per_page = int(params_paginator.get("perPage", 15))
+        page_number = int(params_paginator.get("pageNumber", 1))
+        order = params_paginator.get('orderBy', 'created_at')
+        offset = (page_number - 1) * per_page
+        # Build query ---------------------------------------------------------
+        update_requests = UpdateCreditRequestModel.objects(
+            **query).order_by(order).skip(offset).limit(per_page)
+
+        count = UpdateCreditRequestModel.objects(**query).count()
+
+        update_requests = update_requests if update_requests else []
+
+        if update_requests and not_object:
+            update_requests = [format_mongo_object(record) for record in update_requests]
+
+        return {
+            "update_requests": update_requests,
+            "pagination": {
+                "count": len(update_requests),
+                "lastPage": math.ceil(count / per_page),
+                "perPage": per_page,
+                "currentPage": page_number,
+                "total": count
+            }
+        }
+
+    @staticmethod
+    def update(record, data):
+        record = UpdateCreditRequestModel.objects(**record).modify(**data)
+        NotifyTransaction.notify(record.reload())
+        return record.reload()
 
 
 class CreditLinesHistoricalModel(DynamicDocument):
