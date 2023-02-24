@@ -2318,7 +2318,7 @@ class DisbursementHandler:
                 })
                 disbursement["payments"] = []
                 for payment in payments:
-                    disbursement["payments"] = format_mongo_object(payment)
+                    disbursement["payments"].append(format_mongo_object(payment))
 
                 credit_line_data["disbursements"].append(disbursement)
             response.update({credit_line_data["uid"]: credit_line_data})
