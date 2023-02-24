@@ -126,7 +126,11 @@ class CreditRequestHandler:
         Returns:
             dict: list update requests
         """
-        query = dict(filter(lambda item: 'uid' in item, params.items()))
+        query = {}
+
+        for key, value in params.items():
+            if key not in settings.PARAMS_PAGINATOR:
+                query[key] = value
 
         result_paginator = UpdateCreditRequestQuerySet.find_and_return_paginator(
             params,
