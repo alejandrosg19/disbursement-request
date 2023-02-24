@@ -37,6 +37,13 @@ class CreateUpdateRequestSerializer(BaseModel):
     constants: Optional[GeneralInfoConstants]
 
 
+class AcceptDennyUpdateRequestSerializer(BaseModel):
+    status: str = Field(
+        None,
+        example="accepted",
+        description="accept or rejected update request")
+
+
 # RESPONSE
 class ProductConfig(BaseModel):
     automatic_transitions: Optional[list]
@@ -109,3 +116,13 @@ class GetRequestUpdateResponde(BaseModel):
     data_to_update: Optional[CreateUpdateRequestSerializer]
     previous_credit_request: Optional[CreditRequest]
     id: str = field_handler('UPDATE_REQUEST_ID_MONGO')
+
+
+class AcceptDennyUpdateRequestResponse(BaseModel):
+    uid: str = field_handler('UPDATE_CREDIT_REQUEST_UID')
+    code_credit_request: Optional[str] = Field(
+        None,
+        example='123456',
+        description=message_handler('CREDIT_REQUEST_CODE'))
+    data_update: Optional[CreateUpdateRequestSerializer]
+    msg: str = field_handler('MESSAGE_SUCCESS')

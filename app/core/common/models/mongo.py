@@ -441,6 +441,12 @@ class CreditRequestModel(DynamicDocument):
             }
         }
 
+    @staticmethod
+    def update(record, data):
+        record = CreditRequestModel.objects(**record).modify(**data)
+        NotifyTransaction.notify(record.reload())
+        return record.reload()
+
 
 class UpdateCreditRequestModel(BaseDocument, Document):
     uid = StringField()
@@ -470,26 +476,32 @@ class UpdateCreditRequestModel(BaseDocument, Document):
         order = params_paginator.get('orderBy', 'created_at')
         offset = (page_number - 1) * per_page
         # Build query ---------------------------------------------------------
-        requests_update = UpdateCreditRequestModel.objects(
+        update_requests = UpdateCreditRequestModel.objects(
             **query).order_by(order).skip(offset).limit(per_page)
 
         count = UpdateCreditRequestModel.objects(**query).count()
 
-        requests_update = requests_update if requests_update else []
+        update_requests = update_requests if update_requests else []
 
-        if requests_update and not_object:
-            requests_update = [format_mongo_object(record) for record in requests_update]
+        if update_requests and not_object:
+            update_requests = [format_mongo_object(record) for record in update_requests]
 
         return {
-            "requests_update": requests_update,
+            "update_requests": update_requests,
             "pagination": {
-                "count": len(requests_update),
+                "count": len(update_requests),
                 "lastPage": math.ceil(count / per_page),
                 "perPage": per_page,
                 "currentPage": page_number,
                 "total": count
             }
         }
+
+    @staticmethod
+    def update(record, data):
+        record = UpdateCreditRequestModel.objects(**record).modify(**data)
+        NotifyTransaction.notify(record.reload())
+        return record.reload()
 
 
 class CreditLinesHistoricalModel(DynamicDocument):

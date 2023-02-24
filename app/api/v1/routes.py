@@ -305,5 +305,9 @@ routes = {
     '/api/v1/get_update_request': {
         'view': CreditRequestView(),
         'suffix': 'update_request'
+    },
+    '/api/v1/update_request/accept_denny/{uid}': {
+        'view': CreditRequestView(),
+        'suffix': 'accept_denny_update_request'
     }
 }

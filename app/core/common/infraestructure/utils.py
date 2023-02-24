@@ -111,7 +111,7 @@ class disbursement_utils:
     def query_update_calculator_config(query_set, data):
         query = {}
         for key, value in data.items():
-            new_key = f'{query_set}__{key}__'
+            new_key = f'{query_set}__{key}'
             query[new_key] = value
         return query
 

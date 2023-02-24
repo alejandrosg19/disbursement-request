@@ -100,6 +100,8 @@ from app.api.v1.serializers.credit_request import (
     ItemsGetCreditRequestFilters,
     ItemsGetUpdateRequestsFilters,
     CreateUpdateRequestSerializer,
+    AcceptDennyUpdateRequestResponse,
+    AcceptDennyUpdateRequestSerializer,
 )
 
 
@@ -1394,6 +1396,25 @@ class CreditRequestView:
             update_requests = CreditRequestHandler.get_update_request(request.params)
             response.status = falcon.HTTP_200
             response.media = update_requests
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        json=AcceptDennyUpdateRequestSerializer,
+        resp=Response(
+            HTTP_200=AcceptDennyUpdateRequestResponse,
+            HTTP_403=None
+        ), tags=['Credit Request']
+    )
+    def on_post_accept_denny_update_request(self, request, response, uid):
+        """
+        Accept or denny update request
+        """
+        data = request.media
+        try:
+            result = CreditRequestHandler.accept_denny_update_request(uid, data)
+            response.status = falcon.HTTP_200
+            response.media = result
         except Exception as e:
             format_error(e, response)
 

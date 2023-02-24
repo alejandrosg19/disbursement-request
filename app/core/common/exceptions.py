@@ -582,5 +582,29 @@ class AddingMoreConstantsIsNotAllowed(Exception):
 
 class UpdateRequestsNotFound(Exception):
     def __init__(self):
-        self.code = 403
+        self.code = 400
         self.message = "Request update not found"
+
+
+class NoStatusReceived(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "no status received"
+
+
+class UpdateRequestNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = "Update request not found"
+
+
+class UpdateRequestNotPendingDStatus(Exception):
+    def __init__(self, status):
+        self.code = 400
+        self.message = f"Update request is already in status {status}"
+
+
+class StatusNotAllowedForUpdateRequest(Exception):
+    def __init__(self, state, list_states):
+        self.code = 400
+        self.message = f"The state [{state}] is not part of the valid states {list_states}"

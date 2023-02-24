@@ -354,6 +354,11 @@ class CreditRequestQuerySet:
             not_object
         )
 
+    @staticmethod
+    def update(record, data):
+        result = CreditRequestModel.update(record, data)
+        return result
+
 
 class UpdateCreditRequestQuerySet:
     @staticmethod
@@ -372,6 +377,12 @@ class UpdateCreditRequestQuerySet:
             query,
             not_object
         )
+
+    @staticmethod
+    def update(record, data):
+        data['updated_at'] = get_now()
+        result = UpdateCreditRequestModel.update(record, data)
+        return result
 
 
 class PaymentMethodsQuerySet:
