@@ -12,7 +12,7 @@ from app.core.common.utils import (
     get_now,
     meta_date,
     validate_date
-    )
+)
 import math
 import json
 from mongoengine import (
@@ -428,7 +428,8 @@ class CreditRequestModel(DynamicDocument):
         credit_request = credit_request if credit_request else []
 
         if credit_request and not_object:
-            credit_request = [format_mongo_object(record) for record in credit_request]
+            credit_request = [format_mongo_object(
+                record) for record in credit_request]
 
         return {
             "credit_request": credit_request,
@@ -484,7 +485,8 @@ class UpdateCreditRequestModel(BaseDocument, Document):
         update_requests = update_requests if update_requests else []
 
         if update_requests and not_object:
-            update_requests = [format_mongo_object(record) for record in update_requests]
+            update_requests = [format_mongo_object(
+                record) for record in update_requests]
 
         return {
             "update_requests": update_requests,
