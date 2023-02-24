@@ -322,3 +322,10 @@ def is_valid_uuid(value):
         return True
     except ValueError:
         return False
+
+
+def ms_to_date(ms):
+    if ms:
+        return str(datetime.datetime.fromtimestamp(
+            ms/1000.0)).replace("T", " ")
+    return ms

@@ -8,7 +8,7 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
 from app.core.common.enums import DisbursementStatus
-from app.core.common.utils import as_dict
+from app.core.common.utils import as_dict, ms_to_date
 
 
 def handle_exceptions_notify(function):
@@ -51,19 +51,30 @@ class NotifyTransaction:
 
         if not data["contract_id"]:
             return
-
         if contract_name == "CreditLinesModel":
             if not data.get("contact_id", None):
                 return
+            delete_at_credit_line = data.get(
+                "deleted_at", {}).get("$date", None)
+            if delete_at_credit_line:
+                data["deleted_at"] = ms_to_date(delete_at_credit_line)
 
         if contract_name == "DisbursementsModel":
             if not data.get("contact_id", None) or not data.get(
                     "credit_line_id", None):
                 return
+
+            delete_at_disbursement = data.get(
+                "deleted_at", {}).get("$date", None)
+
             if data.get("flow_state", None) not in [
                     DisbursementStatus.DISBURSED.value,
-                    DisbursementStatus.PAID.value]:
+                    DisbursementStatus.PAID.value
+            ] or not delete_at_disbursement:
                 return
+            if delete_at_disbursement:
+                data["deleted_at"] = ms_to_date(delete_at_disbursement)
+
             for quota in data.get("quotas", []):
                 quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
 
