@@ -595,6 +595,7 @@ class CreditLineHandler:
                 "is_active": credit_line["is_active"],
                 "created_at": credit_line["created_at"],
                 "is_blocked": credit_line["is_blocked"],
+                "credit_request": credit_line["credit_request_id"],
                 "latest_update_amount": last_update_date
             })
 
