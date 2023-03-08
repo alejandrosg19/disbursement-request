@@ -2211,6 +2211,7 @@ class DisbursementHandler:
                             params={}
                         )
                     except Exception as error:
+                        info = f"Error repair {error}"
                         DisbursementQuerySet.\
                             update({"uid": disbursement.uid},
                                    {
@@ -2218,7 +2219,7 @@ class DisbursementHandler:
                                 "plan_start_date": plan_start_date,
                                 "flow_state_reason": "Reestore plan_start_date"
                             })
-                        logger.error(str(error))
+                        logger.error(str(info))
 
         return disbursements_to_edit
 
