@@ -38,6 +38,8 @@ def mysql_connection() -> str:
 
 # Sources externals services
 CALCULATOR_VERSION = environ.get("CALCULATOR_VERSION", "v1")
+OBJECT_VERSION_TO_SEND = environ.get("OBJECT_VERSION_TO_SEND", 2)
+
 SOURCES = {
     "CALCULATOR": {
         "amortization": '{}/api/{}/amortization'.format(
@@ -170,7 +172,7 @@ KEYS_NOT_SAVED_REDIS = ["logCalSentry", "checkStatesInCal", "validateRedis"]
 PARAMS_PAGINATOR = ['perPage', 'pageNumber', 'orderBy']
 
 MAXIMUM_NUMBER_OF_DISBURSEMENTS = environ.get(
-        'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5)
+    'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5)
 
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"
