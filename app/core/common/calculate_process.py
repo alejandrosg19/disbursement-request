@@ -17,7 +17,8 @@ from app.core.common.exceptions import (
     ScopeNotFound,
     CalculatorError,
     ProductConfigNotFound,
-    CalculatorObjectNotFound
+    CalculatorObjectNotFound,
+    PaymentConfNotFound
 )
 
 
@@ -37,7 +38,6 @@ class CalculateProcess:
         self.accumulated_charges = None
         self.error_ms_calculator = ""
         self.use_payment_plan_url = args.get('use_payment_plan_url', False)
-        # self.use_payment_plan_url = False
         if not self.specific_date:
             date_now = str(get_now(no_time=True))
             self.specific_date = date_now
@@ -78,7 +78,9 @@ class CalculateProcess:
             current_payments = self.load_payments()
             if current_payments:
                 self.calculator_object['payments'] = current_payments
-                self.calculator_object['output']['filters'].append('payment')
+                if "output" in self.calculator_object:
+                    self.calculator_object['output']['filters'].append(
+                        'payment')
 
     def get_calculator_v1(self):
         constants = self.disbursement['calculator_config']['constants']
@@ -108,6 +110,11 @@ class CalculateProcess:
     def get_calculator_v2(self):
         constants = {}
         info_constants = self.disbursement['calculator_config']['constants']
+        info_payments = self.disbursement['calculator_config'].get(
+            "payment", {})
+
+        if not info_payments:
+            raise PaymentConfNotFound
 
         charges_date = self.specific_date
         if self.disbursement and self.disbursement.plan_start_date:
@@ -119,14 +126,13 @@ class CalculateProcess:
                 "value": value,
                 "date": charges_date
             }]
-
         self.calculator_object = {
             'constants': constants,
             'user': {
                 'id': self.contact['uuid'],
                 'name': self.contact['name'],
             },
-            'application': 
+            'application':
                 {
                     'item': 0,
                     'id': self.disbursement['uuid'],
@@ -134,14 +140,12 @@ class CalculateProcess:
                     'date': (str(self.disbursement['plan_start_date'])
                              .split(" ")[0]),
 
-                    'pay_day': 5,
-                    'cut_day': 2,
+                    'pay_day': info_payments["pay_day"],
+                    'cut_day': info_payments["cut_day"],
                     'quotas': self.disbursement['periods'],
-                    'float_limit': 2,
-                    'amortization_type': {
-                        'capital_primera_cuota': True
-                    }
-                }
+                    'float_limit': info_payments["float_limit"],
+                    'amortization_type': info_payments["amortization_type"]
+            }
         }
 
     def load_payments(self):

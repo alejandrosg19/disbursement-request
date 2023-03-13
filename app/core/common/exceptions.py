@@ -614,3 +614,9 @@ class CalculatorObjectNotFound(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'calculator object not found'
+
+
+class PaymentConfNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'payment configuration not found'

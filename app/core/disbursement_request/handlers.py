@@ -346,7 +346,8 @@ class DisbursementHandler:
                 'constants': credit_configuration['constants'],
                 'period': credit_configuration['period'],
                 'output': credit_configuration['output'],
-                'product': credit_configuration['product']
+                'product': credit_configuration['product'],
+                'payment': credit_configuration['payment']
             },
             'contact_bank': {},
             'contact_forms': {},
@@ -2319,7 +2320,8 @@ class DisbursementHandler:
                 })
                 disbursement["payments"] = []
                 for payment in payments:
-                    disbursement["payments"].append(format_mongo_object(payment))
+                    disbursement["payments"].append(
+                        format_mongo_object(payment))
 
                 credit_line_data["disbursements"].append(disbursement)
             response.update({credit_line_data["uid"]: credit_line_data})
