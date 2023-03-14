@@ -711,10 +711,10 @@ class DisbursementHandler:
                     print("envia de desembolso")
                     single_application = {}
                     calculate_instance = None
-                    
+
                     if with_calculations and (disbursement.flow_state
-                                            in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                                            or check_states_in_cal):
+                                              in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
+                                              or check_states_in_cal):
                         calculate_instance = CalculateProcess(
                             contact=contact,
                             product=product,
@@ -731,7 +731,10 @@ class DisbursementHandler:
 
                 wait(futures)
                 for disbursement in info_disbursements['disbursements']:
-                    calculate_instance = info_futures[disbursement.uuid].result()
+                    if info_futures.get(disbursement.uuid, None):
+                        calculate_instance = info_futures[
+                            disbursement.uuid].result()
+
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
                 single_application['disbursement'] = (
@@ -2332,7 +2335,8 @@ class DisbursementHandler:
                 })
                 disbursement["payments"] = []
                 for payment in payments:
-                    disbursement["payments"].append(format_mongo_object(payment))
+                    disbursement["payments"].append(
+                        format_mongo_object(payment))
 
                 credit_line_data["disbursements"].append(disbursement)
             response.update({credit_line_data["uid"]: credit_line_data})
