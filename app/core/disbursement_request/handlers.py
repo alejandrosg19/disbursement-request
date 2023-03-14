@@ -9,6 +9,7 @@ from os import environ
 from config import logger
 import falcon
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait
 from operator import itemgetter
 from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
@@ -704,7 +705,8 @@ class DisbursementHandler:
                 .get_calculation_config(product)
 
             futures = []
-            with ThreadPoolExecutor(max_workers=10) as executor:
+            info_futures = {}
+            with ThreadPoolExecutor(max_workers=16) as executor:
                 for disbursement in info_disbursements['disbursements']:
                     print("envia de desembolso")
                     single_application = {}
@@ -725,7 +727,11 @@ class DisbursementHandler:
                         )
                         future = executor.submit(calculate_instance.process)
                         futures.append(future)
+                        info_futures.update({disbursement.uuid: future})
 
+                wait(futures)
+                for disbursement in info_disbursements['disbursements']:
+                    calculate_instance = info_futures[disbursement.uuid].result()
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
                 single_application['disbursement'] = (
@@ -740,9 +746,6 @@ class DisbursementHandler:
                 single_application['paymentsOnDb'] = DisbursementHandler \
                     .get_formatted_payments(payments)
                 prepaids = PrepaidQuerySet.find(query)
-                print("llega aa ca")
-                import pdb; pdb.set_trace()
-                print(calculate_instance.payment_plan())
                 single_application['extra_charges'] = (
                     prepaids['items']['prepaid'] if prepaids else [])
                 single_application['paymentPlan'] = calculate_instance \
