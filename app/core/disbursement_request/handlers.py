@@ -8,6 +8,7 @@ import operator
 from os import environ
 from config import logger
 import falcon
+from concurrent.futures import ThreadPoolExecutor
 from operator import itemgetter
 from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
@@ -701,23 +702,30 @@ class DisbursementHandler:
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
                 .get_calculation_config(product)
-            for disbursement in info_disbursements['disbursements']:
-                single_application = {}
-                calculate_instance = None
-                if with_calculations and (disbursement.flow_state
-                                          in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                                          or check_states_in_cal):
-                    calculate_instance = CalculateProcess(
-                        contact=contact,
-                        product=product,
-                        calculations_config=calculations_config,
-                        disbursement=disbursement,
-                        specific_date=debt_date if debt_date else get_now(
-                            True),
-                        log_cal_sentry=log_cal_sentry,
-                        raise_error=raise_error
-                    )
-                    calculate_instance.process()
+
+            futures = []
+            with ThreadPoolExecutor(max_workers=10) as executor:
+                for disbursement in info_disbursements['disbursements']:
+                    print("envia de desembolso")
+                    single_application = {}
+                    calculate_instance = None
+                    
+                    if with_calculations and (disbursement.flow_state
+                                            in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
+                                            or check_states_in_cal):
+                        calculate_instance = CalculateProcess(
+                            contact=contact,
+                            product=product,
+                            calculations_config=calculations_config,
+                            disbursement=disbursement,
+                            specific_date=debt_date if debt_date else get_now(
+                                True),
+                            log_cal_sentry=log_cal_sentry,
+                            raise_error=raise_error
+                        )
+                        future = executor.submit(calculate_instance.process)
+                        futures.append(future)
+
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
                 single_application['disbursement'] = (
@@ -732,6 +740,9 @@ class DisbursementHandler:
                 single_application['paymentsOnDb'] = DisbursementHandler \
                     .get_formatted_payments(payments)
                 prepaids = PrepaidQuerySet.find(query)
+                print("llega aa ca")
+                import pdb; pdb.set_trace()
+                print(calculate_instance.payment_plan())
                 single_application['extra_charges'] = (
                     prepaids['items']['prepaid'] if prepaids else [])
                 single_application['paymentPlan'] = calculate_instance \
