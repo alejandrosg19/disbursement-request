@@ -72,7 +72,15 @@ class CalculateProcess:
             logger.error(" Calculator Object not defined")
             raise CalculatorObjectNotFound
 
+        self.calculator_object = {
+            'product': self.disbursement['calculator_config']['product'],
+            'user': {
+                'id': self.contact['uuid'],
+                'name': self.contact['name'],
+            },
+        }
         calculator_object()
+
         if self.specific_date:
             self.calculator_object['specificDate'] = self.specific_date
             current_payments = self.load_payments()
@@ -87,25 +95,18 @@ class CalculateProcess:
         constants['periodos_constant'] = self.disbursement['periods']
         constants['capital_constant'] = float(self.disbursement['principal'])
 
-        self.calculator_object = {
-            'constants': [constants],
-            'period': self.disbursement['calculator_config']['period'],
-            'output': self.disbursement['calculator_config']['output'],
-            'product': self.disbursement['calculator_config']['product'],
-            'user': {
-                'id': self.contact['uuid'],
-                'name': self.contact['name'],
-            },
-            'applications': [
-                {
-                    'item': 0,
-                    'id': self.disbursement['uuid'],
-                    'capital': float(self.disbursement['principal']),
-                    'date': (str(self.disbursement['plan_start_date'])
-                             .split(" ")[0])
-                }
-            ]
-        }
+        self.calculator_object["constants"] = [constants]
+        self.calculator_object["period"] = self.disbursement['calculator_config']['period']
+        self.calculator_object["output"] = self.disbursement['calculator_config']['output']
+        self.calculator_object["applications"] = [
+            {
+                'item': 0,
+                'id': self.disbursement['uuid'],
+                'capital': float(self.disbursement['principal']),
+                'date': (str(self.disbursement['plan_start_date'])
+                         .split(" ")[0])
+            }
+        ]
 
     def get_calculator_v2(self):
         constants = {}
@@ -126,26 +127,19 @@ class CalculateProcess:
                 "value": value,
                 "date": charges_date
             }]
-        self.calculator_object = {
-            'constants': constants,
-            'user': {
-                'id': self.contact['uuid'],
-                'name': self.contact['name'],
-            },
-            'application':
-                {
-                    'item': 0,
-                    'id': self.disbursement['uuid'],
-                    'capital': float(self.disbursement['principal']),
-                    'date': (str(self.disbursement['plan_start_date'])
-                             .split(" ")[0]),
 
-                    'pay_day': info_payments["pay_day"],
-                    'cut_day': info_payments["cut_day"],
-                    'quotas': self.disbursement['periods'],
-                    'float_limit': info_payments["float_limit"],
-                    'amortization_type': info_payments["amortization_type"]
-            }
+        self.calculator_object["constants"] = constants
+        self.calculator_object["application"] = {
+            'item': 0,
+            'id': self.disbursement['uuid'],
+            'capital': float(self.disbursement['principal']),
+            'date': (str(self.disbursement['plan_start_date'])
+                     .split(" ")[0]),
+            'pay_day': info_payments["pay_day"],
+            'cut_day': info_payments["cut_day"],
+            'quotas': self.disbursement['periods'],
+            'float_limit': info_payments["float_limit"],
+            'amortization_type': info_payments["amortization_type"]
         }
 
     def load_payments(self):
