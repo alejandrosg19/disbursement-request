@@ -17,7 +17,8 @@ def handle_exceptions_notify(function):
         try:
             return function(self, *args, **kw)
         except Exception as e:
-            logger.error(e)
+            error = f"handle_exceptions_notify error {e}"
+            logger.error(error)
     return wrapper
 
 
@@ -42,7 +43,6 @@ class NotifyTransaction:
 
         if not data or not contract_name:
             return
-
         data["contract_id"] = settings.NOTIFICACTION_TRANSACTION_CONFIG.get(
             contract_name, None)
         data["deleted_at"] = data.get("deleted_at", None)
@@ -54,10 +54,10 @@ class NotifyTransaction:
         if contract_name == "CreditLinesModel":
             if not data.get("contact_id", None):
                 return
-            delete_at_credit_line = data.get(
-                "deleted_at", {}).get("$date", None)
+            delete_at_credit_line = data.get("deleted_at", {})
             if delete_at_credit_line:
-                data["deleted_at"] = ms_to_date(delete_at_credit_line)
+                data["deleted_at"] = ms_to_date(
+                    delete_at_credit_line.get("$date", None))
 
         if contract_name == "DisbursementsModel":
             if not data.get("contact_id", None) or not data.get(
@@ -65,7 +65,10 @@ class NotifyTransaction:
                 return
 
             delete_at_disbursement = data.get(
-                "deleted_at", {}).get("$date", None)
+                "deleted_at", {})
+            if delete_at_disbursement:
+                delete_at_disbursement = delete_at_disbursement.get(
+                    "$date", None)
 
             if data.get("flow_state", None) not in [
                     DisbursementStatus.DISBURSED.value,
@@ -78,11 +81,11 @@ class NotifyTransaction:
             for quota in data.get("quotas", []):
                 quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
 
-        send_notify_transaction.delay(data)
+        send_notify_transaction.delay(data, contract_name)
 
 
 @shared_task
-def send_notify_transaction(data_to_send: dict):
+def send_notify_transaction(data_to_send: dict, contract_name=None):
     """_summary_
 
     Args:
@@ -100,8 +103,9 @@ def send_notify_transaction(data_to_send: dict):
             detail=json.dumps(data_to_send)
         )
         logger.info(
-            "Publicado en MS reporter, source: {} para el contract {}".format(
+            "Publicado en MS reporter, source: {} para {} contract {}".format(
                 source,
+                contract_name,
                 data_to_send.get("contract_id", None)))
         logger.info(data_to_send)
     except Exception as e:
