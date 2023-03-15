@@ -179,7 +179,7 @@ class BuildNotifiactionInformation:
             specific_date=get_now(True)
         )
 
-        calculate_instance.process()
+        _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line.credit_request_id)

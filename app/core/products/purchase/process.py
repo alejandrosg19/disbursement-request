@@ -114,7 +114,7 @@ class PurchaseProcess:
                 disbursement=app,
                 specific_date=get_now(True)
             )
-            calculate_instance.process()
+            _ = calculate_instance.process()
             today_to_pay = calculate_instance.to_pay_at_date()
             charges = calculate_instance.accumulated(formatted=True)
             today_to_pay["charges"] = charges

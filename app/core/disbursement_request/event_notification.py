@@ -32,7 +32,7 @@ class EventNotification:
             disbursement=app,
             specific_date=date
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
 
         array_date = date.split('-')
         amount_to_paid = (
@@ -75,7 +75,8 @@ class EventNotification:
             #     detail_type='Notification',
             #     detail=json.dumps(data_to_send)
             # )
-            logger.info("Final publicada info a: {} - desembolso: {}".format(email, app.get('uid', None)))
+            logger.info(
+                "Final publicada info a: {} - desembolso: {}".format(email, app.get('uid', None)))
         except Exception as e:
             error = 'Error when notifying approximation of payment date {} \n data send: {}'.format(
                 e, data_to_send)

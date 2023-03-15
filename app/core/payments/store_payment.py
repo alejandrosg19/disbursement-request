@@ -274,7 +274,7 @@ class StorePayment:
             disbursement=disbursement,
             specific_date=self.payment_request_date
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
 
         return calculate_instance
 

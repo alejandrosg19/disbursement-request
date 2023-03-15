@@ -206,7 +206,7 @@ class DisbursementHandler:
             specific_date=get_now(True)
         )
 
-        calculate_instance.process()
+        _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
 
         # Search prepaids______________________________________
@@ -1255,7 +1255,7 @@ class DisbursementHandler:
             specific_date=specific_date,
         )
 
-        calculate_instance.process()
+        _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
         to_pay_at_date = calculate_instance.to_pay_at_date()
         still_owed = calculate_instance.payment_cascade(
@@ -1755,7 +1755,7 @@ class DisbursementHandler:
             calculations_config=calculations_config,
             disbursement=disbursement
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
 
         to_pay_at_date = calculate_instance.to_pay_at_date()
         total_to_pay = recursive_get(to_pay_at_date, "total", default=0)
@@ -2378,7 +2378,7 @@ class DisbursementHandler:
             raise_error=False,
             specific_date=params.get("date", None)
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
         if not calculate_instance.result:
             return falcon.HTTP_400, {
                 "error": calculate_instance.error_ms_calculator,
