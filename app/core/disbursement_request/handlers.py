@@ -708,7 +708,6 @@ class DisbursementHandler:
             info_futures = {}
             with ThreadPoolExecutor(max_workers=16) as executor:
                 for disbursement in info_disbursements['disbursements']:
-                    print("envia de desembolso")
                     calculate_instance = None
 
                     if with_calculations and (disbursement.flow_state
