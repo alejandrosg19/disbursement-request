@@ -729,11 +729,11 @@ class DisbursementHandler:
                         futures.append(future)
                         info_futures.update({disbursement.uuid: future})
 
-                wait(futures)
-                for disbursement in info_disbursements['disbursements']:
-                    if info_futures.get(disbursement.uuid, None):
-                        calculate_instance = info_futures[
-                            disbursement.uuid].result()
+            wait(futures)
+            for disbursement in info_disbursements['disbursements']:
+                if info_futures.get(disbursement.uuid, None):
+                    calculate_instance = info_futures[
+                        disbursement.uuid].result()
 
                 disbursement.quotas = format_quotas(disbursement.quotas,
                                                     items_quotas_to_exclude)
