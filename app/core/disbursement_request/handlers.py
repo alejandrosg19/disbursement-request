@@ -710,9 +710,10 @@ class DisbursementHandler:
                 for disbursement in info_disbursements['disbursements']:
                     calculate_instance = None
 
-                    if with_calculations and (disbursement.flow_state
-                                              in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                                              or check_states_in_cal):
+                    if with_calculations and (
+                            disbursement.flow_state
+                            in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
+                            or check_states_in_cal):
                         calculate_instance = CalculateProcess(
                             contact=contact,
                             product=product,
