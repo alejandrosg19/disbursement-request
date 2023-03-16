@@ -45,7 +45,7 @@ def get_poorly_amortized_disbursements():
             disbursement=disbursement,
             specific_date=get_now(True)
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
         payments_in_calculator = calculate_instance.payments()
 
         list_payments_for_disbursed = []

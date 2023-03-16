@@ -125,7 +125,7 @@ class EventNotification:
                 calculations_config=calculations_config,
                 disbursement=disbursement,
                 specific_date=last_payments.get("payment_date", None))
-            calculate_instance.process()
+            _ = calculate_instance.process()
 
             charges_detail = calculate_instance.payment_cascade(True)
             charges = charges_detail["charges_detail"]

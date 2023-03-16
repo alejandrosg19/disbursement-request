@@ -8,6 +8,8 @@ import operator
 from os import environ
 from config import logger
 import falcon
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait
 from operator import itemgetter
 from app.core.common import utils
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
@@ -204,7 +206,7 @@ class DisbursementHandler:
             specific_date=get_now(True)
         )
 
-        calculate_instance.process()
+        _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
 
         # Search prepaids______________________________________
@@ -702,79 +704,92 @@ class DisbursementHandler:
         if info_disbursements['disbursements']:
             calculations_config = ProductsQuerySet \
                 .get_calculation_config(product)
-            for disbursement in info_disbursements['disbursements']:
-                single_application = {}
-                calculate_instance = None
-                if with_calculations and (disbursement.flow_state
-                                          in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                                          or check_states_in_cal):
-                    calculate_instance = CalculateProcess(
-                        contact=contact,
-                        product=product,
-                        calculations_config=calculations_config,
-                        disbursement=disbursement,
-                        specific_date=debt_date if debt_date else get_now(
-                            True),
-                        log_cal_sentry=log_cal_sentry,
-                        raise_error=raise_error
-                    )
-                    calculate_instance.process()
-                disbursement.quotas = format_quotas(disbursement.quotas,
-                                                    items_quotas_to_exclude)
-                single_application['disbursement'] = (
-                    format_mongo_object(disbursement,
-                                        items_disbursement_to_exclude))
-                payment_bucket = environ.get('AWS_PAYMENT_BUCKET')
-                for key in single_application['disbursement']['payments_plan']:
-                    key['link'] = S3ServiceProvider.get_link(
-                        key['link'], payment_bucket, 40000)
-                query = {'disbursement_id': str(disbursement.id)}
-                payments = PaymentsQuerySet.find_all(query)
-                single_application['paymentsOnDb'] = DisbursementHandler \
-                    .get_formatted_payments(payments)
-                prepaids = PrepaidQuerySet.find(query)
-                single_application['extra_charges'] = (
-                    prepaids['items']['prepaid'] if prepaids else [])
-                single_application['paymentPlan'] = calculate_instance \
-                    .payment_plan() if calculate_instance else {}
-                single_application['paymentsDone'] = calculate_instance \
-                    .payments() if calculate_instance else []
-                single_application['todayToPay'] = calculate_instance \
-                    .to_pay_at_date() if calculate_instance else {}
-                single_application[
-                    'chargesBeingCharged'] = calculate_instance \
-                    .accumulated(formatted=True) if calculate_instance else {}
 
-                if info_bank_origen:
-                    single_application['disbursement'][
-                        "contact_bank"]["origin_bank_name"] = info_bank_origen.get(
-                            "name", "N/A")
+            futures = []
+            info_futures = {}
+            with ThreadPoolExecutor(max_workers=16) as executor:
+                for disbursement in info_disbursements['disbursements']:
+                    calculate_instance = None
 
-                    single_application['disbursement'][
-                        "contact_bank"]["origin_account_type"] = info_bank_origen.get(
-                            "account_type", "N/A")
+                    if with_calculations and (
+                            disbursement.flow_state
+                            in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
+                            or check_states_in_cal):
+                        calculate_instance = CalculateProcess(
+                            contact=contact,
+                            product=product,
+                            calculations_config=calculations_config,
+                            disbursement=disbursement,
+                            specific_date=debt_date if debt_date else get_now(
+                                True),
+                            log_cal_sentry=log_cal_sentry,
+                            raise_error=raise_error
+                        )
+                        future = executor.submit(calculate_instance.process)
+                        futures.append(future)
+                        info_futures.update({disbursement.uuid: future})
 
-                    single_application['disbursement'][
-                        "contact_bank"]["origin_account_num"] = info_bank_origen.get(
-                            "account", "N/A")
+                wait(futures)
+                for disbursement in info_disbursements['disbursements']:
+                    single_application = {}
+                    if info_futures.get(disbursement.uuid, None):
+                        calculate_instance = info_futures[
+                            disbursement.uuid].result()
 
-                if single_application['chargesBeingCharged']:
-                    itemized_charges = DisbursementHandler.sum_of_charges_itemized(
-                        single_application['chargesBeingCharged'], itemized_charges)
+                    disbursement.quotas = format_quotas(disbursement.quotas,
+                                                        items_quotas_to_exclude)
+                    single_application['disbursement'] = (
+                        format_mongo_object(disbursement,
+                                            items_disbursement_to_exclude))
+                    payment_bucket = environ.get('AWS_PAYMENT_BUCKET')
+                    for key in single_application['disbursement']['payments_plan']:
+                        key['link'] = S3ServiceProvider.get_link(
+                            key['link'], payment_bucket, 40000)
+                    query = {'disbursement_id': str(disbursement.id)}
+                    payments = PaymentsQuerySet.find_all(query)
+                    single_application['paymentsOnDb'] = DisbursementHandler \
+                        .get_formatted_payments(payments)
+                    prepaids = PrepaidQuerySet.find(query)
+                    single_application['extra_charges'] = (
+                        prepaids['items']['prepaid'] if prepaids else [])
+                    single_application['paymentPlan'] = calculate_instance \
+                        .payment_plan() if calculate_instance else {}
+                    single_application['paymentsDone'] = calculate_instance \
+                        .payments() if calculate_instance else []
+                    single_application['todayToPay'] = calculate_instance \
+                        .to_pay_at_date() if calculate_instance else {}
+                    single_application[
+                        'chargesBeingCharged'] = calculate_instance \
+                        .accumulated(formatted=True) if calculate_instance else {}
 
-                today_to_pay = (single_application['todayToPay']
-                                if single_application['todayToPay'] else {})
+                    if info_bank_origen:
+                        single_application['disbursement'][
+                            "contact_bank"]["origin_bank_name"] = info_bank_origen.get(
+                                "name", "N/A")
 
-                resume['last_quota'] += (0 if 'last_quota' not in today_to_pay
-                                         else today_to_pay['last_quota'])
-                resume['total'] += (0 if 'total' not in today_to_pay
-                                    else today_to_pay['total'])
-                resume['value'] += (0 if 'value' not in today_to_pay
-                                    else today_to_pay['value'])
+                        single_application['disbursement'][
+                            "contact_bank"]["origin_account_type"] = info_bank_origen.get(
+                                "account_type", "N/A")
 
-                applications_payments.append(single_application)
+                        single_application['disbursement'][
+                            "contact_bank"]["origin_account_num"] = info_bank_origen.get(
+                                "account", "N/A")
 
-            resume['meta'] = itemized_charges
+                    if single_application['chargesBeingCharged']:
+                        itemized_charges = DisbursementHandler.sum_of_charges_itemized(
+                            single_application['chargesBeingCharged'], itemized_charges)
+
+                    today_to_pay = (single_application['todayToPay']
+                                    if single_application['todayToPay'] else {})
+
+                    resume['last_quota'] += (0 if 'last_quota' not in today_to_pay
+                                             else today_to_pay['last_quota'])
+                    resume['total'] += (0 if 'total' not in today_to_pay
+                                        else today_to_pay['total'])
+                    resume['value'] += (0 if 'value' not in today_to_pay
+                                        else today_to_pay['value'])
+                    applications_payments.append(single_application)
+                resume['meta'] = itemized_charges
 
         response = {
             'credit_line': credit_line.uid if credit_line else None,
@@ -1241,7 +1256,7 @@ class DisbursementHandler:
             specific_date=specific_date,
         )
 
-        calculate_instance.process()
+        _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
         to_pay_at_date = calculate_instance.to_pay_at_date()
         still_owed = calculate_instance.payment_cascade(
@@ -1741,7 +1756,7 @@ class DisbursementHandler:
             calculations_config=calculations_config,
             disbursement=disbursement
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
 
         to_pay_at_date = calculate_instance.to_pay_at_date()
         total_to_pay = recursive_get(to_pay_at_date, "total", default=0)
@@ -2365,7 +2380,7 @@ class DisbursementHandler:
             raise_error=False,
             specific_date=params.get("date", None)
         )
-        calculate_instance.process()
+        _ = calculate_instance.process()
         if not calculate_instance.result:
             return falcon.HTTP_400, {
                 "error": calculate_instance.error_ms_calculator,

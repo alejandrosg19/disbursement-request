@@ -48,7 +48,7 @@ class Service:
             use_payment_plan_url=environ.get("PAYMENT_PLAN", True)
         )
 
-        calculate_instance.process()
+        _ = calculate_instance.process()
         quotas = calculate_instance.get_quotas(formatted=True)
         return Service._update_disbursement_quotas(quotas, disbursement['id'])
 
