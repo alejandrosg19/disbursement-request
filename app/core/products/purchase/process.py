@@ -1,6 +1,9 @@
 import json
 from config import redis
+from config import settings
 from bson.objectid import ObjectId
+from concurrent.futures import wait
+from concurrent.futures import ThreadPoolExecutor
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.helpers import get_base_records
@@ -76,7 +79,7 @@ class PurchaseProcess:
             raise ContactNotFound(credit_line.contact_id)
 
         name_process = DisbursementHandler.build_key_process_credit_line(
-                    credit_line.id, {'states': json.dumps([DisbursementStatus.DISBURSED.value])})
+            credit_line.id, {'states': json.dumps([DisbursementStatus.DISBURSED.value])})
 
         key_process_redis = "{}{}".format(
             "purchase_process_",
@@ -95,6 +98,25 @@ class PurchaseProcess:
             'is_active': True
         })
 
+        calculations_config = ProductsQuerySet.get_calculation_config(product)
+
+        futures = []
+        info_futures = {}
+        with ThreadPoolExecutor(max_workers=settings.NUMBER_THREADS_FOR_MULTITASKING) as executor:
+            for app in disbursements:
+                calculate_instance = CalculateProcess(
+                    contact=contact,
+                    product=product,
+                    calculations_config=calculations_config,
+                    disbursement=app,
+                    specific_date=get_now(True)
+                )
+
+                future = executor.submit(calculate_instance.process)
+                futures.append(future)
+                info_futures.update({app.uuid: future})
+            wait(futures)
+
         data_disbursements = []
         itemized_charges = {}
         resume = {
@@ -102,19 +124,13 @@ class PurchaseProcess:
             'total': 0,
             'value': 0,
         }
-        calculations_config = ProductsQuerySet.get_calculation_config(product)
-
         for app in disbursements:
             single_application = {}
 
-            calculate_instance = CalculateProcess(
-                contact=contact,
-                product=product,
-                calculations_config=calculations_config,
-                disbursement=app,
-                specific_date=get_now(True)
-            )
-            _ = calculate_instance.process()
+            if info_futures.get(app.uuid, None):
+                calculate_instance = info_futures[
+                    app.uuid].result()
+
             today_to_pay = calculate_instance.to_pay_at_date()
             charges = calculate_instance.accumulated(formatted=True)
             today_to_pay["charges"] = charges
