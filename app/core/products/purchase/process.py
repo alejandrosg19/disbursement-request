@@ -79,7 +79,7 @@ class PurchaseProcess:
             raise ContactNotFound(credit_line.contact_id)
 
         name_process = DisbursementHandler.build_key_process_credit_line(
-                    credit_line.id, {'states': json.dumps([DisbursementStatus.DISBURSED.value])})
+            credit_line.id, {'states': json.dumps([DisbursementStatus.DISBURSED.value])})
 
         key_process_redis = "{}{}".format(
             "purchase_process_",
