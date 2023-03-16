@@ -53,6 +53,8 @@ class CalculateProcess:
             for step in calculations_step:
                 getattr(self, step)()
         self._calculate()
+        
+        return self
 
     # Methods related with the calculation itself------------------------------
     def _initialization(self):
