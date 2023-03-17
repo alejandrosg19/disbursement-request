@@ -203,3 +203,4 @@ REDIS_OTP_KEY = 'otp_code_'
 REDIS_TIME_OUT_REVERSE = environ.get('REDIS_TIME_OUT_REVERSE', 300)
 NAME_PRODUCT_ORDINARY = "ordinario"
 PATH_CONSTANTS_CREDIT_REQUEST = "product_config.calculator_config.calculator_values.constants"
+NUMBER_THREADS_FOR_MULTITASKING = 16

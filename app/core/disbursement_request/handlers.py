@@ -707,7 +707,7 @@ class DisbursementHandler:
 
             futures = []
             info_futures = {}
-            with ThreadPoolExecutor(max_workers=16) as executor:
+            with ThreadPoolExecutor(max_workers=settings.NUMBER_THREADS_FOR_MULTITASKING) as executor:
                 for disbursement in info_disbursements['disbursements']:
                     calculate_instance = None
 

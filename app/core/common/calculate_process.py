@@ -187,13 +187,11 @@ class CalculateProcess:
                     self.disbursement['uuid']
                 )
                 logger.info(data_error)
-            print("le paga a calculadora")
             response = requests.post(
                 url,
                 json=self.calculator_object,
                 headers=headers
             )
-            print("responde calculadora")
             if response.status_code == 500 or response.status_code == 400:
                 error = "error: {} data send {}".format(
                     str(response.text),
