@@ -88,7 +88,7 @@ class TasksHandler:
             return response.json()
 
         except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}'.format(e)
+            error = 'calculator error calculator_api : {}'.format(e)
             return error
 
     @staticmethod

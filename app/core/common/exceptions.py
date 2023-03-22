@@ -608,3 +608,15 @@ class StatusNotAllowedForUpdateRequest(Exception):
     def __init__(self, state, list_states):
         self.code = 400
         self.message = f"The state [{state}] is not part of the valid states {list_states}"
+
+
+class CalculatorObjectNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'calculator object not found'
+
+
+class PaymentConfNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'payment configuration not found'

@@ -65,5 +65,6 @@ class Service:
             return kwargs['disbursement']
 
         except Exception as e:
-            logger.error(str(e))
+            error = f"{e} notify"
+            logger.error(str(error))
             return kwargs['disbursement']

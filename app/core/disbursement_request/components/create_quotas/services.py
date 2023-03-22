@@ -1,3 +1,4 @@
+from os import environ
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     ContactQuerySet,
@@ -44,7 +45,7 @@ class Service:
             calculations_config=calculations_config,
             disbursement=disbursement,
             specific_date=specific_date,
-            use_payment_plan_url=True
+            use_payment_plan_url=environ.get("PAYMENT_PLAN", True)
         )
 
         _ = calculate_instance.process()

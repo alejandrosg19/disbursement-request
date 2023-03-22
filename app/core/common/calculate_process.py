@@ -16,7 +16,9 @@ from app.core.common.infraestructure.queryset import (
 from app.core.common.exceptions import (
     ScopeNotFound,
     CalculatorError,
-    ProductConfigNotFound
+    ProductConfigNotFound,
+    CalculatorObjectNotFound,
+    PaymentConfNotFound
 )
 
 
@@ -36,7 +38,6 @@ class CalculateProcess:
         self.accumulated_charges = None
         self.error_ms_calculator = ""
         self.use_payment_plan_url = args.get('use_payment_plan_url', False)
-        # self.use_payment_plan_url = False
         if not self.specific_date:
             date_now = str(get_now(no_time=True))
             self.specific_date = date_now
@@ -58,35 +59,90 @@ class CalculateProcess:
 
     # Methods related with the calculation itself------------------------------
     def _initialization(self):
-        constants = self.disbursement['calculator_config']['constants']
-        constants['periodos_constant'] = self.disbursement['periods']
-        constants['capital_constant'] = float(self.disbursement['principal'])
+        calculator_versions = {
+            1: self.get_calculator_v1,
+            2: self.get_calculator_v2
+        }
+
+        object_version = settings.OBJECT_VERSION_TO_SEND
+        calculator_object = calculator_versions.get(object_version)
+
+        if calculator_versions.get(object_version, None):
+            calculator_object = calculator_versions.get(object_version)
+
+        else:
+            logger.error(" Calculator Object not defined")
+            raise CalculatorObjectNotFound
 
         self.calculator_object = {
-            'constants': [constants],
-            'period': self.disbursement['calculator_config']['period'],
-            'output': self.disbursement['calculator_config']['output'],
             'product': self.disbursement['calculator_config']['product'],
             'user': {
                 'id': self.contact['uuid'],
                 'name': self.contact['name'],
             },
-            'applications': [
-                {
-                    'item': 0,
-                    'id': self.disbursement['uuid'],
-                    'capital': float(self.disbursement['principal']),
-                    'date': (str(self.disbursement['plan_start_date'])
-                             .split(" ")[0])
-                }
-            ]
         }
+        calculator_object()
+
         if self.specific_date:
             self.calculator_object['specificDate'] = self.specific_date
             current_payments = self.load_payments()
             if current_payments:
                 self.calculator_object['payments'] = current_payments
-                self.calculator_object['output']['filters'].append('payment')
+                if "output" in self.calculator_object:
+                    self.calculator_object['output']['filters'].append(
+                        'payment')
+
+    def get_calculator_v1(self):
+        constants = self.disbursement['calculator_config']['constants']
+        constants['periodos_constant'] = self.disbursement['periods']
+        constants['capital_constant'] = float(self.disbursement['principal'])
+
+        self.calculator_object["constants"] = [constants]
+        self.calculator_object["period"] = self.disbursement['calculator_config']['period']
+        self.calculator_object["output"] = self.disbursement['calculator_config']['output']
+        self.calculator_object["applications"] = [
+            {
+                'item': 0,
+                'id': self.disbursement['uuid'],
+                'capital': float(self.disbursement['principal']),
+                'date': (str(self.disbursement['plan_start_date'])
+                         .split(" ")[0])
+            }
+        ]
+
+    def get_calculator_v2(self):
+        constants = {}
+        info_constants = self.disbursement['calculator_config']['constants']
+        info_payments = self.disbursement['calculator_config'].get(
+            "payment", {})
+
+        if not info_payments:
+            raise PaymentConfNotFound
+
+        charges_date = self.specific_date
+        if self.disbursement and self.disbursement.plan_start_date:
+            charges_date = str(self.disbursement.plan_start_date).split(" ")[0]
+
+        # TODO missing get charges updated from credit request
+        for key, value in info_constants.items():
+            constants[key] = [{
+                "value": value,
+                "date": charges_date
+            }]
+
+        self.calculator_object["constants"] = constants
+        self.calculator_object["application"] = {
+            'item': 0,
+            'id': self.disbursement['uuid'],
+            'capital': float(self.disbursement['principal']),
+            'date': (str(self.disbursement['plan_start_date'])
+                     .split(" ")[0]),
+            'pay_day': info_payments["pay_day"],
+            'cut_day': info_payments["cut_day"],
+            'quotas': self.disbursement['periods'],
+            'float_limit': info_payments["float_limit"],
+            'amortization_type': info_payments["amortization_type"]
+        }
 
     def load_payments(self):
         payments = self._amortized_payments()

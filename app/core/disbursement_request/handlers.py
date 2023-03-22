@@ -348,7 +348,8 @@ class DisbursementHandler:
                 'constants': credit_configuration['constants'],
                 'period': credit_configuration['period'],
                 'output': credit_configuration['output'],
-                'product': credit_configuration['product']
+                'product': credit_configuration['product'],
+                'payment': credit_configuration['payment']
             },
             'contact_bank': {},
             'contact_forms': {},
@@ -2226,6 +2227,7 @@ class DisbursementHandler:
                             params={}
                         )
                     except Exception as error:
+                        info = f"Error repair {error}"
                         DisbursementQuerySet.\
                             update({"uid": disbursement.uid},
                                    {
@@ -2233,7 +2235,7 @@ class DisbursementHandler:
                                 "plan_start_date": plan_start_date,
                                 "flow_state_reason": "Reestore plan_start_date"
                             })
-                        logger.error(str(error))
+                        logger.error(str(info))
 
         return disbursements_to_edit
 
