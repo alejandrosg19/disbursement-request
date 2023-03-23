@@ -54,7 +54,7 @@ class CalculateProcess:
             for step in calculations_step:
                 getattr(self, step)()
         self._calculate()
-        
+
         return self
 
     # Methods related with the calculation itself------------------------------
@@ -64,11 +64,11 @@ class CalculateProcess:
             2: self.get_calculator_v2
         }
 
-        object_version = settings.OBJECT_VERSION_TO_SEND
-        calculator_object = calculator_versions.get(object_version)
+        self.object_version = int(settings.OBJECT_VERSION_TO_SEND)
+        calculator_object = calculator_versions.get(self.object_version)
 
-        if calculator_versions.get(object_version, None):
-            calculator_object = calculator_versions.get(object_version)
+        if calculator_versions.get(self.object_version, None):
+            calculator_object = calculator_versions.get(self.object_version)
 
         else:
             logger.error(" Calculator Object not defined")
@@ -109,6 +109,9 @@ class CalculateProcess:
                          .split(" ")[0])
             }
         ]
+        self.application_identifier = self.calculator_object[
+            'applications'][0]['id']
+        self.tax_value = self.calculator_object['constants'][0]['iva'] * 100
 
     def get_calculator_v2(self):
         constants = {}
@@ -144,6 +147,10 @@ class CalculateProcess:
             'amortization_type': info_payments["amortization_type"]
         }
 
+        self.application_identifier = self.calculator_object[
+            'application']['id']
+        self.tax_value = self.calculator_object['constants']['iva'] * 100
+
     def load_payments(self):
         payments = self._amortized_payments()
         if not payments:
@@ -170,6 +177,9 @@ class CalculateProcess:
                             'CALCULATOR.amortization',
                             default=False
                             )
+
+        self.use_payment_plan_url = False if self.use_payment_plan_url in [
+            '0', 0, False, 'False'] else True
 
         if self.use_payment_plan_url:
             logger.info("Usando URL del payment Plan")
@@ -262,7 +272,7 @@ class CalculateProcess:
             single_quota = {
                 'uuid': str(uuid.uuid4()),
                 'quota_number': number + 1,
-                'charges': quota['paymentplan'],
+                'charges': quota.get("paymentplan", {}),
                 'start_date': init_date,
                 'payment_date': quota['daypay']['date'],
                 'is_late': None,
@@ -295,9 +305,7 @@ class CalculateProcess:
         payments = []
         if 'payment' not in result['data']:
             return payments
-        application_identifier = self.calculator_object[
-            'applications'][0]['id']
-        payments_cascade = result['data']['payment'][application_identifier]
+        payments_cascade = result['data']['payment'][self.application_identifier]
 
         if not formatted:
             return payments_cascade
@@ -319,8 +327,6 @@ class CalculateProcess:
         return result
 
     def _format_details(self, charges, accumulated_or_cascade):
-        tax_value = self.calculator_object[
-            'constants'][0]['iva_constant'] * 100
         charges_configuration = self.calculations_config[
             'charges_configuration']
         taxes_types = self.calculations_config['taxes_types']
@@ -357,7 +363,7 @@ class CalculateProcess:
                     tax_object = {
                         'code': tax,
                         'name': tax,
-                        'tax': tax_value,
+                        'tax': self.tax_value,
                         'base': values[accumulated_or_cascade],
                         'val': values[f'{tax}_{accumulated_or_cascade}'],
                     }
@@ -386,16 +392,12 @@ class CalculateProcess:
         result = self.result
         payments = []
         if 'payment' in result['data']:
-            application_identifier = self.calculator_object[
-                'applications'][0]['id']
-            payments = result['data']['payment'][application_identifier]
+            payments = result['data']['payment'][self.application_identifier]
         return payments
 
     def payment_plan(self):
         result = self.result
-        application_identifier = self.calculator_object[
-            'applications'][0]['id']
-        return result['data']['quota'][application_identifier]
+        return result['data']['quota'][self.application_identifier]
 
     def to_pay_at_date(self):
         result = self.result
