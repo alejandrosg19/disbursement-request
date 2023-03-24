@@ -1,5 +1,5 @@
 # import json
-# from os import environ
+from os import environ
 from config import logger
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
@@ -59,7 +59,8 @@ class EventNotification:
         # bus data publication
         data_to_send = {
             "params": {
-                "email": "aliatu-se-acerca-tu-fecha-de-pago",
+                "email":environ.get("SLUG_PAYMENT_NEXT_TO_DEFEAT",
+                                    "aliatu-se-acerca-tu-fecha-de-pago"),
                 "data": message,
                 "to": {
                     name: email

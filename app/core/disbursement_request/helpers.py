@@ -354,7 +354,8 @@ class BuildNotifiactionInformation:
             credit_line.credit_request_id)
 
         return {
-            'slug': "aliatu-desembolso-fallido-alianza",
+            'slug': environ.get("SLUG_FAILED_DISBURSEMENT",
+                                "aliatu-desembolso-fallido-alianza"),
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
             "data_to_send": {
@@ -384,7 +385,8 @@ class BuildNotifiactionInformation:
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line.credit_request_id)
         return {
-            'slug': "aliatu-tu-desembolso-esta-en-proceso",
+            'slug': environ.get("SLUG_IN_PROCESS_DISBURSEMENT",
+                                "aliatu-tu-desembolso-esta-en-proceso"),
             'name': contact.get('name', ''),
             'email': contact.get('email', ''),
             "data_to_send": {
