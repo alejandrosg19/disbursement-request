@@ -32,7 +32,8 @@ class PaymentHandler:
             return
 
         query = {
-            'uuid': data['provider_id']
+            'uuid': data['provider_id'],
+            'deleted_at': None
         }
         payment_method_model = PaymentMethodsSqlQuerySet.find(query)
         if not payment_method_model:

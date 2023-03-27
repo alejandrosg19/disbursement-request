@@ -25,7 +25,6 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentsQuerySet,
     PaymentRequestSqlQuerySet,
-    PaymentMethodsQuerySet,
     PrepaidQuerySet,
     CreditLinesQuerySet,
     ContactsModelQuerySet,
@@ -906,7 +905,7 @@ class DisbursementHandler:
                     .find({'id': pay['payment_request_id']})
 
                 if payment_request.get("payment_method_id", None):
-                    payment_method = PaymentMethodsQuerySet \
+                    payment_method = PaymentMethodsSqlQuerySet \
                         .find({'id': payment_request['payment_method_id']})
                     payment_gateway = payment_method['name']
 
@@ -1092,7 +1091,7 @@ class DisbursementHandler:
                 meta_request = PaymentRequestSqlQuerySet.get_meta(
                     {"id": payment["payment_request_id"]}, 'meta_request')
 
-            payment_methods = PaymentMethodsQuerySet.find({
+            payment_methods = PaymentMethodsSqlQuerySet.find({
                 "id": payment_request.get("payment_method_id", 0)
             })
 
