@@ -35,6 +35,7 @@ from app.core.common.exceptions import (
     ProductNotFound,
     PurchaseNotAllowed
 )
+from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     PurchaseProcessStatusResponse,
     PurchaseProcessStatusCodeResponse,
@@ -53,7 +54,6 @@ from .task import (
     validate_and_save_otp,
     store_products,
 )
-from app.core.common.infraestructure.credit_process import CreditProccess
 
 
 class OtpProcess:

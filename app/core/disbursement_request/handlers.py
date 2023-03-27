@@ -32,6 +32,7 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     TmpDataQuerySet
 )
+from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
     get_now,
@@ -303,6 +304,9 @@ class DisbursementHandler:
             contact['id'],
             product['uuid']
         )
+        _ = CreditProccess.find_and_save_credit_request(
+            credit_line.credit_request_id)
+
         DisbursementHandler.check_product_rules(
             credit_line,
             principal_amount,
