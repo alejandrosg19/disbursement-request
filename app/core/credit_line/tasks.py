@@ -101,6 +101,7 @@ def create_credit_line(
             'amount': data.get("approve_amount", 0),
             'max_quotas_allowed': data.get("installments", 0),
             'credit_request_id': data.get('credit_request_id', None),
+            'info_credit_request': data.get('credit_request', None),
         }
         start_date = data.get('start_date', None)
         credit_line_id = CreditLineHandler.create(params, data_create_line)

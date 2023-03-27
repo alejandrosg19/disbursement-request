@@ -189,8 +189,9 @@ class CreditLineHandler:
         if not quotas_validator:
             raise InvalidQuotas
 
+        info_credit_request = data.get("info_credit_request", {})
         credit_request = CreditProccess.find_and_save_credit_request(
-            data.get('credit_request_id', None))
+            data.get('credit_request_id', None), info_credit_request)
 
         uids_mongo = CreditLinesQuerySet \
             .filter_records({}, {'uid'})
@@ -400,8 +401,10 @@ class CreditLineHandler:
                 })
                 for payment in payments:
                     all_payments_uuid.append(payment['uuid'])
-                    PaymentsQuerySet.update({'uuid': payment['uuid']}, {'deleted_at': get_now()})
-                PaymentRequestSqlQuerySet.update({'uuid': payment_request.uuid}, {'deleted_at': get_now()})
+                    PaymentsQuerySet.update({'uuid': payment['uuid']}, {
+                                            'deleted_at': get_now()})
+                PaymentRequestSqlQuerySet.update({'uuid': payment_request.uuid}, {
+                                                 'deleted_at': get_now()})
 
             res['payment_requests_uid'] = all_payment_requests
             res['payments_uid'] = all_payments_uuid

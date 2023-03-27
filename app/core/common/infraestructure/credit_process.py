@@ -5,7 +5,9 @@ from app.core.common.infraestructure.queryset import CreditRequestQuerySet
 
 class CreditProccess:
     @staticmethod
-    def find_and_save_credit_request(credit_request_code) -> object:
+    def find_and_save_credit_request(credit_request_code,
+                                     info_credit_reuqest: dict = None
+                                     ) -> object:
         """[summary]
 ​
         Args:
@@ -22,6 +24,9 @@ class CreditProccess:
             {"code": credit_request_code})
         if credit_request:
             return credit_request
+
+        if info_credit_reuqest:
+            return info_credit_reuqest
 
         info_credit = CreditRequestApi._get_data(credit_request_code)
         data = info_credit.get("data", None)
