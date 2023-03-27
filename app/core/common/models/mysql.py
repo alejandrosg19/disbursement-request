@@ -448,7 +448,6 @@ class PaymentMethods(Base):
     @staticmethod
     def find(query):
         session = Session()
-        query['deleted_at'] = None
         payment_methods = session.query(
             PaymentMethods).filter_by(**query).first()
 

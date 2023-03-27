@@ -386,13 +386,6 @@ class UpdateCreditRequestQuerySet:
         return result
 
 
-class PaymentMethodsQuerySet:
-    @staticmethod
-    def find(query):
-        result = PaymentMethods.find(query)
-        return result
-
-
 class PrepaidQuerySet:
     @staticmethod
     def find(query, date=None):
