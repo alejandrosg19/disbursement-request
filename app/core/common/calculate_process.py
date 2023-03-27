@@ -111,7 +111,7 @@ class CalculateProcess:
         ]
         self.application_identifier = self.calculator_object[
             'applications'][0]['id']
-        self.tax_value = self.calculator_object['constants'][0]['iva'] * 100
+        self.tax_value = self.calculator_object['constants'][0]['iva_constant'] * 100
 
     def get_calculator_v2(self):
         constants = {}

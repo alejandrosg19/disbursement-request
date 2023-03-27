@@ -26,10 +26,10 @@ from app.core.common.calculate_process import (
 )
 from app.core.common.enums import DisbursementStatus
 from app.core.common.infraestructure.queryset import (
+    PaymentMethodsSqlQuerySet,
     ProductsQuerySet,
     PaymentsQuerySet,
     PaymentRequestSqlQuerySet,
-    PaymentMethodsQuerySet,
     DisbursementQuerySet
 )
 from app.core.common.transaction_notifications import (
@@ -440,7 +440,7 @@ class StorePayment:
         payment_return = PaymentReturns()
 
         bank_id = None
-        payment_methods = PaymentMethodsQuerySet.find({
+        payment_methods = PaymentMethodsSqlQuerySet.find({
             "id": self.payment_request.payment_method_id
         })
 
