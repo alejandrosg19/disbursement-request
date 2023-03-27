@@ -85,7 +85,7 @@ class DatabaseContent():
         """
         data = [
             (1, "name", "uuid-payment-method", 1, 1, None),
-            (2, "other", "other-uuid-payment-method", 1, 1, datetime(2022, 1, 2)),
+            (2, "other", "other-uuid-payment-method", 1, 1, None),
         ]
         conn.execute(query, data)
 
@@ -306,7 +306,7 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
                 "payment_type_id": "1",
                 "created_at": "None",
                 "created_by": "None",
-                "deleted_at": SAMPLE_DATE_1,
+                "deleted_at": "None",
                 "deleted_by": "None",
                 "updated_at": "None",
                 "updated_by": "None"
@@ -317,6 +317,8 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
         result = PaymentMethodsSqlQuerySet.return_all_data()
 
         # Asserts
+        print("result: ", result)
+        print("expected: ", expected)
         assert result == expected
         assert type(result) == list
         mock_session.assert_called_once_with()

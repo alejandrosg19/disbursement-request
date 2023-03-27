@@ -458,7 +458,9 @@ class PaymentMethods(Base):
     @staticmethod
     def return_all_data():
         session = Session()
-        payment_methods = session.query(PaymentMethods).all()
+
+        query = {"deleted_at": None}
+        payment_methods = session.query(PaymentMethods).filter_by(**query).all()
 
         session.close()
 
