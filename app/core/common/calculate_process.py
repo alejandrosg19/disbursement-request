@@ -338,6 +338,8 @@ class CalculateProcess:
         charges_total = 0
         taxes_total = 0
         for charge_name, values in charges.items():
+            if charge_name == "cobranza":
+                continue
             if charge_name not in charges_configuration:
                 continue
 
