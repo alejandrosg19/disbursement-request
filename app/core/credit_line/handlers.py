@@ -568,15 +568,11 @@ class CreditLineHandler:
             }
         # Data return --------------------------------------------------------
         list_credit_lines = []
-        if not contact:
-            contact, _, _ = get_base_records({
-                "contactId": credit_lines[0].contact_id
-            })
-
         for credit_line in credit_lines:
             credit_line = format_mongo_object(credit_line)
-            _, product, _ = get_base_records({
-                "productId": credit_line["product_id"]
+            contact, product, _ = get_base_records({
+                "productId": credit_line["product_id"],
+                "contactId": credit_line["contact_id"]
             })
             info_credit = CreditLineHandler.get_payments_and_quotas_late(
                 str(credit_line["id"])
