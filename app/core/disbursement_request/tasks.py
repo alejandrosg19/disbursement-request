@@ -470,6 +470,17 @@ def notify_disbursements_in_arrears() -> dict:
         if not disbursement_data:
             continue
 
+        total_disbursement = DisbursementHandler.sum_value_disbursements(
+            key="principal",
+            query={
+                "credit_line_id": line_id,
+                "flow_state__in": [
+                    DisbursementStatus.PAID.value,
+                    DisbursementStatus.DISBURSED.value
+                ]
+            }
+        )
+
         line_data['total'] = total_accumulated
         line_data['value'] = value_accumulated
         line_data['moratorium_amount'] = mora_amount_accumulated
@@ -483,6 +494,7 @@ def notify_disbursements_in_arrears() -> dict:
                 "todayToPay", {}).get("date", None)
         line_data['created_at'] = str(credit_line.get("created_at", ""))
         line_data['amount_disbursed'] = credit_line.get("balance")
+        line_data['total_disbursement'] = total_disbursement
         data_credit_request = {
             "code": credit_request.get("code", ""),
             "approve_amount": credit_request.get("approve_amount", {}),
