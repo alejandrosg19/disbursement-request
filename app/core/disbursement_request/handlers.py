@@ -2394,3 +2394,8 @@ class DisbursementHandler:
             "response":  calculate_instance.result,
             "data_sent": calculate_instance.calculator_object
         }
+
+    @staticmethod
+    def sum_value_disbursements(key: str, query: dict):
+        disbursements = DisbursementQuerySet.find_all(query)
+        return float(sum(diccionario[key] for diccionario in disbursements))
