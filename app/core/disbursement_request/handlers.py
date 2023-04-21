@@ -203,6 +203,7 @@ class DisbursementHandler:
             calculations_config=calculations_config,
             disbursement=disbursement_update,
             log_cal_sentry=True,
+            use_payment_plan_url=True,
             specific_date=get_now(True)
         )
 
