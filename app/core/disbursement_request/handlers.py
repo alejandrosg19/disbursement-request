@@ -1079,6 +1079,7 @@ class DisbursementHandler:
         }
 
         credit_line_uid = params.get("params", {}).get("credit_line_id", None)
+
         if credit_line_uid:
             query_disbursements["credit_line_id"] = credit_line_uid
 
@@ -1122,6 +1123,9 @@ class DisbursementHandler:
                 payment_request = PaymentRequestSqlQuerySet.find({
                     "id": payment["payment_request_id"]
                 })
+
+                if not payment_request:
+                    continue
 
                 meta_request = PaymentRequestSqlQuerySet.get_meta(
                     {"id": payment["payment_request_id"]}, 'meta_request')
