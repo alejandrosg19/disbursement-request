@@ -109,7 +109,7 @@ OPERATION_ALLOWED = {
 
 class DisbursementHandler:
     @staticmethod
-    def payment_plan(params: dict, data: dict) -> dict:
+    def payment_plan(params: dict, data: dict, calculations_config: dict = None) -> dict:
         _, product, _ = get_base_records({'productId': params['productId']})
 
         # Because an user that is not registered yet can ask
@@ -124,7 +124,10 @@ class DisbursementHandler:
         if params['contactId'] not in [0, '0']:
             contact, _, _ = get_base_records(params)
 
-        calculations_config = ProductsQuerySet.get_calculation_config(product)
+        if not calculations_config:
+            calculations_config = ProductsQuerySet.get_calculation_config(
+                product)
+
         calculator_values = calculations_config.get('calculator_values', {})
         calculator_rules = calculations_config.get('constants_rules', {})
         calculator_values['constants'] = {
@@ -219,6 +222,33 @@ class DisbursementHandler:
             'calculator_config': disbursement_data["calculator_config"]["constants"],
             'payment_plan': payment_plan
         }
+
+    @staticmethod
+    def payment_plan_by_credit_line(data: dict, credit_line_id: str) -> dict:
+
+        credit_line = CreditLinesQuerySet \
+            .get_by_line({'uid': credit_line_id, 'deleted_at': None})
+
+        if not credit_line:
+            raise CreditLineNotFound
+
+        credit_request = CreditRequestQuerySet \
+            .find({
+                "code": credit_line.credit_request_id
+            })
+
+        if not credit_request:
+            raise CreditRequestNotFound
+
+        params = {
+            "productId":  credit_line.product_id,
+            "contactId": 0
+        }
+        return DisbursementHandler.payment_plan(
+            params=params,
+            data=data,
+            calculations_config=credit_request.product_config["calculator_config"]
+        )
 
     @staticmethod
     def is_open(params: dict) -> dict:

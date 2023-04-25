@@ -223,6 +223,11 @@ routes = {
     '/api/contacts/{contact_id}/product/{product_id}/'
     'contact_calculate': ApplicationPaymentPlanView(),
 
+    '/api/payment_plan/credit_line/{credit_line_uid}': {
+        'view': ApplicationPaymentPlanView(),
+        'suffix': "payment_plan_by_credit_line",
+    },
+
     # Companie
     '/api/companies/{companie_uuid}/'
     'disbursements': CompaniesDisbuersementsView(),
