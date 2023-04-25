@@ -29,7 +29,7 @@ from app.api.v1.serializers.contact import (
 )
 from app.api.v1.serializers.product import (
     GetProducTransitionsResponseSerializer
-    )
+)
 from app.api.v1.serializers.disbursements import (
     ApplicationTransitionResponseSerializer,
     ApplicationTransitionSerializer,
@@ -61,7 +61,7 @@ from app.api.v1.serializers.disbursements import (
     UpdateContactDisbursementSerializer,
     GetAllInfoContact,
 
-    )
+)
 from app.api.v1.serializers.credit_line import (
     BadRequestSerializer,
     CreateCreditLineBusSerializer,
@@ -380,7 +380,8 @@ class DisbursementView:
             'date': date
         }
         try:
-            code, data = DisbursementHandler.disbursement_calculator_object(params)
+            code, data = DisbursementHandler.disbursement_calculator_object(
+                params)
             response.status = code
             response.media = data
         except Exception as e:
@@ -406,6 +407,19 @@ class ApplicationPaymentPlanView:
         }
         try:
             result = DisbursementHandler.payment_plan(params, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_post_payment_plan_by_credit_line(self, request, response, credit_line_uid):
+        """
+        Payment plan simulator
+        """
+        data = request.media
+        try:
+            result = DisbursementHandler.payment_plan_by_credit_line(
+                data, credit_line_uid)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -623,7 +637,8 @@ class CreditLineView:
             'contactId': contact_id
         }
         try:
-            result = CreditLineHandler.delete_credit_line_payments_and_disbursements(params)
+            result = CreditLineHandler.delete_credit_line_payments_and_disbursements(
+                params)
             response.status = falcon.HTTP_200
             response.media = result
 
@@ -1356,7 +1371,8 @@ class CreditRequestView:
         Get Credit Request
         """
         try:
-            credit_requests = CreditRequestHandler.get_credit_request(request.params)
+            credit_requests = CreditRequestHandler.get_credit_request(
+                request.params)
             response.status = falcon.HTTP_200
             response.media = credit_requests
         except Exception as e:
@@ -1375,7 +1391,8 @@ class CreditRequestView:
         """
         data_update = request.media
         try:
-            result = CreditRequestHandler.create_update_request(code, data_update)
+            result = CreditRequestHandler.create_update_request(
+                code, data_update)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
@@ -1393,7 +1410,8 @@ class CreditRequestView:
         Get request update
         """
         try:
-            update_requests = CreditRequestHandler.get_update_request(request.params)
+            update_requests = CreditRequestHandler.get_update_request(
+                request.params)
             response.status = falcon.HTTP_200
             response.media = update_requests
         except Exception as e:
@@ -1412,7 +1430,8 @@ class CreditRequestView:
         """
         data = request.media
         try:
-            result = CreditRequestHandler.accept_denny_update_request(uid, data)
+            result = CreditRequestHandler.accept_denny_update_request(
+                uid, data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
