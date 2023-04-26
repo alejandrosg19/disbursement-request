@@ -78,8 +78,9 @@ log_file_formatter = logging.Formatter(
 
 file_handler = RotatingFileHandler(
     filename=settings.FILE_LOGS,
-    maxBytes=5 * 1024 * 1024,
-    backupCount=1
+    maxBytes=1024 * 1024 * 10,
+    mode="a",
+    backupCount=5
 )
 file_handler.setFormatter(log_file_formatter)
 file_handler.setLevel(level=logging.INFO)

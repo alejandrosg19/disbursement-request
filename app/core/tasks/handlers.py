@@ -2,7 +2,7 @@ import importlib
 import requests
 import os
 from os import environ
-from config import settings, redis
+from config import settings, redis, file_handler
 from app.core.common.utils import bytes_to_json, get_now
 from celery import shared_task
 from constants_and_utils.utils.helpers import recursive_get
@@ -227,13 +227,11 @@ class TasksHandler:
 
     @staticmethod
     def get_logs() -> tuple:
-        file = open(settings.FILE_LOGS, 'r')
-        lines = file.read().splitlines()
-        lines.reverse()
-        file.close()
+        most_recent_log_file = file_handler.baseFilename
 
-        file_size = os.path.getsize(settings.FILE_LOGS)
-        return lines, file_size
+        with open(most_recent_log_file, 'r') as f:
+            logs = f.readlines()
+        return {'logs': logs}
 
     @staticmethod
     def meta(request) -> str:
