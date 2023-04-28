@@ -62,7 +62,6 @@ class NotifyTransaction:
         if contract_name == "DisbursementsModel":
             if not data.get("contact_id", None) or not data.get(
                     "credit_line_id", None):
-                logger.info(" No publicado por contact_id")
                 return
 
             delete_at_disbursement = data.get(
@@ -70,14 +69,16 @@ class NotifyTransaction:
             if delete_at_disbursement:
                 delete_at_disbursement = delete_at_disbursement.get(
                     "$date", None)
-
-            if data.get("flow_state", None) not in [
+            
+            flow_state = data.get("flow_state", "0")
+            if flow_state not in [
                     DisbursementStatus.DISBURSED.value,
                     DisbursementStatus.READY_TO_DISBURSE.value,
-                    DisbursementStatus.PAID.value
-            ] or not delete_at_disbursement:
-                logger.info("No publicado por flow_state")
-                return
+                    DisbursementStatus.PAID.value]:
+                if not delete_at_disbursement:
+                    logger.info(f"No publicado por flow_state: {flow_state}")
+                    return
+
             if delete_at_disbursement:
                 data["deleted_at"] = ms_to_date(delete_at_disbursement)
 
