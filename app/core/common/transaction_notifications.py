@@ -73,7 +73,6 @@ class NotifyTransaction:
             flow_state = data.get("flow_state", "0")
             if flow_state not in [
                     DisbursementStatus.DISBURSED.value,
-                    DisbursementStatus.READY_TO_DISBURSE.value,
                     DisbursementStatus.PAID.value]:
                 if not delete_at_disbursement:
                     logger.info(f"No publicado por flow_state: {flow_state}")
