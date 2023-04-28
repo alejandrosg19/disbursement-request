@@ -72,6 +72,7 @@ class NotifyTransaction:
 
             if data.get("flow_state", None) not in [
                     DisbursementStatus.DISBURSED.value,
+                    DisbursementStatus.READY_TO_DISBURSE.value,
                     DisbursementStatus.PAID.value
             ] or not delete_at_disbursement:
                 return
