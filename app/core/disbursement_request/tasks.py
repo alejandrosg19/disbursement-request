@@ -383,6 +383,7 @@ def notify_disbursements_in_arrears() -> dict:
 
     line_data = {}
     days_late_line = 0
+    sent_lines_counter = 0
     logger.info("Logging {} set_ids".format(len(set_ids)))
     for line_id in set_ids:
         data_to_send = []
@@ -520,10 +521,13 @@ def notify_disbursements_in_arrears() -> dict:
                 credit_line.get("uid", ""),
                 source
             ))
+            sent_lines_counter += 1
         except Exception as e:
             error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
                 e, data_to_send)
             logger.error(str(error))
+
+    logger.error("Number of delinquent lines sent successfully: {} ".format(sent_lines_counter))
 
 
 @shared_task
