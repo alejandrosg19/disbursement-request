@@ -1,6 +1,5 @@
 import importlib
 import requests
-import os
 from os import environ
 from config import settings, redis, file_handler
 from app.core.common.utils import bytes_to_json, get_now
@@ -226,12 +225,15 @@ class TasksHandler:
         return f"success component {action}"
 
     @staticmethod
-    def get_logs() -> tuple:
+    def get_logs() -> dict:
         most_recent_log_file = file_handler.baseFilename
+        logs_content = []
 
         with open(most_recent_log_file, 'r') as f:
-            logs = f.readlines()
-        return {'logs': logs}
+            lines = f.readlines()
+            for line in reversed(lines):
+                logs_content.append(line.strip())
+        return {'logs': logs_content}
 
     @staticmethod
     def meta(request) -> str:
