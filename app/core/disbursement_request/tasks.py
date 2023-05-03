@@ -527,7 +527,7 @@ def notify_disbursements_in_arrears() -> dict:
                 e, data_to_send)
             logger.error(str(error))
 
-    logger.error("Number of delinquent lines sent successfully: {} ".format(sent_lines_counter))
+    logger.info("Number of delinquent lines sent successfully: {} ".format(sent_lines_counter))
 
 
 @shared_task
