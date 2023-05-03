@@ -706,6 +706,23 @@ class TmpData(Document):
         return format_mongo_object(record).get("data") if record else []
 
 
+class TmpDataLinesPublish(Document):
+    created = DateTimeField(default=datetime.datetime.utcnow)
+    key = StringField()
+    data = StringField()
+    meta = {
+        'indexes': [
+            {'fields': ['created'], 'expireAfterSeconds': TIME_EXPIRE_TMP_DATA}
+        ]
+    }
+
+    @staticmethod
+    def save_record(data):
+        record = TmpDataLinesPublish(**data)
+        record.save()
+        return record
+
+
 class LogsModel(DynamicDocument):
     @staticmethod
     def save_record(data):
