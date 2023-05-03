@@ -14,6 +14,7 @@ from app.core.common.models.mongo import (
     CreditLinesRequestModel,
     LogsModel,
     TmpData,
+    TmpDataLinesPublish,
     UpdateCreditRequestModel
 )
 from app.core.common.models.mysql import (
@@ -687,3 +688,10 @@ class TmpDataQuerySet:
     @staticmethod
     def delete_record(data):
         TmpData.delete(data)
+
+
+class TmpDataLinesPublishQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = TmpDataLinesPublish.save_record(data)
+        return result

@@ -29,7 +29,8 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     CreditRequestQuerySet,
     PrepaidQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    TmpDataLinesPublishQuerySet
 )
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
@@ -517,17 +518,29 @@ def notify_disbursements_in_arrears() -> dict:
                 detail_type='communications',
                 detail=json.dumps({"credit_lines": data_to_send})
             )
-            logger.info("Publicada linea {} en mora a source: {}".format(
+            msg_publish = "Publicada linea {} en mora a source: {}".format(
                 credit_line.get("uid", ""),
                 source
-            ))
+            )
+            info_publish = {
+                "data": msg_publish,
+                "key": "line"
+            }
+
+            logger.info(info_publish)
+            TmpDataLinesPublishQuerySet.save_record(info_publish)
             sent_lines_counter += 1
         except Exception as e:
             error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
                 e, data_to_send)
             logger.error(str(error))
 
-    logger.info("Number of delinquent lines sent successfully: {} ".format(sent_lines_counter))
+    msg_success = "Number of delinquent lines sent successfully: {} ".format(sent_lines_counter)
+    logger.info(msg_success)
+    TmpDataLinesPublishQuerySet.save_record({
+        "data": msg_success,
+        "key": "total_lines"
+    })
 
 
 @shared_task
