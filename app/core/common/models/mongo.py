@@ -6,7 +6,7 @@ from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
 
-from config.settings import AWS, TIME_EXPIRE_TMP_DATA
+from config.settings import AWS, TIME_EXPIRE_TMP_DATA, TIME_EXPIRE_TMP_DATA_CREDIT_LINES
 from app.core.common.utils import (
     get_date_from_str,
     get_now,
@@ -722,14 +722,37 @@ class TmpDataLinesPublish(Document):
         record.save()
         return record
 
+class CreditlinesArrearModel(Document):
+    created = DateTimeField(default=datetime.datetime.utcnow)
+    date_calculate = DateTimeField()
+    credit_line_id = StringField()
+    status = StringField(default="pending")
+    error = StringField(default="")
+    error_date = DateTimeField()
+    published = BooleanField(default=False)
+    data_to_publish = DictField(default={})
 
-class LogsModel(DynamicDocument):
+    meta = {
+        'indexes': [
+            {'fields': ['created'],
+                'expireAfterSeconds': TIME_EXPIRE_TMP_DATA_CREDIT_LINES}
+        ]
+    }
     @staticmethod
     def save_record(data):
-        record = LogsModel(**data)
+        record = CreditlinesArrearModel(**data)
         record.save()
-        return "Success"
+        return record
 
+    @staticmethod
+    def find(query):
+        record = CreditlinesArrearModel.objects.filter(**query).all()
+        return  [format_mongo_object(line) for line in record]
+
+    @staticmethod
+    def update(query, data):
+        record = CreditlinesArrearModel.objects(**query).modify(**data)
+        return record
 
 class Payments(BaseDocument, Document):
     uuid = StringField()
@@ -958,7 +981,6 @@ class PaymentRequest(BaseDocument, Document):
     @staticmethod
     def find_all_by_query(query):
         payment_request = PaymentRequest.objects.filter(**query)
-        print(payment_request)
         return json.loads(payment_request.to_json()) if payment_request else {}
 
     @staticmethod
