@@ -689,7 +689,8 @@ class TmpDataLinesPublishQuerySet:
         result = TmpDataLinesPublish.save_record(data)
         return result
 
-class CreditlinesArrearQuerySet:
+
+class CreditLinesArrearQuerySet:
     @staticmethod
     def save_record(data):
         return CreditlinesArrearModel.save_record(data)

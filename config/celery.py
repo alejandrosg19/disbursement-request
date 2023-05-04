@@ -58,6 +58,10 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.disbursement_request.tasks.notify_disbursements_in_arrears',
         'schedule': crontab(hour=2, minute=0)
     },
+    'verify_notify_disbursements_in_arrears': {
+        'task': 'app.core.disbursement_request.tasks.verify_notify_disbursements_in_arrears',
+        'schedule': crontab(minute='*/10')
+    },
     'check-notify-applications-close-to-late-or-after': {
         'task': 'app.core.disbursement_request.cron_task'
         '.check_notify_applications_close_to_late_or_after',
