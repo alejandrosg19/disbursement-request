@@ -225,3 +225,16 @@ class UpdateCreditRequestTypes(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, UpdateCreditRequestTypes))
+
+
+@unique
+class CreditLinesArrearTypes(Enum):
+    """Class for enums of credit lines arrear status"""
+
+    PENDING = "pending"
+    ERROR = "error"
+    PROCESSED = "processed"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, UpdateCreditRequestTypes))

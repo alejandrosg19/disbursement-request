@@ -722,11 +722,12 @@ class TmpDataLinesPublish(Document):
         record.save()
         return record
 
+
 class CreditlinesArrearModel(Document):
     created = DateTimeField(default=datetime.datetime.utcnow)
     date_calculate = DateTimeField()
     credit_line_id = StringField()
-    status = StringField(default="pending")
+    status = StringField()
     error = StringField(default="")
     error_date = DateTimeField()
     published = BooleanField(default=False)
@@ -738,6 +739,7 @@ class CreditlinesArrearModel(Document):
                 'expireAfterSeconds': TIME_EXPIRE_TMP_DATA_CREDIT_LINES}
         ]
     }
+
     @staticmethod
     def save_record(data):
         record = CreditlinesArrearModel(**data)
@@ -747,12 +749,13 @@ class CreditlinesArrearModel(Document):
     @staticmethod
     def find(query):
         record = CreditlinesArrearModel.objects.filter(**query).all()
-        return  [format_mongo_object(line) for line in record]
+        return [format_mongo_object(line) for line in record]
 
     @staticmethod
     def update(query, data):
         record = CreditlinesArrearModel.objects(**query).modify(**data)
         return record
+
 
 class Payments(BaseDocument, Document):
     uuid = StringField()

@@ -5,13 +5,13 @@ from datetime import timedelta
 from operator import itemgetter
 from bson.objectid import ObjectId
 from config import settings, logger, redis
-from app.core.common.enums import DisbursementStatus
+from app.core.common.enums import ReferenceTypes
 from app.core.common.helpers import get_base_records
 from app.core.common.exceptions import CreditLineNotFound
 from app.core.products.purchase.process import PurchaseProcess
-from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.payments.event_notification import EventNotification
-from app.core.common.enums import ReferenceTypes
+from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.enums import CreditLinesArrearTypes, DisbursementStatus
 from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
     parse_date,
@@ -31,7 +31,7 @@ from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet,
     PrepaidQuerySet,
     ProductsQuerySet,
-    CreditlinesArrearQuerySet
+    CreditLinesArrearQuerySet
 )
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
@@ -384,19 +384,23 @@ def notify_disbursements_in_arrears() -> dict:
         {'credit_line_id'})
 
     set_ids = set([list(dict_id.values())[0] for dict_id in credit_line_ids])
+    logger.info(f"Logging {len(set_ids)} set_ids")
+
     today = parse_date(get_now(False), False)
     for line_id in set_ids:
         data_to_save = {}
-        exist_credit_line_arrear = CreditlinesArrearQuerySet.find({
+
+        exist_credit_line_arrear = CreditLinesArrearQuerySet.find({
             "date_calculate": today,
-            "credit_line_id": line_id
+            "credit_line_id": line_id,
         })
         if exist_credit_line_arrear:
             continue
 
         data_to_save["date_calculate"] = today
         data_to_save["credit_line_id"] = line_id
-        process_id = CreditlinesArrearQuerySet.save_record(data_to_save)
+        data_to_save["status"] = CreditLinesArrearTypes.PENDING.value
+        process_id = CreditLinesArrearQuerySet.save_record(data_to_save)
         process_disbursements_in_arrears.delay({
             "line_id": line_id,
             "process_id": str(process_id.id)
@@ -405,8 +409,11 @@ def notify_disbursements_in_arrears() -> dict:
 
 @shared_task
 def verify_notify_disbursements_in_arrears() -> dict:
-    pending_credit_line_arrear = CreditlinesArrearQuerySet.find({
-        "status": "pending", "published": False
+    pending_credit_line_arrear = CreditLinesArrearQuerySet.find({
+        "status__in": [
+            CreditLinesArrearTypes.PENDING.value,
+            CreditLinesArrearTypes.ERROR.value],
+        "published": False
     })
     for credit_line_arrear in pending_credit_line_arrear:
         process_disbursements_in_arrears.delay({
@@ -426,11 +433,13 @@ def process_disbursements_in_arrears(data_to_process):
     query = {
         "id": process_id
     }
+
     if redis.get(process_id):
         return
+
     redis.set(
         process_id,
-        "procesing",
+        CreditLinesArrearTypes.PENDING.value,
         ex=300
     )
 
@@ -509,15 +518,6 @@ def process_disbursements_in_arrears(data_to_process):
         total_accumulated += total
         value_accumulated += value
 
-    if not disbursement_data:
-        data_update = {
-            "error": "Not disbursement_data",
-            "status": "processed",  # TODO add to enums
-            "error_date": parse_date(get_now(False), False),
-        }
-        CreditlinesArrearQuerySet.update(query, data_update)
-        return
-
     total_disbursement = DisbursementHandler.sum_value_disbursements(
         key="principal",
         query={
@@ -565,11 +565,11 @@ def process_disbursements_in_arrears(data_to_process):
         detail=json.dumps(data_to_publish)
     )
     data_update = {
-        "status": "processed",  # TODO add to enums
+        "status": CreditLinesArrearTypes.PROCESSED.value,
         "published": True,
         "data_to_publish": data_to_publish
     }
-    CreditlinesArrearQuerySet.update(query, data_update)
+    CreditLinesArrearQuerySet.update(query, data_update)
 
 
 @shared_task
