@@ -12,7 +12,7 @@ from app.core.common.models.mongo import (
     ExternalProducts,
     ReverseModel,
     CreditLinesRequestModel,
-    LogsModel,
+    CreditlinesArrearModel,
     TmpData,
     TmpDataLinesPublish,
     UpdateCreditRequestModel
@@ -667,13 +667,6 @@ class PaymentTypeSqlQuerySet:
         return result
 
 
-class LogsQuerySet:
-    @staticmethod
-    def save_record(data):
-        result = LogsModel.save_record(data)
-        return result
-
-
 class TmpDataQuerySet:
     @staticmethod
     def save_record(data):
@@ -695,3 +688,16 @@ class TmpDataLinesPublishQuerySet:
     def save_record(data):
         result = TmpDataLinesPublish.save_record(data)
         return result
+
+class CreditlinesArrearQuerySet:
+    @staticmethod
+    def save_record(data):
+        return CreditlinesArrearModel.save_record(data)
+
+    @staticmethod
+    def find(query):
+        return CreditlinesArrearModel.find(query)
+
+    @staticmethod
+    def update(query, data):
+        return CreditlinesArrearModel.update(query, data)

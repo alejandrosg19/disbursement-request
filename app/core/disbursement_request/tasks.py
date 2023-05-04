@@ -4,7 +4,7 @@ from celery import shared_task
 from datetime import timedelta
 from operator import itemgetter
 from bson.objectid import ObjectId
-from config import settings, logger
+from config import settings, logger, redis
 from app.core.common.enums import DisbursementStatus
 from app.core.common.helpers import get_base_records
 from app.core.common.exceptions import CreditLineNotFound
@@ -12,6 +12,7 @@ from app.core.products.purchase.process import PurchaseProcess
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import ReferenceTypes
+from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
     parse_date,
     format_mongo_object,
@@ -30,7 +31,7 @@ from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet,
     PrepaidQuerySet,
     ProductsQuerySet,
-    TmpDataLinesPublishQuerySet
+    CreditlinesArrearQuerySet
 )
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
@@ -372,175 +373,203 @@ def update_days_lates() -> dict:
 
 @shared_task
 def notify_disbursements_in_arrears() -> dict:
-    logger.info("Runing notify_disbursements_in_arrears")
-    if not environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None):
-        logger.info("Env SOURCE_NOTIFICATION_LATE_DISBURSEMENTS, empty")
+    logger.info("runining notify_disbursements_in_arrears")
+    source = environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None)
+    if not source:
+        logger.info(f"Source value for disbursements in arrears is: {source}")
         return
 
     credit_line_ids = DisbursementQuerySet.filter_records(
         {'days_late__gt': 0},
         {'credit_line_id'})
+
     set_ids = set([list(dict_id.values())[0] for dict_id in credit_line_ids])
-
-    line_data = {}
-    days_late_line = 0
-    sent_lines_counter = 0
-    logger.info("Logging {} set_ids".format(len(set_ids)))
+    today = parse_date(get_now(False), False)
     for line_id in set_ids:
-        data_to_send = []
-        logger.info(f"Logging {line_id} line_id")
-        credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
-        credit_line = format_mongo_object(credit_line_object)
-        credit_request = format_mongo_object(CreditRequestQuerySet.find(
-            {'code': credit_line.get('credit_request_id')}))
-
-        contact, product_object, _ = get_base_records({
-            'contactId': credit_line.get('contact_id'),
-            'productId': credit_line.get('product_id')
+        data_to_save = {}
+        exist_credit_line_arrear = CreditlinesArrearQuerySet.find({
+            "date_calculate": today,
+            "credit_line_id": line_id
         })
-        product = format_mongo_object(product_object)
-        days_late_line = None
-
-        delinquent_disbursements = DisbursementQuerySet.find_all({
-            'days_late__gt': 0,
-            'credit_line_id': line_id
-        })
-
-        line_data['uid'] = credit_line.get('uid')
-        total_disbursements = []
-        disbursement_data = {}
-        mora_amount_accumulated = 0
-        total_accumulated = 0
-        value_accumulated = 0
-
-        for app in delinquent_disbursements:
-            try:
-                disbursement = DisbursementHandler.add_additional_information(
-                    info_disbursements={
-                        "disbursements": [app], "pagination": {}},
-                    product=product_object,
-                    with_calculations=True,
-                    contact=contact,
-                    credit_line=credit_line_object,
-                    raise_error=False
-                )
-            except Exception as e:
-                error = 'Error notify_disbursements_in_arrears {} uuid {} \ndata send: {}'.format(
-                    e, app.uuid, total_disbursements)
-                logger.error(str(error))
-                continue
-
-            app = format_mongo_object(app)
-            mora_amount = disbursement.get("resume", {}).get("last_quota", {})
-            total = disbursement.get("resume", {}).get("total", {})
-            value = disbursement.get("resume", {}).get("value", {})
-            days_late_line = (
-                app.get("days_late", None)
-                if not days_late_line else days_late_line)
-            inf_periods = {
-                "periodicy": product.get("period", {}).get("type", "")
-            }
-            expiration_date = "N/A"
-            all_quotas = app.get("quotas", [])
-            if all_quotas:
-                expiration_date = all_quotas[-1].get("payment_date", "N/A")
-
-            disbursement_data = {
-                "uid": app.get("uid", ""),
-                "uuid": app.get("uuid", ""),
-                "quotas": all_quotas,
-                "start_date": app.get("plan_start_date", "").split(" ")[0],
-                "created_at": app.get("created_at", "").split(" ")[0],
-                "principal": app.get("principal", ""),
-                "status": app.get("flow_state", ""),
-                "days_late": app.get("days_late", ""),
-                "expiration_date": expiration_date,
-                "payment_date": disbursement.get(
-                    "disbursements", {})[0].get(
-                        "todayToPay", {}).get("date", "N/A"),
-                "moratorium_amount": mora_amount,
-                "periods": inf_periods,
-                "todayToPay": disbursement.get(
-                    "disbursements", {})[0].get("todayToPay", {})
-            }
-
-            total_disbursements.append(disbursement_data)
-            mora_amount_accumulated += mora_amount
-            total_accumulated += total
-            value_accumulated += value
-
-        if not disbursement_data:
+        if exist_credit_line_arrear:
             continue
 
-        total_disbursement = DisbursementHandler.sum_value_disbursements(
-            key="principal",
-            query={
-                "credit_line_id": line_id,
-                "flow_state__in": [
-                    DisbursementStatus.PAID.value,
-                    DisbursementStatus.DISBURSED.value
-                ]
-            }
+        data_to_save["date_calculate"] = today
+        data_to_save["credit_line_id"] = line_id
+        process_id = CreditlinesArrearQuerySet.save_record(data_to_save)
+        process_disbursements_in_arrears.delay({
+            "line_id": line_id,
+            "process_id": str(process_id.id)
+        })
+
+
+@shared_task
+def verify_notify_disbursements_in_arrears() -> dict:
+    pending_credit_line_arrear = CreditlinesArrearQuerySet.find({
+        "status": "pending", "published": False
+    })
+    for credit_line_arrear in pending_credit_line_arrear:
+        process_disbursements_in_arrears.delay({
+            "line_id": credit_line_arrear.get("credit_line_id", None),
+            "process_id": credit_line_arrear.get("id", None)
+        })
+
+
+@shared_task
+@handle_exceptions_credit_arrears
+def process_disbursements_in_arrears(data_to_process):
+    line_data = {}
+    days_late_line = 0
+    data_to_send = []
+    line_id = data_to_process.get("line_id", None)
+    process_id = data_to_process.get("process_id", None)
+    query = {
+        "id": process_id
+    }
+    if redis.get(process_id):
+        return
+    redis.set(
+        process_id,
+        "procesing",
+        ex=300
+    )
+
+    credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
+    credit_line = format_mongo_object(credit_line_object)
+    credit_request = format_mongo_object(CreditRequestQuerySet.find(
+        {'code': credit_line.get('credit_request_id')}))
+
+    contact, product_object, _ = get_base_records({
+        'contactId': credit_line.get('contact_id'),
+        'productId': credit_line.get('product_id')
+    })
+    product = format_mongo_object(product_object)
+    days_late_line = None
+
+    delinquent_disbursements = DisbursementQuerySet.find_all({
+        'days_late__gt': 0,
+        'credit_line_id': line_id
+    })
+
+    line_data['uid'] = credit_line.get('uid')
+    total_disbursements = []
+    disbursement_data = {}
+    mora_amount_accumulated = 0
+    total_accumulated = 0
+    value_accumulated = 0
+
+    # TODO use ThreadPool
+    for app in delinquent_disbursements:
+        disbursement = DisbursementHandler.add_additional_information(
+            info_disbursements={
+                "disbursements": [app], "pagination": {}},
+            product=product_object,
+            with_calculations=True,
+            contact=contact,
+            credit_line=credit_line_object,
+            raise_error=False
         )
 
-        line_data['total'] = total_accumulated
-        line_data['value'] = value_accumulated
-        line_data['moratorium_amount'] = mora_amount_accumulated
-        line_data['days_late'] = days_late_line
-        line_data['product_uuid'] = product.get("uuid", "")
-        line_data['product_name'] = product.get("name", "")
-        line_data['disbursements'] = total_disbursements
-        line_data['periods'] = inf_periods
-        line_data['payment_date'] = disbursement.get(
-            "disbursements", {})[0].get(
-                "todayToPay", {}).get("date", None)
-        line_data['created_at'] = str(credit_line.get("created_at", ""))
-        line_data['amount_disbursed'] = credit_line.get("balance")
-        line_data['total_disbursement'] = total_disbursement
-        data_credit_request = {
-            "code": credit_request.get("code", ""),
-            "approve_amount": credit_request.get("approve_amount", {}),
-            "guarantor": credit_request.get("guarantor", {}),
-            "contact": credit_request.get("contact", ""),
+        app = format_mongo_object(app)
+        mora_amount = disbursement.get("resume", {}).get("last_quota", {})
+        total = disbursement.get("resume", {}).get("total", {})
+        value = disbursement.get("resume", {}).get("value", {})
+        days_late_line = (
+            app.get("days_late", None)
+            if not days_late_line else days_late_line)
+        inf_periods = {
+            "periodicy": product.get("period", {}).get("type", "")
         }
-        line_data['credit_request'] = data_credit_request
-        data_to_send.append(line_data)
-        line_data = {}
+        expiration_date = "N/A"
+        all_quotas = app.get("quotas", [])
+        if all_quotas:
+            expiration_date = all_quotas[-1].get("payment_date", "N/A")
 
-        if not data_to_send:
-            return {}
+        disbursement_data = {
+            "uid": app.get("uid", ""),
+            "uuid": app.get("uuid", ""),
+            "quotas": all_quotas,
+            "start_date": app.get("plan_start_date", "").split(" ")[0],
+            "created_at": app.get("created_at", "").split(" ")[0],
+            "principal": app.get("principal", ""),
+            "status": app.get("flow_state", ""),
+            "days_late": app.get("days_late", ""),
+            "expiration_date": expiration_date,
+            "payment_date": disbursement.get(
+                "disbursements", {})[0].get(
+                    "todayToPay", {}).get("date", "N/A"),
+            "moratorium_amount": mora_amount,
+            "periods": inf_periods,
+            "todayToPay": disbursement.get(
+                "disbursements", {})[0].get("todayToPay", {})
+        }
 
-        try:
-            source = environ.get(
-                'SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None)
-            EventBridgeServiceProvider.put_events(
-                source=source,
-                detail_type='communications',
-                detail=json.dumps({"credit_lines": data_to_send})
-            )
-            msg_publish = "Publicada linea {} en mora a source: {}".format(
-                credit_line.get("uid", ""),
-                source
-            )
-            info_publish = {
-                "data": msg_publish,
-                "key": "line"
-            }
+        total_disbursements.append(disbursement_data)
+        mora_amount_accumulated += mora_amount
+        total_accumulated += total
+        value_accumulated += value
 
-            logger.info(info_publish)
-            TmpDataLinesPublishQuerySet.save_record(info_publish)
-            sent_lines_counter += 1
-        except Exception as e:
-            error = 'Error when notifying delinquent disbursements {} \n data send: {}'.format(
-                e, data_to_send)
-            logger.error(str(error))
+    if not disbursement_data:
+        data_update = {
+            "error": "Not disbursement_data",
+            "status": "processed",  # TODO add to enums
+            "error_date": parse_date(get_now(False), False),
+        }
+        CreditlinesArrearQuerySet.update(query, data_update)
+        return
 
-    msg_success = "Number of delinquent lines sent successfully: {} ".format(sent_lines_counter)
-    logger.info(msg_success)
-    TmpDataLinesPublishQuerySet.save_record({
-        "data": msg_success,
-        "key": "total_lines"
-    })
+    total_disbursement = DisbursementHandler.sum_value_disbursements(
+        key="principal",
+        query={
+            "credit_line_id": line_id,
+            "flow_state__in": [
+                DisbursementStatus.PAID.value,
+                DisbursementStatus.DISBURSED.value
+            ]
+        }
+    )
+
+    line_data['total'] = total_accumulated
+    line_data['value'] = value_accumulated
+    line_data['moratorium_amount'] = mora_amount_accumulated
+    line_data['days_late'] = days_late_line
+    line_data['product_uuid'] = product.get("uuid", "")
+    line_data['product_name'] = product.get("name", "")
+    line_data['disbursements'] = total_disbursements
+    line_data['periods'] = inf_periods
+    line_data['payment_date'] = disbursement.get(
+        "disbursements", {})[0].get(
+            "todayToPay", {}).get("date", None)
+    line_data['created_at'] = str(credit_line.get("created_at", ""))
+    line_data['amount_disbursed'] = credit_line.get("balance")
+    line_data['total_disbursement'] = total_disbursement
+    data_credit_request = {
+        "code": credit_request.get("code", ""),
+        "approve_amount": credit_request.get("approve_amount", {}),
+        "guarantor": credit_request.get("guarantor", {}),
+        "contact": credit_request.get("contact", ""),
+    }
+    line_data['credit_request'] = data_credit_request
+    data_to_send.append(line_data)
+    line_data = {}
+
+    if not data_to_send:
+        return {}
+
+    source = environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None)
+    data_to_publish = {"credit_lines": data_to_send}
+
+    EventBridgeServiceProvider.put_events(
+        source=source,
+        detail_type='communications',
+        detail=json.dumps(data_to_publish)
+    )
+    data_update = {
+        "status": "processed",  # TODO add to enums
+        "published": True,
+        "data_to_publish": data_to_publish
+    }
+    CreditlinesArrearQuerySet.update(query, data_update)
 
 
 @shared_task
