@@ -723,7 +723,7 @@ class TmpDataLinesPublish(Document):
         return record
 
 
-class CreditlinesArrearModel(Document):
+class CreditLinesArrearModel(Document):
     created = DateTimeField(default=datetime.datetime.utcnow)
     date_calculate = DateTimeField()
     credit_line_id = StringField()
@@ -742,18 +742,18 @@ class CreditlinesArrearModel(Document):
 
     @staticmethod
     def save_record(data):
-        record = CreditlinesArrearModel(**data)
+        record = CreditLinesArrearModel(**data)
         record.save()
         return record
 
     @staticmethod
     def find(query):
-        record = CreditlinesArrearModel.objects.filter(**query).all()
+        record = CreditLinesArrearModel.objects.filter(**query).all()
         return [format_mongo_object(line) for line in record]
 
     @staticmethod
     def update(query, data):
-        record = CreditlinesArrearModel.objects(**query).modify(**data)
+        record = CreditLinesArrearModel.objects(**query).modify(**data)
         return record
 
 
