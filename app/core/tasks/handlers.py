@@ -117,11 +117,11 @@ class TasksHandler:
 
     @staticmethod
     def manual_update_disbursement(request) -> str:
-        disbursement_uuid = request.get("uuid", None)
-        delete_quotas = request.get("delete_quotas", None)
-        delete_disbursement = request.get("delete_disbursement", None)
-        state = request.get("state", None)
-        is_active = request.get("is_active", None)
+        disbursement_uuid = request.pop("uuid", None)
+        delete_quotas = request.pop("delete_quotas", None)
+        delete_disbursement = request.pop("delete_disbursement", None)
+        state = request.pop("state", None)
+        is_active = request.pop("is_active", None)
 
         if not disbursement_uuid or not state:
             return "Required state and disbursement_uuid"
@@ -138,6 +138,7 @@ class TasksHandler:
         }
         data_to_update = {
             'flow_state': state,
+            **request
         }
         if is_active is not None:
             data_to_update["is_active"] = is_active
