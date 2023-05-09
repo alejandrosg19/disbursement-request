@@ -41,10 +41,13 @@ class DisbursementHandler:
         calculator_constants["periods"] = int(params.get("numberOfPeriods"))
 
         company_name = product.company.get("name", "")
+
+        company_name = product.company.get("name", "")
         data_to_send = {
             "calculator": company_name.lower(),
             "credit_line": random.randint(1000000, 2000000),
             "params": calculator_constants,
-            "other_capitals": product.other_capitals
         }
+        data_to_send["params"]["charges"] = {}
+        data_to_send["params"]["other_capitals"] = product.other_capitals
         return CalculateProcess.payment_plan(data_to_send)
