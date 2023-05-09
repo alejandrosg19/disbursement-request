@@ -22,6 +22,7 @@ class DisbursementHandler:
                 }
         """
         valid_inputs = ["principalAmount", "numberOfPeriods", "startDate"]
+        device_iva = params.get("deviceIva", None)
         inputs_not_found = []
         for input in valid_inputs:
             if input not in params:
@@ -49,5 +50,7 @@ class DisbursementHandler:
             "params": calculator_constants,
         }
         data_to_send["params"]["charges"] = {}
-        data_to_send["params"]["other_capitals"] = product.other_capitals
+        if device_iva in ["true", True, 1]:
+            data_to_send["params"]["other_capitals"] = product.other_capitals
+        
         return CalculateProcess.payment_plan(data_to_send)
