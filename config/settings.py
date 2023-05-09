@@ -51,6 +51,11 @@ SOURCES = {
             environ.get('CALCULATOR_URL', None)
         )
     },
+    "CALCULATOR_V2": {
+        "payment_plan": '{}/api/v1/payment-plan-simulation'.format(
+            environ.get('CALCULATOR_URL', None)
+        )
+    },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
             'PRODUCTS_API_URL')),
