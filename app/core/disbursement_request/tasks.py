@@ -457,7 +457,8 @@ def process_disbursements_in_arrears(data_to_process):
 
     delinquent_disbursements = DisbursementQuerySet.find_all({
         'days_late__gt': 0,
-        'credit_line_id': line_id
+        'credit_line_id': line_id,
+        'flow_state': DisbursementStatus.DISBURSED.value
     })
 
     line_data['uid'] = credit_line.get('uid')
