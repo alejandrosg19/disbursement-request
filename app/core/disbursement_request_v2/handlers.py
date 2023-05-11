@@ -49,8 +49,8 @@ class DisbursementHandler:
             "credit_line": random.randint(1000000, 2000000),
             "params": calculator_constants,
         }
-        data_to_send["params"]["charges"] = {}
+        data_to_send["params"]["charges"] = product.charges
         if device_iva in ["true", True, 1]:
             data_to_send["params"]["other_capitals"] = product.other_capitals
-        
+
         return CalculateProcess.payment_plan(data_to_send)
