@@ -461,6 +461,14 @@ def process_disbursements_in_arrears(data_to_process):
         'flow_state': DisbursementStatus.DISBURSED.value
     })
 
+    if not delinquent_disbursements:
+        data_update = {
+            "status": CreditLinesArrearTypes.PROCESSED.value,
+            "error": "Not days_late found"
+        }
+        CreditLinesArrearQuerySet.update(query, data_update)
+        return
+
     line_data['uid'] = credit_line.get('uid')
     total_disbursements = []
     disbursement_data = {}
