@@ -1,4 +1,7 @@
 import json
+import openpyxl
+import copy
+from config.settings import AWS
 from os import environ
 from celery import shared_task
 from datetime import timedelta
@@ -12,6 +15,7 @@ from app.core.products.purchase.process import PurchaseProcess
 from app.core.payments.event_notification import EventNotification
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.enums import CreditLinesArrearTypes, DisbursementStatus
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
     parse_date,
@@ -31,8 +35,13 @@ from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet,
     PrepaidQuerySet,
     ProductsQuerySet,
-    CreditLinesArrearQuerySet
+    CreditLinesArrearQuerySet,
+    PaymentsQuerySet,
+    PaymentRequestSqlQuerySet,
+    PaymentMethodsSqlQuerySet
 )
+from app.core.common.utils import bytes_to_json
+
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
 
@@ -622,3 +631,80 @@ def storage_of_lines_with_many_disbursements():
 def debt_storage_call(credit_line_uid: str):
     PurchaseProcess.get_info(credit_line_uid)
     logger.info('Debt storage called successfully')
+
+
+@shared_task
+def generate_payment_report():
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    headers = [
+        'FECHA',  # Comentario: pay_at
+        'CLIENTE EXTERNO',  # Comentario: client
+        'ID DE FACTURACIÓN',  # Comentario: billing_id
+        'IMPORTE DEL PAGO',  # Comentario: capital
+        'ID DESEMBOLSO',  # Comentario: disbursement_id
+        'REFERENCIA DE PAGO',  # Comentario: id
+        'TIPO DE CARGO',  # Comentario: charges_tipe
+        'MONEDA',  # Comentario: corrency
+        'FORMA DE PAGO',  # Comentario: payment_METHOD
+        'MEDIO DE PAGO'  # Comentario: payment_gateway
+    ]
+    for col_num, header in enumerate(headers, 1):
+        sheet.cell(row=1, column=col_num).value = header
+
+    logger.info("Running task generate_payment_report")
+    payments = PaymentsQuerySet.find_all({})
+    row = 2
+    for pay in payments:
+        meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
+        meta_calculate = bytes_to_json(meta_calculate)
+        meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
+        meta_charges = bytes_to_json(meta_charges)
+        disbusement = DisbursementQuerySet.find({"id": pay["disbursement_id"]})
+        credit_line = CreditLinesQuerySet.find(
+            {"id": disbusement.credit_line_id})
+
+        if not disbusement:
+            continue
+        if not credit_line:
+            continue
+
+        data_sotore = []
+        data = {
+            'FECHA': pay['date_at'],
+            'CLIENTE EXTERNO': credit_line.credit_request_id,
+            'ID DE FACTURACIÓN': "",
+            'IMPORTE DEL PAGO': round(float(pay['capital']), 2),
+            'ID DESEMBOLSO': disbusement.uid,
+            'REFERENCIA DE PAGO': pay["id"],
+            'TIPO DE CARGO': "",
+            'MONEDA': "MXN",
+            'FORMA DE PAGO': "TRANSFERENCIA",
+            'MEDIO DE PAGO': "DATALOGIC-MANUAL",
+        }
+        total_charges = copy.deepcopy(data)
+        data_sotore.append(data)
+        total_charges['IMPORTE DEL PAGO'] = round(
+            float(pay['total_charges']), 2)
+        data_sotore.append(total_charges)
+
+        for item in data_sotore:
+            for key, value in item.items():
+                if key in headers:
+                    column_index = headers.index(key) + 1
+                    sheet.cell(row=row, column=column_index).value = value
+            row += 1
+
+    name_file = "report.xlsx"
+    file_path = "{}{}{}".format(
+        settings.STORAGE_FOLDER,
+        "/",
+        name_file,
+    )
+    workbook.save(file_path)
+    file = (f"report/{name_file}")
+    bucket = AWS['payment_bucket']
+    logger.info(f"Local file {file_path}")
+    S3ServiceProvider.put_file(file_path, file, bucket)
+    link = S3ServiceProvider.get_link(file, bucket, 1000)
+    logger.info(f"AWS file {link}")
