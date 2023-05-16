@@ -677,7 +677,7 @@ def generate_payment_report():
             'IMPORTE DEL PAGO': round(float(pay['capital']), 2),
             'ID DESEMBOLSO': disbusement.uid,
             'REFERENCIA DE PAGO': pay["id"],
-            'TIPO DE CARGO': "",
+            'TIPO DE CARGO': "CAPITAL",
             'MONEDA': "MXN",
             'FORMA DE PAGO': "TRANSFERENCIA",
             'MEDIO DE PAGO': "DATALOGIC-MANUAL",
@@ -686,6 +686,7 @@ def generate_payment_report():
         data_sotore.append(data)
         total_charges['IMPORTE DEL PAGO'] = round(
             float(pay['total_charges']), 2)
+        total_charges['TIPO DE CARGO'] = "INTERES"
         data_sotore.append(total_charges)
 
         for item in data_sotore:
