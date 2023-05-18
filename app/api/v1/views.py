@@ -1042,6 +1042,25 @@ class PaymentsView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,
+            HTTP_400=None
+        ), tags=['Payments']
+    )
+    def on_put_update_payment(self, request, response, pay_id):
+        """
+        Update payment
+        """
+        data = request.media
+        data["pay_id"] = pay_id
+        try:
+            payment_methods = PaymentsHandler.update_payment(data)
+            response.status = falcon.HTTP_200
+            response.media = payment_methods
+        except Exception as e:
+            format_error(e, response)
+
     def on_get_payments_request(self, request, response):
         """
         Get payment requests
