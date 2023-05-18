@@ -243,6 +243,10 @@ routes = {
         'view': PaymentsView(),
         'suffix': 'payments_request'
     },
+    '/api/payments/{pay_id}': {
+        'view': PaymentsView(),
+        'suffix': 'update_payment'
+    },
     '/api/delete_payments_request': {
         'view': PaymentsView(),
         'suffix': 'delete_payments_request'
