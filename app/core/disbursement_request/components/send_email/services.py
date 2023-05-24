@@ -87,16 +87,17 @@ class Service:
             source = environ.get(
                 'SOURCE_SEND_EMAIL',
                 'comunications.aliatu.email.templates')
-
+            data_to_send = json.dumps(data_to_send)
             EventBridgeServiceProvider.put_events(
                 source=source,
                 detail_type='Notification',
-                detail=json.dumps(data_to_send)
+                detail=data_to_send
             )
 
-            data_to_log = "send email type: {} client: {}".format(
+            data_to_log = "send email type: {} client: {} Data: {}".format(
                 data.get('slug', ''),
-                email
+                email,
+                data_to_send
             )
 
             logger.info(data_to_log)
