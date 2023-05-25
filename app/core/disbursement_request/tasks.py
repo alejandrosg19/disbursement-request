@@ -36,9 +36,7 @@ from app.core.common.infraestructure.queryset import (
     PrepaidQuerySet,
     ProductsQuerySet,
     CreditLinesArrearQuerySet,
-    PaymentsQuerySet,
-    PaymentRequestSqlQuerySet,
-    PaymentMethodsSqlQuerySet
+    PaymentsQuerySet
 )
 from app.core.common.utils import bytes_to_json
 
@@ -527,8 +525,7 @@ def process_disbursements_in_arrears(data_to_process):
                     "todayToPay", {}).get("date", "N/A"),
             "moratorium_amount": mora_amount,
             "periods": inf_periods,
-            "todayToPay": disbursement.get(
-                "disbursements", {})[0].get("todayToPay", {})
+            "todayToPay": disbursement.get("resume", {})
         }
 
         total_disbursements.append(disbursement_data)
