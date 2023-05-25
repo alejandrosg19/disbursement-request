@@ -684,30 +684,38 @@ def generate_payment_report():
             'ID de desembolso': disbusement.uid,
             'Valor del desembolso': disbusement.original_principal,
             # Payment Info
-            'ID de pago': "",
-            'Valor pagado': "",
+            'ID de pago': pay["id"],
+            'Valor pagado': format(float(pay["original_amount"]), '.2f'),
             'Amortizacion?': "",
             'Cuotas en mora': "",
-            'Dias en mora': "",
+            'Dias en mora': disbusement.days_late if disbusement.days_late else 0,
         }
+        quotas_info = []
+        count_late = 0
+        for quota in disbusement.quotas:
+            if quota['is_late'] == 1:
+                count_late += 1
+
+            charges = quota["charges"]
+            quotas_info.append({
+                'Plazo (# cuota 1-6)': quota["quota_number"],
+                'Fecha': quota["start_date"].replace("-", "/"),
+                'Capital': charges["capital"],
+                'Interes': charges["interes"],
+                'Pago plazo (valor total cuota)': charges["cuota"],
+                'Fecha de pago': quota["payment_date"].replace("-", "/"),
+            })
+        data_sotore['Cuotas en mora'] = count_late
 
         for key, value in data_sotore.items():
             column_index = headers.index(key) + 1
             sheet.cell(row=row, column=column_index).value = value
-        
-        quotas_info = []
-            #         # Quotas info
-            # 'Plazo (# cuota 1-6)': "",
-            # 'Fecha': "",
-            # 'Capital': "",
-            # 'Interes': "",
-            # 'Pago plazo (valor total cuota)': "",
-            # 'Fecha de pago': "",
-        for quota in disbusement.quotas:
-           from celery.contrib import rdb
-           rdb.set_trace()
-        
-        row += 1
+
+        for quota in quotas_info:
+            for key, value in quota.items():
+                column_index = headers.index(key) + 1
+                sheet.cell(row=row, column=column_index).value = value
+            row += 1
 
     name_file = "report.xlsx"
     file_path = "{}{}{}".format(
@@ -720,5 +728,5 @@ def generate_payment_report():
     bucket = AWS['payment_bucket']
     logger.info(f"Local file {file_path}")
     S3ServiceProvider.put_file(file_path, file, bucket)
-    link = S3ServiceProvider.get_link(file, bucket, 1000)
+    link = S3ServiceProvider.get_link(file, bucket, 500000)
     logger.info(f"AWS file {link}")
