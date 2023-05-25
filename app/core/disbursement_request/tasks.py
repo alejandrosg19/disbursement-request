@@ -638,16 +638,24 @@ def generate_payment_report():
     workbook = openpyxl.Workbook()
     sheet = workbook.active
     headers = [
-        'FECHA',  # Comentario: pay_at
-        'CLIENTE EXTERNO',  # Comentario: client
-        'ID DE FACTURACIÓN',  # Comentario: billing_id
-        'IMPORTE DEL PAGO',  # Comentario: capital
-        'ID DESEMBOLSO',  # Comentario: disbursement_id
-        'REFERENCIA DE PAGO',  # Comentario: id
-        'TIPO DE CARGO',  # Comentario: charges_tipe
-        'MONEDA',  # Comentario: corrency
-        'FORMA DE PAGO',  # Comentario: payment_METHOD
-        'MEDIO DE PAGO'  # Comentario: payment_gateway
+        'Linea de Credito',
+        'ID de cliente',
+        'Fecha de desembolso',
+        'ID de desembolso',
+        'Valor del desembolso',
+        # Quotas info
+        'Plazo (# cuota 1-6)',
+        'Fecha',
+        'Capital',
+        'Interes',
+        'Pago plazo (valor total cuota)',
+        'Fecha de pago',
+        # Payment Info
+        'ID de pago',
+        'Valor pagado',
+        'Amortizacion?',
+        'Cuotas en mora',
+        'Dias en mora',
     ]
     for col_num, header in enumerate(headers, 1):
         sheet.cell(row=1, column=col_num).value = header
@@ -669,31 +677,44 @@ def generate_payment_report():
         if not credit_line:
             continue
 
-        data_sotore = []
-        data = {
-            'FECHA': pay['date_at'],
-            'CLIENTE EXTERNO': credit_line.credit_request_id,
-            'ID DE FACTURACIÓN': "",
-            'IMPORTE DEL PAGO': round(float(pay['capital']), 2),
-            'ID DESEMBOLSO': disbusement.uid,
-            'REFERENCIA DE PAGO': pay["id"],
-            'TIPO DE CARGO': "CAPITAL",
-            'MONEDA': "MXN",
-            'FORMA DE PAGO': "TRANSFERENCIA",
-            'MEDIO DE PAGO': "DATALOGIC-MANUAL",
+        data_sotore = {
+            'Linea de Credito': credit_line.uid,
+            'ID de cliente': credit_line.credit_request_id,
+            'Fecha de desembolso': str(disbusement.plan_start_date),
+            'ID de desembolso': disbusement.uid,
+            'Valor del desembolso': disbusement.original_principal,
+            # Payment Info
+            'ID de pago': pay["id"],
+            'Valor pagado': format(float(pay["original_amount"]), '.2f'),
+            'Amortizacion?': "",
+            'Cuotas en mora': "",
+            'Dias en mora': disbusement.days_late if disbusement.days_late else 0,
         }
-        total_charges = copy.deepcopy(data)
-        data_sotore.append(data)
-        total_charges['IMPORTE DEL PAGO'] = round(
-            float(pay['total_charges']), 2)
-        total_charges['TIPO DE CARGO'] = "INTERES"
-        data_sotore.append(total_charges)
+        quotas_info = []
+        count_late = 0
+        for quota in disbusement.quotas:
+            if quota['is_late'] == 1:
+                count_late += 1
 
-        for item in data_sotore:
-            for key, value in item.items():
-                if key in headers:
-                    column_index = headers.index(key) + 1
-                    sheet.cell(row=row, column=column_index).value = value
+            charges = quota["charges"]
+            quotas_info.append({
+                'Plazo (# cuota 1-6)': quota["quota_number"],
+                'Fecha': quota["start_date"].replace("-", "/"),
+                'Capital': charges["capital"],
+                'Interes': charges["interes"],
+                'Pago plazo (valor total cuota)': charges["cuota"],
+                'Fecha de pago': quota["payment_date"].replace("-", "/"),
+            })
+        data_sotore['Cuotas en mora'] = count_late
+
+        for key, value in data_sotore.items():
+            column_index = headers.index(key) + 1
+            sheet.cell(row=row, column=column_index).value = value
+
+        for quota in quotas_info:
+            for key, value in quota.items():
+                column_index = headers.index(key) + 1
+                sheet.cell(row=row, column=column_index).value = value
             row += 1
 
     name_file = "report.xlsx"
@@ -707,5 +728,5 @@ def generate_payment_report():
     bucket = AWS['payment_bucket']
     logger.info(f"Local file {file_path}")
     S3ServiceProvider.put_file(file_path, file, bucket)
-    link = S3ServiceProvider.get_link(file, bucket, 1000)
+    link = S3ServiceProvider.get_link(file, bucket, 500000)
     logger.info(f"AWS file {link}")
