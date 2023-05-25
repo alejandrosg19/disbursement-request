@@ -388,8 +388,15 @@ class BuildNotifiactionInformation:
             credit_line.credit_request_id)
 
         info_bank = {}
+        masked_destination_account_num = ""
+
         if disbursement.get("bank_info", {}):
             info_bank = disbursement.bank_info
+            destination_account_num = str(info_bank.get(
+                "destination_account_num", ""))
+            masked_destination_account_num = '*' * (len(
+                destination_account_num) - 4
+            ) + destination_account_num[-4:]
 
         name = contact.get('name', '')
         snipett = f"{name}, ¡Tu dinero va en camino!"
@@ -404,7 +411,7 @@ class BuildNotifiactionInformation:
                 "nombre": name,
                 "nombre_banco": info_bank.get("destination_bank_name", "-"),
                 "tipo_cuenta": info_bank.get("destination_account_type", "-"),
-                "numero_cuenta": info_bank.get("destination_account_num", "-"),
+                "numero_cuenta": masked_destination_account_num,
                 "snipett": snipett,
                 "nombre_credito": product.get('name', ''),
                 "nombre_alianza": product.get('alliance', {}).get("name", "")
@@ -639,6 +646,12 @@ class BuildNotifiactionInformation:
         extra_information["uuid_product"] = extra_information.pop(key)
 
         return extra_information
+
+    @staticmethod
+    def success_payment_credit_line(**kwargs) -> dict:
+        #credit_line = kwargs.get('credit_line', {})
+        # product = ProductsQuerySet.find({"uuid": disbursement["product_id"]})
+        return {"test": "11"}
 
     @staticmethod
     def get_info_contact(code: str) -> dict:
