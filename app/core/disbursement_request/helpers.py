@@ -649,9 +649,25 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def success_payment_credit_line(**kwargs) -> dict:
-        #credit_line = kwargs.get('credit_line', {})
-        # product = ProductsQuerySet.find({"uuid": disbursement["product_id"]})
-        return {"test": "11"}
+        credit_line = kwargs.get('credit_line', {})
+        product = ProductsQuerySet.find({"uuid": credit_line["product_id"]})
+        product_name = product.company.get('name', '')
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line["credit_request_id"])
+        name = contact.get("name", "")
+
+        return {
+            'slug': environ.get("SLUG_SUCCESS_PAYMENT",
+                                "lineru-lite-pago-exitoso"),
+            'name': name,
+            'email': contact.get('email', ''),
+            "data_to_send": {
+                "id_linea": credit_line["uid"],
+                "nombre": name,
+                "product_name": product_name,
+                "snipett": "Cada pago se convierte en beneficios"
+            }
+        }
 
     @staticmethod
     def get_info_contact(code: str) -> dict:

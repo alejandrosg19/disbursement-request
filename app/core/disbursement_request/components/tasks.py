@@ -250,7 +250,7 @@ def success_payment_credit_line(**kwargs):
     data = BuildNotifiactionInformation.success_payment_credit_line(
         **kwargs)
 
-    WebHookService.run(
+    EmailService.run(
         data_to_send=data,
     )
     return {}
