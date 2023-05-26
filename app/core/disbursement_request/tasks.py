@@ -636,33 +636,52 @@ def debt_storage_call(credit_line_uid: str):
 @shared_task
 def generate_payment_report():
     workbook = openpyxl.Workbook()
-    sheet = workbook.active
-    headers = [
+    disbursment_sheet = workbook.active
+    disbursment_sheet.title = "Desembolsos"
+    headers_disbursement = [
         'Linea de Credito',
         'ID de cliente',
         'Fecha de desembolso',
         'ID de desembolso',
         'Valor del desembolso',
-        # Quotas info
         'Plazo (# cuota 1-6)',
-        'Fecha',
-        'Capital',
-        'Interes',
-        'Pago plazo (valor total cuota)',
-        'Fecha de pago',
-        # Payment Info
+        'Fecha programada para el pago de la cuota',
+        'Capital a cubrir x cuota',
+        'Interes a cubrir x cuota',
+        'IVA del interes a pagar x cuota',
+        'Pago plazo (valor total a pagar x cuota)'
+    ]
+    for col_num, header in enumerate(headers_disbursement, 1):
+        disbursment_sheet.cell(row=1, column=col_num).value = header
+
+    payment_sheet = workbook.create_sheet("Pagos")
+    headers_payments = [
+        'Linea de Credito',
+        'ID de cliente',
+        'Fecha de desembolso',
+        'ID de desembolso',
+        'Valor del desembolso',
+        'Fecha en la que se aplico el pago',
         'ID de pago',
         'Valor pagado',
-        'Amortizacion?',
+        'Capital',
+        'Interes',
+        'Iva',
         'Cuotas en mora',
         'Dias en mora',
     ]
-    for col_num, header in enumerate(headers, 1):
-        sheet.cell(row=1, column=col_num).value = header
+    for col_num, header in enumerate(headers_payments, 1):
+        payment_sheet.cell(row=1, column=col_num).value = header
 
     logger.info("Running task generate_payment_report")
     payments = PaymentsQuerySet.find_all({})
-    row = 2
+
+    row_disbursements = 2
+    row_payments = 2
+    interes = {}
+    interes_amount = 0
+    iva_amount = 0
+    disbursments_saved = []
     for pay in payments:
         meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
@@ -672,23 +691,36 @@ def generate_payment_report():
         credit_line = CreditLinesQuerySet.find(
             {"id": disbusement.credit_line_id})
 
+        if meta_charges:
+            for charge in meta_charges:
+                if charge.get("name", None) == "interes":
+                    interes = charge
+
+        interes_amount = interes.get("neto", 0)
+        iva_amount = interes.get("total_taxes", 0)
+
         if not disbusement:
             continue
         if not credit_line:
             continue
 
-        data_sotore = {
+        original_amount = float(pay["original_amount"])
+        capital = float(pay["capital"])
+        general_information = {
             'Linea de Credito': credit_line.uid,
             'ID de cliente': credit_line.credit_request_id,
             'Fecha de desembolso': str(disbusement.plan_start_date),
             'ID de desembolso': disbusement.uid,
             'Valor del desembolso': disbusement.original_principal,
-            # Payment Info
+            #
+            'Fecha en la que se aplico el pago': pay["date_at"],
             'ID de pago': pay["id"],
-            'Valor pagado': format(float(pay["original_amount"]), '.2f'),
-            'Amortizacion?': "",
+            'Valor pagado': f"{original_amount:.2f}",
+            'Capital': f"{capital:.2f}",
+            'Interes': interes_amount,
+            'Iva': iva_amount,
             'Cuotas en mora': "",
-            'Dias en mora': disbusement.days_late if disbusement.days_late else 0,
+            'Dias en mora': disbusement.days_late if disbusement.days_late else 0
         }
         quotas_info = []
         count_late = 0
@@ -699,23 +731,36 @@ def generate_payment_report():
             charges = quota["charges"]
             quotas_info.append({
                 'Plazo (# cuota 1-6)': quota["quota_number"],
-                'Fecha': quota["start_date"].replace("-", "/"),
-                'Capital': charges["capital"],
-                'Interes': charges["interes"],
-                'Pago plazo (valor total cuota)': charges["cuota"],
-                'Fecha de pago': quota["payment_date"].replace("-", "/"),
+                'Fecha programada para el pago de la cuota': quota["payment_date"].replace("-", "/"),
+                'Capital a cubrir x cuota': charges["capital"],
+                'Interes a cubrir x cuota': charges["interes"],
+                'IVA del interes a pagar x cuota': charges.get("iva", 0),
+                'Pago plazo (valor total a pagar x cuota)': charges["cuota"],
             })
-        data_sotore['Cuotas en mora'] = count_late
+        general_information['Cuotas en mora'] = count_late
+        # Disbursment sheet
+        if disbusement.uid not in disbursments_saved:
+            for key, value in general_information.items():
+                if key in headers_disbursement:
+                    column_index = headers_disbursement.index(key) + 1
+                    disbursment_sheet.cell(
+                        row=row_disbursements, column=column_index).value = value
 
-        for key, value in data_sotore.items():
-            column_index = headers.index(key) + 1
-            sheet.cell(row=row, column=column_index).value = value
+            for quota in quotas_info:
+                for key, value in quota.items():
+                    column_index = headers_disbursement.index(key) + 1
+                    disbursment_sheet.cell(
+                        row=row_disbursements, column=column_index).value = value
+                row_disbursements += 1
+            disbursments_saved.append(disbusement.uid)
 
-        for quota in quotas_info:
-            for key, value in quota.items():
-                column_index = headers.index(key) + 1
-                sheet.cell(row=row, column=column_index).value = value
-            row += 1
+        # Payment sheet
+        for key, value in general_information.items():
+            if key in headers_payments:
+                column_index = headers_payments.index(key) + 1
+                payment_sheet.cell(
+                    row=row_payments, column=column_index).value = value
+        row_payments += 1
 
     name_file = "report.xlsx"
     file_path = "{}{}{}".format(
