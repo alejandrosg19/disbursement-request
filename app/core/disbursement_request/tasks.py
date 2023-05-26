@@ -682,15 +682,19 @@ def generate_payment_report():
     interes_amount = 0
     iva_amount = 0
     disbursments_saved = []
+    credit_line_to_exclude = ["104000604389",
+                              "104000000943"]
     for pay in payments:
+        disbusement = DisbursementQuerySet.find({"id": pay["disbursement_id"]})
+        credit_line = CreditLinesQuerySet.find(
+            {"id": disbusement.credit_line_id})
+        if str(credit_line.uid) in credit_line_to_exclude:
+            continue
+
         meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
         meta_charges = bytes_to_json(meta_charges)
-        disbusement = DisbursementQuerySet.find({"id": pay["disbursement_id"]})
-        credit_line = CreditLinesQuerySet.find(
-            {"id": disbusement.credit_line_id})
-
         if meta_charges:
             for charge in meta_charges:
                 if charge.get("name", None) == "interes":
