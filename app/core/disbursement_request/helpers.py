@@ -318,6 +318,9 @@ class BuildNotifiactionInformation:
                 credit_request = format_mongo_object(credit_request)
                 hook = credit_request.get(
                     "form_process", {}).get("credit", {}).get("hook", "")
+                contact = BuildNotifiactionInformation.get_info_contact(
+                    credit_line.credit_request_id)
+
         product = ProductsQuerySet.find({
             "uuid": disbursement["product_id"]
         })
