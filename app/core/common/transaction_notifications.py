@@ -69,7 +69,7 @@ class NotifyTransaction:
             if delete_at_disbursement:
                 delete_at_disbursement = delete_at_disbursement.get(
                     "$date", None)
-            
+
             flow_state = data.get("flow_state", "0")
             if flow_state not in [
                     DisbursementStatus.DISBURSED.value,
@@ -83,6 +83,10 @@ class NotifyTransaction:
 
             for quota in data.get("quotas", []):
                 quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
+
+        if contract_name == "PrepaidsModel":
+            if len(data["items"]["prepaid"]) < 3:  # TODO change, make dinamyc
+                return
 
         send_notify_transaction.delay(data, contract_name)
 

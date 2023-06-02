@@ -636,65 +636,135 @@ def debt_storage_call(credit_line_uid: str):
 @shared_task
 def generate_payment_report():
     workbook = openpyxl.Workbook()
-    sheet = workbook.active
-    headers = [
-        'FECHA',  # Comentario: pay_at
-        'CLIENTE EXTERNO',  # Comentario: client
-        'ID DE FACTURACIÓN',  # Comentario: billing_id
-        'IMPORTE DEL PAGO',  # Comentario: capital
-        'ID DESEMBOLSO',  # Comentario: disbursement_id
-        'REFERENCIA DE PAGO',  # Comentario: id
-        'TIPO DE CARGO',  # Comentario: charges_tipe
-        'MONEDA',  # Comentario: corrency
-        'FORMA DE PAGO',  # Comentario: payment_METHOD
-        'MEDIO DE PAGO'  # Comentario: payment_gateway
+    disbursment_sheet = workbook.active
+    disbursment_sheet.title = "Desembolsos"
+    headers_disbursement = [
+        'Linea de Credito',
+        'ID de cliente',
+        'Fecha de desembolso',
+        'ID de desembolso',
+        'Valor del desembolso',
+        'Plazo (# cuota 1-6)',
+        'Fecha programada para el pago de la cuota',
+        'Capital a cubrir x cuota',
+        'Interes a cubrir x cuota',
+        'IVA del interes a pagar x cuota',
+        'Pago plazo (valor total a pagar x cuota)'
     ]
-    for col_num, header in enumerate(headers, 1):
-        sheet.cell(row=1, column=col_num).value = header
+    for col_num, header in enumerate(headers_disbursement, 1):
+        disbursment_sheet.cell(row=1, column=col_num).value = header
+
+    payment_sheet = workbook.create_sheet("Pagos")
+    headers_payments = [
+        'Linea de Credito',
+        'ID de cliente',
+        'Fecha de desembolso',
+        'ID de desembolso',
+        'Valor del desembolso',
+        'Fecha en la que se aplico el pago',
+        'ID de pago',
+        'Valor pagado',
+        'Capital',
+        'Interes',
+        'Iva',
+        'Cuotas en mora',
+        'Dias en mora',
+    ]
+    for col_num, header in enumerate(headers_payments, 1):
+        payment_sheet.cell(row=1, column=col_num).value = header
 
     logger.info("Running task generate_payment_report")
     payments = PaymentsQuerySet.find_all({})
-    row = 2
+
+    row_disbursements = 2
+    row_payments = 2
+    interes = {}
+    interes_amount = 0
+    iva_amount = 0
+    disbursments_saved = []
+    credit_line_to_exclude = ["104000604389",
+                              "104000000943"]
     for pay in payments:
+        disbusement = DisbursementQuerySet.find({"id": pay["disbursement_id"]})
+        credit_line = CreditLinesQuerySet.find(
+            {"id": disbusement.credit_line_id})
+        if str(credit_line.uid) in credit_line_to_exclude:
+            continue
+
         meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
         meta_calculate = bytes_to_json(meta_calculate)
         meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
         meta_charges = bytes_to_json(meta_charges)
-        disbusement = DisbursementQuerySet.find({"id": pay["disbursement_id"]})
-        credit_line = CreditLinesQuerySet.find(
-            {"id": disbusement.credit_line_id})
+        if meta_charges:
+            for charge in meta_charges:
+                if charge.get("name", None) == "interes":
+                    interes = charge
+
+        interes_amount = interes.get("neto", 0)
+        iva_amount = interes.get("total_taxes", 0)
 
         if not disbusement:
             continue
         if not credit_line:
             continue
 
-        data_sotore = []
-        data = {
-            'FECHA': pay['date_at'],
-            'CLIENTE EXTERNO': credit_line.credit_request_id,
-            'ID DE FACTURACIÓN': "",
-            'IMPORTE DEL PAGO': round(float(pay['capital']), 2),
-            'ID DESEMBOLSO': disbusement.uid,
-            'REFERENCIA DE PAGO': pay["id"],
-            'TIPO DE CARGO': "CAPITAL",
-            'MONEDA': "MXN",
-            'FORMA DE PAGO': "TRANSFERENCIA",
-            'MEDIO DE PAGO': "DATALOGIC-MANUAL",
+        original_amount = float(pay["original_amount"])
+        capital = float(pay["capital"])
+        general_information = {
+            'Linea de Credito': credit_line.uid,
+            'ID de cliente': credit_line.credit_request_id,
+            'Fecha de desembolso': str(disbusement.plan_start_date),
+            'ID de desembolso': disbusement.uid,
+            'Valor del desembolso': disbusement.original_principal,
+            #
+            'Fecha en la que se aplico el pago': pay["date_at"],
+            'ID de pago': pay["id"],
+            'Valor pagado': f"{original_amount:.2f}",
+            'Capital': f"{capital:.2f}",
+            'Interes': interes_amount,
+            'Iva': iva_amount,
+            'Cuotas en mora': "",
+            'Dias en mora': disbusement.days_late if disbusement.days_late else 0
         }
-        total_charges = copy.deepcopy(data)
-        data_sotore.append(data)
-        total_charges['IMPORTE DEL PAGO'] = round(
-            float(pay['total_charges']), 2)
-        total_charges['TIPO DE CARGO'] = "INTERES"
-        data_sotore.append(total_charges)
+        quotas_info = []
+        count_late = 0
+        for quota in disbusement.quotas:
+            if quota['is_late'] == 1:
+                count_late += 1
 
-        for item in data_sotore:
-            for key, value in item.items():
-                if key in headers:
-                    column_index = headers.index(key) + 1
-                    sheet.cell(row=row, column=column_index).value = value
-            row += 1
+            charges = quota["charges"]
+            quotas_info.append({
+                'Plazo (# cuota 1-6)': quota["quota_number"],
+                'Fecha programada para el pago de la cuota': quota["payment_date"].replace("-", "/"),
+                'Capital a cubrir x cuota': charges["capital"],
+                'Interes a cubrir x cuota': charges["interes"],
+                'IVA del interes a pagar x cuota': charges.get("iva", 0),
+                'Pago plazo (valor total a pagar x cuota)': charges["cuota"],
+            })
+        general_information['Cuotas en mora'] = count_late
+        # Disbursment sheet
+        if disbusement.uid not in disbursments_saved:
+            for key, value in general_information.items():
+                if key in headers_disbursement:
+                    column_index = headers_disbursement.index(key) + 1
+                    disbursment_sheet.cell(
+                        row=row_disbursements, column=column_index).value = value
+
+            for quota in quotas_info:
+                for key, value in quota.items():
+                    column_index = headers_disbursement.index(key) + 1
+                    disbursment_sheet.cell(
+                        row=row_disbursements, column=column_index).value = value
+                row_disbursements += 1
+            disbursments_saved.append(disbusement.uid)
+
+        # Payment sheet
+        for key, value in general_information.items():
+            if key in headers_payments:
+                column_index = headers_payments.index(key) + 1
+                payment_sheet.cell(
+                    row=row_payments, column=column_index).value = value
+        row_payments += 1
 
     name_file = "report.xlsx"
     file_path = "{}{}{}".format(
@@ -707,5 +777,5 @@ def generate_payment_report():
     bucket = AWS['payment_bucket']
     logger.info(f"Local file {file_path}")
     S3ServiceProvider.put_file(file_path, file, bucket)
-    link = S3ServiceProvider.get_link(file, bucket, 1000)
+    link = S3ServiceProvider.get_link(file, bucket, 500000)
     logger.info(f"AWS file {link}")

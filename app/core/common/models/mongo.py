@@ -534,7 +534,7 @@ class PrepaidsModel(BaseDocument, Document):
     @staticmethod
     def update(query, data):
         record = PrepaidsModel.objects(**query).modify(**data)
-        NotifyTransaction.notify(record)
+        NotifyTransaction.notify(record.reload())
         return record.reload()
 
     @staticmethod

@@ -40,6 +40,8 @@ from app.core.common.enums import (
     PurchaseProcessStatusCodeResponse,
     DisbursementStatus
 )
+from app.core.disbursement_request.components.handler import ComponentsHandler
+from app.core.common.enums import NotificationType
 
 
 REDIS_REVERSE_PAYMENT_REFERENCE = (
@@ -217,6 +219,13 @@ class PurchaseProcess:
             'id': payment["credit_line_id"],
             'is_active': True
         })
+        # send Payment email
+        ComponentsHandler(
+            notification_types=[
+                NotificationType.SUCCESSFULL_PAYMENT_CREDIT_LINE.value],
+            extra_information={},
+            credit_line=credit_line
+        ).run()
 
         return {
             'customer_name': contact.get("name", None),

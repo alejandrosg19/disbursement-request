@@ -318,23 +318,25 @@ class BuildNotifiactionInformation:
                 credit_request = format_mongo_object(credit_request)
                 hook = credit_request.get(
                     "form_process", {}).get("credit", {}).get("hook", "")
-
+        product = ProductsQuerySet.find({
+            "uuid": disbursement["product_id"]
+        })
+        name = contact.get('name', '')
+        snipett = f"{name}, el desembolso de tu crédito ¡ha sido exitoso!"
         return {
             'slug': environ.get("SLUG_SUCCESSFUL_PURCHASES",
                                 "waldos-motos-compra-exitosa"),
-            'name': contact.get('name', ''),
+            'name': name,
             'email': contact.get('email', ''),
             "data_to_send": {
-                "nombre": contact.get('name', ''),
+                "nombre": name,
                 "name_store": disbursement.get("meta_info", {}).get("store", ""),
                 "date_time": disbursement.get("created_at", "").split(" ")[0],
                 "credit_amount": disbursement.get("original_principal", ""),
-                "down_payment_amount": hook
+                "down_payment_amount": hook,
+                "product_name": product.company.get('name', ''),
+                "snipett": snipett
             }
-            #     "snipett": ("Es momento de "
-            #                 "cumplir tus proyectos."
-            #                 "Tu desembolso está listo."),
-            # }
         }
 
     @staticmethod
@@ -360,7 +362,7 @@ class BuildNotifiactionInformation:
             'email': contact.get('email', ''),
             "data_to_send": {
                 "nombre": contact.get('name', ''),
-                "snipett": "El banco ha rechazado tu desembolso",
+                "snipett": "Te invitamos a conocer las posibles razones",
             }
         }
 
@@ -384,16 +386,34 @@ class BuildNotifiactionInformation:
 
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line.credit_request_id)
+
+        info_bank = {}
+        masked_destination_account_num = ""
+
+        if disbursement.get("bank_info", {}):
+            info_bank = disbursement.bank_info
+            destination_account_num = str(info_bank.get(
+                "destination_account_num", ""))
+            masked_destination_account_num = '*' * (len(
+                destination_account_num) - 4
+            ) + destination_account_num[-4:]
+
+        name = contact.get('name', '')
+        snipett = f"{name}, ¡Tu dinero va en camino!"
         return {
             'slug': environ.get("SLUG_IN_PROCESS_DISBURSEMENT",
                                 "aliatu-tu-desembolso-esta-en-proceso"),
-            'name': contact.get('name', ''),
+            'name': name,
             'email': contact.get('email', ''),
             "data_to_send": {
-                "nombre": contact.get('name', ''),
-                "snipett": "¡No te preocupes! Estás un paso más cerca de tu dinero",
-                "nombre_credito": product.get('name', ''),
                 "monto_solicitado": disbursement.get('original_principal', ''),
+                "coutas": disbursement.get("periods", []),
+                "nombre": name,
+                "nombre_banco": info_bank.get("destination_bank_name", "-"),
+                "tipo_cuenta": info_bank.get("destination_account_type", "-"),
+                "numero_cuenta": masked_destination_account_num,
+                "snipett": snipett,
+                "nombre_credito": product.get('name', ''),
                 "nombre_alianza": product.get('alliance', {}).get("name", "")
             }
         }
@@ -626,6 +646,28 @@ class BuildNotifiactionInformation:
         extra_information["uuid_product"] = extra_information.pop(key)
 
         return extra_information
+
+    @staticmethod
+    def success_payment_credit_line(**kwargs) -> dict:
+        credit_line = kwargs.get('credit_line', {})
+        product = ProductsQuerySet.find({"uuid": credit_line["product_id"]})
+        product_name = product.company.get('name', '')
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line["credit_request_id"])
+        name = contact.get("name", "")
+
+        return {
+            'slug': environ.get("SLUG_SUCCESS_PAYMENT",
+                                "lineru-lite-pago-exitoso"),
+            'name': name,
+            'email': contact.get('email', ''),
+            "data_to_send": {
+                "id_linea": credit_line["uid"],
+                "nombre": name,
+                "product_name": product_name,
+                "snipett": "Cada pago se convierte en beneficios"
+            }
+        }
 
     @staticmethod
     def get_info_contact(code: str) -> dict:

@@ -236,3 +236,21 @@ def webhook_disbursement_state(**kwargs):
         data_to_send=data,
     )
     return {}
+
+
+@celery_app.task()
+def success_payment_credit_line(**kwargs):
+    """[summary]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    data = BuildNotifiactionInformation.success_payment_credit_line(
+        **kwargs)
+
+    EmailService.run(
+        data_to_send=data,
+    )
+    return {}

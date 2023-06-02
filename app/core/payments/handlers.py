@@ -331,3 +331,19 @@ class PaymentsHandler:
         # Create payments_____________________________________
         for pay_to_amortize in payments_to_amortize:
             PurchaseProcess.make_payment(pay_to_amortize)
+
+    @staticmethod
+    def update_payment(request: dict):
+        pay_id = request.get("pay_id")
+        query = {
+            "id": pay_id
+        }
+        pay = PaymentsQuerySet.find_all(query)
+        if not pay:
+            return f"Pay {pay_id} not found"
+        data = {
+            "capital": request.get("capital")
+        }
+
+        _ = PaymentsQuerySet.update(query, data)
+        return f"Pay id {pay_id} updated"

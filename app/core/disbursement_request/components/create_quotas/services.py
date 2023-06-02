@@ -38,7 +38,6 @@ class Service:
             if 'startDate' in data
             else None
         )
-
         calculate_instance = CalculateProcess(
             contact=contact,
             product=product,
