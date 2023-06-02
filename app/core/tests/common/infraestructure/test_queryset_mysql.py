@@ -317,8 +317,6 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
         result = PaymentMethodsSqlQuerySet.return_all_data()
 
         # Asserts
-        print("result: ", result)
-        print("expected: ", expected)
         assert result == expected
         assert type(result) == list
         mock_session.assert_called_once_with()

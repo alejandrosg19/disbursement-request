@@ -786,7 +786,6 @@ class Payments(BaseDocument, Document):
         query['deleted_at'] = None
 
         payment = Payments.objects.filter(**query).all()
-        print(payment)
         return format_mongo_object(payment[0]) if payment else None
 
     @staticmethod

@@ -56,6 +56,12 @@ SOURCES = {
             environ.get('CALCULATOR_URL', None)
         )
     },
+    "CALCULATOR_MOVISTAR": {
+        'debt': '{}/api/v1/application/{}/debt'.format(
+            environ.get('CALCULATOR_URL', None),
+            'uid_application'
+        )
+    },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
             'PRODUCTS_API_URL')),
