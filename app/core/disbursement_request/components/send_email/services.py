@@ -73,7 +73,7 @@ class Service:
                 }
             }
         }
-        email_subject = data.get('email_subject', None)
+        email_subject = data.get('email_subject', "-")
         file_base64 = data.get("data_to_send", {}).pop('file_base64', None)
         file_name = data.get("data_to_send", {}).pop('file_name', None)
 
