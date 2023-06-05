@@ -9,19 +9,32 @@ from app.core.common.exceptions import ScopeNotFound
 from .default_calculator import CalculateProcess as DefaultCalculator
 from .movistar_calculator import CalculateProcess as MovistarCalculator
 from app.core.common.infraestructure.queryset import PrepaidQuerySet
+from app.core.common.enums import VersionsCalculator
 
 
 class CalculateProcess():
     def __init__(self, **args):
-        calculator_type = "default"
+
+        self._select_version_calculator(**args)
         self.calculator_versions = {
-            "default": DefaultCalculator,  # TODO add enum
-            "Movistar": MovistarCalculator  # TODO add enum
+            VersionsCalculator.DEFAULT.value: DefaultCalculator,
+            VersionsCalculator.MOVISTAR.value: MovistarCalculator
         }
-        self.calculator = self.calculator_versions[calculator_type](**args)
+        self.calculator = self.calculator_versions[self.calculator_type](
+            **args)
 
     def __getattr__(self, name):
         return getattr(self.calculator, name)
+
+    def _select_version_calculator(self, **args):
+        self.calculator_type  = VersionsCalculator.DEFAULT.value
+
+        if "disbursement" in args:
+            self.calculator_type = recursive_get(
+                args.get("disbursement")["calculator_config"],
+                settings.CALCULATOR_VERSION_PATH,
+                default=VersionsCalculator.DEFAULT.value
+            )
 
 
 class CreateOrUpdatePrepaidItem:

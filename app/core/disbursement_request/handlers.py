@@ -383,7 +383,8 @@ class DisbursementHandler:
                 'period': credit_configuration['period'],
                 'output': credit_configuration['output'],
                 'product': credit_configuration['product'],
-                'payment': credit_configuration['payment']
+                'payment': credit_configuration['payment'],
+                'version_calculator': credit_configuration['version_calculator']
             },
             'contact_bank': {},
             'contact_forms': {},

@@ -1,8 +1,10 @@
-from .views import PaymentPlanView, PaymentView
+from .views import (
+    PaymentPlanView,
+    PaymentView
+)
 
 routes = {
     '/api/v2/payment_plan/{product_uuid}': PaymentPlanView(),
-
     # payments
     '/api/v2/payment': PaymentView()
 }

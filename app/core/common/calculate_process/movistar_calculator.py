@@ -35,6 +35,7 @@ class CalculateProcess(CalculatorAbstract):
 
     # Methods related with the calculation itself------------------------------
     def _initialization(self):
+        import pdb; pdb.set_trace()
         self.params = {
             'date': self.specific_date
         }

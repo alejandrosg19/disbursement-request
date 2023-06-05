@@ -239,3 +239,15 @@ class CreditLinesArrearTypes(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, UpdateCreditRequestTypes))
+
+
+@unique
+class VersionsCalculator(Enum):
+    """Class for enums of credit line status"""
+
+    DEFAULT = "default"
+    MOVISTAR = "movistar"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, VersionsCalculator))

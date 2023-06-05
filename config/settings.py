@@ -205,6 +205,7 @@ START_AND_END_TIME = {
     'inicialTime': '00:00:00',
     'endTime': '23:59:59'
 }
+CALCULATOR_VERSION_PATH = "version_calculator.name"
 
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
 CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')
