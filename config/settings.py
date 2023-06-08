@@ -55,6 +55,7 @@ SOURCES = {
         'debt': '/api/v1/application/{}/debt'.format(
             'uid_application'
         ),
+        'payment_plan_test': 'https://calculator.sg-movistarmoneyempresas.co/api/v1/payment-plan-simulation',
         "payment_plan": '/api/v1/payment-plan-simulation'
     },
     "PRODUCTS_API": {

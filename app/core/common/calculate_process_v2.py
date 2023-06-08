@@ -50,7 +50,7 @@ class CalculateProcess:
                 }
         """
         url = recursive_get(settings.SOURCES,
-                            'CALCULATOR_MOVISTAR.payment_plan',
+                            'CALCULATOR_MOVISTAR.payment_plan_test',
                             default=False
                             )
         response = requests.post(
