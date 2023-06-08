@@ -51,16 +51,11 @@ SOURCES = {
             environ.get('CALCULATOR_URL', None)
         )
     },
-    "CALCULATOR_V2": {
-        "payment_plan": '{}/api/v1/payment-plan-simulation'.format(
-            environ.get('CALCULATOR_URL', None)
-        )
-    },
     "CALCULATOR_MOVISTAR": {
-        'debt': '{}/api/v1/application/{}/debt'.format(
-            environ.get('CALCULATOR_URL', None),
+        'debt': '/api/v1/application/{}/debt'.format(
             'uid_application'
-        )
+        ),
+        "payment_plan": '/api/v1/payment-plan-simulation'
     },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
@@ -206,6 +201,7 @@ START_AND_END_TIME = {
     'endTime': '23:59:59'
 }
 CALCULATOR_VERSION_PATH = "version_calculator.name"
+CALCULATOR_VERSION_HOST = "version_calculator.url"
 
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
 CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')

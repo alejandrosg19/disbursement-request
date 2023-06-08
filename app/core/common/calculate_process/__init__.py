@@ -9,17 +9,24 @@ from app.core.common.exceptions import ScopeNotFound
 from .default_calculator import CalculateProcess as DefaultCalculator
 from .movistar_calculator import CalculateProcess as MovistarCalculator
 from app.core.common.infraestructure.queryset import PrepaidQuerySet
-from app.core.common.enums import VersionsCalculator
+from app.core.common.enums import VersionsCalculator, ResourcesCalculator
 
 
 class CalculateProcess():
     def __init__(self, **args):
+        self.source = None
+        self.endpoint = ResourcesCalculator.DEBIT.value
 
         self._select_version_calculator(**args)
+
         self.calculator_versions = {
             VersionsCalculator.DEFAULT.value: DefaultCalculator,
             VersionsCalculator.MOVISTAR.value: MovistarCalculator
         }
+
+        args["source"] = self.source
+        args["endpoint"] = self.endpoint
+        args["calculator_name"] = self.calculator_type.upper()
         self.calculator = self.calculator_versions[self.calculator_type](
             **args)
 
@@ -27,7 +34,7 @@ class CalculateProcess():
         return getattr(self.calculator, name)
 
     def _select_version_calculator(self, **args):
-        self.calculator_type  = VersionsCalculator.DEFAULT.value
+        self.calculator_type = VersionsCalculator.DEFAULT.value
 
         if "disbursement" in args:
             self.calculator_type = recursive_get(
@@ -35,6 +42,15 @@ class CalculateProcess():
                 settings.CALCULATOR_VERSION_PATH,
                 default=VersionsCalculator.DEFAULT.value
             )
+            self.source = recursive_get(
+                args.get("disbursement")["calculator_config"],
+                settings.CALCULATOR_VERSION_HOST,
+                None
+            )
+
+        if "endpoint" in args:
+            if args["endpoint"] in ResourcesCalculator.values():
+                self.endpoint = args["endpoint"]
 
 
 class CreateOrUpdatePrepaidItem:

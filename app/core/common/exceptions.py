@@ -620,3 +620,9 @@ class PaymentConfNotFound(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'payment configuration not found'
+
+
+class ProductURLNotFound(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'product URL not found'

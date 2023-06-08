@@ -1,10 +1,14 @@
 
 import requests
 from config import settings, logger
-from app.core.common.utils import get_now
-from .calculator_interface import CalculatorAbstract
-from app.core.common.exceptions import CalculatorError
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.utils import get_now
+from app.core.common.enums import ResourcesCalculator
+from .calculator_interface import CalculatorAbstract
+from app.core.common.exceptions import (
+    ProductConfigNotFound,
+    ProductURLNotFound
+)
 
 
 class CalculateProcess(CalculatorAbstract):
@@ -13,6 +17,12 @@ class CalculateProcess(CalculatorAbstract):
         self.calculations_config = args.get('calculations_config')
         self.specific_date = args.get('specific_date', None)
         self.log_cal_sentry = args.get('log_cal_sentry', None)
+
+        # Calculator info
+        self.source = args.get('source', None)
+        self.endpoint = args.get('endpoint', None)
+        self.calculator_name = args.get('calculator_name', None)
+
         self.result = None
 
         if not self.specific_date:
@@ -23,19 +33,33 @@ class CalculateProcess(CalculatorAbstract):
     def process(self):
         self._initialization()
         if not self.calculations_config:
-            raise "ProductConfigNotFound"
+            raise ProductConfigNotFound
 
-        # calculations_step = self.calculations_config['calculation_steps']
-        # if calculations_step:
-        #     for step in calculations_step:
-        #         getattr(self, step)()
+        if not self.source:
+            raise ProductURLNotFound
+
+        calculations_step = self.calculations_config['calculation_steps']
+        if calculations_step:
+            for step in calculations_step:
+                getattr(self, step)()
         self._calculate()
 
         return self
 
     # Methods related with the calculation itself------------------------------
     def _initialization(self):
-        import pdb; pdb.set_trace()
+        modules_calculator = {
+            ResourcesCalculator.DEBIT.value: self._initialization_data_debit,
+            ResourcesCalculator.PAYMENT_PLAN.value: self._initialization_data_debit_payment_plan
+        }
+        modules_calculator[self.endpoint]()
+
+    def _initialization_data_debit(self):
+        self.params = {
+            'date': self.specific_date
+        }
+
+    def _initialization_data_debit_payment_plan(self):
         self.params = {
             'date': self.specific_date
         }
@@ -47,74 +71,36 @@ class CalculateProcess(CalculatorAbstract):
         pass
 
     def _calculate(self):
-        url = recursive_get(settings.SOURCES,
-                            'CALCULATOR_MOVISTAR.debt',
-                            default=False
-                            )
-
-        url = url.replace('uid_application', self.disbursement.uid)
-
-        # self.use_payment_plan_url = False if self.use_payment_plan_url in [
-        #     '0', 0, False, 'False'] else True
-
-        # if self.use_payment_plan_url:
-        #     logger.info("Usando URL del payment Plan")
-        #     url = recursive_get(settings.SOURCES,
-        #                         'CALCULATOR.payment_plan',
-        #                         default=False
-        #                         )
-        headers = {
-            'Content-Type': 'application/json'
+        modules_calculator = {
+            ResourcesCalculator.DEBIT.value: self._get_debit,
+            ResourcesCalculator.PAYMENT_PLAN.value: self._get_payment_plan,
         }
-        try:
-            if self.log_cal_sentry:
-                data_error = "Data to calculator {} disbursement:uuid {}".format(
-                    str(self.params),
-                    self.disbursement['uuid']
-                )
-                logger.info(data_error)
-            response = requests.get(
-                url,
-                params=self.params,
-                headers=headers
-            )
-            if response.status_code == 500 or response.status_code == 400:
-                error = "error: {} data send {}".format(
-                    str(response.text),
-                    str(self.params)
-                )
-                logger.error(error)
+        modules_calculator[self.endpoint]()
 
-                if self.raise_error:
-                    raise CalculatorError
-                self.error_ms_calculator = error
-                return {}
+    # TODO make wrapper error handler
+    def _get_debit(self):
+        endpoint = recursive_get(
+            settings.SOURCES,
+            f'CALCULATOR_{self.calculator_name}.{self.endpoint}',
+            default=False
+        )
+        url_format = "{}{}".format(self.source, endpoint)
+        url = url_format.replace('uid_application', self.disbursement.uid)
+        response = requests.get(
+            url,
+            params=self.params,
+            headers={
+                'Content-Type': 'application/json'
+            }
+        )
+        self.result = response.json()
 
-            self.result = response.json()
-            response.raise_for_status()
+    # TODO make wrapper error handler
+    def _get_payment_plan(self):
 
-        except requests.exceptions.RequestException as e:
-            error = 'calculator error: {}, confi: {}'.format(
-                e,
-                str(self.params)
-            )
-            logger.error(error)
-
-            if self.raise_error:
-                raise RuntimeError(error)
-            self.error_ms_calculator = error
-            return {}
-
-        except ValueError as e:
-            error = 'Calculator error {} data send: {}'.format(
-                e, self.params
-            )
-            logger.error(error)
-
-            if self.raise_error:
-                raise CalculatorError
-            self.error_ms_calculator = error
-            return {}
+        import pdb
+        pdb.set_trace()
+        pass
 
     def _amortized_payments(self):
         pass
