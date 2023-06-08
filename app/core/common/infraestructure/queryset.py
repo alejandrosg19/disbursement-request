@@ -324,14 +324,14 @@ class CreditRequestQuerySet:
                 credit_configuration = credit_request \
                     .product_config['calculator_config']['calculator_values']
                 version_calculator = credit_request \
-                    .product_config['calculator_config'].get("version_calculator", {})
+                    .product_config['calculator_config'].get("version_information", {})
 
         if not credit_configuration:
             product = ProductsModel.find({'uuid': credit_line.product_id})
             credit_configuration = (format_mongo_object(product)
                                     ['calculator_config']['calculator_values'])
             version_calculator = (format_mongo_object(product)
-                                  ['calculator_config'].get("version_calculator"))
+                                  ['calculator_config'].get("version_information"))
         return {
             'constants': credit_configuration['constants'],
             'period': credit_configuration['period'],
