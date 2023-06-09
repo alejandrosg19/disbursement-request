@@ -397,7 +397,7 @@ class BuildNotifiactionInformation:
         masked_destination_account_num = ""
 
         if disbursement.get("contact_bank", {}):
-            info_bank = disbursement.contact_bank
+            info_bank = disbursement["contact_bank"]
             destination_account_num = str(info_bank.get(
                 "destination_account_num", ""))
             masked_destination_account_num = '*' * (len(
