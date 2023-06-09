@@ -388,7 +388,7 @@ class BuildNotifiactionInformation:
             {'id': disbursement['credit_line_id']})
 
         disbursement = DisbursementQuerySet.find(
-            {'uuid': disbursement.uuid}
+            {'uuid': disbursement["uuid"]}
         )
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line.credit_request_id)
