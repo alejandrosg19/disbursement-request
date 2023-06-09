@@ -486,6 +486,7 @@ def process_disbursements_in_arrears(data_to_process):
     value_accumulated = 0
 
     # TODO use ThreadPool
+    days_late_line = 0
     for app in delinquent_disbursements:
         disbursement = DisbursementHandler.add_additional_information(
             info_disbursements={
@@ -501,9 +502,8 @@ def process_disbursements_in_arrears(data_to_process):
         mora_amount = disbursement.get("resume", {}).get("last_quota", {})
         total = disbursement.get("resume", {}).get("total", {})
         value = disbursement.get("resume", {}).get("value", {})
-        days_late_line = (
-            app.get("days_late", None)
-            if not days_late_line else days_late_line)
+        days_late = app.get("days_late", 0)
+        days_late_line = days_late if days_late > days_late_line else days_late_line
         inf_periods = {
             "periodicy": product.get("period", {}).get("type", "")
         }
