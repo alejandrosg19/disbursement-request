@@ -413,7 +413,7 @@ class BuildNotifiactionInformation:
             'email': contact.get('email', ''),
             "data_to_send": {
                 "monto_solicitado": disbursement["original_principal"],
-                "coutas": disbursement["periods"],
+                "cuotas": disbursement["periods"],
                 "nombre": name,
                 "nombre_banco": info_bank.get("destination_bank_name", "-"),
                 "tipo_cuenta": info_bank.get("destination_account_type", "-"),
