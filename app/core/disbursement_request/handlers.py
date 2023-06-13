@@ -833,7 +833,6 @@ class DisbursementHandler:
             'resume': resume,
             'pagination': info_disbursements['pagination']
         }
-
         # save response in redis______________________________________________
         DisbursementHandler.save_data_in_redis(
             response, key_process_redis)

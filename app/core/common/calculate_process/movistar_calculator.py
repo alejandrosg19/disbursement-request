@@ -153,10 +153,12 @@ class CalculateProcess(CalculatorAbstract):
                 init_date = str(parse_date(quota_before_date,
                                            no_time=True
                                            ) + datetime.timedelta(days=1))
+            items = quota.get("items", {})
             single_quota = {
                 'uuid': str(uuid.uuid4()),
                 'quota_number': number,
-                'charges': quota.get("items", {}),
+                'raw_object': quota,
+                'charges': {},
                 'start_date': init_date,
                 'payment_date': quota["payment_date"],
                 'expire_date': quota["expire_date"],
@@ -165,12 +167,57 @@ class CalculateProcess(CalculatorAbstract):
                 'late_till': None,
                 'deleted_at': None
             }
-            formatted_quotas.append(single_quota)
+            # TODO quota_value is going to chage by total_quota_value
+            quota_value = quota.get("quota_value", None)
+            total_quota_value = quota.get("total_quota_value", None)
+            single_quota["charges"]["cuota"] = quota_value
+
+            if total_quota_value:
+                single_quota["charges"]["cuota"] = total_quota_value
+
+            capital = items["capital"]
+            single_quota["charges"]["capital"] = capital["value"]
+
+            # load charges simulator
+            capital_charges = items["capital"]["charges"]
+            for name_charge, value_charge in capital_charges.items():
+                single_quota["charges"][name_charge] = value_charge["total"]
+                formatted_quotas.append(single_quota)
 
         return formatted_quotas
 
-    def accumulated(self):
-        pass
+    def accumulated(self, formatted=False):
+        # ALL current proceess are using formatted=True
+        if formatted:
+            return {
+                "last_quota_capital": 0,
+                "quota_capital": 0,
+                "total_capital": 150000,
+                "readable_charges": {
+                    "interes": {
+                        "value": 985,
+                        "taxes": 0,
+                        "total": 985
+                    },
+                    "cobranza": {
+                        "value": 0,
+                        "taxes": 0,
+                        "total": 0
+                    },
+                    "seguro": {
+                        "value": 748,
+                        "taxes": 0,
+                        "total": 748
+                    },
+                    "mora": {
+                        "value": 0,
+                        "taxes": 0,
+                        "total": 0
+                    }
+                }
+            }
+
+        return {}
 
     def payment_cascade(self):
         pass
@@ -180,13 +227,18 @@ class CalculateProcess(CalculatorAbstract):
     # Methods related with the raw response------------------------------------
 
     def payments(self):
-        pass
+        return []
 
     def payment_plan(self):
-        pass
+        return {}
 
     def to_pay_at_date(self):
-        pass
+        return {
+            'value': 43264.0,
+            'total': 193264.0,
+            'date': '2023-07-06',
+            'last_quota': 0.0
+        }
 
     def quotas_capital_and_payments_capital(self):
         pass
