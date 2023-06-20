@@ -1158,6 +1158,8 @@ class DisbursementHandler:
                 "id": payment["id"],
                 "uuid": payment["uuid"],
                 "application": payment["disbursement_id"],
+                "meta_calculate": payment["meta_calculate"],
+                "meta_charges": payment["meta_charges"],
                 "uid_application": uid_application,
                 'pay_at': str(meta_request['date']),
                 'amount': round(float(payment['original_amount']), 2),
