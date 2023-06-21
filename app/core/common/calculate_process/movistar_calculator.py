@@ -160,10 +160,12 @@ class CalculateProcess(CalculatorAbstract):
                 init_date = str(parse_date(quota_before_date,
                                            no_time=True
                                            ) + datetime.timedelta(days=1))
+            items = quota.get("items", {})
             single_quota = {
                 'uuid': str(uuid.uuid4()),
                 'quota_number': number,
-                'charges': quota.get("items", {}),
+                'raw_object': quota,
+                'charges': {},
                 'start_date': init_date,
                 'payment_date': quota["payment_date"],
                 'expire_date': quota["expire_date"],
@@ -172,18 +174,46 @@ class CalculateProcess(CalculatorAbstract):
                 'late_till': None,
                 'deleted_at': None
             }
-            formatted_quotas.append(single_quota)
+            # TODO quota_value is going to chage by total_quota_value
+            quota_value = quota.get("quota_value", None)
+            total_quota_value = quota.get("total_quota_value", None)
+            single_quota["charges"]["cuota"] = quota_value
+
+            if total_quota_value:
+                single_quota["charges"]["cuota"] = total_quota_value
+
+            capital = items["capital"]
+            single_quota["charges"]["capital"] = capital["value"]
+
+            # load charges simulator
+            capital_charges = items["capital"]["charges"]
+            for name_charge, value_charge in capital_charges.items():
+                single_quota["charges"][name_charge] = value_charge["total"]
+                formatted_quotas.append(single_quota)
 
         return formatted_quotas
 
     def accumulated(self, formatted=False):
-        content_accumulated = None
+        result = self.result
+        charges_resume = result['data']['charges_resume']
+        info_total_capital = result['data']
 
-        with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
-            content = json.load(muck_payments)
-            content_accumulated = content.get('accumulated')
+        if not formatted:
+            return charges_resume
 
-        return content_accumulated
+        # TODO add chargues capital
+        charges = charges_resume["items"]["capital"]["charges"]
+        accumulated = self._format_details(charges, 'total')
+
+        result = {}
+        result['last_quota_capital'] = info_total_capital.get(
+            "total_late_quota", 0)
+        result['quota_capital'] = charges_resume["items"]["capital"].get(
+            "quota_value", 0)
+        result['total_capital'] = charges_resume.get("total_quota", 0)
+        result['readable_charges'] = accumulated['readable_charges']
+
+        return result
 
     def payment_cascade(self, formatted=True):
         # content_payment_cascade = None
@@ -197,18 +227,56 @@ class CalculateProcess(CalculatorAbstract):
         # import pdb; pdb.set_trace()
         return result
 
-    def _format_details(self):
-        pass
+    def _format_details(self, charges, accumulated_or_cascade):
+        charges_detail = []
+        readable_charges = {}
+        charges_total = 0
+        taxes_total = 0
+        for charge_name, values in charges.items():
+            readable_charges[charge_name] = {}
+            charge_resume = {
+                'code': charge_name,
+                'name': charge_name,
+                'quantity': 1,
+                'unity_price': values[accumulated_or_cascade],
+                'base': values[accumulated_or_cascade],
+                'discount': 0,
+                'neto': values[accumulated_or_cascade],
+                'total_taxes': 0,
+                'total': values[accumulated_or_cascade],
+                'taxes': []
+            }
+            readable_charges[charge_name]['value'] = charge_resume['total']
+            readable_charges[charge_name]['taxes'] = charge_resume['total_taxes']
+            readable_charges[charge_name]['total'] = charge_resume['total']
+            taxes_total += charge_resume['total_taxes']
+            charges_total += charge_resume['total']
+            charges_detail.append(charge_resume)
+
+        final_object = {
+            'charges_total': charges_total,
+            'charges_detail': charges_detail,
+            'taxes_total': taxes_total,
+            'readable_charges': readable_charges
+        }
+
+        return final_object
     # Methods related with the raw response------------------------------------
 
     def payments(self):
-        pass
+        return []
 
     def payment_plan(self):
-        pass
+        return {}
 
     def to_pay_at_date(self):
-        pass
+        resume = self.result["data"]
+        return {
+            'value': resume["charges_resume"].get("total_quota", 0),
+            'total': resume["charges_resume"].get("total_credit", 0),
+            'date': resume["charges_resume"].get("payment_date", ""),
+            'last_quota': resume["charges_resume"].get("total_late_quota", 0)
+        }
 
     def quotas_capital_and_payments_capital(self):
         data = {

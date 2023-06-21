@@ -293,7 +293,6 @@ class CalculateProcess(CalculatorAbstract):
         result['quota_capital'] = capital_key['cuota']
         result['total_capital'] = capital_key['vigente']
         result['readable_charges'] = accumulated['readable_charges']
-
         return result
 
     def payment_cascade(self, formatted=True):
