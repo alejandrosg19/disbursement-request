@@ -1,7 +1,6 @@
 import requests
 import datetime
 import uuid
-import ast
 from config import logger
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import dictionary_nearest_date, get_now
@@ -247,8 +246,7 @@ class CalculateProcess(CalculatorAbstract):
         payments = PaymentsQuerySet.find(payments_created_at, query)
         return payments
 
-# Methods related with the response----------------------------------------
-
+    # Methods related with the response----------------------------------------
     def get_quotas(self, formatted=False):
         result = self.result
         payment_plan = result['data']['quota'][self.disbursement['uuid']]

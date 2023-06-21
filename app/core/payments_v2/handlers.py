@@ -32,7 +32,7 @@ class PaymentHandler:
             data["credit_reference"] = disbursement_id
 
         # Get payment request
-        data["save_payment"] = False
+        data["payment_processed"] = True
         _, payment_request = PaymentRun.run(data)
 
         # Run Store Payment

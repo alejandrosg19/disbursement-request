@@ -24,7 +24,7 @@ from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import (
     CalculateProcess
 )
-from app.core.common.enums import DisbursementStatus
+from app.core.common.enums import DisbursementStatus, VersionsCalculator
 from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     ProductsQuerySet,
@@ -524,7 +524,8 @@ class StorePayment:
         """
 
         amount_remain = amount_paid
-        order_of_amortization = settings.ORDER_OF_AMORTIZATION
+        order_of_amortization = settings.ORDER_OF_AMORTIZATION.get(
+            'calculator_{}'.format(VersionsCalculator.DEFAULT.value))
         amort_pos = 0
         amount_by_app = {}
         should_process = True

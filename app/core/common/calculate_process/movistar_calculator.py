@@ -1,12 +1,14 @@
 
+import json
 import requests
 import datetime
 import uuid
-from config import settings, logger
+from app.core.common.infraestructure.queryset import PaymentsQuerySet
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import get_now
 from app.core.common.utils import parse_date, meta_date
 from app.core.common.enums import ResourcesCalculator
+from config import settings
 from .calculator_interface import CalculatorAbstract
 from app.core.common.exceptions import (
     ProductConfigNotFound,
@@ -87,8 +89,8 @@ class CalculateProcess(CalculatorAbstract):
     def load_payments(self):
         pass
 
-    def _end_of_day(self):
-        pass
+    def _end_of_day(self, date):
+        return '{} 23:59:59'.format(date)
 
     def _calculate(self):
         modules_calculator = {
@@ -132,7 +134,12 @@ class CalculateProcess(CalculatorAbstract):
         return "{}{}".format(self.source, endpoint)
 
     def _amortized_payments(self):
-        pass
+        query = {
+            'disbursement_id': str(self.disbursement['id'])
+        }
+        payments_created_at = self._end_of_day(self.specific_date)
+        payments = PaymentsQuerySet.find(payments_created_at, query)
+        return payments
 
 # Methods related with the response----------------------------------------
     def get_quotas(self, formatted=False):
@@ -169,11 +176,26 @@ class CalculateProcess(CalculatorAbstract):
 
         return formatted_quotas
 
-    def accumulated(self):
-        pass
+    def accumulated(self, formatted=False):
+        content_accumulated = None
 
-    def payment_cascade(self):
-        pass
+        with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
+            content = json.load(muck_payments)
+            content_accumulated = content.get('accumulated')
+
+        return content_accumulated
+
+    def payment_cascade(self, formatted=True):
+        # content_payment_cascade = None
+
+        # with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
+        #     content = json.load(muck_payments)
+        #     content_payment_cascade = content.get('payment_cascade')
+
+        # return content_payment_cascade
+        result = self.result
+        # import pdb; pdb.set_trace()
+        return result
 
     def _format_details(self):
         pass
@@ -189,7 +211,31 @@ class CalculateProcess(CalculatorAbstract):
         pass
 
     def quotas_capital_and_payments_capital(self):
-        pass
+        data = {
+            'capital_paid_till_now': 0,
+            'covered_quotas_capital': 0
+        }
+        current_payments = self._amortized_payments()
+        if not current_payments:
+            raise data
+
+        saved_quotas = self.disbursement.quotas
+        if not saved_quotas:
+            raise data
+
+        last_payment = current_payments[-1]
+        last_payment_date = last_payment['date_at']
+
+        total_capital_paid = sum(
+            float(payment['capital']) for payment in current_payments)
+        capital_till_last_payment = sum(float(quota['charges']['capital'])
+                                        for quota in self.disbursement.quotas
+                                        if quota['start_date'] <= last_payment_date)
+
+        data['capital_paid_till_now'] = total_capital_paid
+        data['covered_quotas_capital'] = capital_till_last_payment
+
+        return data
 
     def disbursement_get_grace_period(self):
         pass
@@ -198,4 +244,34 @@ class CalculateProcess(CalculatorAbstract):
         pass
 
     def get_info_meta_calculate(self):
-        pass
+        content_get_info_meta_calculate = None
+
+        with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
+            content = json.load(muck_payments)
+            content_get_info_meta_calculate = content.get('get_info_meta_calculate')
+
+        return content_get_info_meta_calculate
+
+    # TODO make wrapper error handler
+    def send_payments(self, data):
+        self.endpoint = 'payment'
+        # url_format = self._build_url()
+        # response = requests.post(
+        #     url_format,
+        #     json=data,
+        #     headers={
+        #         'Content-Type': 'application/json'
+        #     }
+        # )
+
+        # TODO DELETE
+        response_payment = None
+        with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
+            content = json.load(muck_payments)
+            response_payment = content.get('payment')
+
+        self.result = response_payment
+        return response_payment, 200
+
+        # self.result = response.json()
+        # return self.result, response.status_code

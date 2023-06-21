@@ -56,7 +56,8 @@ SOURCES = {
             'uid_application'
         ),
         'payment_plan_test': 'https://calculator.sg-movistarmoneyempresas.co/api/v1/payment-plan-simulation',
-        "payment_plan": '/api/v1/payment-plan-simulation'
+        "payment_plan": '/api/v1/payment-plan-simulation',
+        "payment": '/api/v1/application/payment'
     },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
@@ -206,7 +207,10 @@ CALCULATOR_VERSION_HOST = "version_calculator.url"
 
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
 CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')
-ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
+ORDER_OF_AMORTIZATION = {
+    "calculator_default": ["last_quota", "value", "total"],
+    "calculator_movistar": ["total_late_quota", "total_quota", "total_credit"]
+}
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"
 PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
 REDIS_OTP_KEY = 'otp_code_'
@@ -214,3 +218,7 @@ REDIS_TIME_OUT_REVERSE = environ.get('REDIS_TIME_OUT_REVERSE', 300)
 NAME_PRODUCT_ORDINARY = "ordinario"
 PATH_CONSTANTS_CREDIT_REQUEST = "product_config.calculator_config.calculator_values.constants"
 NUMBER_THREADS_FOR_MULTITASKING = 16
+
+MUCKS = {
+    "payments": "app/core/payments_v2/mucks.json"
+}

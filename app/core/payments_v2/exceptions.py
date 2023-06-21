@@ -9,3 +9,17 @@ class PaymentOtherThanDebt(Exception):
     def __init__(self):
         self.code = 2003
         self.message = 'The value of the payment must be the same as the debt'
+
+
+class DisbursementHasNoDebtDate(Exception):
+    def __init__(self, disbursement, date):
+        self.code = 2003
+        self.message = 'The disbursement {} to date {} does not have any debt'.format(
+                    disbursement,
+                    date)
+
+
+class ErrorSendingPayment(Exception):
+    def __init__(self, msg):
+        self.code = 2003
+        self.message = 'Error sending payment, calculator msg: {}'.format(msg)
