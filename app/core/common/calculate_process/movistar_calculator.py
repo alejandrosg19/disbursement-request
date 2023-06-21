@@ -187,43 +187,64 @@ class CalculateProcess(CalculatorAbstract):
         return formatted_quotas
 
     def accumulated(self, formatted=False):
-        # ALL current proceess are using formatted=True
-        if formatted:
-            return {
-                "last_quota_capital": 0,
-                "quota_capital": 0,
-                "total_capital": 150000,
-                "readable_charges": {
-                    "interes": {
-                        "value": 985,
-                        "taxes": 0,
-                        "total": 985
-                    },
-                    "cobranza": {
-                        "value": 0,
-                        "taxes": 0,
-                        "total": 0
-                    },
-                    "seguro": {
-                        "value": 748,
-                        "taxes": 0,
-                        "total": 748
-                    },
-                    "mora": {
-                        "value": 0,
-                        "taxes": 0,
-                        "total": 0
-                    }
-                }
-            }
+        result = self.result
+        charges_resume = result['data']['charges_resume']
+        info_total_capital = result['data']
 
-        return {}
+        if not formatted:
+            return charges_resume
+
+        # TODO add chargues capital
+        charges = charges_resume["items"]["capital"]["charges"]
+        accumulated = self._format_details(charges, 'total')
+
+        result = {}
+        result['last_quota_capital'] = info_total_capital.get(
+            "total_late_quota", 0)
+        result['quota_capital'] = charges_resume["items"]["capital"].get(
+            "quota_value", 0)
+        result['total_capital'] = charges_resume.get("total_quota", 0)
+        result['readable_charges'] = accumulated['readable_charges']
+
+        return result
 
     def payment_cascade(self):
         pass
 
-    def _format_details(self):
-        pass
+    def _format_details(self, charges, accumulated_or_cascade):
+        charges_detail = []
+        readable_charges = {}
+        charges_total = 0
+        taxes_total = 0
+        for charge_name, values in charges.items():
+            readable_charges[charge_name] = {}
+            charge_resume = {
+                'code': charge_name,
+                'name': charge_name,
+                'quantity': 1,
+                'unity_price': values[accumulated_or_cascade],
+                'base': values[accumulated_or_cascade],
+                'discount': 0,
+                'neto': values[accumulated_or_cascade],
+                'total_taxes': 0,
+                'total': values[accumulated_or_cascade],
+                'taxes': []
+            }
+            readable_charges[charge_name]['value'] = charge_resume['total']
+            readable_charges[charge_name]['taxes'] = charge_resume['total_taxes']
+            readable_charges[charge_name]['total'] = charge_resume['total']
+            taxes_total += charge_resume['total_taxes']
+            charges_total += charge_resume['total']
+            charges_detail.append(charge_resume)
+
+        final_object = {
+            'charges_total': charges_total,
+            'charges_detail': charges_detail,
+            'taxes_total': taxes_total,
+            'readable_charges': readable_charges
+        }
+
+        return final_object
     # Methods related with the raw response------------------------------------
 
     def payments(self):
@@ -233,11 +254,12 @@ class CalculateProcess(CalculatorAbstract):
         return {}
 
     def to_pay_at_date(self):
+        resume = self.result["data"]
         return {
-            'value': 43264.0,
-            'total': 193264.0,
-            'date': '2023-07-06',
-            'last_quota': 0.0
+            'value': resume["charges_resume"].get("total_quota", 0),
+            'total': resume["charges_resume"].get("total_credit", 0),
+            'date': resume["charges_resume"].get("payment_date", ""),
+            'last_quota': resume["charges_resume"].get("total_late_quota", 0)
         }
 
     def quotas_capital_and_payments_capital(self):
