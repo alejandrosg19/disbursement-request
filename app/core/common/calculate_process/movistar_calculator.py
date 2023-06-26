@@ -195,6 +195,8 @@ class CalculateProcess(CalculatorAbstract):
 
     def accumulated(self, formatted=False):
         result = self.result
+        if not result['data']:
+            return {}
 
         if 'charges_resume' in result['data']:
             charges_resume = [result['data']['charges_resume']]
@@ -322,13 +324,20 @@ class CalculateProcess(CalculatorAbstract):
         return {}
 
     def to_pay_at_date(self):
-        resume = self.result["data"].get("charges_resume", {})
-        return {
-            'value': resume.get("total_credit", 0),
-            'total': resume.get("max_allowed_payment", 0),
-            'date': resume.get("payment_date", ""),
-            'last_quota': resume.get("total_late_quota", 0)
+        response = {
+            'value': 0,
+            'total': 0,
+            'date': "-",
+            'last_quota': 0
         }
+        resume = self.result["data"]
+        if resume:
+            resume = resume.get("charges_resume", {})
+            response['value'] = resume.get("total_credit", 0)
+            response['total'] = resume.get("max_allowed_payment", 0)
+            response["date"] = resume.get("payment_date", "")
+            response['last_quota']: resume.get("total_late_quota", 0)
+        return response
 
     def quotas_capital_and_payments_capital(self):
         data = {
