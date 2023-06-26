@@ -322,12 +322,12 @@ class CalculateProcess(CalculatorAbstract):
         return {}
 
     def to_pay_at_date(self):
-        resume = self.result["data"]
+        resume = self.result["data"].get("charges_resume", {})
         return {
-            'value': resume["charges_resume"].get("total_quota", 0),
-            'total': resume["charges_resume"].get("total_credit", 0),
-            'date': resume["charges_resume"].get("payment_date", ""),
-            'last_quota': resume["charges_resume"].get("total_late_quota", 0)
+            'value': resume.get("total_credit", 0),
+            'total': resume.get("max_allowed_payment", 0),
+            'date': resume.get("payment_date", ""),
+            'last_quota': resume.get("total_late_quota", 0)
         }
 
     def quotas_capital_and_payments_capital(self):
