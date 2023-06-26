@@ -1,7 +1,5 @@
-
-import redis
 from functools import wraps
-from config import logger
+from config import logger, redis
 
 
 def handle_exceptions_payments(function):
@@ -18,4 +16,5 @@ def handle_exceptions_payments(function):
                 self.error,
                 e
             ))
+            raise
     return wrapper

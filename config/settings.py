@@ -219,6 +219,6 @@ NAME_PRODUCT_ORDINARY = "ordinario"
 PATH_CONSTANTS_CREDIT_REQUEST = "product_config.calculator_config.calculator_values.constants"
 NUMBER_THREADS_FOR_MULTITASKING = 16
 
-MUCKS = {
-    "payments": "app/core/payments_v2/mucks.json"
+AMORTIATION_TYPE = {
+    "calculator_movistar": ["reduce_quota", "reduce_time", "reduce_debt"]
 }
