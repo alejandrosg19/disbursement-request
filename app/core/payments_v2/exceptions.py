@@ -23,3 +23,11 @@ class ErrorSendingPayment(Exception):
     def __init__(self, msg):
         self.code = 2003
         self.message = 'Error sending payment, calculator msg: {}'.format(msg)
+
+
+class NotDisbursementsForPaymentRequest(Exception):
+    def __init__(self, payment_id):
+        self.code = 2003
+        self.message = 'There are no disbursements for the payment request: {}'.format(
+            payment_id
+        )

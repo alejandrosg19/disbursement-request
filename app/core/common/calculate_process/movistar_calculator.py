@@ -1,15 +1,15 @@
 
-import json
-import requests
-import datetime
 import uuid
-from app.core.common.infraestructure.queryset import PaymentsQuerySet
-from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.utils import get_now
-from app.core.common.utils import parse_date, meta_date
-from app.core.common.enums import ResourcesCalculator
+import datetime
+import requests
+from config import logger
 from config import settings
 from .calculator_interface import CalculatorAbstract
+from app.core.common.enums import ResourcesCalculator
+from app.core.common.utils import parse_date, meta_date
+from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.infraestructure.queryset import PaymentsQuerySet
+from app.core.common.utils import add_or_substract_time, get_now, long_date
 from app.core.common.exceptions import (
     ProductConfigNotFound,
     ProductURLNotFound
@@ -195,37 +195,85 @@ class CalculateProcess(CalculatorAbstract):
 
     def accumulated(self, formatted=False):
         result = self.result
-        charges_resume = result['data']['charges_resume']
-        info_total_capital = result['data']
+
+        if 'charges_resume' in result['data']:
+            charges_resume = [result['data']['charges_resume']]
+        else:
+            charges_resume = result['data']
 
         if not formatted:
             return charges_resume
 
         # TODO add chargues capital
-        charges = charges_resume["items"]["capital"]["charges"]
-        accumulated = self._format_details(charges, 'total')
-
-        result = {}
-        result['last_quota_capital'] = info_total_capital.get(
-            "total_late_quota", 0)
-        result['quota_capital'] = charges_resume["items"]["capital"].get(
-            "quota_value", 0)
-        result['total_capital'] = charges_resume.get("total_quota", 0)
-        result['readable_charges'] = accumulated['readable_charges']
+        sum_values = self._sum_values_quotas(charges_resume, ['date'])
+        charges = sum_values['charges']
+        result = self._format_details(charges, 'total')
+        result['capital_paid'] = sum_values['amortized_capital']
 
         return result
 
     def payment_cascade(self, formatted=True):
-        # content_payment_cascade = None
-
-        # with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
-        #     content = json.load(muck_payments)
-        #     content_payment_cascade = content.get('payment_cascade')
-
-        # return content_payment_cascade
         result = self.result
-        # import pdb; pdb.set_trace()
+
+        if 'charges_resume' in result['data']:
+            # when consulting debt
+            charges_resume = [result['data']['charges_resume']]
+        else:
+            # when a payment is amortized
+            charges_resume = result['data']
+
+        if not formatted:
+            return charges_resume
+
+        # TODO add chargues capital
+        sum_values = self._sum_values_quotas(charges_resume, ['date'])
+        charges = sum_values['charges']
+
+        if 'charges_resume' in result['data']:
+            # when consulting debt
+            result = self._format_details(charges, 'value')
+        else:
+            # when a payment is amortized
+            result = self._format_details(charges, 'amortized')
+
+        result['capital_paid'] = sum_values['amortized_capital']
+
         return result
+
+    # Add the values ​​of the two dictionaries of 'capital' and 'capital_iva' from the calculator's answer
+    def _sum_values_quotas(self, quotas, skip_values):
+        charges = {}
+        for quota in quotas:
+            for _, value in quota['items'].items():
+                charges = self._sum_values_charges(value, charges, skip_values)
+
+        return charges
+
+    def _sum_values_charges(self, data_calculator, charges, skip_values):
+        new_charges = charges
+        data = data_calculator
+
+        for key, value in data.items():
+            if isinstance(value, dict):
+                new_charges[key] = new_charges[key] if key in new_charges else {}
+                continue
+
+            if key not in new_charges:
+                new_charges[key] = value
+            else:
+                new_charges[key] += value
+
+        for key, value in data['charges'].items():
+            if key not in new_charges['charges']:
+                new_charges['charges'][key] = {}
+
+            for sub_key, sub_value in data['charges'][key].items():
+                if (sub_key not in new_charges['charges'][key]) or (sub_key in skip_values):
+                    new_charges['charges'][key][sub_key] = sub_value
+                else:
+                    new_charges['charges'][key][sub_key] += sub_value
+
+        return new_charges
 
     def _format_details(self, charges, accumulated_or_cascade):
         charges_detail = []
@@ -233,6 +281,9 @@ class CalculateProcess(CalculatorAbstract):
         charges_total = 0
         taxes_total = 0
         for charge_name, values in charges.items():
+            if accumulated_or_cascade not in values:
+                values[accumulated_or_cascade] = 0
+
             readable_charges[charge_name] = {}
             charge_resume = {
                 'code': charge_name,
@@ -264,6 +315,7 @@ class CalculateProcess(CalculatorAbstract):
     # Methods related with the raw response------------------------------------
 
     def payments(self):
+        # get amortized payments from calculator
         return []
 
     def payment_plan(self):
@@ -311,35 +363,53 @@ class CalculateProcess(CalculatorAbstract):
     def disbursement_get_exception_date(self):
         pass
 
+    # It is done after making a payment
     def get_info_meta_calculate(self):
-        content_get_info_meta_calculate = None
+        result = self.result
 
-        with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
-            content = json.load(muck_payments)
-            content_get_info_meta_calculate = content.get('get_info_meta_calculate')
+        if 'charges_resume' in result['data']:
+            return {}
 
-        return content_get_info_meta_calculate
+        self.consult_debt()
 
-    # TODO make wrapper error handler
+        return {
+            # "paymentPlan": ?? ,
+            "paymentsDone": self.payments(),
+            "todayToPay": self.to_pay_at_date()
+        }
+
     def send_payments(self, data):
         self.endpoint = 'payment'
-        # url_format = self._build_url()
-        # response = requests.post(
-        #     url_format,
-        #     json=data,
-        #     headers={
-        #         'Content-Type': 'application/json'
-        #     }
-        # )
+        url_format = self._build_url()
+        response = requests.post(
+            url_format,
+            json=data,
+            headers={
+                'Content-Type': 'application/json'
+            }
+        )
+        self.result = response.json()
+        if response.status_code == 500 or response.status_code == 400 or not self.result['data']:
+            error = "Error send payment: {} url: {} data send {}".format(
+                str(response.text),
+                str(url_format),
+                str(data)
+            )
+            logger.error(error)
+            return response.text, 500
 
-        # TODO DELETE
-        response_payment = None
-        with open(settings.MUCKS.get('payments'), 'r') as muck_payments:
-            content = json.load(muck_payments)
-            response_payment = content.get('payment')
+        return self.result, response.status_code
 
-        self.result = response_payment
-        return response_payment, 200
+    # It is done after making a payment
+    def consult_debt(self):
+        expire_date_quota_paid = self.result['data'][-1]['expire_date']
 
-        # self.result = response.json()
-        # return self.result, response.status_code
+        # TODO 10 days are added for the new calculator query due to their bug, but only 1 day should be added
+        new_specific_date = add_or_substract_time(
+            parse_date(long_date(expire_date_quota_paid)),
+            {"days": 10},
+            "sum"
+        )
+        self.specific_date = meta_date(new_specific_date, True)
+        self.endpoint = ResourcesCalculator.DEBIT.value
+        self.process()
