@@ -486,6 +486,7 @@ def process_disbursements_in_arrears(data_to_process):
     value_accumulated = 0
 
     # TODO use ThreadPool
+    days_late_line = 0
     for app in delinquent_disbursements:
         disbursement = DisbursementHandler.add_additional_information(
             info_disbursements={
@@ -501,9 +502,8 @@ def process_disbursements_in_arrears(data_to_process):
         mora_amount = disbursement.get("resume", {}).get("last_quota", {})
         total = disbursement.get("resume", {}).get("total", {})
         value = disbursement.get("resume", {}).get("value", {})
-        days_late_line = (
-            app.get("days_late", None)
-            if not days_late_line else days_late_line)
+        days_late = app.get("days_late", 0)
+        days_late_line = days_late if days_late > days_late_line else days_late_line
         inf_periods = {
             "periodicy": product.get("period", {}).get("type", "")
         }
@@ -674,7 +674,6 @@ def generate_payment_report():
         payment_sheet.cell(row=1, column=col_num).value = header
 
     logger.info("Running task generate_payment_report")
-    payments = PaymentsQuerySet.find_all({})
 
     row_disbursements = 2
     row_payments = 2
@@ -682,53 +681,42 @@ def generate_payment_report():
     interes_amount = 0
     iva_amount = 0
     disbursments_saved = []
-    credit_line_to_exclude = ["104000604389",
-                              "104000000943"]
-    for pay in payments:
-        disbusement = DisbursementQuerySet.find({"id": pay["disbursement_id"]})
+
+    query = {
+        "flow_state__in": ["request-disbursed",
+                           "request-paid"],
+        "credit_line_id__nin": ["62474070ab7831daf52fec7f",
+                                "62473e5466aa7e65752fec84"
+                                ]
+    }
+    disbursments = DisbursementQuerySet.find_all(query)
+    for disbursment in disbursments:
+
         credit_line = CreditLinesQuerySet.find(
-            {"id": disbusement.credit_line_id})
-        if str(credit_line.uid) in credit_line_to_exclude:
-            continue
-
-        meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
-        meta_calculate = bytes_to_json(meta_calculate)
-        meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
-        meta_charges = bytes_to_json(meta_charges)
-        if meta_charges:
-            for charge in meta_charges:
-                if charge.get("name", None) == "interes":
-                    interes = charge
-
-        interes_amount = interes.get("neto", 0)
-        iva_amount = interes.get("total_taxes", 0)
-
-        if not disbusement:
-            continue
+            {"id": disbursment.credit_line_id}
+        )
         if not credit_line:
             continue
 
-        original_amount = float(pay["original_amount"])
-        capital = float(pay["capital"])
         general_information = {
             'Linea de Credito': credit_line.uid,
             'ID de cliente': credit_line.credit_request_id,
-            'Fecha de desembolso': str(disbusement.plan_start_date),
-            'ID de desembolso': disbusement.uid,
-            'Valor del desembolso': disbusement.original_principal,
+            'Fecha de desembolso': str(disbursment.plan_start_date),
+            'ID de desembolso': disbursment.uid,
+            'Valor del desembolso': disbursment.original_principal,
             #
-            'Fecha en la que se aplico el pago': pay["date_at"],
-            'ID de pago': pay["id"],
-            'Valor pagado': f"{original_amount:.2f}",
-            'Capital': f"{capital:.2f}",
-            'Interes': interes_amount,
-            'Iva': iva_amount,
+            'Fecha en la que se aplico el pago': "",
+            'ID de pago': "",
+            'Valor pagado': "",
+            'Capital': "",
+            'Interes': "",
+            'Iva': "",
             'Cuotas en mora': "",
-            'Dias en mora': disbusement.days_late if disbusement.days_late else 0
+            'Dias en mora': disbursment.days_late if disbursment.days_late else 0
         }
         quotas_info = []
         count_late = 0
-        for quota in disbusement.quotas:
+        for quota in disbursment.quotas:
             if quota['is_late'] == 1:
                 count_late += 1
 
@@ -742,8 +730,9 @@ def generate_payment_report():
                 'Pago plazo (valor total a pagar x cuota)': charges["cuota"],
             })
         general_information['Cuotas en mora'] = count_late
+
         # Disbursment sheet
-        if disbusement.uid not in disbursments_saved:
+        if disbursment.uid not in disbursments_saved:
             for key, value in general_information.items():
                 if key in headers_disbursement:
                     column_index = headers_disbursement.index(key) + 1
@@ -756,15 +745,43 @@ def generate_payment_report():
                     disbursment_sheet.cell(
                         row=row_disbursements, column=column_index).value = value
                 row_disbursements += 1
-            disbursments_saved.append(disbusement.uid)
+            disbursments_saved.append(disbursment.uid)
 
-        # Payment sheet
-        for key, value in general_information.items():
-            if key in headers_payments:
-                column_index = headers_payments.index(key) + 1
-                payment_sheet.cell(
-                    row=row_payments, column=column_index).value = value
-        row_payments += 1
+        payments = PaymentsQuerySet.find_all({
+            "disbursement_id": str(disbursment.id)
+        })
+        for pay in payments:
+            credit_line = CreditLinesQuerySet.find(
+                {"id": disbursment.credit_line_id})
+            if not credit_line:
+                continue
+
+            # meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
+            # meta_calculate = bytes_to_json(meta_calculate)
+            meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
+            meta_charges = bytes_to_json(meta_charges)
+            if meta_charges:
+                for charge in meta_charges:
+                    if charge.get("name", None) == "interes":
+                        interes = charge
+
+            interes_amount = interes.get("neto", 0)
+            iva_amount = interes.get("total_taxes", 0)
+            original_amount = float(pay["original_amount"])
+            capital = float(pay["capital"])
+            general_information['Fecha en la que se aplico el pago'] = pay["date_at"]
+            general_information['ID de pago'] = pay["id"]
+            general_information["Capital"] = f"{capital:.2f}"
+            general_information["Interes"] = interes_amount
+            general_information["Iva"] = iva_amount
+            general_information['Valor pagado'] = f"{original_amount:.2f}"
+            # Payment sheet
+            for key, value in general_information.items():
+                if key in headers_payments:
+                    column_index = headers_payments.index(key) + 1
+                    payment_sheet.cell(
+                        row=row_payments, column=column_index).value = value
+            row_payments += 1
 
     name_file = "report.xlsx"
     file_path = "{}{}{}".format(

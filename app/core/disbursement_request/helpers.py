@@ -318,6 +318,9 @@ class BuildNotifiactionInformation:
                 credit_request = format_mongo_object(credit_request)
                 hook = credit_request.get(
                     "form_process", {}).get("credit", {}).get("hook", "")
+                contact = BuildNotifiactionInformation.get_info_contact(
+                    credit_line.credit_request_id)
+
         product = ProductsQuerySet.find({
             "uuid": disbursement["product_id"]
         })
@@ -384,14 +387,17 @@ class BuildNotifiactionInformation:
         credit_line = CreditLinesQuerySet.find(
             {'id': disbursement['credit_line_id']})
 
+        disbursement = DisbursementQuerySet.find(
+            {'uuid': disbursement["uuid"]}
+        )
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line.credit_request_id)
 
         info_bank = {}
         masked_destination_account_num = ""
 
-        if disbursement.get("bank_info", {}):
-            info_bank = disbursement.bank_info
+        if disbursement.contact_bank:
+            info_bank = disbursement["contact_bank"]
             destination_account_num = str(info_bank.get(
                 "destination_account_num", ""))
             masked_destination_account_num = '*' * (len(
@@ -406,8 +412,8 @@ class BuildNotifiactionInformation:
             'name': name,
             'email': contact.get('email', ''),
             "data_to_send": {
-                "monto_solicitado": disbursement.get('original_principal', ''),
-                "coutas": disbursement.get("periods", []),
+                "monto_solicitado": disbursement["original_principal"],
+                "cuotas": disbursement["periods"],
                 "nombre": name,
                 "nombre_banco": info_bank.get("destination_bank_name", "-"),
                 "tipo_cuenta": info_bank.get("destination_account_type", "-"),

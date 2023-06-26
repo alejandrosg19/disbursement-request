@@ -22,7 +22,8 @@ from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     PaymentsQuerySet,
     DisbursementQuerySet,
-    CreditLinesRequestQuerySet
+    CreditLinesRequestQuerySet,
+    CreditRequestQuerySet
 )
 from app.core.common.exceptions import (
     ContactNotFound,
@@ -190,6 +191,15 @@ class CreditLineHandler:
             raise InvalidQuotas
 
         info_credit_request = data.get("info_credit_request", {})
+        if not info_credit_request:
+            info_credit_request = data.get("credit_request", {})
+
+        if info_credit_request:
+            if not CreditRequestQuerySet.find({
+                "code": info_credit_request.get("code", None)
+            }):
+                _ = CreditRequestQuerySet.save_data(info_credit_request)
+
         credit_request = CreditProccess.find_and_save_credit_request(
             data.get('credit_request_id', None), info_credit_request)
 
