@@ -325,12 +325,13 @@ class BuildNotifiactionInformation:
             "uuid": disbursement["product_id"]
         })
         name = contact.get('name', '')
-        snipett = f"{name}, el desembolso de tu crédito ¡ha sido exitoso!"
+        snipett = "El dinero ya está en tu cuenta bancaria"
         return {
             'slug': environ.get("SLUG_SUCCESSFUL_PURCHASES",
                                 "waldos-motos-compra-exitosa"),
             'name': name,
             'email': contact.get('email', ''),
+            'email_subject': f"{name}, el desembolso de tu crédito ¡ha sido exitoso!",
             "data_to_send": {
                 "nombre": name,
                 "name_store": disbursement.get("meta_info", {}).get("store", ""),
@@ -357,14 +358,15 @@ class BuildNotifiactionInformation:
 
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line.credit_request_id)
-
+        name = contact.get('name', '')
         return {
             'slug': environ.get("SLUG_FAILED_DISBURSEMENT",
                                 "aliatu-desembolso-fallido-alianza"),
-            'name': contact.get('name', ''),
+            'name': name,
+            'email_subject': f"{name}, El desembolso de tu crédito fue fallido",
             'email': contact.get('email', ''),
             "data_to_send": {
-                "nombre": contact.get('name', ''),
+                "nombre": name,
                 "snipett": "Te invitamos a conocer las posibles razones",
             }
         }
@@ -405,12 +407,13 @@ class BuildNotifiactionInformation:
             ) + destination_account_num[-4:]
 
         name = contact.get('name', '')
-        snipett = f"{name}, ¡Tu dinero va en camino!"
+        snipett = "Muy pronto lo recibirás"
         return {
             'slug': environ.get("SLUG_IN_PROCESS_DISBURSEMENT",
                                 "aliatu-tu-desembolso-esta-en-proceso"),
             'name': name,
             'email': contact.get('email', ''),
+            'email_subject': f"{name}, ¡Tu dinero va en camino!",
             "data_to_send": {
                 "monto_solicitado": disbursement["original_principal"],
                 "cuotas": disbursement["periods"],
@@ -661,12 +664,12 @@ class BuildNotifiactionInformation:
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line["credit_request_id"])
         name = contact.get("name", "")
-
         return {
             'slug': environ.get("SLUG_SUCCESS_PAYMENT",
                                 "lineru-lite-pago-exitoso"),
             'name': name,
             'email': contact.get('email', ''),
+            'email_subject': f"{name}, gracias por tu pago oportuno",
             "data_to_send": {
                 "id_linea": credit_line["uid"],
                 "nombre": name,
