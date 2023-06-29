@@ -401,6 +401,7 @@ class CreditRequestModel(DynamicDocument):
     def save_data(data):
         record = CreditRequestModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
