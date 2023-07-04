@@ -89,7 +89,6 @@ class StorePayment:
 
         # Create or update base payment --------------------------------------
         list_disbursement_processed = []
-        list_payments_to_send = []
         for disbursement in self.disbursements:
             single_amortization = self.amortization.get(
                 "amount_by_app", {}).get(str(disbursement.id))
@@ -98,23 +97,21 @@ class StorePayment:
                 # it means there is no payment for the disbursement
                 continue
 
-            payment = self.create_or_update_base_payment(
+            self.create_or_update_base_payment(
                 disbursement,
                 single_amortization
             )
 
-            list_payments_to_send.append({
+            list_disbursement_processed.append({
                 "uid": disbursement.uid,
-                "disbursement_id": str(disbursement.id),
-                "payment": payment})
-            list_disbursement_processed.append(disbursement)
+                "disbursement_id": str(disbursement.id)
+            })
 
         # 4* Validate and store  ----------------------------------------------
         self.validate_and_save_disbursements_and_paymets(
-            list_disbursement_processed,
-            list_payments_to_send)
+            list_disbursement_processed)
 
-    def get_disbursements(self):
+    def get_disbursements(self) -> None:
         """ [Get get_disbursements by disbursement_id or credit_line]
         """
         filter_date = '{} {}'.format(
@@ -307,8 +304,8 @@ class StorePayment:
         }
 
     def create_or_update_base_payment(self,
-                                      disbursement,
-                                      single_amortization) -> object:
+                                      disbursement: object,
+                                      single_amortization: dict) -> object:
         """_summary_
 
         Args:
@@ -357,8 +354,7 @@ class StorePayment:
 
     @handle_exceptions_payments
     def validate_and_save_disbursements_and_paymets(self,
-                                                    disbursement_processed,
-                                                    list_payments_to_send
+                                                    disbursement_processed: list,
                                                     ) -> None:
         """_summary_
 
@@ -371,11 +367,10 @@ class StorePayment:
         """
         self.session = Session()
 
-        for dict_payment in list_payments_to_send:
-            uid = dict_payment["uid"]
+        for dict_payment in disbursement_processed:
+            disbursement_uid = dict_payment["uid"]
             disbursement_id = dict_payment["disbursement_id"]
-            payment = dict_payment["payment"]
-            self.send_payment(uid, payment)
+            self.send_payment(disbursement_uid, disbursement_id)
             self.update_payment(disbursement_id)
 
         self.update_payment_request(self.amortization)
@@ -388,7 +383,9 @@ class StorePayment:
 
         self.session.commit()
 
-    def send_payment(self, disbursement_uid, payment) -> None:
+    def send_payment(self,
+                     disbursement_uid: str,
+                     disbursement_id: str) -> None:
         """_summary_
 
         Args:
@@ -398,6 +395,7 @@ class StorePayment:
             ErrorSendingPayment: Error sending payment to calculator
         """
         data_payment = {}
+        payment = self.find_payment(disbursement_id)
 
         # TODO review key 'calculator', validate opción 1 or 2 depends on what?
         data_payment = {
@@ -415,7 +413,7 @@ class StorePayment:
         if code != 200:
             raise ErrorSendingPayment(json.loads(response)['message'])
 
-    def update_payment(self, disbursement_id) -> object:
+    def update_payment(self, disbursement_id: str) -> object:
 
         """_summary_
 
@@ -427,15 +425,7 @@ class StorePayment:
         """
         calculator_info_obj = self.info_cal
 
-        query_payment = {
-            "payment_request_id": self.payment_request_id,
-            "disbursement_id": str(disbursement_id),
-            "deleted_at": None
-        }
-
-        # GET last payment from app -------------------------------------------
-        payment = self.session.query(Payments).filter_by(
-            **query_payment).order_by(desc(Payments.created_at)).first()
+        payment = self.find_payment(disbursement_id)
 
         if not payment:
             self.error = "Payment not found"
@@ -444,10 +434,15 @@ class StorePayment:
 
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
+
+        # save the calculator answer here, because in get_info_meta_calculate
+        # recalculate the debt ______________________________________________
+        response_calculator = calculator_info_obj.result
         meta_calculate = calculator_info_obj.get_info_meta_calculate()
         last_paid_to_capital = charges_detail.get("capital_paid", 0)
-        # GET capital paid till last full updated payment in db and quotas covered by
-        # that last payment
+
+        # GET capital paid till last full updated payment in db and quotas
+        # covered by that last payment____________________________________
         quotas_and_payments_capital_sum = calculator_info_obj.quotas_capital_and_payments_capital()
         capital_paid_total = quotas_and_payments_capital_sum[
             'capital_paid_till_now'] + last_paid_to_capital
@@ -460,6 +455,9 @@ class StorePayment:
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
         charges_detail['lastPaidToCapital'] = last_paid_to_capital
         payment.capital = charges_detail['lastPaidToCapital']
+
+        # Store answer calculator in meta_calculate____________________________
+        meta_calculate["responseCalculator"] = response_calculator
 
         # Store in AWS --------------------------------------------------------
         query_payment = {
@@ -498,7 +496,20 @@ class StorePayment:
 
         return payment
 
-    def update_payment_request(self, algorithm_result) -> None:
+    def find_payment(self, disbursement_id: str) -> object:
+        query_payment = {
+            "payment_request_id": self.payment_request_id,
+            "disbursement_id": str(disbursement_id),
+            "deleted_at": None
+        }
+
+        # GET last payment from app -------------------------------------------
+        payment = self.session.query(Payments).filter_by(
+            **query_payment).order_by(desc(Payments.created_at)).first()
+
+        return payment
+
+    def update_payment_request(self, algorithm_result: dict) -> None:
         """_summary_
 
         Args:
