@@ -1,4 +1,3 @@
-# import redis
 import json
 import uuid
 from sqlalchemy import desc
@@ -432,13 +431,14 @@ class StorePayment:
             self.extra = calculator_info_obj.calculator_object
             raise ValueError
 
+        meta_calculate = {}
         # GET calculate and compare values ------------------------------------
         charges_detail = calculator_info_obj.payment_cascade(True)
 
         # save the calculator answer here, because in get_info_meta_calculate
         # recalculate the debt ______________________________________________
         response_calculator = calculator_info_obj.result
-        meta_calculate = calculator_info_obj.get_info_meta_calculate()
+        # meta_calculate = calculator_info_obj.get_info_meta_calculate()
         last_paid_to_capital = charges_detail.get("capital_paid", 0)
 
         # GET capital paid till last full updated payment in db and quotas
@@ -449,7 +449,7 @@ class StorePayment:
         capital_paid_in_advance = capital_paid_total - \
             quotas_and_payments_capital_sum['covered_quotas_capital']
         debt_left = calculator_info_obj.accumulated(True)
-        debt_left['today_to_pay'] = meta_calculate['todayToPay']
+        # debt_left['today_to_pay'] = meta_calculate['todayToPay']
         debt_left['capital_paid_in_advance'] = 0 if capital_paid_in_advance <= 0 else capital_paid_in_advance
         payment.debt_left = json.dumps(debt_left)
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)
