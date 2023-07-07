@@ -8,6 +8,7 @@ from config import settings
 from app.core.common.exceptions import ScopeNotFound
 from .default_calculator import CalculateProcess as DefaultCalculator
 from .movistar_calculator import CalculateProcess as MovistarCalculator
+from .DemoCalculator import CalculateProcess as DemoCalculator
 from app.core.common.infraestructure.queryset import PrepaidQuerySet
 from app.core.common.enums import VersionsCalculator, ResourcesCalculator
 
@@ -16,12 +17,11 @@ class CalculateProcess():
     def __init__(self, **args):
         self.source = None
         self.endpoint = ResourcesCalculator.DEBIT.value
-
         self._select_version_calculator(**args)
-
         self.calculator_versions = {
             VersionsCalculator.DEFAULT.value: DefaultCalculator,
-            VersionsCalculator.MOVISTAR.value: MovistarCalculator
+            VersionsCalculator.MOVISTAR.value: MovistarCalculator,
+            VersionsCalculator.LINERU_LITE.value: DemoCalculator
         }
 
         args["source"] = self.source
