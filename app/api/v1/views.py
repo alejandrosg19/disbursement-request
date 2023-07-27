@@ -17,6 +17,7 @@ from app.core.credit_line.handlers import CreditLineHandler
 from app.core.products.purchase.process import PurchaseProcess
 from app.core.credit_request.handlers import CreditRequestHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.template.handlers import TemplateHandler
 from sentry_sdk import (
     capture_message,
     configure_scope
@@ -1603,6 +1604,50 @@ class TaskView:
         data = request.params if request.params else {}
         try:
             result = TasksHandler.purge(data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+
+class TemplateView:
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Templates']
+    )
+    def on_post(self, request, response, name_template):
+        """
+        Create/update template
+        """
+        data = request.media
+        try:
+            result = TemplateHandler.create(name_template, data)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_get(self, _, response, name_template):
+        """
+        Create/update template
+        """
+        try:
+            result = TemplateHandler.get(name_template)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    def on_put(self, request, response, name_template):
+        """
+        Create/update template
+        """
+        data = request.media
+        try:
+            result = TemplateHandler.update(name_template, data)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
