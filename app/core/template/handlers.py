@@ -7,6 +7,8 @@ class TemplateHandler:
     @staticmethod
     def get(name) -> object:
         template = TemplateQuerySet.find({"name": name})
+        if not template:
+            raise TemplateNotFound(name)
         return template["data"] if template else []
 
     @staticmethod

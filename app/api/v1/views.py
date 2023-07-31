@@ -104,6 +104,7 @@ from app.api.v1.serializers.credit_request import (
     AcceptDennyUpdateRequestResponse,
     AcceptDennyUpdateRequestSerializer,
 )
+from app.api.v1.serializers.template import EmailTemplateSerializer
 
 
 def _handle_exception(error, back_trace):
@@ -1612,11 +1613,11 @@ class TaskView:
 
 class TemplateView:
     @api.validate(
-        json=None,
+        json=EmailTemplateSerializer,
         resp=Response(
-            HTTP_200=None,
+            HTTP_200=EmailTemplateSerializer,
             HTTP_403=None
-        ), tags=['Templates']
+        ), tags=['Emails']
     )
     def on_post(self, request, response, name_template):
         """
@@ -1630,6 +1631,13 @@ class TemplateView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=None,
+        resp=Response(
+            HTTP_200=EmailTemplateSerializer,
+            HTTP_403=None
+        ), tags=['Emails']
+    )
     def on_get(self, _, response, name_template):
         """
         Create/update template
@@ -1641,6 +1649,13 @@ class TemplateView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        json=EmailTemplateSerializer,
+        resp=Response(
+            HTTP_200=EmailTemplateSerializer,
+            HTTP_403=None
+        ), tags=['Emails']
+    )
     def on_put(self, request, response, name_template):
         """
         Create/update template
