@@ -728,7 +728,8 @@ def generate_payment_report():
             charges = quota["charges"]
             quotas_info.append({
                 'Plazo (# cuota 1-6)': quota["quota_number"],
-                'Fecha programada para el pago de la cuota': quota["payment_date"].replace("-", "/"),
+                'Fecha programada para el pago de la cuota': quota[
+                    "payment_date"].replace("-", "/"),
                 'Capital a cubrir x cuota': charges["capital"],
                 'Interes a cubrir x cuota': charges["interes"],
                 'IVA del interes a pagar x cuota': charges.get("iva", 0),
