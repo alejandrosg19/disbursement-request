@@ -440,9 +440,13 @@ class BuildNotifiactionInformation:
         credit_line = CreditLinesQuerySet.find({"uid": credit_line["uid"]})
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line["credit_request_id"])
+        credit_request = CreditRequestQuerySet.find({
+            "code": credit_line["credit_request_id"]})
 
         name = contact.get('name', '')
         credit_line_amount = float(credit_line["base"])
+        hook = float(credit_request["approve_amount"].get("hook", 0))
+        pay = float(credit_request["approve_amount"].get("pay", 0))
         return {
             'slug': environ.get("SLUG_CREDIT_LINE_CREATED",
                                 "credito-listo-para-uso"),
@@ -451,11 +455,11 @@ class BuildNotifiactionInformation:
             'email_subject': f"{name}, tienes listo el crédito para tu moto 🤩",
             "data_to_send": {
                 "name": name,
-                "motorcycle": "motorcycle",
+                "motorcycle": credit_request["approve_amount"].get("motorcycle"),
                 "capital": '{:,.0f}'.format(credit_line_amount).replace(',', '.'),
-                "hook": "hook",
+                "hook": f"{hook:.2f}",
                 "periods": credit_line["max_quotas_allowed"],
-                "quota": "quota",
+                "quota": f"{pay:.2f}",
                 "snipett": "Corre a pagar tu anticipo. Pronto estarás rodando en tu nueva moto.",
             }
         }
