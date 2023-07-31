@@ -15,7 +15,8 @@ from app.core.common.models.mongo import (
     CreditLinesArrearModel,
     TmpData,
     TmpDataLinesPublish,
-    UpdateCreditRequestModel
+    UpdateCreditRequestModel,
+    TemplateModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -127,6 +128,19 @@ class ContactQuerySet:
 
         return result
 
+
+class TemplateQuerySet:
+    @staticmethod
+    def find(query):
+        return TemplateModel.find(query)
+    
+    @staticmethod
+    def save_record(data):
+        return TemplateModel.save_record(data)
+
+    @staticmethod
+    def update(record, data):
+        return TemplateModel.update(record, data)
 
 class DisbursementQuerySet:
     @staticmethod

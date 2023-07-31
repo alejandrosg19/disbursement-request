@@ -89,6 +89,8 @@ class CreditLineHandler:
         contact, _, _ = get_base_records(params)
         product_uuid = params.get('params', {}).get('product', '')
         credit_line_uid = params.get('params', {}).get('credit_line', '')
+        credit_line_uid = params.get('params', {}).get('credit_line', '')
+        credit_request = params.get('params', {}).get('credit_request', '')
 
         if product_uuid:
             product = ProductsQuerySet.find({'uuid': product_uuid})
@@ -99,6 +101,15 @@ class CreditLineHandler:
             credit_line = CreditLineHandler \
                 .get_credit_line(contact['id'], product['uuid'])
 
+            if credit_request:
+                query = {
+                    "credit_request_id": credit_request,
+                    "product_id": product_uuid
+                }
+                credit_line = CreditLinesQuerySet.check_if_exist(
+                    query,
+                    []
+                )
             if not credit_line:
                 raise CreditLineNotFound
 
@@ -238,7 +249,9 @@ class CreditLineHandler:
         extra_information_webhook[product['uuid']]['credit_line'] = str(uid)
         ComponentsHandler(
             notification_types=[
-                NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value
+                NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value,
+                NotificationType.EMAIL_CREDIT_LINE_CREATED.value
+
             ],
             credit_line=record,
             extra_information=extra_information_webhook

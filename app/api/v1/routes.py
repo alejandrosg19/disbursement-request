@@ -15,6 +15,8 @@ from .views import FindOrCreateContactView
 from .views import PaymentsView
 from .views import ExternalIntegrationView
 from .views import CommandsView
+from .views import TemplateView
+
 
 routes = {
     # health
@@ -318,5 +320,7 @@ routes = {
     '/api/v1/update_request/accept_denny/{uid}': {
         'view': CreditRequestView(),
         'suffix': 'accept_denny_update_request'
-    }
+    },
+    # Templates
+    '/api/v1/template/{name_template}': TemplateView()
 }
