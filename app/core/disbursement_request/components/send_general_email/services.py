@@ -49,6 +49,7 @@ class Service:
         for email in emails_to_send:
             data_to_map = TemplateQuerySet.find({"name": email})
             if not data_to_map:
+                logger.error(f"Email name {email} not found")
                 continue
 
             response = update_data_map(
