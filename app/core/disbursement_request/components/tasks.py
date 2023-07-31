@@ -24,6 +24,25 @@ def email_successful_purchase(**kwargs):
 
 
 @celery_app.task()
+def email_credit_line_created(**kwargs):
+    """[summary]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    print("vaaa")
+    disbursement = kwargs.get('disbursement', None)
+    data = BuildNotifiactionInformation.email_credit_line_created(
+        **kwargs)
+    EmailService.run(
+        disbursement=disbursement,
+        data_to_send=data,
+    )
+
+
+@celery_app.task()
 def email_successful_purchases(**kwargs):
     """[Waldos]
         kwargs: {

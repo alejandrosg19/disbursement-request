@@ -620,3 +620,9 @@ class PaymentConfNotFound(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'payment configuration not found'
+
+
+class TemplateNotFound(Exception):
+    def __init__(self, id):
+        self.code = 400
+        self.message = f'template {id} not found'

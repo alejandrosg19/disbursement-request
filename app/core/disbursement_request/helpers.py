@@ -428,6 +428,39 @@ class BuildNotifiactionInformation:
         }
 
     @staticmethod
+    def email_credit_line_created(**kwargs):
+        """[summary]
+            kwargs: {
+                "disbursement" : dict
+                "extra_information": dict
+
+            }
+        """
+        credit_line = kwargs.get('credit_line', None)
+        credit_line = CreditLinesQuerySet.find({"uid": credit_line["uid"]})
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line["credit_request_id"])
+
+        name = contact.get('name', '')
+        credit_line_amount = float(credit_line["base"])
+        return {
+            'slug': environ.get("SLUG_CREDIT_LINE_CREATED",
+                                "credito-listo-para-uso"),
+            'name': name,
+            'email': contact.get('email', ''),
+            'email_subject': f"{name}, tienes listo el crédito para tu moto 🤩",
+            "data_to_send": {
+                "name": name,
+                "motorcycle": "motorcycle",
+                "capital": '{:,.0f}'.format(credit_line_amount).replace(',', '.'),
+                "hook": "hook",
+                "periods": credit_line["max_quotas_allowed"],
+                "quota": "quota",
+                "snipett": "Corre a pagar tu anticipo. Pronto estarás rodando en tu nueva moto.",
+            }
+        }
+
+    @staticmethod
     def email_partial_refund(**kwargs):
         # TODO fix duplicate code
         """[summary]

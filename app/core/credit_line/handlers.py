@@ -249,7 +249,9 @@ class CreditLineHandler:
         extra_information_webhook[product['uuid']]['credit_line'] = str(uid)
         ComponentsHandler(
             notification_types=[
-                NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value
+                NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value,
+                NotificationType.EMAIL_CREDIT_LINE_CREATED.value
+
             ],
             credit_line=record,
             extra_information=extra_information_webhook

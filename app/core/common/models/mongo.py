@@ -1145,3 +1145,31 @@ class PaymentTypes(BaseDocument, Document):
         pay_type = PaymentTypes.objects.filter(**query).first()
 
         return format_mongo_object(pay_type)
+
+
+class TemplateModel(BaseDocument, Document):
+    name = StringField(unique=True)
+    data = DictField(required=True)
+
+    @staticmethod
+    def save_record(data):
+        record = TemplateModel(**data)
+        record.save()
+        return format_mongo_object(record) if record else None
+
+    @staticmethod
+    def find(query):
+        query['deleted_at'] = None
+        record = TemplateModel.objects.filter(**query).first()
+        return format_mongo_object(record) if record else []
+
+    @staticmethod
+    def find_all():
+        records = TemplateModel.objects.all()
+        return [format_mongo_object(record) for record in records]
+
+    @staticmethod
+    def update(query, data):
+        record = TemplateModel.objects(**query).modify(**data)
+        NotifyTransaction.notify(record)
+        return record.reload()

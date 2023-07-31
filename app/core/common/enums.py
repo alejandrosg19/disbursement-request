@@ -167,6 +167,7 @@ class NotificationType(Enum):
     EMAIL_SUCCESSFULL_PURCHASES = "email_successful_purchases"
     EMAIL_FAILED_PURCHASE = "email_failed_purchase"
     EMAIL_PARTIAL_REFUND = "email_partial_refund"
+    EMAIL_CREDIT_LINE_CREATED = "email_credit_line_created"
     EMAIL_FULL_REFUND = "email_full_refund"
     SUCCESSFULL_PAYMENT_CREDIT_LINE = "success_payment_credit_line"
 
