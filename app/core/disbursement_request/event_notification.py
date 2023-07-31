@@ -59,8 +59,8 @@ class EventNotification:
         # bus data publication
         data_to_send = {
             "params": {
-                "email":environ.get("SLUG_PAYMENT_NEXT_TO_DEFEAT",
-                                    "aliatu-se-acerca-tu-fecha-de-pago"),
+                "email": environ.get("SLUG_PAYMENT_NEXT_TO_DEFEAT",
+                                     "aliatu-se-acerca-tu-fecha-de-pago"),
                 "data": message,
                 "to": {
                     name: email

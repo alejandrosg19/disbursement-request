@@ -133,7 +133,7 @@ class TemplateQuerySet:
     @staticmethod
     def find(query):
         return TemplateModel.find(query)
-    
+
     @staticmethod
     def save_record(data):
         return TemplateModel.save_record(data)
@@ -141,6 +141,7 @@ class TemplateQuerySet:
     @staticmethod
     def update(record, data):
         return TemplateModel.update(record, data)
+
 
 class DisbursementQuerySet:
     @staticmethod

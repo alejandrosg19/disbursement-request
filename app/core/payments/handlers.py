@@ -271,8 +271,8 @@ class PaymentsHandler:
             payment_method = PaymentMethodsSqlQuerySet.find(
                 {"id": payment_request['payment_method_id']})
 
-            data_info = ("Re amorization payments: \n\n" +
-                         "Payment: {}\nPayment Request: {}\nPayment Method: {}").format(
+            data_info = ("Re amorization payments: \n\n" + "Payment:"
+                         "{}\nPayment Request: {}\nPayment Method: {}").format(
                 dict_pay,
                 payment_request,
                 payment_method
