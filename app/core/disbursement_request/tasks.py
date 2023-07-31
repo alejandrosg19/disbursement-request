@@ -451,9 +451,17 @@ def process_disbursements_in_arrears(data_to_process):
 
     credit_line_object = CreditLinesQuerySet.get_by_line({'id': line_id})
     credit_line = format_mongo_object(credit_line_object)
-    credit_request = format_mongo_object(CreditRequestQuerySet.find(
-        {'code': credit_line.get('credit_request_id')}))
+    credit_request_id = credit_line.get('credit_request_id', None)
+    credit_request = format_mongo_object(CreditRequestQuerySet.find({
+        'code': credit_request_id}))
 
+    if not credit_request:
+        data_update = {
+            "status": CreditLinesArrearTypes.PROCESSED.value,
+            "error": f"Credit request {credit_request_id} not found"
+        }
+        CreditLinesArrearQuerySet.update(query, data_update)
+        return
     contact, product_object, _ = get_base_records({
         'contactId': credit_line.get('contact_id'),
         'productId': credit_line.get('product_id')
