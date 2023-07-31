@@ -249,6 +249,7 @@ class VersionsCalculator(Enum):
     DEFAULT = "default"
     MOVISTAR = "movistar"
     LINERU_LITE = "demo"
+    WALDOS_MOTOS = "waldos_motos"
 
     @staticmethod
     def values():
