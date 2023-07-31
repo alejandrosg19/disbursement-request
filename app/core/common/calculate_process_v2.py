@@ -1,6 +1,6 @@
 import requests
 from constants_and_utils.utils.helpers import recursive_get
-from config import logger, settings
+from config import settings
 from app.core.common.utils import get_now
 from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
 

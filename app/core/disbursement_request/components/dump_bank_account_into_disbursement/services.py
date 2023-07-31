@@ -34,7 +34,7 @@ class Service:
             "destination_bank_key": account.get("bank_uuid", "N/A"),
             "destination_bank_name": account.get("bank_name", "N/A"),
             "destination_account_type": account.get("account_type", "N/A"),
-            "destination_account_num":  account.get("account_number_clean", "N/A"),
+            "destination_account_num": account.get("account_number_clean", "N/A"),
             "origin_bank_name": "N/A",
             "origin_account_type": "N/A",
             "origin_account_num": "N/A",

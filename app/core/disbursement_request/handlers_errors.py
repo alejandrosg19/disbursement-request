@@ -14,7 +14,7 @@ def handle_exceptions_credit_arrears(function):
                 "id": args[0]['process_id']
             }
             data_update = {
-                "status":  CreditLinesArrearTypes.ERROR.value,
+                "status": CreditLinesArrearTypes.ERROR.value,
                 "error": str(e),
                 "error_date": parse_date(get_now(False), False),
             }

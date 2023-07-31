@@ -576,7 +576,7 @@ class UpdateRequestPending(Exception):
 class AddingMoreConstantsIsNotAllowed(Exception):
     def __init__(self, constant):
         self.code = 400
-        self.message = (f"It is not allowed to add new constants ({constant}) to those already " +
+        self.message = (f"It is not allowed to add new constants ({constant}) to those already "
                         "previously configured in the credit application")
 
 

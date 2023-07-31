@@ -1,6 +1,5 @@
 import json
 import openpyxl
-import copy
 from config.settings import AWS
 from os import environ
 from celery import shared_task
@@ -36,9 +35,7 @@ from app.core.common.infraestructure.queryset import (
     PrepaidQuerySet,
     ProductsQuerySet,
     CreditLinesArrearQuerySet,
-    PaymentsQuerySet,
-    PaymentRequestSqlQuerySet,
-    PaymentMethodsSqlQuerySet
+    PaymentsQuerySet
 )
 from app.core.common.utils import bytes_to_json
 

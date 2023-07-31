@@ -2,7 +2,6 @@ from datetime import date
 from typing import Any, Optional, List
 from pydantic import BaseModel, Field
 from app.api.v1.messages_handler import message_handler
-from app.api.v1.serializers.credit_line import CreditLinesResponse
 from app.api.v1.serializers.payments import (
     CalculatorConfig,
     DayPay,

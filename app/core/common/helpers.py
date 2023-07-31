@@ -257,7 +257,7 @@ def calculate_items_per_page(conf_pages, num_items) -> dict:
         return query_per_page
 
     pages = math.ceil(
-        float(total_items_with_out_principal_page)/items_per_page)
+        float(total_items_with_out_principal_page) / items_per_page)
 
     init_page = 2
     page_from = items_principal_page
