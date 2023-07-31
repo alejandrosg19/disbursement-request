@@ -202,11 +202,12 @@ class CreditRequestHandler:
         query_update = disbursement_utils \
             .query_update_calculator_config(field_query, data_update)
 
-        CreditRequestQuerySet.update({'code': code_credit_request}, query_update)
+        CreditRequestQuerySet.update(
+            {'code': code_credit_request}, query_update)
 
         return {
-                'uid': uid,
-                'code_credit_request': code_credit_request,
-                'data_update': data_update,
-                'msg': 'update request accepted successfully'
+            'uid': uid,
+            'code_credit_request': code_credit_request,
+            'data_update': data_update,
+            'msg': 'update request accepted successfully'
         }

@@ -15,7 +15,7 @@ def field_handler(field: str, req: str = None) -> Field:
             req,
             example="53c63eb6-d6b2-48e1-aa29-3c2b914d3215",
             description=message_handler('DISBURSEMENT_UUID')),
-        'PERIODS':  Field(
+        'PERIODS': Field(
             req,
             example=2,
             description=message_handler('AMOUNT_QUOTAS')),
@@ -23,7 +23,7 @@ def field_handler(field: str, req: str = None) -> Field:
             req,
             example=500000,
             description=message_handler('TOTAL_DISBURSEMENT_VALUE')),
-        'START_DATE':  Field(
+        'START_DATE': Field(
             req,
             example=message_handler('TEST_DATE'),
             description=message_handler('DISBURSEMENT_START_DATE')),
@@ -51,7 +51,7 @@ def field_handler(field: str, req: str = None) -> Field:
             req,
             example=message_handler('TEST_NAME'),
             description="Contact name"),
-        'CUSTOMER_NAME':  Field(
+        'CUSTOMER_NAME': Field(
             req,
             example=message_handler('TEST_NAME'),
             description="Customer name"),

@@ -138,7 +138,7 @@ class DisbursementHandler:
 
         if calculator_rules:
             input_data = {
-                "periodos_constant":  int(data.get('numberOfPeriods'))
+                "periodos_constant": int(data.get('numberOfPeriods'))
             }
             array_rules = literal_eval(calculator_rules)
             for single_rule in array_rules:
@@ -241,7 +241,7 @@ class DisbursementHandler:
             raise CreditRequestNotFound
 
         params = {
-            "productId":  credit_line.product_id,
+            "productId": credit_line.product_id,
             "contactId": 0
         }
         return DisbursementHandler.payment_plan(
@@ -748,8 +748,7 @@ class DisbursementHandler:
 
                     if with_calculations and (
                             disbursement.flow_state
-                            in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR
-                            or check_states_in_cal):
+                            in settings.DISBURSEMENT_STATES_TO_CONSULT_CALCULATOR or check_states_in_cal):
                         calculate_instance = CalculateProcess(
                             contact=contact,
                             product=product,
@@ -1118,8 +1117,10 @@ class DisbursementHandler:
             if int(float(payment['original_amount'])) <= 0:
                 continue
 
-            if (not payment_request or
-                    (payment_request and payment_request.get('id', None) != payment["payment_request_id"])):
+            if (not payment_request or (
+                payment_request and payment_request.get(
+                    'id', None) != payment[
+                    "payment_request_id"])):
                 payment_request = PaymentRequestSqlQuerySet.find({
                     "id": payment["payment_request_id"]
                 })
@@ -2428,7 +2429,7 @@ class DisbursementHandler:
             }
 
         return falcon.HTTP_200, {
-            "response":  calculate_instance.result,
+            "response": calculate_instance.result,
             "data_sent": calculate_instance.calculator_object
         }
 
