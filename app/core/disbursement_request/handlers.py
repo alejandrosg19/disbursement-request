@@ -945,7 +945,8 @@ class DisbursementHandler:
                 if payment_request.get("payment_method_id", None):
                     payment_method = PaymentMethodsSqlQuerySet \
                         .find({'id': payment_request['payment_method_id']})
-                    payment_gateway = payment_method['name']
+                    payment_gateway = payment_method.get(
+                        "name") if payment_method else "-"
 
             data = {
                 'id': pay['id'],
