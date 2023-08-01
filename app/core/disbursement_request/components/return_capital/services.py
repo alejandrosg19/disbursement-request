@@ -13,10 +13,11 @@ from app.core.common.infraestructure.queryset import (
 class Service:
     @staticmethod
     def run(**kwargs):
+        data = kwargs.get('data', {})
         disbursement = kwargs.get('disbursement')
         credit_line = Service.get_credit_line(disbursement.credit_line_id)
         disbursement = Service.close_disbursement(disbursement)
-        Service.update_credit_line(credit_line, disbursement)
+        Service.update_credit_line(credit_line, disbursement, data)
 
         return disbursement
 
@@ -43,7 +44,8 @@ class Service:
         return DisbursementQuerySet.update(record, data_to_update)
 
     @staticmethod
-    def update_credit_line(credit_line: dict, disbursement: object):
+    def update_credit_line(credit_line: dict, disbursement: object, data: object):
+        action = data.get('action', None)
         amount_enabled = credit_line['amount_enabled'] + float(disbursement.principal)
         balance = credit_line['balance'] - float(disbursement.principal)
 
@@ -60,7 +62,8 @@ class Service:
             product.allow_capital_reuse,
             balance,
             amount_enabled,
-            update_credit_line
+            update_credit_line,
+            action
         )
 
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)
