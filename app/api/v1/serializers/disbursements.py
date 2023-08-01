@@ -41,7 +41,7 @@ class GeneralInfoDisbursement(BaseModel):
     contact_forms: Optional[ContactForms]
     concept: Optional[str] = Field(
         None,
-        example="Example concept",
+        example="Example concept 3",
         description="Concept")
     principal: int = Field(
         None,
@@ -83,7 +83,7 @@ class CreateDisbursementSerializer(BaseModel):
     startDate: date = field_handler('START_DATE', req=...)
     concept: str = Field(
         ...,
-        example="Example concept",
+        example="Example concept 1",
         description="Concept by which the disbursement is created")
 
 
@@ -535,7 +535,7 @@ class GeneralInfoResponseSerializer(BaseModel):
                         },
                         "contact_bank": {},
                         "contact_forms": {},
-                        "concept": "Example concept",
+                        "concept": "Example concept 2",
                         "meta_info": {},
                         "principal": 500000.0,
                         "original_principal": 500000.0,

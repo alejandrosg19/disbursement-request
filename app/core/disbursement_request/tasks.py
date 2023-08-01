@@ -369,7 +369,7 @@ def update_days_lates() -> dict:
                         reference_type=ReferenceTypes.CREDIT_ARREARS
                     )
 
-                    # TODO this event will be called on demand from admin
+                    # this event will be called on demand from admin
                     # EventNotification.notify_billing_credit_note(
                     #     disbursement=disbursement,
                     #     last_payments=None,
@@ -490,7 +490,6 @@ def process_disbursements_in_arrears(data_to_process):
     total_accumulated = 0
     value_accumulated = 0
 
-    # TODO use ThreadPool
     days_late_line = 0
     for app in delinquent_disbursements:
         disbursement = DisbursementHandler.add_additional_information(
