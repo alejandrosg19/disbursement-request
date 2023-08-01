@@ -44,10 +44,11 @@ class DisbursementHandler:
         company_name = product.company.get("name", "")
 
         company_name = product.company.get("name", "")
+        credit_line = random.randint(1000000, 2000000)
         data_to_send = {
             "calculator": company_name.lower(),
-            "credit_line": random.randint(1000000, 2000000),
-            "params": calculator_constants,
+            "credit_line": credit_line,
+            "params": calculator_constants
         }
         data_to_send["params"]["charges"] = product.charges
         if device_iva in ["true", True, 1]:

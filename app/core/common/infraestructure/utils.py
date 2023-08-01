@@ -181,14 +181,15 @@ class disbursement_utils:
 
     @staticmethod
     def generate_random_number_in_range(number_length):
-        array_nums = [random.randint(0, 9) for _ in range(number_length)]
-        uid_candidate = ''.join([str(num) for num in array_nums])
-        return uid_candidate
+        min_value = 10 ** (number_length - 1)
+        max_value = 10 ** number_length - 1
+        random_number = random.randint(min_value, max_value)
+        return random_number
 
     @staticmethod
     def generate_random_number(prefix):
         array_nums = [random.randint(0, 9) for _ in range(6)]
-        uid_candidate = str(prefix) + ''.join([str(num) for num in array_nums])
+        uid_candidate = str(prefix) + ''.join(str(num) for num in array_nums)
         return uid_candidate
 
 
@@ -226,13 +227,13 @@ class number_luhn:
         low_limit = 999
         mid_limit = 999999
         high_limit = 999999999
-        num = random.randint(1, 9)
-        if num >= 1 and num <= 3:
-            num = random.randint(1, low_limit)
-        elif num >= 4 and num <= 6:
-            num = random.randint(1000, mid_limit)
-        else:
-            num = random.randint(1000000, high_limit)
+
+        choices = [
+            random.randint(1, low_limit),
+            random.randint(1000, mid_limit),
+            random.randint(1000000, high_limit)
+        ]
+        num = random.choice(choices)
         num = str(prefix) + str(num).rjust(len(str(high_limit)), '0')
         return num
 
