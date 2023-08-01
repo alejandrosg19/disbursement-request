@@ -1,4 +1,4 @@
-import random
+import secrets
 from app.core.common.enums import CreditLineStatus
 from app.core.common import utils
 
@@ -183,12 +183,13 @@ class disbursement_utils:
     def generate_random_number_in_range(number_length):
         min_value = 10 ** (number_length - 1)
         max_value = 10 ** number_length - 1
-        random_number = random.randint(min_value, max_value)
+        random_number = secrets.randbelow(
+            max_value - min_value + 1)
         return random_number
 
     @staticmethod
     def generate_random_number(prefix):
-        array_nums = [random.randint(0, 9) for _ in range(6)]
+        array_nums = [secrets.randbelow(10) for _ in range(6)]
         uid_candidate = str(prefix) + ''.join(str(num) for num in array_nums)
         return uid_candidate
 
@@ -227,13 +228,12 @@ class number_luhn:
         low_limit = 999
         mid_limit = 999999
         high_limit = 999999999
-
         choices = [
-            random.randint(1, low_limit),
-            random.randint(1000, mid_limit),
-            random.randint(1000000, high_limit)
+            secrets.randbelow(low_limit) + 1,
+            secrets.randbelow(mid_limit - 1000 + 1) + 1000,
+            secrets.randbelow(high_limit - 1000000 + 1) + 1000000
         ]
-        num = random.choice(choices)
+        num = secrets.choice(choices)
         num = str(prefix) + str(num).rjust(len(str(high_limit)), '0')
         return num
 

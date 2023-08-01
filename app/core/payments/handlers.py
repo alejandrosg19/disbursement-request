@@ -1,4 +1,4 @@
-import random
+import secrets
 import importlib
 from config import logger
 from bson.objectid import ObjectId
@@ -264,7 +264,7 @@ class PaymentsHandler:
 
         for pay in payments:
             dict_pay = as_dict(pay)
-            reference = random.randint(100000, 10000000)
+            reference = secrets.randbelow(10000000 - 100000 + 1) + 100000
 
             payment_request = PaymentRequestSqlQuerySet.find(
                 {"id": dict_pay['payment_request_id']})

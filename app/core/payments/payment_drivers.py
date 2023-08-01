@@ -141,7 +141,7 @@ class Bancolombia(PaymentDriver):
         return self.PAYMENT_METHOD_ID
 
     def get_data_signature(self):
-        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+        return hashlib.sha256(self.get_json().encode('utf-8')).hexdigest()
 
     def valid_signature(self):
         return True
@@ -174,10 +174,16 @@ class CommonManual(PaymentDriver):
         }
         if 'is_debit' in incoming_data:
             self.data['is_debit'] = incoming_data['is_debit']
-        super().__init__(self.data, incoming_data, child_class_name, payment_method_id)
+        super().__init__(
+            self.data,
+            incoming_data,
+            child_class_name,
+            payment_method_id
+        )
 
     def get_data_signature(self):
-        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+        return hashlib.sha256(self.get_json().encode(
+            'utf-8')).hexdigest()
 
     def valid_signature(self):
         return True
@@ -442,7 +448,7 @@ class HipotheticalBank(PaymentDriver):
                          self.__class__.__name__, payment_method_id)
 
     def get_data_signature(self):
-        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+        return hashlib.sha256(self.get_json().encode('utf-8')).hexdigest()
 
     def valid_signature(self):
         return True
