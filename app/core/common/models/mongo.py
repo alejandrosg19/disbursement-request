@@ -973,15 +973,6 @@ class PaymentRequest(BaseDocument, Document):
         return format_mongo_object(payment_request) if payment_request else None
 
     @staticmethod
-    def find_by_query(query, get_obj=None):
-        query['deleted_at'] = None
-        payment_request = PaymentRequest.objects.filter(**query).first()
-
-        if get_obj:
-            return payment_request
-        return format_mongo_object(payment_request) if payment_request else None
-
-    @staticmethod
     def find_all_by_query(query):
         payment_request = PaymentRequest.objects.filter(**query)
         return json.loads(payment_request.to_json()) if payment_request else {}
