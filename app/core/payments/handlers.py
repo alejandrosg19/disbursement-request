@@ -87,7 +87,7 @@ class PaymentsHandler:
         query = {
             "sign": params.get("sign")
         }
-        payment_req = PaymentRequestSqlQuerySet.find_by_query(query)
+        payment_req = PaymentRequestSqlQuerySet.find(query)
 
         if not payment_req:
             return "payment_req not found"

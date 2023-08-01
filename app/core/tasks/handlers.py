@@ -58,6 +58,7 @@ class TasksHandler:
 
         return f"success run {mdel}"
 
+    @staticmethod
     def calculator_api(request: dict) -> str:
         """_summary_
 

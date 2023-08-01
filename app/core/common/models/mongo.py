@@ -920,9 +920,9 @@ class Payments(BaseDocument, Document):
 
     @staticmethod
     def get_duplicate_payments():
-
+        match = "$match"
         result = Payments._get_collection().aggregate([
-            {'$match': {
+            {match: {
                 'deleted_at': None
             }},
             {'$group': {
@@ -930,7 +930,7 @@ class Payments(BaseDocument, Document):
                         'disbursement_id': '$disbursement_id'},
                 'count_payments': {'$sum': 1}
             }},
-            {'$match': {
+            {match: {
                 'count_payments': {'$gt': 1}
             }},
         ])
@@ -1044,6 +1044,7 @@ class PaymentRequest(BaseDocument, Document):
 
     @staticmethod
     def get_unprocessed_payments():
+        first = '$first'
         record = PaymentRequest._get_collection().aggregate(
             [
                 {'$match': {
@@ -1053,9 +1054,9 @@ class PaymentRequest(BaseDocument, Document):
                  },
                 {'$group': {
                     '_id': '$credit_line_id',
-                    'id': {'$first': '$_id'},
-                    'credit_line_id': {'$first': '$credit_line_id'},
-                    'date_to_calculate': {'$first': '$date_to_calculate'}, }
+                    'id': {first: '$_id'},
+                    'credit_line_id': {first: '$credit_line_id'},
+                    'date_to_calculate': {first: '$date_to_calculate'}, }
                  },
                 {
                     '$sort': {

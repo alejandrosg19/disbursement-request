@@ -36,7 +36,6 @@ def get_base_records(params) -> tuple:
                     'productId': {}
                     'disbursedId': {}
                 }
-
     Returns:
         (contact, product, disbursement) or error not found
     """
@@ -105,7 +104,7 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_key
 
 
 def html_to_pdf(
-        data_render: dict = {},
+        data_render: dict = None,
         base_template: str = None,
         name_final_pdf_file=None,
         footer_file=None,

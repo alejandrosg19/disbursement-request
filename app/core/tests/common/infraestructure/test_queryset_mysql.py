@@ -444,7 +444,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         }
 
         # Run
-        result = PaymentRequestSqlQuerySet.find_by_query(query, as_obj)
+        result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
         assert type(result) == PaymentRequest
@@ -496,7 +496,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         expected.update(no_required_fields)
 
         # Run
-        result = PaymentRequestSqlQuerySet.find_by_query(query, as_obj)
+        result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
         assert type(result) == dict

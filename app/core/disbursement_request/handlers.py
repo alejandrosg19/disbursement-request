@@ -926,7 +926,7 @@ class DisbursementHandler:
         return itemized_charges
 
     @staticmethod
-    def get_formatted_payments(payments: object) -> list:
+    def get_formatted_payments(payments: list) -> list:
         json_payments = []
         for pay in payments:
             meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
@@ -1108,7 +1108,7 @@ class DisbursementHandler:
         }
 
     @staticmethod
-    def format_payments(payments: dict, disbursements: object) -> list:
+    def format_payments(payments: list, disbursements: list) -> list:
         list_paymests = []
         payment_request = None
         meta_request = None

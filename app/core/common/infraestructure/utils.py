@@ -46,14 +46,14 @@ class credit_line_utils:
         num_quotas = int(quotas)
         max_range = int(max_quotas) + 1
         min_range = int(min_quotas)
-        if not (num_quotas in range(min_range, max_range)):
+        if num_quotas not in range(min_range, max_range):
             num_quotas = None
         return num_quotas
 
     @staticmethod
     def valid_days(days):
         pay_day = int(days)
-        if not (pay_day in range(1, (28 + 1))):
+        if pay_day not in range(1, (29)):
             pay_day = None
         return pay_day
 

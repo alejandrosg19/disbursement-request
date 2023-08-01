@@ -85,7 +85,7 @@ class NotifyTransaction:
                 quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
 
         if contract_name == "PrepaidsModel":
-            if len(data["items"]["prepaid"]) < 3:  # TODO change, make dinamyc
+            if len(data["items"]["prepaid"]) < 3:
                 return
 
         send_notify_transaction.delay(data, contract_name)

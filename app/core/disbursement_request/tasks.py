@@ -642,12 +642,13 @@ def generate_payment_report():
     workbook = openpyxl.Workbook()
     disbursment_sheet = workbook.active
     disbursment_sheet.title = "Desembolsos"
+    disbursement_value = 'Valor del desembolso'
     headers_disbursement = [
         'Linea de Credito',
         'ID de cliente',
         'Fecha de desembolso',
         'ID de desembolso',
-        'Valor del desembolso',
+        disbursement_value,
         'Plazo (# cuota 1-6)',
         'Fecha programada para el pago de la cuota',
         'Capital a cubrir x cuota',
@@ -664,7 +665,7 @@ def generate_payment_report():
         'ID de cliente',
         'Fecha de desembolso',
         'ID de desembolso',
-        'Valor del desembolso',
+        disbursement_value,
         'Fecha en la que se aplico el pago',
         'ID de pago',
         'Valor pagado',
@@ -707,7 +708,7 @@ def generate_payment_report():
             'ID de cliente': credit_line.credit_request_id,
             'Fecha de desembolso': str(disbursment.plan_start_date),
             'ID de desembolso': disbursment.uid,
-            'Valor del desembolso': disbursment.original_principal,
+            disbursement_value: disbursment.original_principal,
             #
             'Fecha en la que se aplico el pago': "",
             'ID de pago': "",

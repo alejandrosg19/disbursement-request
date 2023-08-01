@@ -64,6 +64,9 @@ class ReleaseCapital:
             if not payments:
                 continue
 
+            if not isinstance(payments, list):
+                continue
+
             paid_capital_disbursement = get_capital_paid(payments)
             paid_capital += paid_capital_disbursement
             last_payments = payments[-1]
