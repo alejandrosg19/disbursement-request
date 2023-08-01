@@ -5,10 +5,10 @@ from config import settings
 from operator import itemgetter
 from config.settings import AWS
 from app.core.common.helpers import html_to_pdf
-from app.core.common.enums import CreditLineStatus
 from app.core.common.utils import format_mongo_object
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
+from app.core.common.enums import CreditLineStatus, DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet, DisbursementQuerySet, CreditLinesQuerySet, ProductsQuerySet
 )
@@ -35,7 +35,8 @@ def get_capital_paid(payments: object) -> float:
 def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
                                       balance: float,
                                       amount_enabled: float,
-                                      update_credit_line: dict
+                                      update_credit_line: dict,
+                                      action: str = None
                                       ) -> dict:
     """[summary]
 
@@ -49,7 +50,7 @@ def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
         dict: [information to update the line]
     """
 
-    if allow_capital_reuse:
+    if allow_capital_reuse or action == DisbursementStatus.REJECTED.value:
         update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
     elif balance < 2:
         update_credit_line['state'] = CreditLineStatus.PAID.value
