@@ -335,6 +335,10 @@ class DisbursementHandler:
             contact['id'],
             product['uuid']
         )
+
+        if not credit_line:
+            raise CreditLineNotFound
+
         _ = CreditProccess.find_and_save_credit_request(
             credit_line.credit_request_id)
 

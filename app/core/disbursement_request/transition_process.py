@@ -8,7 +8,7 @@ from app.core.disbursement_request.exceptions import IncorrectState
 class TransitionProcess:
     def __init__(self, **args):
         self.disbursement = args.get('disbursement')
-        self.data = args.get('data')
+        self.data = args.get('data', {})
         self.product = args.get('product')
         self.transitions = args.get('transitions')
         self.params = args.get('params')
@@ -38,6 +38,7 @@ class TransitionProcess:
     def _execute_actions(self, actions):
         if actions:
             for action, params in actions.items():
+                self.data['action'] = self.params.get('state', None)
                 module_instance = self._get_module(action)
                 self.disbursement = module_instance.run(
                     disbursement=self.disbursement,
