@@ -369,7 +369,6 @@ def update_days_lates() -> dict:
                         reference_type=ReferenceTypes.CREDIT_ARREARS
                     )
 
-                    # TODO this event will be called on demand from admin
                     # EventNotification.notify_billing_credit_note(
                     #     disbursement=disbursement,
                     #     last_payments=None,
