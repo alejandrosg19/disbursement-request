@@ -50,10 +50,12 @@ def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
         dict: [information to update the line]
     """
 
-    if allow_capital_reuse or action == DisbursementStatus.REJECTED.value:
+    if allow_capital_reuse:
         update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
     elif balance < 2:
-        update_credit_line['state'] = CreditLineStatus.PAID.value
+        update_credit_line['state'] = (CreditLineStatus.REJECTED.value
+                                       if action == DisbursementStatus.REJECTED.value
+                                       else CreditLineStatus.PAID.value)
         update_credit_line['is_active'] = False
 
     return update_credit_line
