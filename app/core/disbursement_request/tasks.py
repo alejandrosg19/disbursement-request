@@ -657,7 +657,6 @@ def generate_payment_report():
     # payment keys
     payment_id = 'ID de pago'
     value_paid = 'Valor pagado'
-    value_paid = 'Valor pagado'
     capital_key = 'Capital'
     interes_key = 'Interes'
     ins_in_arrears = 'Cuotas en mora'
