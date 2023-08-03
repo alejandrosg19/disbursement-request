@@ -111,45 +111,6 @@ class PaymentDriver:
         pass  # NOSONAR
 
 
-class Bancolombia(PaymentDriver):
-    """[summary]
-        'Driver example'
-        {
-            'date': '2021-02-02',
-            'amount': '230000',
-            'reference': 103383758017,
-            'is_debit': 'true',
-            'user': '2423'
-        }
-    """
-    data = {}
-
-    def __init__(self, incoming_data, payment_method_id) -> None:
-        self.data = {
-            'date': incoming_data['date'],
-            'amount': incoming_data['amount'],
-            'reference': incoming_data['reference'],
-            'payment_reference': incoming_data['payment_reference'],
-            'is_debit': 'False'
-        }
-        if 'is_debit' in incoming_data:
-            self.data['is_debit'] = incoming_data['is_debit']
-        super().__init__(self.data, incoming_data,
-                         self.__class__.__name__, payment_method_id)
-
-    def get_payment_method_id(self):
-        return self.PAYMENT_METHOD_ID
-
-    def get_data_signature(self):
-        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
-
-    def valid_signature(self):
-        return True
-
-    def transaction_approved(self):
-        return True
-
-
 class CommonManual(PaymentDriver):
     """[summary]
         'Driver example'
@@ -165,10 +126,13 @@ class CommonManual(PaymentDriver):
     data = {}
 
     def __init__(self, incoming_data, child_class_name, payment_method_id) -> None:
+        reference = incoming_data.get("disbursement_id", None)
+        if not reference:
+            reference = incoming_data['credit_reference']
         self.data = {
             'date': incoming_data['date'],
             'amount': incoming_data['amount'],
-            'reference': incoming_data['disbursement_id'],
+            'reference': reference,
             'payment_reference': incoming_data['reference'],
             'is_debit': 'False'
         }
@@ -184,6 +148,24 @@ class CommonManual(PaymentDriver):
 
     def transaction_approved(self):
         return True
+
+
+class Bancolombia(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
 
 class ClipPayments(CommonManual):
@@ -408,6 +390,188 @@ class PlurallDale(CommonManual):
                          )
 
 
+class Occidente(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
+class CorresponsalBancolombia(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
+class CorresponsalGrupoAval(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
+class Efecty(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
+class PuntoRed(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
+class DebitoAutomatico(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
+class Condonacion(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': reference_payment,
+            'is_debit': 'true',
+            'credit_reference': '23423423', # credit line uid
+            'user': '2423'
+        }
+    """
+
+    def __init__(self,
+                 incoming_data: GeneralCommonPayment,
+                 payment_method_id: str) -> None:
+
+        incoming_data["disbursement_id"] = incoming_data.pop(
+            "credit_reference")
+
+        super().__init__(incoming_data,
+                         self.__class__.__name__,
+                         payment_method_id
+                         )
+
+
 class HipotheticalBank(PaymentDriver):
     """[summary]
         'Driver example'
@@ -500,6 +664,24 @@ class RecaudoPorFacturacion(CommonManual):
 
 
 class Pse(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '2021-02-02',
+            'amount': '230000',
+            'reference': 103383758017,
+            'is_debit': 'true',
+            'disbursement_id': '23423423',
+            'user': '2423'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+
+class PagomanualBancomer(CommonManual):
     """[summary]
         'Driver example'
         {
