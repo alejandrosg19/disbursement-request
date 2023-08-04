@@ -257,7 +257,7 @@ class PaymentsHandler:
         }
 
     @staticmethod
-    def creation_data_for_payments(payments: list) -> dict:
+    def creation_data_for_payments(payments: list) -> list:
         list_data_payments = []
         payment_request = {}
         payment_method = {}

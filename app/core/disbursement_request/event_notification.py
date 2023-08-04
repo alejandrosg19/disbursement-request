@@ -64,14 +64,6 @@ class EventNotification:
             }
         }
         try:
-            # source = environ.get(
-            #     'SOURCE_SEND_EMAIL',
-            #     'comunications.aliatu.email.templates')
-            # EventBridgeServiceProvider.put_events(
-            #     source=source,
-            #     detail_type='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
             logger.info(
                 "Final publicada info a: {} - desembolso: {}".format(email, app.get('uid', None)))
         except Exception as e:

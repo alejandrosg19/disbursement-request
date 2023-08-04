@@ -25,7 +25,7 @@ from app.core.common.utils import (
 )
 
 
-def get_capital_paid(payments: object) -> float:
+def get_capital_paid(payments: list) -> float:
     capital_paid = 0
     if payments:
         capital_paid = sum(float(pay['capital']) for pay in payments)

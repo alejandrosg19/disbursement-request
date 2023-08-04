@@ -42,14 +42,14 @@ class EventNotification:
         notify = environ.get("FLAG_ACTIVE_NOTIFICATION_BILLING", True)
         if notify in ["0", 0, False, "False"]:
             logger.info("No se notifica a Billing")
-            return
+            return {}
 
         source = environ.get("SOURCE_NOTIFICATION_BILLING", None)
         if not source:
             return {}
 
         updated_disbursement = DisbursementQuerySet \
-            .find({'id': disbursement["id"]})
+            .find({'id': disbursement.id})
 
         if not updated_disbursement:
             return {}
@@ -112,8 +112,8 @@ class EventNotification:
         elif reference_type.name == "CREDIT_ARREARS":
             # GET charges from payment_date
             params = {
-                "contactId": disbursement["contact_id"],
-                "productId": disbursement["product_id"],
+                "contactId": disbursement.contact_id,
+                "productId": disbursement.product_id,
             }
             contact, product, _ = get_base_records(params)
             calculations_config = ProductsQuerySet.get_calculation_config(

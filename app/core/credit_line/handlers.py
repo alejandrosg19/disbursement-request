@@ -69,6 +69,73 @@ class CreditLineHandler:
         return credit_line
 
     @staticmethod
+    def get_line_by_product(contact_id: str,
+                            product_uuid: str,
+                            credit_request: str = '') -> dict:
+        product = ProductsQuerySet.find({'uuid': product_uuid})
+
+        if not product:
+            raise ProductNotFound
+
+        credit_line = CreditLineHandler \
+            .get_credit_line(contact_id, product_uuid)
+
+        if credit_request:
+            query = {
+                "credit_request_id": credit_request,
+                "product_id": product_uuid
+            }
+            credit_line = CreditLinesQuerySet.check_if_exist(
+                query,
+                []
+            )
+        if not credit_line:
+            raise CreditLineNotFound
+
+        data = credit_line_utils.to_api(product['uuid'], credit_line)
+
+        return data
+
+    @staticmethod
+    def get_line_by_credit_line_uid(credit_line_uid: str, contact_id: str) -> dict:
+        if not credit_line_utils.uid_validation(credit_line_uid):
+            raise UidIncorrect
+
+        credit_line = CreditLinesQuerySet.get_by_contact_and_line({
+            'uid': credit_line_uid,
+            'contact_id': contact_id,
+            'deleted_at': None
+        })
+
+        if not credit_line:
+            raise CreditLineNotFound
+
+        data = credit_line_utils \
+            .to_api(credit_line.product_id, credit_line)
+
+        return data
+
+    @staticmethod
+    def get_line_contact(contact_id: str, is_active: bool = True) -> dict:
+        query = {'contact_id': contact_id}
+        query['is_active'] = is_active
+
+        credit_lines = CreditLinesQuerySet.get_by_contact(query)
+
+        if not credit_lines:
+            raise CreditLineNotFound
+
+        all_credit_line = {}
+
+        for credit in credit_lines:
+            line = credit_line_utils.to_api(credit.product_id, credit)
+            key_line = first(line.keys())
+            value_line = first(line.values())
+            all_credit_line[key_line] = value_line
+
+        return all_credit_line
+
+    @staticmethod
     def get_line(params: dict) -> dict:
         """[summary]
 
@@ -92,67 +159,28 @@ class CreditLineHandler:
         credit_request = params.get('params', {}).get('credit_request', '')
 
         if product_uuid:
-            product = ProductsQuerySet.find({'uuid': product_uuid})
-
-            if not product:
-                raise ProductNotFound
-
-            credit_line = CreditLineHandler \
-                .get_credit_line(contact['id'], product['uuid'])
-
-            if credit_request:
-                query = {
-                    "credit_request_id": credit_request,
-                    "product_id": product_uuid
-                }
-                credit_line = CreditLinesQuerySet.check_if_exist(
-                    query,
-                    []
-                )
-            if not credit_line:
-                raise CreditLineNotFound
-
-            data = credit_line_utils.to_api(product['uuid'], credit_line)
-
+            data = CreditLineHandler.get_line_by_product(
+                contact['id'],
+                product_uuid,
+                credit_request
+            )
         elif credit_line_uid:
-            if not credit_line_utils.uid_validation(credit_line_uid):
-                raise UidIncorrect
-
-            credit_line = CreditLinesQuerySet.get_by_contact_and_line({
-                'uid': credit_line_uid,
-                'contact_id': contact['id'],
-                'deleted_at': None
-            })
-
-            if not credit_line:
-                raise CreditLineNotFound
-
-            data = credit_line_utils \
-                .to_api(credit_line.product_id, credit_line)
-
+            data = CreditLineHandler.get_line_by_credit_line_uid(
+                credit_line_uid,
+                contact['id']
+            )
         else:
-            query = {'contact_id': contact['id']}
+            is_active = True
 
             if "is_active" in params.get('params', {}):
                 is_active = params.get('params', {}).get("is_active")
-                query["is_active"] = True if str(
+                is_active = True if str(
                     is_active).lower() == "true" else False
 
-            credit_lines = CreditLinesQuerySet \
-                .get_by_contact(query)
-
-            if not credit_lines:
-                raise CreditLineNotFound
-
-            all_credit_line = {}
-
-            for credit in credit_lines:
-                line = credit_line_utils.to_api(credit.product_id, credit)
-                key_line = first(line.keys())
-                value_line = first(line.values())
-                all_credit_line[key_line] = value_line
-
-            data = all_credit_line
+            data = CreditLineHandler.get_line_contact(
+                contact['id'],
+                is_active
+            )
 
         return data
 
@@ -205,9 +233,11 @@ class CreditLineHandler:
             info_credit_request = data.get("credit_request", {})
 
         if info_credit_request:
-            if not CreditRequestQuerySet.find({
+            credit_request = CreditRequestQuerySet.find({
                 "code": info_credit_request.get("code", None)
-            }):
+            })
+
+            if not credit_request:
                 _ = CreditRequestQuerySet.save_data(info_credit_request)
 
         credit_request = CreditProccess.find_and_save_credit_request(

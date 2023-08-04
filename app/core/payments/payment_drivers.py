@@ -21,6 +21,7 @@ class GeneralCommonPayment:
     disbursement_id: int
     is_debit: bool
     user: str
+    credit_reference: str
 
 
 class PaymentDriver:
@@ -350,7 +351,7 @@ class DataLogicManual(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -376,7 +377,7 @@ class PlurallPowwi(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -402,7 +403,7 @@ class PlurallDale(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -475,7 +476,7 @@ class StpService(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(

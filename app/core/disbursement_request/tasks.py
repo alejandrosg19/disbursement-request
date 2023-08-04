@@ -383,7 +383,7 @@ def notify_disbursements_in_arrears() -> dict:
     source = environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None)
     if not source:
         logger.info(f"Source value for disbursements in arrears is: {source}")
-        return
+        return {}
 
     credit_line_ids = DisbursementQuerySet.filter_records(
         {'days_late__gt': 0},
@@ -781,8 +781,6 @@ def generate_payment_report():
             if not credit_line:
                 continue
 
-            # meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
-            # meta_calculate = bytes_to_json(meta_calculate)
             meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
             meta_charges = bytes_to_json(meta_charges)
             if meta_charges:
