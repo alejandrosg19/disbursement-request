@@ -27,6 +27,41 @@ class NotifyTransaction:
     @staticmethod
     @handle_exceptions_notify
     def notify(object_info: object):
+        contract_name, data = NotifyTransaction.validate_and_get_data_base_object(
+            object_info
+        )
+
+        if not data or not data["contract_id"]:
+            return
+
+        if contract_name == "CreditLinesModel":
+            if not data.get("contact_id", None):
+                return
+
+            data = NotifyTransaction.get_data_contract_credit_line(
+                data
+            )
+
+        if contract_name == "DisbursementsModel":
+            if not data.get("contact_id", None) or not data.get(
+                    "credit_line_id", None):
+                return
+
+            data = NotifyTransaction.get_data_contract_disbursement(
+                data
+            )
+
+            if not data:
+                return
+
+        if contract_name == "PrepaidsModel":
+            if len(data["items"]["prepaid"]) < 3:
+                return
+
+        send_notify_transaction.delay(data, contract_name)
+
+    @staticmethod
+    def validate_and_get_data_base_object(object_info: object):
         data = {}
         contract_name = None
 
@@ -42,53 +77,49 @@ class NotifyTransaction:
             data = as_dict(object_info)
 
         if not data or not contract_name:
-            return
+            return {}
+
         data["contract_id"] = settings.NOTIFICACTION_TRANSACTION_CONFIG.get(
             contract_name, None)
         data["deleted_at"] = data.get("deleted_at", None)
         if data["deleted_at"] in ["None", "Null", "none", "False", False]:
             data["deleted_at"] = None
 
-        if not data["contract_id"]:
-            return
-        if contract_name == "CreditLinesModel":
-            if not data.get("contact_id", None):
-                return
-            delete_at_credit_line = data.get("deleted_at", {})
-            if delete_at_credit_line:
-                data["deleted_at"] = ms_to_date(
-                    delete_at_credit_line.get("$date", None))
+        return contract_name, data
 
-        if contract_name == "DisbursementsModel":
-            if not data.get("contact_id", None) or not data.get(
-                    "credit_line_id", None):
-                return
+    @staticmethod
+    def get_data_contract_credit_line(data: dict) -> dict:
+        delete_at_credit_line = data.get("deleted_at", {})
+        if delete_at_credit_line:
+            data["deleted_at"] = ms_to_date(
+                delete_at_credit_line.get("$date", None))
 
-            delete_at_disbursement = data.get(
+        return data
+
+    @staticmethod
+    def get_data_contract_disbursement(data: dict) -> dict:
+        delete_at_disbursement = data.get(
                 "deleted_at", {})
-            if delete_at_disbursement:
-                delete_at_disbursement = delete_at_disbursement.get(
-                    "$date", None)
+        if delete_at_disbursement:
+            delete_at_disbursement = delete_at_disbursement.get(
+                "$date", None)
 
-            flow_state = data.get("flow_state", "0")
-            if flow_state not in [
-                    DisbursementStatus.DISBURSED.value,
-                    DisbursementStatus.PAID.value]:
-                if not delete_at_disbursement:
-                    logger.info(f"No publicado por flow_state: {flow_state}")
-                    return
+        flow_state = data.get("flow_state", "0")
+        valid_status = [
+            DisbursementStatus.DISBURSED.value,
+            DisbursementStatus.PAID.value
+        ]
+        if flow_state not in valid_status and not delete_at_disbursement:
+            logger.info(f"No publicado por flow_state: {flow_state}")
+            return {}
 
-            if delete_at_disbursement:
-                data["deleted_at"] = ms_to_date(delete_at_disbursement)
+        if delete_at_disbursement:
+            data["deleted_at"] = ms_to_date(delete_at_disbursement)
 
-            for quota in data.get("quotas", []):
-                quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
+        for quota in data.get("quotas", []):
+            quota["is_late"] = quota["is_late"] in ["1", 1, "True", "true"]
 
-        if contract_name == "PrepaidsModel":
-            if len(data["items"]["prepaid"]) < 3:
-                return
-
-        send_notify_transaction.delay(data, contract_name)
+        return data
 
 
 @shared_task
