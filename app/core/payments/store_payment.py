@@ -299,7 +299,7 @@ class StorePayment:
             "original_amount": single_amortization,
             "created_at": get_now(),
             "applied_amount": single_amortization,
-            "meta_charges": '/tmp',
+            "meta_charges": '',
             "capital": 0,
             "total_charges": 0
         }

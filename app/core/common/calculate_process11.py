@@ -65,8 +65,6 @@ class CalculateProcess:
         }
 
         self.object_version = int(settings.OBJECT_VERSION_TO_SEND)
-        calculator_object = calculator_versions.get(self.object_version)
-
         if calculator_versions.get(self.object_version, None):
             calculator_object = calculator_versions.get(self.object_version)
 
@@ -126,7 +124,6 @@ class CalculateProcess:
         if self.disbursement and self.disbursement.plan_start_date:
             charges_date = str(self.disbursement.plan_start_date).split(" ")[0]
 
-        # TODO missing get charges updated from credit request
         for key, value in info_constants.items():
             constants[key] = [{
                 "value": value,
@@ -529,25 +526,25 @@ class CalculateExceptionDate:
                     .flow_state == DisbursementStatus.PAID.value:
                 dates["exceptionDate"] = nearest_date_quota.get("payment_date")
 
-            finish_date = str(disbursement["plan_finish_date"])
-
+            finish_date = str(disbursement.plan_finish_date)
+            
             if not finish_date:
                 periods_to_days = 0
 
-                if disbursement["period_type"] == "custom":
+                if disbursement.period_type == "custom":
                     period_length = (
-                        disbursement["calculator_config"].get('constants')
+                        disbursement.calculator_config.get('constants')
                         .get('period_length_constant', 0))
 
-                    periods_to_days = period_length * disbursement["periods"]
+                    periods_to_days = period_length * disbursement.periods
                 else:
-                    period_type = disbursement["period_type"]
+                    period_type = disbursement.period_type
                     key = f"{period_type}.days"
-                    periods_to_days = disbursement["periods"] * recursive_get(
+                    periods_to_days = disbursement.periods * recursive_get(
                         settings.PERIODICITY, key)
 
                 finish_date = parse_date(
-                    str(disbursement["plan_start_date"])
+                    str(disbursement.plan_start_date)
                 ) + datetime.timedelta(days=periods_to_days)
 
             if str(dates['exceptionDate']) > str(finish_date):

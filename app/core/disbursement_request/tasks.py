@@ -369,7 +369,7 @@ def update_days_lates() -> dict:
                         reference_type=ReferenceTypes.CREDIT_ARREARS
                     )
 
-                    # TODO this event will be called on demand from admin
+                    # this event will be called on demand from admin
                     # EventNotification.notify_billing_credit_note(
                     #     disbursement=disbursement,
                     #     last_payments=None,
@@ -383,7 +383,7 @@ def notify_disbursements_in_arrears() -> dict:
     source = environ.get('SOURCE_NOTIFICATION_LATE_DISBURSEMENTS', None)
     if not source:
         logger.info(f"Source value for disbursements in arrears is: {source}")
-        return
+        return {}
 
     credit_line_ids = DisbursementQuerySet.filter_records(
         {'days_late__gt': 0},
@@ -490,7 +490,6 @@ def process_disbursements_in_arrears(data_to_process):
     total_accumulated = 0
     value_accumulated = 0
 
-    # TODO use ThreadPool
     days_late_line = 0
     for app in delinquent_disbursements:
         disbursement = DisbursementHandler.add_additional_information(
@@ -643,37 +642,57 @@ def generate_payment_report():
     workbook = openpyxl.Workbook()
     disbursment_sheet = workbook.active
     disbursment_sheet.title = "Desembolsos"
+    disbursement_value = 'Valor del desembolso'
+    credit_line_name = 'Linea de Credito'
+    id_client = 'ID de cliente'
+    disbursement_id = 'ID de desembolso'
+    disbursement_date = 'Fecha de desembolso'
+    quotas_numbers = 'Plazo (# cuota 1-6)'
+    scheduled_date = 'Fecha programada para el pago de la cuota'
+    payment_date_applied = 'Fecha en la que se aplico el pago'
+    capital_to_cover_x_quota = 'Capital a cubrir x cuota'
+    interes_to_cover_x_quota = 'Interes a cubrir x cuota'
+    iva_to_cover_x_quota = 'IVA del interes a pagar x cuota'
+    payment_term = 'Pago plazo (valor total a pagar x cuota)'
+    # payment keys
+    payment_id = 'ID de pago'
+    value_paid = 'Valor pagado'
+    capital_key = 'Capital'
+    interes_key = 'Interes'
+    ins_in_arrears = 'Cuotas en mora'
+    iva_key = "Iva"
+    days_in_arrears = 'Dias en mora'
     headers_disbursement = [
-        'Linea de Credito',
-        'ID de cliente',
-        'Fecha de desembolso',
-        'ID de desembolso',
-        'Valor del desembolso',
-        'Plazo (# cuota 1-6)',
-        'Fecha programada para el pago de la cuota',
-        'Capital a cubrir x cuota',
-        'Interes a cubrir x cuota',
-        'IVA del interes a pagar x cuota',
-        'Pago plazo (valor total a pagar x cuota)'
+        credit_line_name,
+        id_client,
+        disbursement_date,
+        disbursement_id,
+        disbursement_value,
+        quotas_numbers,
+        scheduled_date,
+        capital_to_cover_x_quota,
+        interes_to_cover_x_quota,
+        iva_to_cover_x_quota,
+        payment_term
     ]
     for col_num, header in enumerate(headers_disbursement, 1):
         disbursment_sheet.cell(row=1, column=col_num).value = header
 
     payment_sheet = workbook.create_sheet("Pagos")
     headers_payments = [
-        'Linea de Credito',
-        'ID de cliente',
-        'Fecha de desembolso',
-        'ID de desembolso',
-        'Valor del desembolso',
-        'Fecha en la que se aplico el pago',
-        'ID de pago',
-        'Valor pagado',
-        'Capital',
-        'Interes',
-        'Iva',
-        'Cuotas en mora',
-        'Dias en mora',
+        credit_line_name,
+        id_client,
+        disbursement_date,
+        disbursement_id,
+        disbursement_value,
+        payment_date_applied,
+        payment_id,
+        value_paid,
+        capital_key,
+        interes_key,
+        iva_key,
+        ins_in_arrears,
+        days_in_arrears,
     ]
     for col_num, header in enumerate(headers_payments, 1):
         payment_sheet.cell(row=1, column=col_num).value = header
@@ -704,20 +723,20 @@ def generate_payment_report():
             continue
 
         general_information = {
-            'Linea de Credito': credit_line.uid,
-            'ID de cliente': credit_line.credit_request_id,
-            'Fecha de desembolso': str(disbursment.plan_start_date),
-            'ID de desembolso': disbursment.uid,
-            'Valor del desembolso': disbursment.original_principal,
+            credit_line_name: credit_line.uid,
+            id_client: credit_line.credit_request_id,
+            disbursement_date: str(disbursment.plan_start_date),
+            disbursement_id: disbursment.uid,
+            disbursement_value: disbursment.original_principal,
             #
-            'Fecha en la que se aplico el pago': "",
-            'ID de pago': "",
-            'Valor pagado': "",
-            'Capital': "",
-            'Interes': "",
-            'Iva': "",
-            'Cuotas en mora': "",
-            'Dias en mora': disbursment.days_late if disbursment.days_late else 0
+            payment_date_applied: "",
+            payment_id: "",
+            value_paid: "",
+            capital_key: "",
+            interes_key: "",
+            iva_key: "",
+            ins_in_arrears: "",
+            days_in_arrears: disbursment.days_late if disbursment.days_late else 0
         }
         quotas_info = []
         count_late = 0
@@ -727,14 +746,15 @@ def generate_payment_report():
 
             charges = quota["charges"]
             quotas_info.append({
-                'Plazo (# cuota 1-6)': quota["quota_number"],
-                'Fecha programada para el pago de la cuota': quota["payment_date"].replace("-", "/"),
-                'Capital a cubrir x cuota': charges["capital"],
-                'Interes a cubrir x cuota': charges["interes"],
-                'IVA del interes a pagar x cuota': charges.get("iva", 0),
-                'Pago plazo (valor total a pagar x cuota)': charges["cuota"],
+                quotas_numbers: quota["quota_number"],
+                scheduled_date: quota[
+                    "payment_date"].replace("-", "/"),
+                capital_to_cover_x_quota: charges["capital"],
+                interes_to_cover_x_quota: charges["interes"],
+                iva_to_cover_x_quota: charges.get("iva", 0),
+                payment_term: charges["cuota"],
             })
-        general_information['Cuotas en mora'] = count_late
+        general_information[ins_in_arrears] = count_late
 
         # Disbursment sheet
         if disbursment.uid not in disbursments_saved:
@@ -761,25 +781,23 @@ def generate_payment_report():
             if not credit_line:
                 continue
 
-            # meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
-            # meta_calculate = bytes_to_json(meta_calculate)
             meta_charges = PaymentsQuerySet.get_meta(pay['meta_charges'])
             meta_charges = bytes_to_json(meta_charges)
             if meta_charges:
                 for charge in meta_charges:
-                    if charge.get("name", None) == "interes":
+                    if charge.get("name", None) == interes_key:
                         interes = charge
 
             interes_amount = interes.get("neto", 0)
             iva_amount = interes.get("total_taxes", 0)
             original_amount = float(pay["original_amount"])
             capital = float(pay["capital"])
-            general_information['Fecha en la que se aplico el pago'] = pay["date_at"]
-            general_information['ID de pago'] = pay["id"]
-            general_information["Capital"] = f"{capital:.2f}"
-            general_information["Interes"] = interes_amount
-            general_information["Iva"] = iva_amount
-            general_information['Valor pagado'] = f"{original_amount:.2f}"
+            general_information[payment_date_applied] = pay["date_at"]
+            general_information[payment_id] = pay["id"]
+            general_information[capital_key] = f"{capital:.2f}"
+            general_information[interes_key] = interes_amount
+            general_information[iva_key] = iva_amount
+            general_information[value_paid] = f"{original_amount:.2f}"
             # Payment sheet
             for key, value in general_information.items():
                 if key in headers_payments:

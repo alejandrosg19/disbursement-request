@@ -140,8 +140,8 @@ class PaymentHandler:
                 credit_line_id) if credit_line_id else None,
             'contact_id': contact_id,
             'amount_applied': 0,
-            'meta_request': '/tmp',
-            'meta_calculator': '/tmp',
+            'meta_request': '',
+            'meta_calculator': '',
             'created_at': get_now(),
             'updated_at': get_now()
         }

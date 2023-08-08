@@ -1,4 +1,4 @@
-import random
+import secrets
 import importlib
 from config import logger
 from bson.objectid import ObjectId
@@ -87,7 +87,7 @@ class PaymentsHandler:
         query = {
             "sign": params.get("sign")
         }
-        payment_req = PaymentRequestSqlQuerySet.find_by_query(query)
+        payment_req = PaymentRequestSqlQuerySet.find(query)
 
         if not payment_req:
             return "payment_req not found"
@@ -257,14 +257,14 @@ class PaymentsHandler:
         }
 
     @staticmethod
-    def creation_data_for_payments(payments: list) -> dict:
+    def creation_data_for_payments(payments: list) -> list:
         list_data_payments = []
         payment_request = {}
         payment_method = {}
 
         for pay in payments:
             dict_pay = as_dict(pay)
-            reference = random.randint(100000, 10000000)
+            reference = secrets.randbelow(10000000 - 100000 + 1) + 100000
 
             payment_request = PaymentRequestSqlQuerySet.find(
                 {"id": dict_pay['payment_request_id']})

@@ -1,13 +1,14 @@
 import os
 import base64
 from config import settings
-from jinja2 import Environment, PackageLoader
+from jinja2 import Environment, PackageLoader, select_autoescape
 
 
 class RenderTemplate:
     def __init__(self, name_template):
         self.env = Environment(
-            loader=PackageLoader(settings.TEMPLATES_FOLDER, 'templates')
+            loader=PackageLoader(settings.TEMPLATES_FOLDER, 'templates'),
+            autoescape=select_autoescape(['html', 'xml'])
         )
         self.template = self.env.get_template(name_template)
 

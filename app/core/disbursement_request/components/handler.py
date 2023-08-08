@@ -37,24 +37,7 @@ class ComponentsHandler:
                 return
 
         self._validate_and_get_component_from_conf()
-        for component_to_execute in self.components_to_execute:
-            module = getattr(tasks, component_to_execute, None)
-            if module:
-                module.delay(
-                    disbursement=(
-                        self.disbursement
-                        if isinstance(self.disbursement, dict)
-                        else format_mongo_object(self.disbursement)
-                    ),
-                    credit_line=(
-                        self.credit_line
-                        if isinstance(self.credit_line, dict)
-                        else format_mongo_object(self.credit_line)
-                    ),
-                    extra_information=self.extra_information,
-                    component_information=self.extra_information_notificacion.get(
-                        component_to_execute, None)
-                )
+        self._execute_components()
 
     def _validate_and_get_component_from_conf(self):
         product_id = ""
@@ -79,6 +62,9 @@ class ComponentsHandler:
         if not notification_config:
             return
 
+        self._execute_notifications(notification_config)
+
+    def _execute_notifications(self, notification_config: dict):
         for notication in self.notification_types:
             for _, data in notification_config.items():
                 if data.get(notication, 0) != 0:
@@ -88,3 +74,23 @@ class ComponentsHandler:
                             notication: data.get(notication, 0)
                         })
                     continue  # NOSONAR
+
+    def _execute_components(self):
+        for component_to_execute in self.components_to_execute:
+            module = getattr(tasks, component_to_execute, None)
+            if module:
+                module.delay(
+                    disbursement=(
+                        self.disbursement
+                        if isinstance(self.disbursement, dict)
+                        else format_mongo_object(self.disbursement)
+                    ),
+                    credit_line=(
+                        self.credit_line
+                        if isinstance(self.credit_line, dict)
+                        else format_mongo_object(self.credit_line)
+                    ),
+                    extra_information=self.extra_information,
+                    component_information=self.extra_information_notificacion.get(
+                        component_to_execute, None)
+                )

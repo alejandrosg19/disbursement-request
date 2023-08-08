@@ -27,6 +27,8 @@ def testing():
 
 @shared_task
 def listen_incoming_create_credit_line():
+    if not CREDIT_LINE_CREATION_QUEUE:
+        return
     messages = SQSServiceProvider.receive_message(
         queue_url=CREDIT_LINE_CREATION_QUEUE,
         max_number_of_messages=10,
@@ -122,8 +124,8 @@ def create_credit_line(
         if error:
             raise RuntimeError(error)
 
-        if not receipt_handle and not incoming_payment_queue:
-            return credit_line_id
+    if not receipt_handle and not incoming_payment_queue:
+        return credit_line_id
 
 
 def validate_body(body: dict) -> Union[str, None]:

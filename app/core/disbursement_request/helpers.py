@@ -5,10 +5,10 @@ from config import settings
 from operator import itemgetter
 from config.settings import AWS
 from app.core.common.helpers import html_to_pdf
-from app.core.common.enums import CreditLineStatus
 from app.core.common.utils import format_mongo_object
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
+from app.core.common.enums import CreditLineStatus, DisbursementStatus
 from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet, DisbursementQuerySet, CreditLinesQuerySet, ProductsQuerySet
 )
@@ -25,7 +25,7 @@ from app.core.common.utils import (
 )
 
 
-def get_capital_paid(payments: object) -> float:
+def get_capital_paid(payments: list) -> float:
     capital_paid = 0
     if payments:
         capital_paid = sum(float(pay['capital']) for pay in payments)
@@ -35,7 +35,8 @@ def get_capital_paid(payments: object) -> float:
 def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
                                       balance: float,
                                       amount_enabled: float,
-                                      update_credit_line: dict
+                                      update_credit_line: dict,
+                                      action: str = None
                                       ) -> dict:
     """[summary]
 
@@ -52,7 +53,9 @@ def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
     if allow_capital_reuse:
         update_credit_line['amount_enabled'] = math.ceil(amount_enabled)
     elif balance < 2:
-        update_credit_line['state'] = CreditLineStatus.PAID.value
+        update_credit_line['state'] = (CreditLineStatus.REJECTED.value
+                                       if action == DisbursementStatus.REJECTED.value
+                                       else CreditLineStatus.PAID.value)
         update_credit_line['is_active'] = False
 
     return update_credit_line
@@ -268,7 +271,6 @@ class BuildNotifiactionInformation:
         )
 
         # Send PDF by AWS ________________________________________________
-        # TODO change bucket
         file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put_file(file_path, file, bucket)
@@ -440,9 +442,18 @@ class BuildNotifiactionInformation:
         credit_line = CreditLinesQuerySet.find({"uid": credit_line["uid"]})
         contact = BuildNotifiactionInformation.get_info_contact(
             credit_line["credit_request_id"])
+        credit_request = CreditRequestQuerySet.find({
+            "code": credit_line["credit_request_id"]})
 
         name = contact.get('name', '')
         credit_line_amount = float(credit_line["base"])
+        hook = float(credit_request["approve_amount"].get("hook", 0))
+        pay = float(credit_request["approve_amount"].get("pay", 0))
+        motorcycle = recursive_get(
+            credit_request,
+            'approve_amount.motorcycle',
+            default="-"
+        )
         return {
             'slug': environ.get("SLUG_CREDIT_LINE_CREATED",
                                 "credito-listo-para-uso"),
@@ -451,18 +462,17 @@ class BuildNotifiactionInformation:
             'email_subject': f"{name}, tienes listo el crédito para tu moto 🤩",
             "data_to_send": {
                 "name": name,
-                "motorcycle": "motorcycle",
+                "motorcycle": motorcycle,
                 "capital": '{:,.0f}'.format(credit_line_amount).replace(',', '.'),
-                "hook": "hook",
+                "hook": f"{hook:.2f}",
                 "periods": credit_line["max_quotas_allowed"],
-                "quota": "quota",
+                "quota": f"{pay:.2f}",
                 "snipett": "Corre a pagar tu anticipo. Pronto estarás rodando en tu nueva moto.",
             }
         }
 
     @staticmethod
     def email_partial_refund(**kwargs):
-        # TODO fix duplicate code
         """[summary]
             kwargs: {
                 "disbursement" : dict
@@ -494,7 +504,6 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def email_full_refund(**kwargs):
-        # TODO fix duplicate code
         """[summary]
             kwargs: {
                 "disbursement" : dict

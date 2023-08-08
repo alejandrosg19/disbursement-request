@@ -319,19 +319,6 @@ class PaymentRequest(Base):
         return as_dict(payment_request) if payment_request else {}
 
     @staticmethod
-    def find_by_query(query, get_obj=None):
-        session = Session()
-        payment_request = session.query(
-            PaymentRequest).filter_by(**query).first()
-
-        if get_obj:
-            return payment_request
-
-        session.close()
-
-        return as_dict(payment_request) if payment_request else {}
-
-    @staticmethod
     def find_all_by_query(query):
         session = Session()
         payment_request = session.query(
