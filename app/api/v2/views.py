@@ -8,7 +8,7 @@ from app.core.disbursement_request_v2.handlers import DisbursementHandler
 class PaymentPlanView:
     @api.validate(
         resp=Response(
-            HTTP_200=None,  # TODO
+            HTTP_200=None,
             HTTP_403=None
         ), tags=['Product']
     )

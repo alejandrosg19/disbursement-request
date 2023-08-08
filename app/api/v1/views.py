@@ -518,7 +518,6 @@ class CreditLineView:
             HTTP_500=CreateCreditLineResponseErrorSerializer
         ), tags=['Credit Line']
     )
-    # TODO refactirng, View handler (CreditLineHandler) must be used
     def on_post_create_credit_line(self, request, response):
         """
         Create credit line BUS
@@ -1006,7 +1005,6 @@ class FindOrCreateContactView:
         except Exception as e:
             format_error(e, response)
 
-    # TODO documentation
     @api.validate(
         resp=Response(
             HTTP_200=GetAllInfoContact,

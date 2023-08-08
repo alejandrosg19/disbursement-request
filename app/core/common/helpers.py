@@ -26,6 +26,47 @@ from app.core.common.utils import date_with_milliseconds
 MEASURING_IN = '0.75in'
 
 
+def get_contact(contact_id) -> dict:
+    if validate_uuid4(contact_id):
+        key = 'uuid'
+    elif ObjectId.is_valid(contact_id):
+        key = 'id'
+        contact_id = ObjectId(contact_id)
+    else:
+        key = 'document'
+        contact_id = str(contact_id)
+
+    contact = ContactQuerySet.find({key: contact_id})
+
+    if not contact:
+        raise ContactNotFound(contact_id)
+
+    contact['id'] = str(contact['id'])
+
+    return contact
+
+
+def get_product(product_id) -> object:
+    key = 'uuid' if validate_uuid4(product_id) else 'uid'
+    product = ProductProcess.find_or_get_from_api({key: product_id})
+
+    if not product:
+        raise ProductNotFound
+
+    return product
+
+
+def get_disbursement(disbursed_id) -> object:
+    key = 'uuid' if validate_uuid4(disbursed_id) else 'uid'
+
+    disbursement = DisbursementQuerySet.find({key: disbursed_id})
+
+    if not disbursement:
+        raise DisbursementNotFound
+
+    return disbursement
+
+
 def get_base_records(params) -> tuple:
     """
     Args:
@@ -36,7 +77,6 @@ def get_base_records(params) -> tuple:
                     'productId': {}
                     'disbursedId': {}
                 }
-
     Returns:
         (contact, product, disbursement) or error not found
     """
@@ -45,37 +85,15 @@ def get_base_records(params) -> tuple:
     disbursement = None
 
     if 'contactId' in params:
-        contact_id = params['contactId']
-        if validate_uuid4(contact_id):
-            key = 'uuid'
-        elif ObjectId.is_valid(params['contactId']):
-            key = 'id'
-            contact_id = ObjectId(params['contactId'])
-        else:
-            key = 'document'
-            contact_id = str(contact_id)
-
-        contact = ContactQuerySet.find({key: contact_id})
-        if not contact:
-            raise ContactNotFound(contact_id)
-        contact['id'] = str(contact['id'])
+        contact = get_contact(params['contactId'])
 
     if 'productId' in params:
-        product_id = str(params['productId'])
-        key = 'uuid' if validate_uuid4(product_id) else 'uid'
-        product = ProductProcess.find_or_get_from_api({key: product_id})
-
-        if not product:
-            raise ProductNotFound
+        product = get_product(str(params['productId']))
 
     if 'disbursedId' in params:
-        disbursed_id = str(params['disbursedId'])
-        key = 'uuid' if validate_uuid4(disbursed_id) else 'uid'
-        disbursement = DisbursementQuerySet.find({key: disbursed_id})
-        if not disbursement:
-            raise DisbursementNotFound
+        disbursement = get_disbursement(str(params['disbursedId']))
 
-    return (contact, product, disbursement)
+    return contact, product, disbursement
 
 
 def validate_uuid4(uuid_string):
@@ -105,7 +123,7 @@ def validate_keys_in_dict(dictionary, list_keys, format_data=False, optional_key
 
 
 def html_to_pdf(
-        data_render: dict = {},
+        data_render: dict = None,
         base_template: str = None,
         name_final_pdf_file=None,
         footer_file=None,

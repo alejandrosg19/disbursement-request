@@ -119,6 +119,29 @@ class PurchaseProcess:
                 info_futures.update({app.uuid: future})
             wait(futures)
 
+        data_disbursements, resume = PurchaseProcess.create_data_disbursements(
+            info_futures,
+            disbursements
+        )
+
+        response = {
+            'customer_name': contact.get("name", None),
+            'credit_reference': credit_line.uid if credit_line else None,
+            'balance': (credit_line.amount_enabled if
+                        credit_line else None),
+            "disbursements": data_disbursements,
+            "resume": resume,
+            'created_at': (str(credit_line.created_at) if
+                           credit_line else None),
+            "status": PurchaseProcessStatusResponse.APPROVED.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
+        }
+        DisbursementHandler.save_data_in_redis(
+            response, key_process_redis)
+        return response
+
+    @staticmethod
+    def create_data_disbursements(info_futures: dict, disbursements: list):
         data_disbursements = []
         itemized_charges = {}
         resume = {
@@ -126,6 +149,7 @@ class PurchaseProcess:
             'total': 0,
             'value': 0,
         }
+
         for app in disbursements:
             single_application = {}
 
@@ -160,21 +184,8 @@ class PurchaseProcess:
             data_disbursements.append(single_application)
 
         resume['meta'] = itemized_charges
-        response = {
-            'customer_name': contact.get("name", None),
-            'credit_reference': credit_line.uid if credit_line else None,
-            'balance': (credit_line.amount_enabled if
-                        credit_line else None),
-            "disbursements": data_disbursements,
-            "resume": resume,
-            'created_at': (str(credit_line.created_at) if
-                           credit_line else None),
-            "status": PurchaseProcessStatusResponse.APPROVED.value,
-            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
-        }
-        DisbursementHandler.save_data_in_redis(
-            response, key_process_redis)
-        return response
+
+        return data_disbursements, resume
 
     @staticmethod
     def make_payment(data: dict) -> dict:
@@ -377,7 +388,6 @@ class PurchaseProcess:
         query_set_payment = {
             "payment_request_id": payment_request["id"]
         }
-
         payments = PaymentsQuerySet.find_all(query_set_payment)
         for payment in payments:
             query_payment = {

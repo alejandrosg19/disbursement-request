@@ -31,8 +31,9 @@ class Service:
 
         if not disbursement_context:
             return
-        _, product, _ = get_base_records({
-            'productId': disbursement_context.get("product_id", {})
+        contact, product, _ = get_base_records({
+            'productId': disbursement_context.get("product_id", {}),
+            'contactId': disbursement_context.get("contact_id", {})
         })
         credit_line = CreditLinesQuerySet.find({
             "id": disbursement_context["credit_line_id"]
@@ -44,7 +45,8 @@ class Service:
             "product": format_mongo_object(product),
             "disbursement": disbursement_context,
             "credit_request": format_mongo_object(credit_request),
-            "credit_line": format_mongo_object(credit_line)
+            "credit_line": format_mongo_object(credit_line),
+            "contact": format_mongo_object(contact)
         }
         for email in emails_to_send:
             data_to_map = TemplateQuerySet.find({"name": email})

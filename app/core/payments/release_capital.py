@@ -64,6 +64,9 @@ class ReleaseCapital:
             if not payments:
                 continue
 
+            if not isinstance(payments, list):
+                continue
+
             paid_capital_disbursement = get_capital_paid(payments)
             paid_capital += paid_capital_disbursement
             last_payments = payments[-1]
@@ -93,7 +96,7 @@ class ReleaseCapital:
 
         return credit_line
 
-    def get_active_disbursements(self) -> object:
+    def get_active_disbursements(self) -> dict:
         query_active_disbursements = {
             'credit_line_id': str(self.credit_line.id),
             'is_active': True
@@ -216,9 +219,13 @@ class ReleaseCapital:
         if status is False and quota['is_late'] and int(quota['is_late']) == 1:
             if date > quota['payment_date']:
                 quota['late_till'] = date
-        quota['is_late'] = 1 if status else 0 if status is False else status
-        quota['updated_at'] = get_now()
 
+        if status is False:
+            quota['is_late'] = 1 if status else 0
+        else:
+            quota['is_late'] = status
+
+        quota['updated_at'] = get_now()
         return quota
 
     def update_late_days(self, disbursement: object) -> dict:

@@ -21,6 +21,7 @@ class GeneralCommonPayment:
     disbursement_id: int
     is_debit: bool
     user: str
+    credit_reference: str
 
 
 class PaymentDriver:
@@ -141,7 +142,7 @@ class CommonManual(PaymentDriver):
         super().__init__(self.data, incoming_data, child_class_name, payment_method_id)
 
     def get_data_signature(self):
-        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+        return hashlib.sha256(self.get_json().encode('utf-8')).hexdigest()
 
     def valid_signature(self):
         return True
@@ -326,7 +327,7 @@ class DataLogicManual(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -352,7 +353,7 @@ class PlurallPowwi(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -378,7 +379,7 @@ class PlurallDale(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -404,7 +405,7 @@ class Occidente(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -430,7 +431,7 @@ class CorresponsalBancolombia(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -456,7 +457,7 @@ class CorresponsalGrupoAval(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -482,7 +483,7 @@ class Efecty(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -508,7 +509,7 @@ class PuntoRed(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -534,7 +535,7 @@ class DebitoAutomatico(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -560,7 +561,7 @@ class Condonacion(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -606,7 +607,7 @@ class HipotheticalBank(PaymentDriver):
                          self.__class__.__name__, payment_method_id)
 
     def get_data_signature(self):
-        return hashlib.md5(self.get_json().encode('utf-8')).hexdigest()
+        return hashlib.sha256(self.get_json().encode('utf-8')).hexdigest()
 
     def valid_signature(self):
         return True
@@ -633,7 +634,7 @@ class StpService(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(

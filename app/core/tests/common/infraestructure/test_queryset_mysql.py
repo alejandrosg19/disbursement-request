@@ -317,8 +317,6 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
         result = PaymentMethodsSqlQuerySet.return_all_data()
 
         # Asserts
-        print("result: ", result)
-        print("expected: ", expected)
         assert result == expected
         assert type(result) == list
         mock_session.assert_called_once_with()
@@ -419,7 +417,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
     def test_find_by_query_obj(self, mock_session):
         # Prepare models and request
         query = {
-            'uuid': 'uuid2'
+            'uuid': 'uuid1'
         }
         as_obj = True
 
@@ -428,23 +426,23 @@ class TestPaymentRequestSqlQuerySet(TestCase):
 
         # Expected
         expected_attrs = {
-            "id": 2,
-            "uuid": "uuid2",
-            "sign": "sign2",
-            "date_to_calculate": date(2022, 1, 2),
-            "amount": Decimal('20000.0000000000'),
-            "contact_id": "1",
+            "id": 1,
+            "uuid": "uuid1",
+            "sign": "sign1",
+            "date_to_calculate": date(2022, 1, 1),
+            "amount": Decimal('10000.0000000000'),
+            "contact_id": '1',
             "payment_method_id": 1,
             "user_id": 1,
             "is_debit": 1,
-            "meta_request": FILE_PATH_2,
-            "meta_calculator": FILE_PATH_2,
+            "meta_request": FILE_PATH_1,
+            "meta_calculator": FILE_PATH_1,
             "is_calculated": 1,
-            "deleted_at": datetime(2022, 1, 2)
+            'updated_at': datetime(2022, 1, 1),
         }
 
         # Run
-        result = PaymentRequestSqlQuerySet.find_by_query(query, as_obj)
+        result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
         assert type(result) == PaymentRequest
@@ -456,7 +454,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
     def test_find_by_query_no_obj(self, mock_session):
         # Prepare models and request
         query = {
-            'uuid': 'uuid2'
+            'uuid': "uuid1"
         }
         as_obj = False
 
@@ -465,19 +463,19 @@ class TestPaymentRequestSqlQuerySet(TestCase):
 
         # Expected
         expected = {
-            "id": "2",
-            "uuid": "uuid2",
-            "sign": "sign2",
-            "date_to_calculate": "2022-01-02",
-            "amount": "20000.0000000000",
+            "id": "1",
+            "uuid": "uuid1",
+            "sign": "sign1",
+            "date_to_calculate": "2022-01-01",
+            "amount": "10000.0000000000",
             "contact_id": "1",
             "payment_method_id": "1",
             "user_id": "1",
             "is_debit": "1",
-            "meta_request": FILE_PATH_2,
-            "meta_calculator": FILE_PATH_2,
+            "meta_request": FILE_PATH_1,
+            "meta_calculator": FILE_PATH_1,
             "is_calculated": "1",
-            "deleted_at": SAMPLE_DATE_1
+            'updated_at': '2022-01-01 00:00:00',
         }
 
         no_required_fields = {
@@ -490,13 +488,13 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             'payment_id': 'None',
             'processed_at': 'None',
             'reference': 'None',
-            'updated_at': 'None'
+            "deleted_at": 'None'
         }
 
         expected.update(no_required_fields)
 
         # Run
-        result = PaymentRequestSqlQuerySet.find_by_query(query, as_obj)
+        result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
         assert type(result) == dict

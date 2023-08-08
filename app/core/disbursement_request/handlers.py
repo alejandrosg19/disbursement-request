@@ -641,8 +641,14 @@ class DisbursementHandler:
             array_dates = (json.loads(disbursed)
                            if type(disbursed) == str else disbursed)
             init_date = array_dates[0]
-            end_date = (debt_date if debt_date else array_dates[1]
-                        if len(array_dates) > 1 else get_now())
+
+            if len(array_dates) > 1:
+                if debt_date:
+                    end_date = debt_date
+                else:
+                    end_date = array_dates[1]
+            else:
+                end_date = get_now()
 
             disbursed_query['plan_start_date__gte'] = '{} {}'.format(
                 init_date,
@@ -930,7 +936,7 @@ class DisbursementHandler:
         return itemized_charges
 
     @staticmethod
-    def get_formatted_payments(payments: object) -> list:
+    def get_formatted_payments(payments: list) -> list:
         json_payments = []
         for pay in payments:
             meta_calculate = PaymentsQuerySet.get_meta(pay['meta_calculate'])
@@ -1113,7 +1119,7 @@ class DisbursementHandler:
         }
 
     @staticmethod
-    def format_payments(payments: dict, disbursements: object) -> list:
+    def format_payments(payments: list, disbursements: list) -> list:
         list_paymests = []
         payment_request = None
         meta_request = None
@@ -1992,9 +1998,15 @@ class DisbursementHandler:
             ]
 
         day_from = "01"
-        day_to = last_day_month(
-            date_to if date_to else None if not exact_date else exact_date
-        )
+
+        if not exact_date:
+            if date_to:
+                day_to = last_day_month(date_to)
+            else:
+                day_to = last_day_month()
+        else:
+            day_to = last_day_month(exact_date)
+
         payment_date_at = []
 
         if exact_date and not disbursement_number:
@@ -2390,7 +2402,7 @@ class DisbursementHandler:
         return response
 
     @staticmethod
-    def disbursement_calculator_object(params: dict) -> dict:
+    def disbursement_calculator_object(params: dict) -> tuple:
         """_summary_
 
         Args:

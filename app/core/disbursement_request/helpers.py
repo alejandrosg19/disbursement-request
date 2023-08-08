@@ -25,7 +25,7 @@ from app.core.common.utils import (
 )
 
 
-def get_capital_paid(payments: object) -> float:
+def get_capital_paid(payments: list) -> float:
     capital_paid = 0
     if payments:
         capital_paid = sum(float(pay['capital']) for pay in payments)
@@ -271,7 +271,6 @@ class BuildNotifiactionInformation:
         )
 
         # Send PDF by AWS ________________________________________________
-        # TODO change bucket
         file = (f"payments_plan/{meta_date()}/{disbursement.get('uuid')}.pdf")
         bucket = AWS['payment_bucket']
         S3ServiceProvider.put_file(file_path, file, bucket)
@@ -474,7 +473,6 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def email_partial_refund(**kwargs):
-        # TODO fix duplicate code
         """[summary]
             kwargs: {
                 "disbursement" : dict
@@ -506,7 +504,6 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def email_full_refund(**kwargs):
-        # TODO fix duplicate code
         """[summary]
             kwargs: {
                 "disbursement" : dict

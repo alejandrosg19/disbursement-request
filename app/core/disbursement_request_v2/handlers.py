@@ -1,4 +1,4 @@
-import random
+import secrets
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records
 from app.core.disbursement_request_v2.exceptions import InputMissing
@@ -42,12 +42,11 @@ class DisbursementHandler:
         calculator_constants["periods"] = int(params.get("numberOfPeriods"))
 
         company_name = product.company.get("name", "")
-
-        company_name = product.company.get("name", "")
+        credit_line = secrets.randbelow(2000000 - 1000000 + 1) + 1000000
         data_to_send = {
             "calculator": company_name.lower(),
-            "credit_line": random.randint(1000000, 2000000),
-            "params": calculator_constants,
+            "credit_line": credit_line,
+            "params": calculator_constants
         }
         data_to_send["params"]["charges"] = product.charges
         if device_iva in ["true", True, 1]:

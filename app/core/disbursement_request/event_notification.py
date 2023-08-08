@@ -1,13 +1,9 @@
-# import json
 from os import environ
 from config import logger
 from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
 from app.core.common.calculate_process import CalculateProcess
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
-# from app.core.common.infraestructure.event_bridge_service_provider import (
-#     EventBridgeServiceProvider
-# )
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
     CreditLinesQuerySet
@@ -15,7 +11,7 @@ from app.core.common.infraestructure.queryset import (
 
 
 class EventNotification:
-
+    @staticmethod
     def notify_about_to_be_late_or_after(
             app: dict, _: dict, date_configuration: dict):
         contact, product, _ = get_base_records(
@@ -68,14 +64,6 @@ class EventNotification:
             }
         }
         try:
-            # source = environ.get(
-            #     'SOURCE_SEND_EMAIL',
-            #     'comunications.aliatu.email.templates')
-            # EventBridgeServiceProvider.put_events(
-            #     source=source,
-            #     detail_type='Notification',
-            #     detail=json.dumps(data_to_send)
-            # )
             logger.info(
                 "Final publicada info a: {} - desembolso: {}".format(email, app.get('uid', None)))
         except Exception as e:
