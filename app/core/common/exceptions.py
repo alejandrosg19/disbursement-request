@@ -632,3 +632,15 @@ class TemplateNotFound(Exception):
     def __init__(self, id):
         self.code = 400
         self.message = f'template {id} not found'
+
+
+class NotCurrentPayment(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'Not current payment'
+
+
+class NotQuotaSaved(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'Not quotas saved'

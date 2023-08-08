@@ -1,6 +1,7 @@
 import json
 import uuid
 from sqlalchemy import desc
+from typing import Union
 from mongomock import ObjectId
 from config import Session, logger, settings, redis
 from app.core.common.helpers import get_base_records
@@ -29,7 +30,7 @@ from app.core.common.infraestructure.queryset import (
 
 class StorePayment:
 
-    def run(self, payment_request: dict) -> list:
+    def run(self, payment_request: dict)  -> Union[str, bool]:
         # 1* Default values ---------------------------------------------------
         self.payment_request_id = str(payment_request.get('id'))
         self.payment_request = payment_request
@@ -334,7 +335,7 @@ class StorePayment:
             "original_amount": single_amortization,
             "created_at": get_now(),
             "applied_amount": single_amortization,
-            "meta_charges": '/tmp',
+            "meta_charges": '',
             "capital": 0,
             "total_charges": 0
         }
@@ -396,7 +397,6 @@ class StorePayment:
         data_payment = {}
         payment = self.find_payment(disbursement_id)
 
-        # TODO review key 'calculator', validate opción 1 or 2 depends on what?
         data_payment = {
             "calculator": "movistar",
             "app_uid": disbursement_uid,
@@ -438,7 +438,6 @@ class StorePayment:
         # save the calculator answer here, because in get_info_meta_calculate
         # recalculate the debt ______________________________________________
         response_calculator = calculator_info_obj.result
-        # meta_calculate = calculator_info_obj.get_info_meta_calculate()
         last_paid_to_capital = charges_detail.get("capital_paid", 0)
 
         # GET capital paid till last full updated payment in db and quotas
@@ -449,7 +448,6 @@ class StorePayment:
         capital_paid_in_advance = capital_paid_total - \
             quotas_and_payments_capital_sum['covered_quotas_capital']
         debt_left = calculator_info_obj.accumulated(True)
-        # debt_left['today_to_pay'] = meta_calculate['todayToPay']
         debt_left['capital_paid_in_advance'] = 0 if capital_paid_in_advance <= 0 else capital_paid_in_advance
         payment.debt_left = json.dumps(debt_left)
         charges_detail['chargesTotal'] = charges_detail.get("charges_total", 0)

@@ -18,7 +18,9 @@ from app.core.common.exceptions import (
     CalculatorError,
     ProductConfigNotFound,
     CalculatorObjectNotFound,
-    PaymentConfNotFound
+    PaymentConfNotFound,
+    NotCurrentPayment,
+    NotQuotaSaved
 )
 
 
@@ -407,11 +409,11 @@ class CalculateProcess:
         }
         current_payments = self._amortized_payments()
         if not current_payments:
-            raise data  # NOSONAR
+            raise NotCurrentPayment
 
         saved_quotas = self.disbursement.quotas
         if not saved_quotas:
-            raise data  # NOSONAR
+            raise NotQuotaSaved
 
         last_payment = current_payments[-1]
         last_payment_date = last_payment['date_at']

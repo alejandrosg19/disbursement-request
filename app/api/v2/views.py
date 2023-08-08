@@ -28,7 +28,7 @@ class PaymentPlanView:
 class PaymentView:
     @api.validate(
         resp=Response(
-            HTTP_200=None,  # TODO
+            HTTP_200=None,
             HTTP_403=None
         ), tags=['Product']
     )

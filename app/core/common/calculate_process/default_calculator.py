@@ -15,7 +15,9 @@ from app.core.common.exceptions import (
     CalculatorError,
     ProductConfigNotFound,
     CalculatorObjectNotFound,
-    PaymentConfNotFound
+    PaymentConfNotFound,
+    NotCurrentPayment,
+    NotQuotaSaved
 )
 from .calculator_interface import CalculatorAbstract
 
@@ -63,8 +65,6 @@ class CalculateProcess(CalculatorAbstract):
         }
 
         self.object_version = int(settings.OBJECT_VERSION_TO_SEND)
-        calculator_object = calculator_versions.get(self.object_version)
-
         if calculator_versions.get(self.object_version, None):
             calculator_object = calculator_versions.get(self.object_version)
 
@@ -124,7 +124,6 @@ class CalculateProcess(CalculatorAbstract):
         if self.disbursement and self.disbursement.plan_start_date:
             charges_date = str(self.disbursement.plan_start_date).split(" ")[0]
 
-        # TODO missing get charges updated from credit request
         for key, value in info_constants.items():
             constants[key] = [{
                 "value": value,
@@ -406,11 +405,11 @@ class CalculateProcess(CalculatorAbstract):
         }
         current_payments = self._amortized_payments()
         if not current_payments:
-            raise data
+            raise NotCurrentPayment
 
         saved_quotas = self.disbursement.quotas
         if not saved_quotas:
-            raise data
+            raise NotQuotaSaved
 
         last_payment = current_payments[-1]
         last_payment_date = last_payment['date_at']
@@ -487,7 +486,7 @@ class CalculateProcess(CalculatorAbstract):
 class CalculateExceptionDate:
     def calculate(self,
                   disbursement_before_current: object,
-                  disbursement: object):
+                  disbursement: object or dict):
         """[summary]
 
         Args:

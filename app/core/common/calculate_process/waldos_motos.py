@@ -11,9 +11,13 @@ from app.core.common.infraestructure.queryset import PaymentsQuerySet
 from app.core.common.utils import add_or_substract_time, get_now, long_date
 from app.core.common.exceptions import (
     ProductConfigNotFound,
-    ProductURLNotFound
+    ProductURLNotFound,
+    NotQuotaSaved,
+    NotCurrentPayment
 )
-
+CONTENT_TYPE = {
+    'Content-Type': 'application/json'
+}
 
 class CalculateProcess(CalculatorAbstract):
     def __init__(self, **args):
@@ -92,13 +96,11 @@ class CalculateProcess(CalculatorAbstract):
                 "periods": self.disbursement.periods,
                 "decimal_calibration": constants["decimal_calibration"],
                 "format_values": constants["format_values"],
-                "charges": {}  # TODO
+                "charges": {}
             }
         }
         self.params["params"]["charges"].update(self.product.charges)
 
-    def load_payments(self):
-        pass
 
     def _end_of_day(self, date):
         return '{} 23:59:59'.format(date)
@@ -110,30 +112,23 @@ class CalculateProcess(CalculatorAbstract):
         }
         modules_calculator[self.endpoint]()
 
-    # TODO make wrapper error handler
     def _get_debit(self):
         url_format = self._build_url()
         url = url_format.replace('uid_application', self.disbursement.uid)
         response = requests.get(
             url,
             params=self.params,
-            headers={
-                'Content-Type': 'application/json'
-            }
+            headers=CONTENT_TYPE
         )
         self.result = response.json()
 
-    # TODO make wrapper error handler
     def _get_payment_plan(self):
         url_format = self._build_url()
         response = requests.post(
             url_format,
             json=self.params,
-            headers={
-                'Content-Type': 'application/json'
-            }
+            headers=CONTENT_TYPE
         )
-        # TODO HANDLER ERRORS VALIDATORS
         self.result = response.json()
 
     def _build_url(self):
@@ -185,7 +180,6 @@ class CalculateProcess(CalculatorAbstract):
                 'late_till': None,
                 'deleted_at': None
             }
-            # TODO quota_value is going to chage by total_quota_value
             quota_value = quota.get("quota_value", None)
             total_quota_value = quota.get("total_quota_value", None)
             single_quota["charges"]["cuota"] = quota_value
@@ -217,7 +211,6 @@ class CalculateProcess(CalculatorAbstract):
         if not formatted:
             return charges_resume
 
-        # TODO add chargues capital
         sum_values = self._sum_values_quotas(charges_resume, ['date'])
         charges = sum_values['charges']
         result = self._format_details(charges, 'total')
@@ -238,7 +231,6 @@ class CalculateProcess(CalculatorAbstract):
         if not formatted:
             return charges_resume
 
-        # TODO add chargues capital
         sum_values = self._sum_values_quotas(charges_resume, ['date'])
         charges = sum_values['charges']
 
@@ -357,11 +349,11 @@ class CalculateProcess(CalculatorAbstract):
         }
         current_payments = self._amortized_payments()
         if not current_payments:
-            raise data
+            raise NotCurrentPayment
 
         saved_quotas = self.disbursement.quotas
         if not saved_quotas:
-            raise data
+            raise NotQuotaSaved
 
         last_payment = current_payments[-1]
         last_payment_date = last_payment['date_at']
@@ -376,12 +368,6 @@ class CalculateProcess(CalculatorAbstract):
         data['covered_quotas_capital'] = capital_till_last_payment
 
         return data
-
-    def disbursement_get_grace_period(self):
-        pass
-
-    def disbursement_get_exception_date(self):
-        pass
 
     # It is done after making a payment
     def get_info_meta_calculate(self):
@@ -404,9 +390,7 @@ class CalculateProcess(CalculatorAbstract):
         response = requests.post(
             url_format,
             json=data,
-            headers={
-                'Content-Type': 'application/json'
-            }
+            headers=CONTENT_TYPE
         )
         self.result = response.json()
         if response.status_code == 500 or response.status_code == 400 or not self.result['data']:
@@ -424,7 +408,6 @@ class CalculateProcess(CalculatorAbstract):
     def consult_debt(self):
         expire_date_quota_paid = self.result['data'][-1]['expire_date']
 
-        # TODO 10 days are added for the new calculator query due to their bug, but only 1 day should be added
         new_specific_date = add_or_substract_time(
             parse_date(long_date(expire_date_quota_paid)),
             {"days": 10},

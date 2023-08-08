@@ -10,8 +10,10 @@ class CalculatorAbstract(ABC):
     def _initialization(self):
         pass
 
-    @abstractmethod
     def load_payments(self):
+        '''
+        Add payment
+        '''
         pass
 
     @abstractmethod
@@ -58,12 +60,16 @@ class CalculatorAbstract(ABC):
     def quotas_capital_and_payments_capital(self):
         pass
 
-    @abstractmethod
     def disbursement_get_grace_period(self):
+        '''
+        Add grace period
+        '''
         pass
 
-    @abstractmethod
     def disbursement_get_exception_date(self):
+        """
+        add exception date
+        """
         pass
 
     @abstractmethod
