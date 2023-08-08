@@ -3,7 +3,6 @@ import uuid
 import datetime
 import requests
 from config import logger
-from config import settings
 from .calculator_interface import CalculatorAbstract
 from app.core.common.enums import ResourcesCalculator
 from app.core.common.utils import parse_date, meta_date
@@ -30,10 +29,22 @@ class CalculateProcess(CalculatorAbstract):
         self.calculator_name = args.get('calculator_name', None)
 
         self.result = None
+        self._endpoints_paths_configuration()
 
         if not self.specific_date:
             date_now = str(get_now(no_time=True))
             self.specific_date = date_now
+
+    def _endpoints_paths_configuration(self):
+        self._endpoints_paths = {
+            'debt': '/api/v1/application/{}/debt'.format(
+                    'uid_application'
+            ),
+            'payment_plan_test': (
+                'https://calculator.sg-movistarmoneyempresas.co/api/v1/payment-plan-simulation'),
+            "payment_plan": '/api/v1/payment-plan-simulation',
+            "payment": '/api/v1/application/payment'
+        }
 
     # Main method-------------------------------------------------------------
     def process(self):
@@ -127,8 +138,8 @@ class CalculateProcess(CalculatorAbstract):
 
     def _build_url(self):
         endpoint = recursive_get(
-            settings.SOURCES,
-            f'CALCULATOR_{self.calculator_name}.{self.endpoint}',
+            self._endpoints_paths,
+            self.endpoint,
             default=False
         )
         return "{}{}".format(self.source, endpoint)
