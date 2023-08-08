@@ -280,12 +280,11 @@ class StorePayment:
                     amortization_key] if amortization_key in to_pay else 0
 
                 is_amount_left = amount_remain - item_to_pay_amount
+                amount_by_app[app_uid] = amount_remain
+                amount_remain = 0
                 if is_amount_left > 0:
                     amount_by_app[app_uid] = item_to_pay_amount
                     amount_remain = is_amount_left
-                else:
-                    amount_by_app[app_uid] = amount_remain
-                    amount_remain = 0
 
             should_process = False if amort_pos == len(
                 order_of_amortization) - 1 or amount_remain == 0 else True

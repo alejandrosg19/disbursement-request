@@ -1,6 +1,5 @@
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import validate_full_date
-# from app.core.payments_v2.store_payment import StorePayment
 from app.core.payments_v2.store_payment2 import StorePayment
 from app.core.payments_v2.exceptions import InvalidFormatDate
 from app.core.common.infraestructure.queryset import CreditLinesQuerySet

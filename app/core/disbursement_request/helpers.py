@@ -503,37 +503,6 @@ class BuildNotifiactionInformation:
         }
 
     @staticmethod
-    def email_full_refund(**kwargs):
-        """[summary]
-            kwargs: {
-                "disbursement" : dict
-                "extra_information": dict
-
-            }
-        """
-        contact = kwargs.get('extra_information', {}).get('contact', {})
-        disbursement = kwargs.get('disbursement', {})
-        total_return = kwargs.get(
-            'extra_information', {}).get('total_return', "")
-        date = kwargs.get(
-            'extra_information', {}).get('date_return', "")
-        purchase_location = disbursement.get("meta_info", {}).get("store", "-")
-
-        return {
-            'slug': "detalle-devolucion-compra",
-            'name': contact.get('first_name', ''),
-            'email': contact.get('email', ''),
-            "data_to_send": {
-                "nombre": contact.get('first_name', ''),
-                "cliente": contact.get('first_name', ''),
-                "snipett": "Tu devolución de compra fue aprobada",
-                "monto": total_return,
-                "nombre_de_tienda": purchase_location,
-                "hora_transaccion": date.split(" ")[1]
-            }
-        }
-
-    @staticmethod
     def sms_successful_purchase(**kwargs):
         """[summary]
             kwargs: {
@@ -556,35 +525,6 @@ class BuildNotifiactionInformation:
             purchase_location,
             purchase_value,
             disbursement.get("created_at")
-        )
-        return {
-            'message': message,
-            'phone_number': contact.get("phone", None),
-        }
-
-    @staticmethod
-    def sms_partial_refund(**kwargs):
-        """[summary]
-            kwargs: {
-                "disbursement" : dict
-                "extra_information": dict
-
-            }
-        """
-        contact = kwargs.get('extra_information', {}).get('contact', {})
-        product_secondary_name = kwargs.get(
-            'extra_information', {}).get('product_secondary_name', "")
-
-        disbursement = kwargs.get('disbursement', {})
-        total_return = kwargs.get(
-            'extra_information', {}).get('total_return', "")
-        purchase_location = disbursement.get("meta_info", {}).get("store", "-")
-
-        message = "¡Tu devolución con {} en {} por {} a las {} fue exitosa!".format(
-            product_secondary_name,
-            purchase_location,
-            total_return,
-            disbursement.get("updated_at")
         )
         return {
             'message': message,
