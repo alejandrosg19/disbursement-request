@@ -405,7 +405,7 @@ class Occidente(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -431,7 +431,7 @@ class CorresponsalBancolombia(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -457,7 +457,7 @@ class CorresponsalGrupoAval(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -483,7 +483,7 @@ class Efecty(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -509,7 +509,7 @@ class PuntoRed(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -535,7 +535,7 @@ class DebitoAutomatico(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
@@ -561,7 +561,7 @@ class Condonacion(CommonManual):
     """
 
     def __init__(self,
-                 incoming_data: GeneralCommonPayment,
+                 incoming_data: dict or GeneralCommonPayment,
                  payment_method_id: str) -> None:
 
         incoming_data["disbursement_id"] = incoming_data.pop(
