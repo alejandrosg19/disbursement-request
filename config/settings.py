@@ -51,10 +51,13 @@ SOURCES = {
             environ.get('CALCULATOR_URL', None)
         )
     },
-    "CALCULATOR_V2": {
-        "payment_plan": '{}/api/v1/payment-plan-simulation'.format(
-            environ.get('CALCULATOR_URL', None)
-        )
+    "CALCULATOR_MOVISTAR": {
+        'debt': '/api/v1/application/{}/debt'.format(
+            'uid_application'
+        ),
+        'payment_plan_test': 'https://calculator.sg-movistarmoneyempresas.co/api/v1/payment-plan-simulation',
+        "payment_plan": '/api/v1/payment-plan-simulation',
+        "payment": '/api/v1/application/payment'
     },
     "PRODUCTS_API": {
         "get_products": '{}/client/graphql'.format(environ.get(
@@ -96,7 +99,8 @@ NOTIFICACTION_TRANSACTION_CONFIG = {
     "Payments": environ.get('EVENT_NOTIFICATIONS_PAYMENTS', None),
     "ReverseModel": environ.get('EVENT_NOTIFICATIONS_REVERSES', None),
     "ProductsModel": environ.get('EVENT_NOTIFICATIONS_PRODUCTS', None),
-    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None)
+    "PrepaidsModel": environ.get('EVENT_NOTIFICATIONS_PREPAID', None),
+    "CreditRequestModel": environ.get('EVENT_NOTIFICATIONS_CREDIT_REQUEST', None)
 }
 
 # Components
@@ -199,10 +203,15 @@ START_AND_END_TIME = {
     'inicialTime': '00:00:00',
     'endTime': '23:59:59'
 }
+CALCULATOR_VERSION_PATH = "version_calculator.name"
+CALCULATOR_VERSION_HOST = "version_calculator.url"
 
 PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
 CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')
-ORDER_OF_AMORTIZATION = ["last_quota", "value", "total"]
+ORDER_OF_AMORTIZATION = {
+    "calculator_default": ["last_quota", "value", "total"],
+    "calculator_movistar": ["total_late_quota", "total_quota", "total_credit"]
+}
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"
 PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
 REDIS_OTP_KEY = 'otp_code_'
@@ -210,3 +219,7 @@ REDIS_TIME_OUT_REVERSE = environ.get('REDIS_TIME_OUT_REVERSE', 300)
 NAME_PRODUCT_ORDINARY = "ordinario"
 PATH_CONSTANTS_CREDIT_REQUEST = "product_config.calculator_config.calculator_values.constants"
 NUMBER_THREADS_FOR_MULTITASKING = 16
+
+AMORTIATION_TYPE = {
+    "calculator_movistar": ["reduce_quota", "reduce_time", "reduce_debt"]
+}

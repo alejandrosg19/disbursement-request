@@ -387,7 +387,8 @@ class DisbursementHandler:
                 'period': credit_configuration['period'],
                 'output': credit_configuration['output'],
                 'product': credit_configuration['product'],
-                'payment': credit_configuration['payment']
+                'payment': credit_configuration['payment'],
+                'version_calculator': credit_configuration['version_calculator']
             },
             'contact_bank': {},
             'contact_forms': {},
@@ -841,7 +842,6 @@ class DisbursementHandler:
             'resume': resume,
             'pagination': info_disbursements['pagination']
         }
-
         # save response in redis______________________________________________
         DisbursementHandler.save_data_in_redis(
             response, key_process_redis)

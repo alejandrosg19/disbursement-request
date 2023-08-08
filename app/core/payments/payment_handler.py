@@ -43,8 +43,10 @@ class PaymentHandler:
             .get_driver(payment_method_model['name'])
         payment_driver = payment_driver(data, payment_method_model['id'])
         PaymentHandler.driver_validation(payment_driver)
+
+        payment_processed = data.get('payment_processed', False)
         payment_request = PaymentHandler.store_payment_request(
-            payment_driver)
+            payment_driver, payment_processed)
         return payment_driver, payment_request
 
     @staticmethod
@@ -80,7 +82,7 @@ class PaymentHandler:
             )
 
     @staticmethod
-    def store_payment_request(payment_driver):
+    def store_payment_request(payment_driver, payment_processed=False):
         payment_reference = payment_driver.get_reference()
         disbursement_id = None
         credit_line_id = None
@@ -143,12 +145,17 @@ class PaymentHandler:
             'created_at': get_now(),
             'updated_at': get_now()
         }
+
+        if payment_processed:
+            data["processed_at"] = get_now()
+
         record = PaymentRequestSqlQuerySet.save_record(data)
         PaymentRequestSqlQuerySet.save_meta(
             {'id': record['id']},
             'meta_request',
             payment_driver.get_full_message()
         )
+
         return record
 
     @staticmethod

@@ -401,6 +401,7 @@ class CreditRequestModel(DynamicDocument):
     def save_data(data):
         record = CreditRequestModel(**data)
         record.save()
+        NotifyTransaction.notify(record)
         return record
 
     @staticmethod
@@ -786,7 +787,6 @@ class Payments(BaseDocument, Document):
         query['deleted_at'] = None
 
         payment = Payments.objects.filter(**query).all()
-        print(payment)
         return format_mongo_object(payment[0]) if payment else None
 
     @staticmethod

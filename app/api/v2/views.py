@@ -1,4 +1,5 @@
 import falcon
+from app.core.payments_v2.handlers import PaymentHandler
 from config import api
 from spectree import Response
 from app.api.v2.handle_errors import handle_exceptions_routers
@@ -21,4 +22,22 @@ class PaymentPlanView:
         data["productId"] = product_uuid
         response.status = falcon.HTTP_200
         data = DisbursementHandler.payment_plan(data)
+        response.media = data
+
+
+class PaymentView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,  # TODO
+            HTTP_403=None
+        ), tags=['Product']
+    )
+    @handle_exceptions_routers
+    def on_post(self, request, response):
+        """
+        Make payment for purchase
+        """
+        data = request.media if request.media else {}
+        response.status = falcon.HTTP_200
+        data = PaymentHandler.make_payment(data)
         response.media = data

@@ -4,6 +4,7 @@ from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
     DisbursementQuerySet,
 )
+from app.core.common.enums import ResourcesCalculator
 from app.core.common.calculate_process import CalculateProcess
 from app.core.common.exceptions import ContactNotFound
 from app.core.common.utils import (
@@ -38,14 +39,14 @@ class Service:
             if 'startDate' in data
             else None
         )
-
         calculate_instance = CalculateProcess(
             contact=contact,
             product=product,
             calculations_config=calculations_config,
             disbursement=disbursement,
             specific_date=specific_date,
-            use_payment_plan_url=environ.get("PAYMENT_PLAN", True)
+            use_payment_plan_url=environ.get("PAYMENT_PLAN", True),
+            endpoint=ResourcesCalculator.PAYMENT_PLAN.value,
         )
 
         _ = calculate_instance.process()

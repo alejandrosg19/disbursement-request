@@ -6,7 +6,7 @@ from concurrent.futures import wait
 from concurrent.futures import ThreadPoolExecutor
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.helpers import get_base_records
+from app.core.common.helpers import get_base_records, get_data_for_line
 from config.settings import (
     REDIS_TIME_OUT_REVERSE,
 )
@@ -33,8 +33,7 @@ from app.core.common.exceptions import (
     ContactNotFound,
     CreditLineNotFound,
     InvalidFormatDate,
-    PaymentRequestNotFound,
-    PaymentNotProcessedForInactiveDisbursements
+    PaymentRequestNotFound
 )
 from app.core.common.enums import (
     PurchaseProcessStatusResponse,
@@ -205,7 +204,7 @@ class PurchaseProcess:
         if not validate_full_date(data.get("date", None)):
             raise InvalidFormatDate
 
-        credit_line, disbursements = PurchaseProcess.get_previous_data(
+        credit_line, disbursements = get_data_for_line(
             data.get("credit_reference", None)
         )
 
@@ -260,34 +259,6 @@ class PurchaseProcess:
             "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
             'created_at': get_now()
         }
-
-    @staticmethod
-    def get_previous_data(credit_line_id):
-        query_credit_line = {
-            "uid": credit_line_id
-        }
-        if ObjectId.is_valid(credit_line_id):
-            query_credit_line = {"id": ObjectId(
-                credit_line_id
-            )}
-
-        credit_line = CreditLinesQuerySet.find(query_credit_line)
-        if not credit_line:
-            raise CreditLineNotFound
-
-        query_disbursements = {
-            "credit_line_id": str(credit_line.id),
-            "flow_state": DisbursementStatus.DISBURSED.value,
-            "is_active": True
-        }
-        disbursements = DisbursementQuerySet.find_all(
-            query_disbursements
-        )
-
-        if not disbursements:
-            raise PaymentNotProcessedForInactiveDisbursements
-
-        return credit_line, disbursements
 
     @staticmethod
     def store_previous_data(credit_line: object,

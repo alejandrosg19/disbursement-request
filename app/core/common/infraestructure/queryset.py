@@ -329,6 +329,7 @@ class CreditRequestQuerySet:
     @staticmethod
     def get_credit_configuration(credit_line):
         credit_configuration = {}
+        version_calculator = {}
 
         if CreditRequestModel.objects() and credit_line.credit_request_id:
             credit_request = CreditRequestModel.find({
@@ -337,18 +338,22 @@ class CreditRequestQuerySet:
             if credit_request:
                 credit_configuration = credit_request \
                     .product_config['calculator_config']['calculator_values']
+                version_calculator = credit_request \
+                    .product_config['calculator_config'].get("version_information", {})
 
         if not credit_configuration:
             product = ProductsModel.find({'uuid': credit_line.product_id})
             credit_configuration = (format_mongo_object(product)
                                     ['calculator_config']['calculator_values'])
-
+            version_calculator = (format_mongo_object(product)
+                                  ['calculator_config'].get("version_information"))
         return {
             'constants': credit_configuration['constants'],
             'period': credit_configuration['period'],
             'output': credit_configuration['output'],
             'product': credit_configuration['product'],
-            'payment': credit_configuration.get("payment", {})
+            'payment': credit_configuration.get("payment", {}),
+            'version_calculator': version_calculator
         }
 
     @staticmethod

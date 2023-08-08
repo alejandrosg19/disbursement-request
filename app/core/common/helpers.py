@@ -9,11 +9,17 @@ from bson.objectid import ObjectId
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from PyPDF2 import PdfFileWriter, PdfFileReader
-from app.core.common.exceptions import NameOfHtmlNotFound
+from app.core.common.enums import DisbursementStatus
 from app.core.common.render_template import RenderTemplate
 from app.core.common.infraestructure.product_process import ProductProcess
+from app.core.common.exceptions import (
+    CreditLineNotFound,
+    NameOfHtmlNotFound,
+    PaymentNotProcessedForInactiveDisbursements
+)
 from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
+    CreditLinesQuerySet,
     DisbursementQuerySet
 )
 from app.core.common.exceptions import (
@@ -291,3 +297,31 @@ def calculate_items_per_page(conf_pages, num_items) -> dict:
         page_from += items_per_page
         page_to += items_per_page  # NOSONAR
     return query_per_page
+
+
+def get_data_for_line(credit_line_id):
+    query_credit_line = {
+        "uid": credit_line_id
+    }
+    if ObjectId.is_valid(credit_line_id):
+        query_credit_line = {"id": ObjectId(
+            credit_line_id
+        )}
+
+    credit_line = CreditLinesQuerySet.find(query_credit_line)
+    if not credit_line:
+        raise CreditLineNotFound
+
+    query_disbursements = {
+        "credit_line_id": str(credit_line.id),
+        "flow_state": DisbursementStatus.DISBURSED.value,
+        "is_active": True
+    }
+    disbursements = DisbursementQuerySet.find_all(
+        query_disbursements
+    )
+
+    if not disbursements:
+        raise PaymentNotProcessedForInactiveDisbursements
+
+    return credit_line, disbursements

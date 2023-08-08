@@ -240,3 +240,29 @@ class CreditLinesArrearTypes(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, UpdateCreditRequestTypes))
+
+
+@unique
+class VersionsCalculator(Enum):
+    """Class for enums of credit line status"""
+
+    DEFAULT = "default"
+    MOVISTAR = "movistar"
+    LINERU_LITE = "demo"
+    WALDOS_MOTOS = "waldos_motos"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, VersionsCalculator))
+
+
+@unique
+class ResourcesCalculator(Enum):
+    """Class for enums of credit line status"""
+
+    DEBIT = "debt"
+    PAYMENT_PLAN = "payment_plan"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, ResourcesCalculator))
