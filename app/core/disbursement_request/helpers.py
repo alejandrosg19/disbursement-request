@@ -449,6 +449,11 @@ class BuildNotifiactionInformation:
         credit_line_amount = float(credit_line["base"])
         hook = float(credit_request["approve_amount"].get("hook", 0))
         pay = float(credit_request["approve_amount"].get("pay", 0))
+        motorcycle = recursive_get(
+            credit_request,
+            'approve_amount.motorcycle',
+            default="-"
+        )
         return {
             'slug': environ.get("SLUG_CREDIT_LINE_CREATED",
                                 "credito-listo-para-uso"),
@@ -457,7 +462,7 @@ class BuildNotifiactionInformation:
             'email_subject': f"{name}, tienes listo el crédito para tu moto 🤩",
             "data_to_send": {
                 "name": name,
-                "motorcycle": credit_request["approve_amount"].get("motorcycle"),
+                "motorcycle": motorcycle,
                 "capital": '{:,.0f}'.format(credit_line_amount).replace(',', '.'),
                 "hook": f"{hook:.2f}",
                 "periods": credit_line["max_quotas_allowed"],

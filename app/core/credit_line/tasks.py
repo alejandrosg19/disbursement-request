@@ -27,6 +27,8 @@ def testing():
 
 @shared_task
 def listen_incoming_create_credit_line():
+    if not CREDIT_LINE_CREATION_QUEUE:
+        return
     messages = SQSServiceProvider.receive_message(
         queue_url=CREDIT_LINE_CREATION_QUEUE,
         max_number_of_messages=10,
