@@ -66,6 +66,8 @@ class CalculateProcess(CalculateProcess):
             }
         }
         self.params["params"]["charges"].update(self.product.charges)
+        if self.iva_device:
+            self.params["params"]["other_capitals"] = self.product.other_capitals
 
     def _end_of_day(self):
         return '{} 23:59:59'.format(self.specific_date)
@@ -106,6 +108,8 @@ class CalculateProcess(CalculateProcess):
 
 
 # Methods related with the response----------------------------------------
+
+
     def get_quotas(self, formatted=False):
         result = self.result
         payment_plan = result["payment_plan"]
@@ -277,12 +281,8 @@ class CalculateProcess(CalculateProcess):
         return final_object
     # Methods related with the raw response------------------------------------
 
-    def payments(self):
-        # get amortized payments from calculator
-        return []
-
     def payment_plan(self):
-        return {}
+        return self.result.get("payment_plan", [])
 
     def to_pay_at_date(self):
         response = {

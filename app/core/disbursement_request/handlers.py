@@ -93,8 +93,8 @@ from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
 )
+from app.core.common.enums import ResourcesCalculator
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.enums import NotificationType, TypesCredit
 from app.core.common.services import DispersionApi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
@@ -111,9 +111,7 @@ class DisbursementHandler:
     @staticmethod
     def payment_plan(params: dict, data: dict, calculations_config: dict = None) -> dict:
         _, product, _ = get_base_records({'productId': params['productId']})
-
-        # Because an user that is not registered yet can ask
-        # for a payment plan
+        iva_device = data.get("deviceIva", None)
 
         contact = {
             "id": 0,
@@ -129,28 +127,11 @@ class DisbursementHandler:
                 product)
 
         calculator_values = calculations_config.get('calculator_values', {})
-        calculator_rules = calculations_config.get('constants_rules', {})
         calculator_values['constants'] = {
             key: (int(value) if isinstance(
                 value, str) and value.isdigit() else value)
             for (key, value) in calculator_values['constants'].items()
         }
-
-        if calculator_rules:
-            input_data = {
-                "periodos_constant": int(data.get('numberOfPeriods'))
-            }
-            array_rules = literal_eval(calculator_rules)
-            for single_rule in array_rules:
-                first_argument = input_data[single_rule[0]]
-                operacion = single_rule[1]
-                second_argument = single_rule[2]
-                if OPERATION_ALLOWED[operacion](first_argument, second_argument):
-                    calculator_values['constants'][single_rule[3]
-                                                   ] = single_rule[4]
-
-        # Because at this point the disbursement does not exist in database
-        # we need to simulate a disbursement
         start_date = str(parse_date(data.get('startDate'), True))
         disbursement_data = {
             "uuid": str(uuid.uuid4()),
@@ -171,6 +152,11 @@ class DisbursementHandler:
             'concept': 'simulate_disbursement',
             'created_at': start_date
         }
+        version_calculator = calculations_config.get("version_information", {})
+        if version_calculator:
+            disbursement_data[
+                "calculator_config"][
+                    "version_calculator"] = version_calculator
 
         disbursement = DisbursementQuerySet.save_record(disbursement_data)
 
@@ -207,7 +193,9 @@ class DisbursementHandler:
             disbursement=disbursement_update,
             log_cal_sentry=True,
             use_payment_plan_url=True,
-            specific_date=get_now(True)
+            specific_date=get_now(True),
+            endpoint=ResourcesCalculator.PAYMENT_PLAN.value,
+            iva_device=iva_device
         )
 
         _ = calculate_instance.process()
@@ -1195,7 +1183,7 @@ class DisbursementHandler:
             raise DisbursementState(DisbursementStatus.PAID.name)
 
         data_update = []
-        for key, values in data.items():
+        for key, _ in data.items():
             if key == "constants":
                 data_constants = data["constants"]
                 product_constants = disbursement.calculator_config["constants"]

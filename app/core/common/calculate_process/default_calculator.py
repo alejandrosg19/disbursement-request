@@ -41,6 +41,7 @@ class CalculateProcess:
         self.source = args.get('source', None)
         self.endpoint = args.get('endpoint', None)
         self.calculator_name = args.get('calculator_name', None)
+        self.iva_device = args.get('iva_device', None)
 
         self.use_payment_plan_url = args.get('use_payment_plan_url', False)
         if not self.specific_date:
