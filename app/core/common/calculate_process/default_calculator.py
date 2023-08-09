@@ -19,10 +19,9 @@ from app.core.common.exceptions import (
     NotCurrentPayment,
     NotQuotaSaved
 )
-from .calculator_interface import CalculatorAbstract
 
 
-class CalculateProcess(CalculatorAbstract):
+class CalculateProcess:
     def __init__(self, **args):
         self.contact = args.get('contact')
         self.product = args.get('product')
@@ -37,6 +36,12 @@ class CalculateProcess(CalculatorAbstract):
         self.charges_detail = None
         self.accumulated_charges = None
         self.error_ms_calculator = ""
+
+        # Calculator info
+        self.source = args.get('source', None)
+        self.endpoint = args.get('endpoint', None)
+        self.calculator_name = args.get('calculator_name', None)
+
         self.use_payment_plan_url = args.get('use_payment_plan_url', False)
         if not self.specific_date:
             date_now = str(get_now(no_time=True))
@@ -321,7 +326,7 @@ class CalculateProcess(CalculatorAbstract):
 
         return result
 
-    def _format_details(self, charges:dict ={}, accumulated_or_cascade:str=""):
+    def _format_details(self, charges: dict = {}, accumulated_or_cascade: str = ""):
         charges_configuration = self.calculations_config[
             'charges_configuration']
         taxes_types = self.calculations_config['taxes_types']

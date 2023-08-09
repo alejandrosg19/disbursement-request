@@ -1,44 +1,28 @@
 
+from app.core.common.calculate_process.default_calculator import CalculateProcess
 import uuid
 import datetime
 import requests
 from config import logger
-from .calculator_interface import CalculatorAbstract
 from app.core.common.enums import ResourcesCalculator
 from app.core.common.utils import parse_date, meta_date
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.infraestructure.queryset import PaymentsQuerySet
-from app.core.common.utils import add_or_substract_time, get_now, long_date
+from app.core.common.utils import add_or_substract_time, long_date
 from app.core.common.exceptions import (
-    ProductConfigNotFound,
-    ProductURLNotFound,
     NotCurrentPayment,
     NotQuotaSaved
 )
+
 CONTENT_TYPE = {
     'Content-Type': 'application/json'
 }
 
 
-class CalculateProcess(CalculatorAbstract):
+class CalculateProcess(CalculateProcess):
     def __init__(self, **args):
-        self.product = args.get('product')
-        self.disbursement = args.get('disbursement')
-        self.calculations_config = args.get('calculations_config')
-        self.specific_date = args.get('specific_date', None)
-        self.log_cal_sentry = args.get('log_cal_sentry', None)
-
-        # Calculator info
-        self.source = args.get('source', None)
-        self.endpoint = args.get('endpoint', None)
-        self.calculator_name = args.get('calculator_name', None)
-
-        self.result = None
+        super().__init__(**args)
         self._endpoints_paths_configuration()
-
-        if not self.specific_date:
-            date_now = str(get_now(no_time=True))
-            self.specific_date = date_now
 
     def _endpoints_paths_configuration(self):
         self._endpoints_paths = {
@@ -48,23 +32,6 @@ class CalculateProcess(CalculatorAbstract):
             "payment_plan": '/api/v1/payment-plan-simulation',
             "payment": '/api/v1/application/payment'
         }
-    # Main method-------------------------------------------------------------
-
-    def process(self):
-        self._initialization()
-        if not self.calculations_config:
-            raise ProductConfigNotFound
-
-        if not self.source:
-            raise ProductURLNotFound
-
-        calculations_step = self.calculations_config['calculation_steps']
-        if calculations_step:
-            for step in calculations_step:
-                getattr(self, step)()
-        self._calculate()
-
-        return self
 
     # Methods related with the calculation itself------------------------------
     def _initialization(self):
