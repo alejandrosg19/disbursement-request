@@ -41,9 +41,15 @@ class CalculateProcess(CalculatorAbstract):
             self.specific_date = date_now
 
     def _endpoints_paths_configuration(self):
-        self._endpoints_paths = {}
-
+        self._endpoints_paths = {
+            'debt': '/api/v1/application/{}/debt'.format(
+                    'uid_application'
+            ),
+            "payment_plan": '/api/v1/payment-plan-simulation',
+            "payment": '/api/v1/application/payment'
+        }
     # Main method-------------------------------------------------------------
+
     def process(self):
         self._initialization()
         if not self.calculations_config:
@@ -272,7 +278,7 @@ class CalculateProcess(CalculatorAbstract):
 
         return new_charges
 
-    def _format_details(self, charges:dict ={}, accumulated_or_cascade:str=""):
+    def _format_details(self, charges: dict = {}, accumulated_or_cascade: str = ""):
         charges_detail = []
         readable_charges = {}
         charges_total = 0
