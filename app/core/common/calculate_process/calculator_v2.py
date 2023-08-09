@@ -104,13 +104,6 @@ class CalculateProcess(CalculateProcess):
         )
         return "{}{}".format(self.source, endpoint)
 
-    def _amortized_payments(self):
-        query = {
-            'disbursement_id': str(self.disbursement['id'])
-        }
-        payments_created_at = self._end_of_day()
-        payments = PaymentsQuerySet.find(payments_created_at, query)
-        return payments
 
 # Methods related with the response----------------------------------------
     def get_quotas(self, formatted=False):
