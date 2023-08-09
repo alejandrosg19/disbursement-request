@@ -1,7 +1,7 @@
 from config.celery import celery_app
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.disbursement_request.components import (
-    EmailService, SlackService, SmsService, WebHookService
+    EmailService, SmsService, WebHookService
 )
 
 
@@ -174,16 +174,6 @@ def sms_full_refund(**kwargs):
     )
 
 
-@celery_app.task()
-def slack_disbursement_in_process(**kwargs):
-    data = BuildNotifiactionInformation.slack_disbursement_in_process(
-        **kwargs)
-
-    disbursement = kwargs.get('disbursement', None)
-    SlackService.run(
-        disbursement=disbursement,
-        data_to_send=data,
-    )
 
 
 @celery_app.task()

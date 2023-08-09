@@ -409,27 +409,6 @@ class DisbursementHandler:
 
         result = DisbursementQuerySet.save_record(disbursement_data)
 
-        notification_types = []
-
-        if product.product_type.get("slug", None) == TypesCredit.ROTATIVO.value:
-            notification_types.append(
-                NotificationType.SLACK_DUSBURSEMENT_PROCESS.value
-            )
-
-        # Delete data in redis
-        DisbursementHandler.clean_data_of_line_in_redis(credit_line.id)
-
-        # Notifying disbursement in process
-        notify_disbursement_process = ComponentsHandler(
-            notification_types=notification_types,
-            extra_information={
-                'contact': contact,
-                'product': format_mongo_object(product)
-            },
-            disbursement=result
-        )
-        notify_disbursement_process.run()
-
         return {disbursement_data["uuid"]: disbursement_utils
                 .clear_information(result)}
 

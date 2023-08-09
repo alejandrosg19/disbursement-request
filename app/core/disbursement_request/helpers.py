@@ -561,30 +561,6 @@ class BuildNotifiactionInformation:
         }
 
     @staticmethod
-    def slack_disbursement_in_process(**kwargs):
-        disbursement = kwargs.get('disbursement', None)
-        credit_line = CreditLinesQuerySet.find(
-            {'id': disbursement['credit_line_id']})
-        product = ProductsQuerySet.find({"uuid": disbursement["product_id"]})
-
-        contact = BuildNotifiactionInformation.get_info_contact(
-            credit_line.credit_request_id)
-        return {
-            'text': ("¡Tenemos una nueva solicitud de desembolso! "
-                     "Por favor ingresa al admin para "
-                     "aprobarla o rechazarla.\n"
-                     "- Cliente: {}\n"
-                     "- ID: {}\n"
-                     "- ID del desembolso: {}\n"
-                     "- Producto: {}".format(
-                         contact.get("name"),
-                         contact.get("identifier"),
-                         disbursement["uuid"],
-                         product["name"])
-                     )
-        }
-
-    @staticmethod
     def email_quota_increase_approved(**kwargs):
         credit_line = kwargs.get('credit_line', None)
         product = ProductsQuerySet.find({"uuid": credit_line["product_id"]})
