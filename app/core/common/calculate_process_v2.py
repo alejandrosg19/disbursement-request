@@ -14,6 +14,9 @@ class CalculateProcess:
 
     # Main method-------------------------------------------------------------
     def process(self):
+        """
+        Init process
+        """
         pass
 
     @staticmethod

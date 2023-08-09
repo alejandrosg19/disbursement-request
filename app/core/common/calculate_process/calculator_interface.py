@@ -2,12 +2,16 @@ from abc import ABC, abstractmethod
 
 
 class CalculatorAbstract(ABC):
-    @abstractmethod
     def process(self):
+        """
+        Init process
+        """
         pass
 
-    @abstractmethod
     def _initialization(self):
+        """
+        _initialization
+        """
         pass
 
     def load_payments(self):
@@ -16,48 +20,69 @@ class CalculatorAbstract(ABC):
         '''
         pass
 
-    @abstractmethod
     def _end_of_day(self):
+        """
+        Get en day
+        """
         pass
 
-    @abstractmethod
     def _calculate(self):
+        """
+        process calcualte
+        """
         pass
 
-    @abstractmethod
     def _amortized_payments(self):
+        """Amortize payment
+        """
         pass
 
-    @abstractmethod
     def get_quotas(self):
+        """
+        Get quotas
+        """
         pass
 
-    @abstractmethod
     def accumulated(self):
+        """
+        Get accumulated
+        """
         pass
 
-    @abstractmethod
     def payment_cascade(self):
+        """
+        Add payment cascade
+        """
         pass
 
-    @abstractmethod
     def _format_details(self):
+        """
+        format details
+        """
         pass
 
-    @abstractmethod
     def payments(self):
+        """
+        Get payments
+        """
         pass
 
-    @abstractmethod
     def payment_plan(self):
+        """
+        Pay plan
+        """
         pass
 
-    @abstractmethod
     def to_pay_at_date(self):
+        """
+        Get to pay date
+        """
         pass
 
-    @abstractmethod
     def quotas_capital_and_payments_capital(self):
+        """
+        Get quotas capital
+        """
         pass
 
     def disbursement_get_grace_period(self):
@@ -72,6 +97,8 @@ class CalculatorAbstract(ABC):
         """
         pass
 
-    @abstractmethod
     def get_info_meta_calculate(self):
+        """
+        Get meta calculate
+        """
         pass

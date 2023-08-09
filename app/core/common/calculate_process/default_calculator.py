@@ -166,8 +166,8 @@ class CalculateProcess(CalculatorAbstract):
             current_payments.append(single_pay)
         return current_payments
 
-    def _end_of_day(self, date):
-        return '{} 23:59:59'.format(date)
+    def _end_of_day(self):
+        return '{} 23:59:59'.format(self.specific_date)
 
     def _calculate(self):
         url = recursive_get(settings.SOURCES,
@@ -241,7 +241,7 @@ class CalculateProcess(CalculatorAbstract):
         query = {
             'disbursement_id': str(self.disbursement['id'])
         }
-        payments_created_at = self._end_of_day(self.specific_date)
+        payments_created_at = self._end_of_day()
         payments = PaymentsQuerySet.find(payments_created_at, query)
         return payments
 
@@ -321,7 +321,7 @@ class CalculateProcess(CalculatorAbstract):
 
         return result
 
-    def _format_details(self, charges, accumulated_or_cascade):
+    def _format_details(self, charges:dict ={}, accumulated_or_cascade:str=""):
         charges_configuration = self.calculations_config[
             'charges_configuration']
         taxes_types = self.calculations_config['taxes_types']
