@@ -167,7 +167,7 @@ class disbursement_utils:
         return data
 
     @staticmethod
-    def get_random_number(number_length, object_queryset):
+    def get_random_number(number_length, object_queryset) -> str:
         is_unique = False
         uid_candidate = None
 
@@ -177,7 +177,7 @@ class disbursement_utils:
             is_unique = (True if object_queryset.find(
                 {'uid': uid_candidate}) is None else False)
 
-        return uid_candidate
+        return str(uid_candidate)
 
     @staticmethod
     def generate_random_number_in_range(number_length):
