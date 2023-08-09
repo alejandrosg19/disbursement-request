@@ -1,5 +1,4 @@
 
-from app.core.common.calculate_process.default_calculator import CalculateProcess
 import uuid
 import datetime
 import requests
@@ -7,7 +6,7 @@ from config import logger
 from app.core.common.enums import ResourcesCalculator
 from app.core.common.utils import parse_date, meta_date
 from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.infraestructure.queryset import PaymentsQuerySet
+from app.core.common.calculate_process.default_calculator import CalculateProcess
 from app.core.common.utils import add_or_substract_time, long_date
 from app.core.common.exceptions import (
     NotCurrentPayment,
