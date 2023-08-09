@@ -3,7 +3,7 @@ from app.core.payments_v2.handlers import PaymentHandler
 from config import api
 from spectree import Response
 from app.api.v2.handle_errors import handle_exceptions_routers
-from app.core.disbursement_request_v2.handlers import DisbursementHandler
+from app.core.disbursement_request.handlers import DisbursementHandler
 
 
 class PaymentPlanView:
@@ -19,9 +19,12 @@ class PaymentPlanView:
         Get all transitions and actions from product
         """
         data = request.media
-        data["productId"] = product_uuid
+        params = {
+            'contactId': 0,
+            'productId': product_uuid
+        }
         response.status = falcon.HTTP_200
-        data = DisbursementHandler.payment_plan(data)
+        data = DisbursementHandler.payment_plan(params, data)
         response.media = data
 
 
