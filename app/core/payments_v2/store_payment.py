@@ -30,7 +30,7 @@ from app.core.common.infraestructure.queryset import (
 
 class StorePayment:
 
-    def run(self, payment_request: dict)  -> Union[str, bool]:
+    def run(self, payment_request: dict) -> Union[str, bool]:
         # 1* Default values ---------------------------------------------------
         self.payment_request_id = str(payment_request.get('id'))
         self.payment_request = payment_request
@@ -42,7 +42,8 @@ class StorePayment:
         self.error = None
         self.extra = None
 
-        self.payment_request_date = str(payment_request.get('date_to_calculate'))
+        self.payment_request_date = str(
+            payment_request.get('date_to_calculate'))
 
         self.key_process = "payment_requests_{}".format(
             self.payment_request.get('sign')
@@ -72,7 +73,8 @@ class StorePayment:
         if not self.disbursements:
             logger.info("No hay desembolsos para el payment request: {} ".format(
                 str(self.payment_request_id)))
-            raise NotDisbursementsForPaymentRequest(str(self.payment_request_id))
+            raise NotDisbursementsForPaymentRequest(
+                str(self.payment_request_id))
 
         # 3* Calculate amortization and store base payment --------------------
         self.get_values_to_pay(self.disbursements)
@@ -233,7 +235,6 @@ class StorePayment:
 
     def amortization_calculate(self, to_pay_for_line: list,
                                amount_paid: float) -> dict:
-
         """_summary_
         Args:
             to_pay_for_line (list):
@@ -403,7 +404,7 @@ class StorePayment:
             "amount": str(round(payment.applied_amount, 2)),
             "reference": payment.id,
             "amortization_type": settings.AMORTIATION_TYPE.get(
-                                'calculator_movistar')[1]
+                'calculator_movistar')[1]
         }
 
         response, code = self.info_cal.send_payments(data_payment)
@@ -412,7 +413,6 @@ class StorePayment:
             raise ErrorSendingPayment(json.loads(response)['message'])
 
     def update_payment(self, disbursement_id: str) -> object:
-
         """_summary_
 
         Args:

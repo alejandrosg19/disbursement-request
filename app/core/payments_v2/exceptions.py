@@ -15,8 +15,8 @@ class DisbursementHasNoDebtDate(Exception):
     def __init__(self, disbursement, date):
         self.code = 2003
         self.message = 'The disbursement {} to date {} does not have any debt'.format(
-                    disbursement,
-                    date)
+            disbursement,
+            date)
 
 
 class ErrorSendingPayment(Exception):
