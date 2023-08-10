@@ -69,9 +69,15 @@ class EventNotification:
             'comunications.aliatu.email.templates'
         )
         data_to_send = json.dumps(response.get('params'))
-        print("data_to_send ", data_to_send)
         EventBridgeServiceProvider.put_events(
             source=source,
             detail_type='Notification',
             detail=data_to_send
         )
+
+        data_to_log = "send email type: {} client: {} Data: {}".format(
+            data_to_send.get('slug', ''),
+            data_to_send.get('to', ''),
+            data_to_send
+        )
+        logger.info(data_to_log)
