@@ -105,10 +105,7 @@ class CalculateProcess(CalculateProcess):
         )
         return "{}{}".format(self.source, endpoint)
 
-
 # Methods related with the response----------------------------------------
-
-
     def get_quotas(self, formatted=False):
         result = self.result
         payment_plan = result["payment_plan"]
@@ -293,8 +290,8 @@ class CalculateProcess(CalculateProcess):
         resume = self.result["data"]
         if resume:
             resume = resume.get("charges_resume", {})
-            response['value'] = resume.get("total_credit", 0)
-            response['total'] = resume.get("max_allowed_payment", 0)
+            response['value'] = resume.get("total_quota", 0)
+            response['total'] = resume.get("total_credit", 0)
             response["date"] = resume.get("payment_date", "")
             response['last_quota'] = resume.get("total_late_quota", 0)
         return response

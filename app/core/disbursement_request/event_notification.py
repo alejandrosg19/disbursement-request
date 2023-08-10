@@ -1,12 +1,20 @@
+import json
 from os import environ
 from config import logger
-from app.core.common.utils import get_now
 from app.core.common.helpers import get_base_records
+from app.core.common.exceptions import TemplateNotFound
+from app.core.common.utils import format_mongo_object, get_now
 from app.core.common.calculate_process import CalculateProcess
-from app.core.disbursement_request.helpers import BuildNotifiactionInformation
+from app.core.disbursement_request.map_dict import update_data_map
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
-    CreditLinesQuerySet
+    CreditLinesQuerySet,
+    DisbursementQuerySet,
+    CreditRequestModel,
+    TemplateQuerySet
+)
+from app.core.common.infraestructure.event_bridge_service_provider import (
+    EventBridgeServiceProvider
 )
 
 
@@ -17,6 +25,8 @@ class EventNotification:
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
         credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})
+        disbursement = DisbursementQuerySet.find({'uid': app.get('uid')})
+        credit_request = CreditRequestModel.find({'code': credit_line.credit_request_id})
 
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
@@ -25,48 +35,43 @@ class EventNotification:
             contact=contact,
             product=product,
             calculations_config=calculations_config,
-            disbursement=app,
+            disbursement=disbursement,
             specific_date=date
         )
         _ = calculate_instance.process()
 
-        array_date = date.split('-')
-        amount_to_paid = (
-            calculate_instance.to_pay_at_date().get('value', '')
+        values_to_paid = (
+            calculate_instance.to_pay_at_date()
             if calculate_instance else ''
         )
 
-        contact = BuildNotifiactionInformation.get_info_contact(
-            credit_line.credit_request_id)
-
-        name = contact.get("name", '')
-        email = contact.get("email", '')
-
-        message = {
-            'dia_vencimiento': array_date[2],
-            'mes_vencimiento': array_date[1],
-            'ano_vencimiento': array_date[0],
-            'valor_a_pagar': amount_to_paid,
-            'nombre': name,
-            "snipett": "Prográmate. Tu pago está próximo a vencer."
-
+        name_template = 'recordatorio-dia-de-pago-{}'.format(
+            date_configuration.get('days')
+        )
+        context = {
+            "credit_request": format_mongo_object(credit_request),
+            "values_to_paid": values_to_paid,
+            "credit_line": format_mongo_object(credit_line),
         }
+        data_to_map = TemplateQuerySet.find({"name": name_template})
 
-        # bus data publication
-        data_to_send = {
-            "params": {
-                "email": environ.get("SLUG_PAYMENT_NEXT_TO_DEFEAT",
-                                     "aliatu-se-acerca-tu-fecha-de-pago"),
-                "data": message,
-                "to": {
-                    name: email
-                }
-            }
-        }
-        try:
-            logger.info(
-                "Final publicada info a: {} - desembolso: {}".format(email, app.get('uid', None)))
-        except Exception as e:
-            error = 'Error when notifying approximation of payment date {} \n data send: {}'.format(
-                e, data_to_send)
-            logger.error(error)
+        if not data_to_map:
+            logger.error(f"Template name {name_template} not found")
+            raise TemplateNotFound(name_template)
+
+        response = update_data_map(
+            data_to_map["data"],
+            data_to_map["data"]["vars_to_map"],
+            context)
+
+        source = environ.get(
+            'SOURCE_SEND_EMAIL',
+            'comunications.aliatu.email.templates'
+        )
+        data_to_send = json.dumps(response.get('params'))
+        print("data_to_send ", data_to_send)
+        EventBridgeServiceProvider.put_events(
+            source=source,
+            detail_type='Notification',
+            detail=data_to_send
+        )
