@@ -1,3 +1,4 @@
+import ast
 from constants_and_utils.utils.helpers import recursive_get
 
 
@@ -8,7 +9,7 @@ def update_data_map(data_to_map, vars_data, context, default="-"):
         for key, val in vars_data.items():
             data_to_map_str = data_to_map_str.replace(
                 "{" + key + "}", str(val))
-        return eval(data_to_map_str)
+        return ast.literal_eval(data_to_map_str)
 
     def map_inital_vars(vars_data, default):
         for key, value in vars_data.items():

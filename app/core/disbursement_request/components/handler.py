@@ -32,8 +32,8 @@ class ComponentsHandler:
                 if isinstance(self.credit_line, dict)
                 else format_mongo_object(self.credit_line)
             )
-        if (not self.disbursement or not self.notification_types
-            ) and not self.credit_line:
+        if (not self.disbursement or not
+                self.notification_types) and not self.credit_line:
             return
 
         self._validate_and_get_component_from_conf()
