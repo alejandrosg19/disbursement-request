@@ -356,7 +356,7 @@ class DisbursementHandler:
         uid = disbursement_utils.get_random_number(9, DisbursementQuerySet)
 
         disbursement_data = {
-            'uid': uid,
+            'uid': str(uid),
             'uuid': str(uuid.uuid4()),
             'contact_id': str(contact['id']),
             'product_id': str(product['uuid']),
