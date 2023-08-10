@@ -1,4 +1,5 @@
 import json
+import ast
 from config import redis
 from config import settings
 from bson.objectid import ObjectId
@@ -319,7 +320,7 @@ class PurchaseProcess:
         if not disbursements_afected:
             _ = [redis.delete(key) for key in keys_to_maps]
 
-        disbursements_afected_info = eval(
+        disbursements_afected_info = ast.literal_eval(
             disbursements_afected).keys(
         ) if disbursements_afected and \
             disbursements_afected != "None" else []
