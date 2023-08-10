@@ -138,10 +138,10 @@ class OtpProcess:
             raise ProductNotFound
 
         prod_type = product["product_type"].get("slug", {})
-        if prod_type == TypesCredit.ORDINARY.value:
-            if amount != float(credit_line.amount_enabled):
-                logger.error("ERROR OTP {}".format(info_transaction))
-                raise PurchaseNotAllowed
+        if prod_type == TypesCredit.ORDINARY.value and amount != float(
+                credit_line.amount_enabled):
+            logger.error("ERROR OTP {}".format(info_transaction))
+            raise PurchaseNotAllowed
 
         data = {
             "amount": amount,
