@@ -98,8 +98,7 @@ class NotifyTransaction:
 
     @staticmethod
     def get_data_contract_disbursement(data: dict) -> dict:
-        delete_at_disbursement = data.get(
-            "deleted_at", {})
+        delete_at_disbursement = data.get("deleted_at", {})
         if delete_at_disbursement:
             delete_at_disbursement = delete_at_disbursement.get(
                 "$date", None)

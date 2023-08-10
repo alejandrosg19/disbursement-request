@@ -174,8 +174,6 @@ def sms_full_refund(**kwargs):
     )
 
 
-
-
 @celery_app.task()
 def email_quota_increase_approved(**kwargs):
     """[summary]
