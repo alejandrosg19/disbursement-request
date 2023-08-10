@@ -108,7 +108,6 @@ class CalculateProcess(CalculateProcess):
 
 # Methods related with the response----------------------------------------
 
-
     def get_quotas(self, formatted=False):
         result = self.result
         payment_plan = result["payment_plan"]

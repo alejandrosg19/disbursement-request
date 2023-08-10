@@ -49,11 +49,8 @@ class CalculateProcess():
                 settings.CALCULATOR_VERSION_HOST,
                 None
             )
-
-        if "endpoint" in args:
-            if args["endpoint"] in ResourcesCalculator.values():
-                self.endpoint = args["endpoint"]
-
+        if "endpoint" in args and args["endpoint"] in ResourcesCalculator.values():
+            self.endpoint = args["endpoint"]
 
 class CreateOrUpdatePrepaidItem:
     def run(self,

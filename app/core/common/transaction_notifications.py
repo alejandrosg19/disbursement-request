@@ -54,8 +54,8 @@ class NotifyTransaction:
             if not data:
                 return
 
-        if contract_name == "PrepaidsModel":
-            if len(data["items"]["prepaid"]) < 3:
+            if contract_name == "PrepaidsModel" and len(data[
+                    "items"]["prepaid"]) < 3:
                 return
 
         send_notify_transaction.delay(data, contract_name)
@@ -99,7 +99,7 @@ class NotifyTransaction:
     @staticmethod
     def get_data_contract_disbursement(data: dict) -> dict:
         delete_at_disbursement = data.get(
-                "deleted_at", {})
+            "deleted_at", {})
         if delete_at_disbursement:
             delete_at_disbursement = delete_at_disbursement.get(
                 "$date", None)
