@@ -57,7 +57,7 @@ class CalculateProcess(CalculateProcess):
                 "payday_limit": constants["payday_limit"],
                 "base_year": constants["base_year"],
                 "base_day": constants["base_day"],
-                "business_days": constants["business_days"],
+                "business_days": constants.get("business_days"),
                 "periods": self.disbursement.periods,
                 "decimal_calibration": constants["decimal_calibration"],
                 "format_values": constants["format_values"],
