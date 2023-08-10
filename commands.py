@@ -13,12 +13,18 @@ def migrate_products(name: str,):
 
 @app.command()
 def migrate_db(name: str):
-    subprocess.run(['alembic', 'upgrade', 'head'], shell=False)
+    """
+    Use subprocess.run(['alembic', 'upgrade', 'head'])
+    """
+    pass
 
 
 @app.command()
 def delete_tables_db(name: str):
-    subprocess.run(['alembic', 'downgrade', 'base'], shell=False)
+    """
+    Use subprocess.run(['alembic', 'downgrade', 'base'])
+    """
+    pass
 
 
 if __name__ == "__main__":
