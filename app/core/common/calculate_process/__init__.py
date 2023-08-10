@@ -52,6 +52,7 @@ class CalculateProcess():
         if "endpoint" in args and args["endpoint"] in ResourcesCalculator.values():
             self.endpoint = args["endpoint"]
 
+
 class CreateOrUpdatePrepaidItem:
     def run(self,
             disbursement: object,
