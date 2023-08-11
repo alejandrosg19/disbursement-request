@@ -4,7 +4,7 @@ from logging.handlers import RotatingFileHandler
 import falcon
 import redis
 import mongoengine as mongo
-
+import socket
 from sqlalchemy import create_engine
 from sqlalchemy.ext.automap import automap_base
 from sqlalchemy.orm import sessionmaker
@@ -20,7 +20,6 @@ from spectree import SpecTree
 from config import settings
 from config.openapi import TITLE
 from config.openapi import VERSION
-
 Base = automap_base()
 engine = create_engine(settings.mysql_connection(),
                        pool_size=60, max_overflow=20, pool_recycle=3600)
@@ -42,10 +41,24 @@ redis = redis.Redis(
 )
 
 
+def before_send(event, hint):
+    event['extra']['env_reference'] = socket.gethostname()
+    if 'exc_info' in hint:
+        exc_type, _, _ = hint['exc_info']
+        error_types_to_ignore = [
+            'PaymentRequestNotFound',
+            'CalculatorError'
+        ]
+        if exc_type.__name__ in error_types_to_ignore:
+            return None
+    return event
+
+
 if os.environ.get('SENTRY_SDK_DNS'):
     sentry_sdk.init(
         environment=os.environ.get('APP_ENV'),
         dsn=os.environ.get('SENTRY_SDK_DNS'),
+        before_send=before_send,
         integrations=[
             FalconIntegration(),
             CeleryIntegration(),
