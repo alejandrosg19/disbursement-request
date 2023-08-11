@@ -415,6 +415,7 @@ class PaymentRequest(Base):
         select * from (
             select * from payment_requests as pay
             where processed_at is null and deleted_at is null
+            and is_calculated = 0
             and credit_line_id is not null
             group by pay.credit_line_id, LOWER(pay.date_to_calculate)
         ) pay_req GROUP by pay_req.credit_line_id;
@@ -447,7 +448,8 @@ class PaymentMethods(Base):
         session = Session()
 
         query = {"deleted_at": None}
-        payment_methods = session.query(PaymentMethods).filter_by(**query).all()
+        payment_methods = session.query(
+            PaymentMethods).filter_by(**query).all()
 
         session.close()
 
