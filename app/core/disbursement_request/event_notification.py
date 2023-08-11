@@ -26,7 +26,8 @@ class EventNotification:
             {'contactId': app['contact_id'], 'productId': app['product_id']})
         credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})
         disbursement = DisbursementQuerySet.find({'uid': app.get('uid')})
-        credit_request = CreditRequestModel.find({'code': credit_line.credit_request_id})
+        credit_request = CreditRequestModel.find(
+            {'code': credit_line.credit_request_id})
 
         date = (date_configuration['date']
                 if 'date' in date_configuration else get_now())
@@ -74,10 +75,7 @@ class EventNotification:
             detail_type='Notification',
             detail=data_to_send
         )
-
-        data_to_log = "send email type: {} client: {} Data: {}".format(
-            data_to_send.get('slug', ''),
-            data_to_send.get('to', ''),
+        data_to_log = "send email Data: {}".format(
             data_to_send
         )
         logger.info(data_to_log)
