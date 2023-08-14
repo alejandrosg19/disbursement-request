@@ -954,6 +954,8 @@ class DisbursementHandler:
             Returns:
                 object disbursement or error
         """
+        import pdb
+        pdb.set_trace()
         _, _, disbursement = get_base_records(params)
         _, product, _ = get_base_records(
             {'productId': disbursement['product_id']})
@@ -965,10 +967,9 @@ class DisbursementHandler:
             transitions=product_transitions,
             product=product
         )
-
-        result = transition_processor.run()
-
-        return result
+        transition_processor.run()
+        _, _, disbursement = get_base_records(params)
+        return disbursement
 
     @staticmethod
     def change_state_for_line(params: dict, data: dict) -> object:
