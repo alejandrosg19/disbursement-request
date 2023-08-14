@@ -954,8 +954,6 @@ class DisbursementHandler:
             Returns:
                 object disbursement or error
         """
-        import pdb
-        pdb.set_trace()
         _, _, disbursement = get_base_records(params)
         _, product, _ = get_base_records(
             {'productId': disbursement['product_id']})
