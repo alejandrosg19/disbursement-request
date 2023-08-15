@@ -1020,8 +1020,9 @@ class DisbursementHandler:
         }
 
         result = DisbursementHandler.change_state(params_change_state, data)
-
-        return result
+        _, disbursement, _ = get_base_records(
+            {'disbursedId': disbursement.uuid})
+        return format_mongo_object(result)
 
     @staticmethod
     def get_payments_by_client(params: dict) -> object:
