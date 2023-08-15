@@ -54,9 +54,9 @@ class NotifyTransaction:
             if not data:
                 return
 
-            if contract_name == "PrepaidsModel" and len(data[
-                    "items"]["prepaid"]) < 3:
-                return
+        if contract_name == "PrepaidsModel" and len(data[
+                "items"]["prepaid"]) < 3:
+            return
 
         send_notify_transaction.delay(data, contract_name)
 
