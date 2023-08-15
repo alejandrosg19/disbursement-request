@@ -115,7 +115,7 @@ class DatabaseContent():
             (2, "uuid2", "sign2", datetime(2022, 1, 2), 20000,
                 1, 1, 1, 1, FILE_PATH_2, FILE_PATH_2, 1, datetime(2022, 1, 2), None, None),
             (3, "uuid3", "sign3", datetime(2022, 1, 3), 30000,
-                1, 1, 1, 1, FILE_PATH_3, FILE_PATH_3, 1, None, "12345", datetime(2022, 1, 3)),
+                1, 1, 1, 1, FILE_PATH_3, FILE_PATH_3, 0, None, "12345", datetime(2022, 1, 3)),
             (4, "uuidtodelete", "signtodelete", datetime(2022, 1, 4), 400000,
                 1, 1, 1, 1, FILE_PATH_DELETE, FILE_PATH_DELETE, 1, None, "12345", None)
         ]
@@ -660,7 +660,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
             "is_debit": 1,
             "meta_request": FILE_PATH_3,
             "meta_calculator": FILE_PATH_3,
-            "is_calculated": 1,
+            "is_calculated": 0,
             'updated_at': datetime(2022, 1, 3),
             'credit_line_id': "12345",
         }
@@ -768,7 +768,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
                 "is_debit": 1,
                 "meta_request": FILE_PATH_3,
                 "meta_calculator": FILE_PATH_3,
-                "is_calculated": 1,
+                "is_calculated": 0,
                 "deleted_at": None,
                 "credit_line_id": "12345",
                 "updated_at": datetime(2022, 1, 3)
@@ -850,7 +850,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
                 "is_debit": 1,
                 "meta_request": FILE_PATH_3,
                 "meta_calculator": FILE_PATH_3,
-                "is_calculated": 1,
+                "is_calculated": 0,
                 "deleted_at": None,
                 "credit_line_id": "12345",
                 "updated_at": datetime(2022, 1, 3)
