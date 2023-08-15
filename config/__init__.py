@@ -48,7 +48,8 @@ def before_send(event, hint):
         error_types_to_ignore = [
             'PaymentRequestNotFound',
             'CalculatorError',
-            'CreditLineNotFound'
+            'CreditLineNotFound',
+            'TemplateNotFound'
         ]
         if exc_type.__name__ in error_types_to_ignore:
             return None
