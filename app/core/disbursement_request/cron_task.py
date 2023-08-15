@@ -24,7 +24,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         for product in product_to_notify:
             dates = self.get_dates_from_days(product.notify_app)
-            apps = self.get_apps(dates)
+            apps = self.get_apps(dates, product.uuid)
             notify.delay(apps, dates)
 
     def get_dates_from_days(self, notify_app: str) -> dict:
@@ -59,14 +59,14 @@ class NotifyApplicationsCloseToLateOrAfter():
             'datesWithConfig': dates_with_config
         }
 
-    def get_apps(self, dates: dict) -> list:
+    def get_apps(self, dates: dict, product_uuid: str) -> list:
         only_dates = dates['onlyDates']
         data_to_publish = []
-
         disbursements = DisbursementsModel._get_collection().find({
             'is_active': True,
             'flow_state': DisbursementStatus.DISBURSED.value,
             'quotas.payment_date': {"$in": only_dates},
+            'product_id': product_uuid
         })
 
         for app in disbursements:
