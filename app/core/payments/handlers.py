@@ -13,7 +13,7 @@ from app.core.common.exceptions import (
     CreditLineNotFound,
     PaymentNotFound,
     AmortizedPaymentAlreadyExists,
-    QueryNotermitted,
+    QueryNotPermitted,
     TotalPaymentsError
 )
 from app.core.common.infraestructure.queryset import (
@@ -359,7 +359,7 @@ class PaymentsHandler:
         )
 
         if not query_allowed:
-            raise QueryNotermitted
+            raise QueryNotPermitted
 
         result = PaymentRequestSqlQuerySet.execute_query(query)
 
