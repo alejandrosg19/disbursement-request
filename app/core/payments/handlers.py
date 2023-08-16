@@ -8,11 +8,12 @@ from app.core.products.purchase.process import PurchaseProcess
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import DisbursementStatus, ReferenceTypes
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.utils import get_now, as_dict, is_valid_uuid, long_date, meta_date
+from app.core.common.utils import get_now, as_dict, is_valid_uuid, long_date, meta_date, validate_query
 from app.core.common.exceptions import (
     CreditLineNotFound,
     PaymentNotFound,
     AmortizedPaymentAlreadyExists,
+    QueryNotPermitted,
     TotalPaymentsError
 )
 from app.core.common.infraestructure.queryset import (
@@ -347,3 +348,19 @@ class PaymentsHandler:
 
         _ = PaymentsQuerySet.update(query, data)
         return f"Pay id {pay_id} updated"
+
+    @staticmethod
+    def query_payments(request: dict):
+        query = request.get('query', '')
+        query_allowed = validate_query(
+            query,
+            settings.EXPRESSIONS_OPERATIONS_IN_DB_ALLOWED.get('mysql'),
+            settings.EXPRESSIONS_OPERATIONS_IN_DB_NOT_ALLOWED.get('mysql')
+        )
+
+        if not query_allowed:
+            raise QueryNotPermitted
+
+        result = PaymentRequestSqlQuerySet.execute_query(query)
+
+        return result

@@ -329,3 +329,14 @@ def ms_to_date(ms):
         return str(datetime.datetime.fromtimestamp(ms / 1000.0)
                    ).replace("T", " ")
     return ms
+
+
+def validate_query(query: str, expression_allowed: str, expression_not_allowed: str):
+    result_not_allowed = re.compile(expression_not_allowed, re.IGNORECASE)
+
+    result_allowed = re.compile(expression_allowed, re.IGNORECASE)
+
+    if result_not_allowed.search(query) or not result_allowed.search(query):
+        return False
+    else:
+        return True
