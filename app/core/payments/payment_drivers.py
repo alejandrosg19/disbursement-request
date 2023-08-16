@@ -205,28 +205,6 @@ class BancolombiaManual(CommonManual):
         super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
 
 
-class PagomanualBancomer(CommonManual):
-    """[summary]
-        'Driver example'
-        {
-            'date': '2021-02-03',
-            'amount': '23000',
-            'reference': 13383758017,
-            'is_debit': 'true',
-            'disbursement_id': '23432',
-            'user': '22'
-        }
-    """
-    data = {}
-
-    def __init__(self, incoming_data, payment_method_id) -> None:
-        super().__init__(
-            incoming_data,
-            self.__class__.__name__,
-            payment_method_id
-        )
-
-
 class PseManual(CommonManual):
     """[summary]
         'Driver example'
