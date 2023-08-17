@@ -450,8 +450,8 @@ class BuildNotifiactionInformation:
         hook = float(credit_request["approve_amount"].get("hook", 0))
         pay = float(credit_request["approve_amount"].get("pay", 0))
         motorcycle = recursive_get(
-            credit_request,
-            'approve_amount.motorcycle',
+            credit_request["approve_amount"],
+            'motorcycle',
             default="-"
         )
         return {
