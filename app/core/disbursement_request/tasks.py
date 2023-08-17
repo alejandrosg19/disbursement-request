@@ -1,5 +1,6 @@
 import json
 import openpyxl
+import secrets
 from config.settings import AWS
 from os import environ
 from celery import shared_task
@@ -38,7 +39,7 @@ from app.core.common.infraestructure.queryset import (
     PaymentsQuerySet
 )
 from app.core.common.utils import bytes_to_json
-
+from app.core.payments.payment_handler import PaymentHandler
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
 
@@ -819,3 +820,27 @@ def generate_payment_report():
     S3ServiceProvider.put_file(file_path, file, bucket)
     link = S3ServiceProvider.get_link(file, bucket, 500000)
     logger.info(f"AWS file {link}")
+
+
+@shared_task
+def atomatic_payments_waldos():
+    if not environ.get('SEND_PAYMENTS_AUTOMATICALLY', None):
+        print("paila")
+        return {}
+
+    credit_lines = ["104000604389", "104000000943"]
+    for line in credit_lines:
+        result = PurchaseProcess.get_info(line)
+        debt = int(result.get("resume", {}).get("total", 0))
+        date = str(get_now(False))
+        if debt > 10:
+            payment = {
+                "date": f"{date} 00:00:00",
+                        "amount": f"{debt}",
+                        "reference": str(secrets.randbelow(100000)),
+                        "is_debit": "true",
+                        "provider_id": "6A0DBBCB-004E-4831-BD21-99501C6EBFBA",
+                        "credit_reference": line
+            }
+            PaymentHandler.run(payment)
+            logger.info(f"Linea de credito {line} pago enviado por {debt}")

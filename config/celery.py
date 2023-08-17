@@ -78,10 +78,14 @@ celery_app.conf.beat_schedule = {
     # },
     'generate-extracts-by-client': {
         'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_client',
-        'schedule': crontab(minute='*/120')
+        'schedule': crontab(minute='*/920')
     },
     'storage_of_lines_with_many_disbursements': {
         'task': 'app.core.disbursement_request.tasks.storage_of_lines_with_many_disbursements',
         'schedule': crontab(hour=0, minute=30)
+    },
+    'atomatic_payments_waldos': {
+        'task': 'app.core.disbursement_request.tasks.atomatic_payments_waldos',
+        'schedule': crontab(minute='*/120')
     }
 }
