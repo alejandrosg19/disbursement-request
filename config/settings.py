@@ -223,3 +223,10 @@ NUMBER_THREADS_FOR_MULTITASKING = 16
 AMORTIATION_TYPE = {
     "calculator_movistar": ["reduce_quota", "reduce_time", "reduce_debt"]
 }
+
+EXPRESSIONS_OPERATIONS_IN_DB_NOT_ALLOWED = {
+    'mysql': r'\b(UPDATE|DELETE|INSERT|ALTER|DROP)\b'
+}
+EXPRESSIONS_OPERATIONS_IN_DB_ALLOWED = {
+    'mysql': r'\bSELECT\b'
+}

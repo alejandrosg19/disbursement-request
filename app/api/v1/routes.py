@@ -267,6 +267,11 @@ routes = {
         'suffix': 're_amortization_payments'
     },
 
+    '/api/v1/query-payments': {
+        'view': PaymentsView(),
+        'suffix': 'execute_query'
+    },
+
     # Waldo's
     '/api/v1/otp': {
         'view': ExternalIntegrationView(),

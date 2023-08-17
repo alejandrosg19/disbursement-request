@@ -660,6 +660,11 @@ class PaymentRequestSqlQuerySet:
         result = PaymentRequest.find_all_by_query_date(query)
         return result
 
+    @staticmethod
+    def execute_query(query):
+        result = PaymentRequest.execute_query(query)
+        return result
+
 
 class PaymentsReturnQuerySet:
     @staticmethod

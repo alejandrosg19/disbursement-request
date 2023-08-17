@@ -426,6 +426,14 @@ class PaymentRequest(Base):
 
         return [dict(r.items()) for r in result] if result else []
 
+    @staticmethod
+    def execute_query(query: str):
+        session = Session()
+        result = session.execute(query)
+        session.close()
+
+        return [dict(r.items()) for r in result] if result else []
+
 
 class PaymentMethods(Base):
     __tablename__ = 'payment_methods'

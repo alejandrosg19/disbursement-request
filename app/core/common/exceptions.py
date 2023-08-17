@@ -644,3 +644,9 @@ class NotQuotaSaved(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'Not quotas saved'
+
+
+class QueryNotPermitted(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'Query not permitted'
