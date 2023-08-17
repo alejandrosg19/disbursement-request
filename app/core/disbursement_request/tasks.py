@@ -825,7 +825,6 @@ def generate_payment_report():
 @shared_task
 def atomatic_payments_waldos():
     if not environ.get('SEND_PAYMENTS_AUTOMATICALLY', None):
-        print("paila")
         return {}
 
     credit_lines = ["104000604389", "104000000943"]
