@@ -927,7 +927,8 @@ class DisbursementHandler:
                 'total_charges': round(float(pay['total_charges']), 2),
                 'charges_detail': meta_charges,
                 'balance': (meta_calculate['todayToPay']['total']
-                            if 'total' in meta_calculate['todayToPay'] else 0),
+                            if 'total' in meta_calculate.get(
+                                "todayToPay", {}) else 0),
                 'paymentGateway': payment_gateway
             }
             json_payments.append(data)
