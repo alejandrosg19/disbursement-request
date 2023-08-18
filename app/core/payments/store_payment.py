@@ -161,7 +161,7 @@ class StorePayment:
     def find_payment_request(self):
         self.payment_request_query = {
             "id": self.payment_request_id,
-            "is_calculated": False
+            "is_calculated": 0
         }
         self.payment_request = PaymentRequestSqlQuerySet.find(
             self.payment_request_query, True)
