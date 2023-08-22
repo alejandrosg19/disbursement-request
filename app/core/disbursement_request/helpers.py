@@ -467,7 +467,7 @@ class BuildNotifiactionInformation:
                 "hook": f"{hook:.2f}",
                 "periods": credit_line["max_quotas_allowed"],
                 "quota": f"{pay:.2f}",
-                "snipett": "Corre a pagar tu anticipo. Pronto estarás rodando en tu nueva moto.",
+                "snippet": "Corre a pagar tu anticipo. Pronto estarás rodando en tu nueva moto.",
             }
         }
 
