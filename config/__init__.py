@@ -42,6 +42,9 @@ redis = redis.Redis(
 
 
 def before_send(event, hint):
+    if event.get('level', None) == 'info':
+        return None
+
     event['extra']['env_reference'] = socket.gethostname()
     if 'exc_info' in hint:
         exc_type, _, _ = hint['exc_info']
