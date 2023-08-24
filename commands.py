@@ -1,5 +1,4 @@
 import typer
-import subprocess
 from app.core.common.services import ProductsApi
 
 app = typer.Typer()
