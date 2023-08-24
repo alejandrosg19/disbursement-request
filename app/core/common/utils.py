@@ -136,7 +136,7 @@ def format_mongo_object(object_mongo: object,
         return object_mongo
 
     dictionary = json.loads(object_mongo.to_json(
-    )) if type(object_mongo) != dict else object_mongo
+    )) if not isinstance(object_mongo, dict) else object_mongo
 
     if "_id" in dictionary:
         dictionary["id"] = dictionary["_id"]["$oid"]
@@ -174,7 +174,7 @@ def format_mongo_object(object_mongo: object,
     if updated_at:
         dictionary["updated_at"] = str(object_mongo.updated_at)
 
-    if items_to_exclude and type(items_to_exclude) == list:
+    if items_to_exclude and isinstance(items_to_exclude, list):
         for item in items_to_exclude:
             dictionary.pop(item, None)
 

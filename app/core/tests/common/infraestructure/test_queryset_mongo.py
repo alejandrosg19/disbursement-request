@@ -61,7 +61,7 @@ class TestProductsQuerySet(TestCase):
         # Asserts
         assert len(products) == 2
         assert result == record
-        assert type(result) == ProductsModel
+        assert isinstance(result, ProductsModel)
 
         # Close
         ProductsModel.drop_collection()

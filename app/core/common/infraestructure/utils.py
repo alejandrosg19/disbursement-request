@@ -171,7 +171,7 @@ class disbursement_utils:
         is_unique = False
         uid_candidate = None
 
-        while(not is_unique):
+        while (not is_unique):
             uid_candidate = (disbursement_utils.
                              generate_random_number_in_range(number_length))
             is_unique = (True if object_queryset.find(
@@ -201,7 +201,7 @@ class number_luhn:
         is_unique = False
         uid_candidate = None
         uids_list = number_luhn.uids_list(uids)
-        while(not is_unique):
+        while (not is_unique):
             uid_candidate = number_luhn.number_candidate(prefix)
             is_unique = (uid_candidate not in uids_list)
         return uid_candidate

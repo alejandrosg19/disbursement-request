@@ -275,7 +275,7 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
 
         # Asserts
         assert result == expected
-        assert type(result) == dict
+        assert isinstance(result, dict)
         mock_session.assert_called_once_with()
 
     @patch(resolve_models_path("mysql.Session"))
@@ -318,7 +318,7 @@ class TestPaymentMethodsSQLQuerySet(TestCase):
 
         # Asserts
         assert result == expected
-        assert type(result) == list
+        assert isinstance(result, list)
         mock_session.assert_called_once_with()
 
 
@@ -357,7 +357,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
-        assert type(result) == PaymentRequest
+        assert isinstance(result, PaymentRequest)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
         mock_session.assert_called_once_with()
@@ -409,7 +409,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
-        assert type(result) == dict
+        assert isinstance(result, dict)
         assert result == expected
         mock_session.assert_called_once_with()
 
@@ -445,7 +445,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
-        assert type(result) == PaymentRequest
+        assert isinstance(result, PaymentRequest)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
         mock_session.assert_called_once_with()
@@ -497,7 +497,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.find(query, as_obj)
 
         # Asserts
-        assert type(result) == dict
+        assert isinstance(result, dict)
         assert result == expected
         mock_session.assert_called_once_with()
 
@@ -553,7 +553,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.save_meta(query, column, data)
 
         # Asserts
-        assert type(result) == PaymentRequest
+        assert isinstance(result, PaymentRequest)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
 
@@ -625,7 +625,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.save_record(data)
 
         # Asserts
-        assert type(result) == dict
+        assert isinstance(result, dict)
         assert result == expected
         mock_session.assert_called_once_with()
         mock_now.assert_called_once_with()
@@ -683,7 +683,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.update(query, data)
 
         # Asserts
-        assert type(result) == PaymentRequest
+        assert isinstance(result, PaymentRequest)
         for key in expected.keys():
             assert getattr(result, key) == expected[key]
         mock_session.assert_called_once_with()
@@ -738,7 +738,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.delete(query)
 
         # Asserts
-        assert type(result) == PaymentRequest
+        assert isinstance(result, PaymentRequest)
         for key in expected.keys():
             assert getattr(result, key) == expected[key]
         mock_session.assert_called_once_with()
@@ -780,7 +780,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.find_all_by_query(query)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert len(result) == 2
         for key in expected[0].keys():
             assert getattr(result[0], key) == expected[0][key]
@@ -822,7 +822,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.find_all_by_query_date(query)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert len(result) == 2
         for key in expected[0].keys():
             assert getattr(result[0], key) == expected[0][key]
@@ -862,7 +862,7 @@ class TestPaymentRequestSqlQuerySet(TestCase):
         result = PaymentRequestSqlQuerySet.get_unprocessed_payments()
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert len(result) == 1
         for key in expected[0].keys():
             assert result[0][key] == expected[0][key]
@@ -905,7 +905,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         result = PaymentsReturnQuerySet.find(query)
 
         # Asserts
-        assert type(result) == dict
+        assert isinstance(result, dict)
         assert expected == result
         mock_session.assert_called_once_with()
 
@@ -956,7 +956,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         result = PaymentsReturnQuerySet.find_all(query, is_not_order)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert expected == result
         mock_session.assert_called_once_with()
 
@@ -969,7 +969,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         result = PaymentsReturnQuerySet.find_all(query, is_not_order)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert expected == result
         mock_session.assert_called_with()
         assert mock_session.call_count == 2
@@ -1014,7 +1014,7 @@ class TestPaymentsReturnSqlQuerySet(TestCase):
         result = PaymentsReturnQuerySet.update(query, data)
 
         # Asserts
-        assert type(result) == PaymentReturns
+        assert isinstance(result, PaymentReturns)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
         mock_session.assert_called_once_with()
@@ -1077,7 +1077,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.find(to_date, query)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert result == expected
         mock_session.assert_called_once_with()
 
@@ -1120,7 +1120,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.find_first(query)
 
         # Asserts
-        assert type(result) == dict
+        assert isinstance(result, dict)
         assert result == expected
         mock_session.assert_called_once_with()
 
@@ -1201,7 +1201,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.find_all(query, is_order, is_format)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert result == expected
         mock_session.assert_called_once_with()
 
@@ -1222,7 +1222,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.find_all(query, is_order, is_format)
 
         # Asserts
-        assert type(result) == list
+        assert isinstance(result, list)
         assert result[0].id == expected_ids[0]
         assert result[1].id == expected_ids[1]
         assert result[2].id == expected_ids[2]
@@ -1308,7 +1308,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.save_meta(query, column, data)
 
         # Asserts
-        assert type(result) == Payments
+        assert isinstance(result, Payments)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
 
@@ -1367,7 +1367,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.update(query, data)
 
         # Asserts
-        assert type(result) == Payments
+        assert isinstance(result, Payments)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
 
@@ -1416,7 +1416,7 @@ class TestPaymentsQuerySet(TestCase):
         result = PaymentsQuerySet.delete(query)
 
         # Asserts
-        assert type(result) == Payments
+        assert isinstance(result, Payments)
         for key in expected_attrs.keys():
             assert getattr(result, key) == expected_attrs[key]
         mock_session.assert_called_once_with()

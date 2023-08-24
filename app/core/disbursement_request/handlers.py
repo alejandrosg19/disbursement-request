@@ -605,7 +605,7 @@ class DisbursementHandler:
 
         if disbursed:
             array_dates = (json.loads(disbursed)
-                           if type(disbursed) == str else disbursed)
+                           if isinstance(disbursed, str) else disbursed)
             init_date = array_dates[0]
 
             if len(array_dates) > 1:
@@ -634,7 +634,7 @@ class DisbursementHandler:
         array_states = {}
         if str_state:
             array_states = (json.loads(str_state)
-                            if type(str_state) == str else str_state)
+                            if isinstance(str_state, str) else str_state)
             disbursed_query['flow_state__in'] = array_states
         else:
             disbursed_query['is_active'] = True
@@ -2288,7 +2288,7 @@ class DisbursementHandler:
 
         if params.get('states', None):
             array_states = (json.loads(params['states'])
-                            if type(params['states']) == str else params['states'])
+                            if isinstance(params['states'], str) else params['states'])
             disbursed_query['flow_state__in'] = array_states
 
         info_disbursements = DisbursementQuerySet.find_and_return_paginator(

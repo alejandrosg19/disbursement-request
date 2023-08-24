@@ -564,7 +564,7 @@ class OtpProcess:
         data_reverse["reference"] = reverse_reference
         data_reverse["disbursement_id"] = str(disbursement.id)
 
-        if meta and type(meta) == dict:
+        if meta and isinstance(meta, dict):
             data_reverse["meta_info"] = meta
 
         ReverseModelQuerySet.save_record(data_reverse)

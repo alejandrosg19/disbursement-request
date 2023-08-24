@@ -795,7 +795,7 @@ class Payments(BaseDocument, Document):
         page_number = int(params.get("params", {}).get("pageNumber", 1))
         date_paid = params.get("params", {}).get("paid_at", [])
         paid_at = get_date_from_str(
-            date_paid) if type(date_paid) == str else date_paid
+            date_paid) if isinstance(date_paid, str) else date_paid
         per_page = int(params.get("params", {}).get("perPage", 15))
         disbursements_ids = params.get("disbursements_ids", [])
         offset = (page_number - 1) * per_page
