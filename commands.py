@@ -13,14 +13,14 @@ def migrate_products(name: str,):
 
 @app.command()
 def migrate_db():
-    command = "alembic upgrade head"
-    try:
-        subprocess.run(command,
-                       shell=True,
-                       check=True)
-    except subprocess.CalledProcessError as e:
-        print(f"Error: {e}")
-
+    """     command = "alembic upgrade head"
+        try:
+            subprocess.run(command,
+                        shell=True,
+                        check=True)
+        except subprocess.CalledProcessError as e:
+            print(f"Error: {e}")
+    """
     """
     Use subprocess.run(['alembic', 'upgrade', 'head'])
     """
