@@ -427,6 +427,19 @@ class ApplicationPaymentPlanView:
         except Exception as e:
             format_error(e, response)
 
+    def on_post_payment_plan_by_credit_request(self, request, response, code):
+        """
+        Payment plan simulator by credit request
+        """
+        data = request.media
+        try:
+            result = DisbursementHandler.payment_plan_by_credit_request(
+                data, code)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class ApplicationTransitionView:
     @api.validate(
