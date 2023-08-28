@@ -366,7 +366,7 @@ class DisbursementHandler:
                                                          principal_amount)
 
         credit_configuration = CreditRequestQuerySet \
-            .get_credit_configuration2(credit_line)
+            .get_credit_configuration(credit_line)
 
         uid = disbursement_utils.get_random_number(9, DisbursementQuerySet)
 

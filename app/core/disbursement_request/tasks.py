@@ -490,6 +490,7 @@ def process_disbursements_in_arrears(data_to_process):
     mora_amount_accumulated = 0
     total_accumulated = 0
     value_accumulated = 0
+    total_amount_of_arrears = 0
 
     days_late_line = 0
     for app in delinquent_disbursements:
@@ -513,13 +514,17 @@ def process_disbursements_in_arrears(data_to_process):
             "periodicy": product.get("period", {}).get("type", "")
         }
         expiration_date = "N/A"
+        quotas_in_arrears = 0
         all_quotas = app.get("quotas", [])
         if all_quotas:
             expiration_date = all_quotas[-1].get("payment_date", "N/A")
+            quotas_in_arrears = len([
+                quota for quota in all_quotas if quota.get('is_late') == 1])
 
         disbursement_data = {
             "uid": app.get("uid", ""),
             "uuid": app.get("uuid", ""),
+            "quotas_in_arrears": quotas_in_arrears,
             "quotas": all_quotas,
             "start_date": app.get("plan_start_date", "").split(" ")[0],
             "created_at": app.get("created_at", "").split(" ")[0],
@@ -537,6 +542,7 @@ def process_disbursements_in_arrears(data_to_process):
         }
 
         total_disbursements.append(disbursement_data)
+        total_amount_of_arrears += quotas_in_arrears
         mora_amount_accumulated += mora_amount
         total_accumulated += total
         value_accumulated += value
@@ -555,6 +561,7 @@ def process_disbursements_in_arrears(data_to_process):
     line_data['total'] = total_accumulated
     line_data['value'] = value_accumulated
     line_data['moratorium_amount'] = mora_amount_accumulated
+    line_data['quotas_in_arrears'] = total_amount_of_arrears
     line_data['days_late'] = days_late_line
     line_data['product_uuid'] = product.get("uuid", "")
     line_data['product_name'] = product.get("name", "")
