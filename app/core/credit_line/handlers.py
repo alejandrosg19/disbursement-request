@@ -601,15 +601,23 @@ class CreditLineHandler:
         if product:
             query_credit_line["product_id"] = product['uuid']
         if "credit_line_uid" in data:
-            query_credit_line["uid"] = data["credit_line_uid"]
+            query_credit_line["uid"] = data.pop("credit_line_uid")
         if "credit_line_uuid" in data:
-            query_credit_line["uuid"] = data["credit_line_uuid"]
+            query_credit_line["uuid"] = data.pop("credit_line_uuid")
         if "credit_request" in data:
-            query_credit_line["credit_request_id"] = data["credit_request"]
+            query_credit_line["credit_request_id"] = data.pop("credit_request")
+
+        params_paginator = {
+            "perPage": int(data.pop("perPage", 10)),
+            "page_number": int(data.pop("pageNumber", 1)),
+            "order": data.pop('orderBy', 'created_at')
+        }
+
+        query_credit_line.update(data)
 
         # Info pagination
         info_credit_lines = CreditLinesQuerySet.find_and_return_paginator(
-            data,
+            params_paginator,
             query_credit_line
         )
         credit_lines = info_credit_lines.get("credit_lines", None)
