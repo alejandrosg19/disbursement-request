@@ -366,7 +366,7 @@ class DisbursementHandler:
                                                          principal_amount)
 
         credit_configuration = CreditRequestQuerySet \
-            .get_credit_configuration(credit_line)
+            .get_credit_configuration2(credit_line)
 
         uid = disbursement_utils.get_random_number(9, DisbursementQuerySet)
 
@@ -389,7 +389,8 @@ class DisbursementHandler:
                 'output': credit_configuration['output'],
                 'product': credit_configuration['product'],
                 'payment': credit_configuration['payment'],
-                'version_calculator': credit_configuration['version_calculator']
+                'version_calculator': credit_configuration['version_calculator'],
+                'charges_prepaids': credit_configuration['charges_prepaid'],
             },
             'contact_bank': {},
             'contact_forms': {},

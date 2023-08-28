@@ -330,30 +330,29 @@ class CreditRequestQuerySet:
     def get_credit_configuration(credit_line):
         credit_configuration = {}
         version_calculator = {}
+        object_configuration = {}
 
         if CreditRequestModel.objects() and credit_line.credit_request_id:
             credit_request = CreditRequestModel.find({
                 'code': credit_line.credit_request_id})
+            object_configuration = credit_request.product_config
 
-            if credit_request:
-                credit_configuration = credit_request \
-                    .product_config['calculator_config']['calculator_values']
-                version_calculator = credit_request \
-                    .product_config['calculator_config'].get("version_information", {})
-
-        if not credit_configuration:
+        if not object_configuration:
             product = ProductsModel.find({'uuid': credit_line.product_id})
-            credit_configuration = (format_mongo_object(product)
-                                    ['calculator_config']['calculator_values'])
-            version_calculator = (format_mongo_object(product)
-                                  ['calculator_config'].get("version_information"))
+            object_configuration = format_mongo_object(product)
+
+        credit_configuration = object_configuration['calculator_config']['calculator_values']
+        version_calculator = object_configuration['calculator_config'].get("version_information", {})
+        charges_prepaid = object_configuration['calculator_config'].get("charges_prepaid", {})
+
         return {
             'constants': credit_configuration['constants'],
             'period': credit_configuration['period'],
             'output': credit_configuration['output'],
             'product': credit_configuration['product'],
             'payment': credit_configuration.get("payment", {}),
-            'version_calculator': version_calculator
+            'version_calculator': version_calculator,
+            'charges_prepaid': charges_prepaid
         }
 
     @staticmethod
