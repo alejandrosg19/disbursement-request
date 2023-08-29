@@ -47,13 +47,17 @@ class CalculateProcess(CalculateProcess):
 
     def _initialization_data_debit_payment_plan(self):
         constants = self.disbursement["calculator_config"].get("constants", {})
+        payment_day = str(parse_date(
+            self.specific_date, no_time=True) + datetime.timedelta(
+                days=constants.get("payment_day", 0)))
+        print(payment_day)
         self.params = {
             "calculator": self.calculator_name.lower(),
             "credit_line": self.disbursement.uid,
             "params": {
                 "capital": self.disbursement.original_principal,
                 "init_date": self.specific_date,
-                "payment_day": constants["payment_day"],
+                "payment_day":  constants["payment_day"],
                 "payday_limit": constants["payday_limit"],
                 "base_year": constants["base_year"],
                 "base_day": constants["base_day"],
