@@ -61,10 +61,9 @@ class CalculateProcess(CalculateProcess):
                 "periods": self.disbursement.periods,
                 "decimal_calibration": constants["decimal_calibration"],
                 "format_values": constants["format_values"],
-                "charges": {}
-            }
+            },
+            "charges": self.product.charges
         }
-        self.params["params"]["charges"].update(self.product.charges)
         if self.iva_device:
             self.params["params"]["other_capitals"] = self.product.other_capitals
 
