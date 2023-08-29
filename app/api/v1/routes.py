@@ -230,6 +230,11 @@ routes = {
         'suffix': "payment_plan_by_credit_line",
     },
 
+    '/api/payment_plan/credit_request/{code}': {
+        'view': ApplicationPaymentPlanView(),
+        'suffix': "payment_plan_by_credit_request",
+    },
+
     # Companie
     '/api/companies/{companie_uuid}/'
     'disbursements': CompaniesDisbuersementsView(),

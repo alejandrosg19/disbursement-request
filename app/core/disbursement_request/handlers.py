@@ -237,6 +237,21 @@ class DisbursementHandler:
         )
 
     @staticmethod
+    def payment_plan_by_credit_request(data: dict, credit_request_code: str) -> dict:
+
+        credit_request = CreditProccess.find_and_save_credit_request(credit_request_code)
+
+        params = {
+            "productId": credit_request.product,
+            "contactId": 0
+        }
+        return DisbursementHandler.payment_plan(
+            params=params,
+            data=data,
+            calculations_config=credit_request.product_config["calculator_config"]
+        )
+
+    @staticmethod
     def is_open(params: dict) -> dict:
         """[summary]
 
@@ -374,7 +389,8 @@ class DisbursementHandler:
                 'output': credit_configuration['output'],
                 'product': credit_configuration['product'],
                 'payment': credit_configuration['payment'],
-                'version_calculator': credit_configuration['version_calculator']
+                'version_calculator': credit_configuration['version_calculator'],
+                'charges_prepaids': credit_configuration['charges_prepaid'],
             },
             'contact_bank': {},
             'contact_forms': {},
