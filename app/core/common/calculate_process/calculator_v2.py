@@ -46,7 +46,8 @@ class CalculateProcess(CalculateProcess):
         }
 
     def _initialization_data_debit_payment_plan(self):
-        constants = self.disbursement["calculator_config"].get("constants", {})
+        constants = self.disbursement["calculator_config"].get(
+            "constants", {})
         self.params = {
             "calculator": self.calculator_name.lower(),
             "credit_line": self.disbursement.uid,
