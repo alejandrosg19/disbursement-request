@@ -46,28 +46,17 @@ class CalculateProcess(CalculateProcess):
         }
 
     def _initialization_data_debit_payment_plan(self):
-        constants = self.disbursement["calculator_config"].get("constants", {})
-        payment_day = str(parse_date(
-            self.specific_date, no_time=True) + datetime.timedelta(
-                days=constants.get("payment_day", 0)))
-        print(payment_day)
+        constants = self.disbursement["calculator_config"].get(
+            "constants", {})
         self.params = {
             "calculator": self.calculator_name.lower(),
             "credit_line": self.disbursement.uid,
-            "params": {
-                "capital": self.disbursement.original_principal,
-                "init_date": self.specific_date,
-                "payment_day":  constants["payment_day"],
-                "payday_limit": constants["payday_limit"],
-                "base_year": constants["base_year"],
-                "base_day": constants["base_day"],
-                "business_day": constants.get("business_day", False),
-                "periods": self.disbursement.periods,
-                "decimal_calibration": constants["decimal_calibration"],
-                "format_values": constants["format_values"],
-            },
+            "params": constants,
             "charges": self.product.charges
         }
+        self.params["params"]["capital"] = self.disbursement.original_principal
+        self.params["params"]["init_date"] = self.specific_date
+        self.params["params"]["periods"] = self.disbursement.periods
         if self.iva_device:
             self.params["params"]["other_capitals"] = self.product.other_capitals
 
