@@ -8,6 +8,7 @@ from app.core.payments_v2.store_payment import StorePayment
 from app.core.payments_v2.exceptions import InvalidFormatDate
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
+    PaymentRequestSqlQuerySet,
     StorePreviusDataQuerySet
 )
 from app.core.payments.payment_handler import PaymentHandler as PaymentRun
@@ -117,3 +118,21 @@ class PaymentHandler:
         }
 
         StorePreviusDataQuerySet.save_record(save_data)
+
+    @staticmethod
+    def payment_reverse(payment_request_reference):
+        query_payment_request = {
+            "reference": payment_request_reference,
+            "deleted_at": None
+        }
+        payment_request = PaymentRequestSqlQuerySet.find(
+            query_payment_request
+        )
+        credit_line = CreditLinesQuerySet.find({'id': payment_request.get('credit_line_id')})
+
+        key_to_find = REVERSE_PAYMENT_REFERENCE.format(
+            payment_request_reference,
+            credit_line.uid
+        )
+
+        print(key_to_find)

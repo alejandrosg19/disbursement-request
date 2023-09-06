@@ -1174,7 +1174,7 @@ class TemplateModel(BaseDocument, Document):
 class StorePreviusData(Document):
     created = DateTimeField(default=datetime.datetime.utcnow)
     key = StringField()
-    data = StringField()
+    data = DictField(required=False)
     meta = {
         'indexes': [
             {'fields':
