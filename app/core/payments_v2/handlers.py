@@ -1,13 +1,23 @@
-from app.core.common.helpers import get_base_records
-from app.core.common.utils import validate_full_date
+from app.core.common.helpers import get_base_records, get_data_for_line
+from app.core.common.utils import (
+    get_now,
+    dict_to_redis_format,
+    validate_full_date
+)
 from app.core.payments_v2.store_payment import StorePayment
 from app.core.payments_v2.exceptions import InvalidFormatDate
-from app.core.common.infraestructure.queryset import CreditLinesQuerySet
+from app.core.common.infraestructure.queryset import (
+    CreditLinesQuerySet,
+    StorePreviusDataQuerySet
+)
 from app.core.payments.payment_handler import PaymentHandler as PaymentRun
 from app.core.common.enums import (
     PurchaseProcessStatusCodeResponse,
     PurchaseProcessStatusResponse
 )
+
+REVERSE_PAYMENT_REFERENCE = (
+    "payment_reference_{}_line_{}")
 
 
 class PaymentHandler:
@@ -34,12 +44,25 @@ class PaymentHandler:
         disbursement_id = data.get('disbursement_id', None)
         data['is_debit'] = data.get('is_debit', "false")
 
+        credit_line, disbursements = get_data_for_line(
+            data.get("credit_reference", None)
+        )
+
         if disbursement_id:
             data["credit_reference"] = disbursement_id
 
         # Get payment request
         data["payment_processed"] = True
         _, payment_request = PaymentRun.run(data)
+
+        # Store Previous Data
+        reference = data.get("reference", None)
+
+        PaymentHandler.store_previous_data(
+            credit_line,
+            disbursements,
+            reference
+        )
 
         # Run Store Payment
         store_payment = StorePayment()
@@ -63,3 +86,34 @@ class PaymentHandler:
             "status": PurchaseProcessStatusResponse.PROCESSING.value,
             "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
         }
+
+    @staticmethod
+    def store_previous_data(credit_line: object,
+                            disbursements: list,
+                            reference: str):
+
+        data_credit_to_redis = dict_to_redis_format(
+            credit_line.to_json())
+
+        key = REVERSE_PAYMENT_REFERENCE.format(
+            reference,
+            credit_line.uid)
+
+        list_disbursements = {}
+
+        for disbursement in disbursements:
+            data_disbursment_to_redis = dict_to_redis_format(
+                disbursement.to_json())
+
+            list_disbursements[disbursement['uid']] = data_disbursment_to_redis
+
+        save_data = {
+            'key': key,
+            'created': get_now(),
+            'data':  {
+                'credit_line': data_credit_to_redis,
+                'disbursement': list_disbursements
+            }
+        }
+
+        StorePreviusDataQuerySet.save_record(save_data)

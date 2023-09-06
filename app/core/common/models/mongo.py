@@ -5,8 +5,12 @@ from app.core.common.infraestructure.s3_service_provider import (
 from app.core.common.transaction_notifications import (
     NotifyTransaction
 )
-
-from config.settings import AWS, TIME_EXPIRE_TMP_DATA, TIME_EXPIRE_TMP_DATA_CREDIT_LINES
+from config.settings import (
+    AWS,
+    TIME_EXPIRE_TMP_DATA,
+    TIME_EXPIRE_STORE_PREVIUS_DATA,
+    TIME_EXPIRE_TMP_DATA_CREDIT_LINES
+)
 from app.core.common.utils import (
     get_date_from_str,
     get_now,
@@ -1165,3 +1169,21 @@ class TemplateModel(BaseDocument, Document):
         record = TemplateModel.objects(**query).modify(**data)
         NotifyTransaction.notify(record)
         return record.reload()
+
+
+class StorePreviusData(Document):
+    created = DateTimeField(default=datetime.datetime.utcnow)
+    key = StringField()
+    data = StringField()
+    meta = {
+        'indexes': [
+            {'fields':
+             ['created'], 'expireAfterSeconds': TIME_EXPIRE_STORE_PREVIUS_DATA}
+        ]
+    }
+
+    @staticmethod
+    def save_record(data):
+        record = StorePreviusData(**data)
+        record.save()
+        return record

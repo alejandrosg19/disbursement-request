@@ -13,6 +13,7 @@ from app.core.common.models.mongo import (
     ReverseModel,
     CreditLinesRequestModel,
     CreditLinesArrearModel,
+    StorePreviusData,
     TmpData,
     TmpDataLinesPublish,
     UpdateCreditRequestModel,
@@ -721,3 +722,9 @@ class CreditLinesArrearQuerySet:
     @staticmethod
     def update(query, data):
         return CreditLinesArrearModel.update(query, data)
+
+
+class StorePreviusDataQuerySet:
+    @staticmethod
+    def save_record(data):
+        return StorePreviusData.save_record(data)
