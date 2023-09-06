@@ -609,7 +609,7 @@ class CreditLineHandler:
 
         params_paginator = {
             "perPage": int(data.pop("perPage", 10)),
-            "page_number": int(data.pop("pageNumber", 1)),
+            "pageNumber": int(data.pop("pageNumber", 1)),
             "order": data.pop('orderBy', 'created_at')
         }
 
