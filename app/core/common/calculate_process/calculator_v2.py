@@ -165,6 +165,11 @@ class CalculateProcess(CalculateProcess):
         charges = sum_values['charges']
         result = self._format_details(charges, 'total')
         result['capital_paid'] = sum_values['amortized_capital']
+        result['last_quota_capital'] = (
+            charges_resume[0]['items']['capital']['charges']['capital_late']['total'])
+        result['quota_capital'] = (
+            charges_resume[0]['items']['capital']['value'])
+        result['total_capital'] = self.disbursement.original_principal
 
         return result
 
