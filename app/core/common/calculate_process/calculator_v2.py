@@ -25,11 +25,12 @@ class CalculateProcess(CalculateProcess):
 
     def _endpoints_paths_configuration(self):
         self._endpoints_paths = {
-            'debt': '/api/v1/application/{}/debt'.format(
+            "debt": '/api/v1/application/{}/debt'.format(
                     'uid_application'
             ),
             "payment_plan": '/api/v1/payment-plan-simulation',
-            "payment": '/api/v1/application/payment'
+            "payment": '/api/v1/application/payment',
+            "payment_reverse": '/api/v1/reverse_payments'
         }
 
     # Methods related with the calculation itself------------------------------
@@ -182,7 +183,7 @@ class CalculateProcess(CalculateProcess):
             charges_resume = [result['data']['charges_resume']]
         else:
             # when a payment is amortized
-            charges_resume = result['data']
+            charges_resume = result['data']['current_quotas']
 
         if not formatted:
             return charges_resume
@@ -368,3 +369,23 @@ class CalculateProcess(CalculateProcess):
         self.specific_date = meta_date(new_specific_date, True)
         self.endpoint = ResourcesCalculator.DEBIT.value
         self.process()
+
+    def payment_reverse(self, data):
+        self.endpoint = 'payment_reverse'
+        url_format = self._build_url()
+        response = requests.post(
+            url_format,
+            json=data,
+            headers=CONTENT_TYPE
+        )
+        self.result = response.json()
+        if response.status_code == 500 or response.status_code == 400 or not self.result['data']:
+            error = "Error send payment: {} url: {} data send {}".format(
+                str(response.text),
+                str(url_format),
+                str(data)
+            )
+            logger.error(error)
+            return response.text, 500
+
+        return self.result, response.status_code

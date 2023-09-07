@@ -262,6 +262,7 @@ class ResourcesCalculator(Enum):
 
     DEBIT = "debt"
     PAYMENT_PLAN = "payment_plan"
+    REVERSE_PAYMENT = "reverse_payment"
 
     @staticmethod
     def values():

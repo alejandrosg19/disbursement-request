@@ -44,3 +44,19 @@ class PaymentView:
         response.status = falcon.HTTP_200
         data = PaymentHandler.make_payment(data)
         response.media = data
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Product']
+    )
+    @handle_exceptions_routers
+    def on_post_payment_reverse(self, request, response, payment_id):
+        """
+        Make payment reverse
+        """
+        # data = request.media if request.media else {}
+        response.status = falcon.HTTP_200
+        data = PaymentHandler.payment_reverse(payment_id)
+        response.media = data
