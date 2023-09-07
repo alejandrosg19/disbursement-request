@@ -10,6 +10,9 @@ load_dotenv()
 MONGO_URI = environ.get("MONGO_URI")
 TIME_EXPIRE_TMP_DATA = 1 * 24 * 60 * 60
 TIME_EXPIRE_TMP_DATA_CREDIT_LINES = 10 * 24 * 60 * 60
+TIME_EXPIRE_STORE_PREVIUS_DATA = 30 * 24 * 60 * 60
+REVERSE_PAYMENT_REFERENCE = (
+    "payment_reference_{}_date_stored_{}")
 REDIS = {
     'host': environ.get("REDIS_HOST"),
     'port': int(environ.get("REDIS_PORT")),

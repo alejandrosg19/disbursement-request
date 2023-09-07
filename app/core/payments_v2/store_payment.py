@@ -4,10 +4,9 @@ from sqlalchemy import desc
 from typing import Union
 from mongomock import ObjectId
 from config import Session, logger, settings, redis
-from app.core.common.helpers import get_base_records
 from app.core.common.utils import get_now, meta_date
 from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.calculate_process import CalculateProcess
+from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.common.models.mysql import PaymentRequest, Payments
 from app.core.payments_v2.handle_error import handle_exceptions_payments
 from app.core.common.enums import DisbursementStatus, VersionsCalculator
@@ -23,8 +22,7 @@ from app.core.payments_v2.exceptions import (
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentRequestSqlQuerySet,
-    PaymentsQuerySet,
-    ProductsQuerySet
+    PaymentsQuerySet
 )
 
 
@@ -171,7 +169,7 @@ class StorePayment:
             ]
         """
         for disbursement in disbursements:
-            self.info_cal = self.get_info_from_calculator(
+            self.info_cal = get_info_from_calculator(
                 disbursement,
                 self.payment_request_date
             )
@@ -199,39 +197,6 @@ class StorePayment:
 
         if len(disbursements) != len(self.values_to_pay):
             raise ErrorPaymentRequestCalculate(self.payment_request_id)
-
-    def get_info_from_calculator(self,
-                                 disbursement: dict,
-                                 _: str
-                                 ) -> object:
-        """[summary]
-
-        Args:
-            disbursement (dict)
-            payment_date (str): 2010-02-10
-
-        Returns:
-            Object calculator
-        """
-
-        params = {
-            "contactId": disbursement["contact_id"],
-            "productId": disbursement["product_id"],
-        }
-        contact, product, _ = get_base_records(params)
-        calculations_config = ProductsQuerySet.get_calculation_config(
-            product)
-
-        calculate_instance = CalculateProcess(
-            contact=contact,
-            product=product,
-            calculations_config=calculations_config,
-            disbursement=disbursement,
-            specific_date=self.payment_request_date
-        )
-        _ = calculate_instance.process()
-
-        return calculate_instance
 
     def amortization_calculate(self, to_pay_for_line: list,
                                amount_paid: float) -> dict:
