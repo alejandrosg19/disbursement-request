@@ -156,6 +156,10 @@ class DisbursementHandler:
                 "calculator_config"][
                     "version_calculator"] = version_calculator
 
+            charges = calculations_config.get("charges", {}, )
+            disbursement_data[
+                "calculator_config"]["charges"] = charges
+
         disbursement = DisbursementQuerySet.save_record(disbursement_data)
 
         product_transitions = {
@@ -239,7 +243,8 @@ class DisbursementHandler:
     @staticmethod
     def payment_plan_by_credit_request(data: dict, credit_request_code: str) -> dict:
 
-        credit_request = CreditProccess.find_and_save_credit_request(credit_request_code)
+        credit_request = CreditProccess.find_and_save_credit_request(
+            credit_request_code)
 
         params = {
             "productId": credit_request.product,
@@ -391,6 +396,7 @@ class DisbursementHandler:
                 'payment': credit_configuration['payment'],
                 'version_calculator': credit_configuration['version_calculator'],
                 'charges_prepaids': credit_configuration['charges_prepaid'],
+                'charges': credit_configuration['charges']
             },
             'contact_bank': {},
             'contact_forms': {},

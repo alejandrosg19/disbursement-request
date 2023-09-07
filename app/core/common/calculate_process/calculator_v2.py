@@ -53,7 +53,7 @@ class CalculateProcess(CalculateProcess):
             "calculator": self.calculator_name.lower(),
             "credit_line": self.disbursement.uid,
             "params": constants,
-            "charges": self.product.charges
+            "charges": self.disbursement.calculator_config.get("charges")
         }
         self.params["params"]["capital"] = self.disbursement.original_principal
         self.params["params"]["init_date"] = self.specific_date

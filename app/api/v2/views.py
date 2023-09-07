@@ -24,7 +24,11 @@ class PaymentPlanView:
             'productId': product_uuid
         }
         response.status = falcon.HTTP_200
-        data = DisbursementHandler.payment_plan(params, data)
+        info_product = data.pop("productConfig", {})
+        product_conf = info_product.get("calculator_config", {})
+        if product_conf:
+            product_conf["charges"] = info_product["charges"]
+        data = DisbursementHandler.payment_plan(params, data, product_conf)
         response.media = data
 
 

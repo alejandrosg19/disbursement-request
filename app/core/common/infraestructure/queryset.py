@@ -83,6 +83,9 @@ class ProductsQuerySet:
         """
 
         calculator_config = getattr(product, 'calculator_config', None)
+        charges = getattr(product, 'charges', None)
+        if charges:
+            calculator_config["charges"] = charges
 
         if not calculator_config:
             raise NotDataProducts('calculator_config')
@@ -343,8 +346,10 @@ class CreditRequestQuerySet:
             object_configuration = format_mongo_object(product)
 
         credit_configuration = object_configuration['calculator_config']['calculator_values']
-        version_calculator = object_configuration['calculator_config'].get("version_information", {})
-        charges_prepaid = object_configuration['calculator_config'].get("charges_prepaid", {})
+        version_calculator = object_configuration['calculator_config'].get(
+            "version_information", {})
+        charges_prepaid = object_configuration['calculator_config'].get(
+            "charges_prepaid", {})
 
         return {
             'constants': credit_configuration['constants'],
@@ -353,7 +358,8 @@ class CreditRequestQuerySet:
             'product': credit_configuration['product'],
             'payment': credit_configuration.get("payment", {}),
             'version_calculator': version_calculator,
-            'charges_prepaid': charges_prepaid
+            'charges_prepaid': charges_prepaid,
+            'charges': object_configuration.get("charges", {})
         }
 
     @staticmethod
