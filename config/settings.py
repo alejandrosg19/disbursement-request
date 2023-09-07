@@ -213,7 +213,7 @@ PAYMENTS_INBOUND_QUEUE = environ.get('PAYMENTS_INBOUND_QUEUE')
 CREDIT_LINE_CREATION_QUEUE = environ.get('CREDIT_LINE_CREATION_QUEUE')
 ORDER_OF_AMORTIZATION = {
     "calculator_default": ["last_quota", "value", "total"],
-    "calculator_movistar": ["total_late_quota", "total_quota", "total_credit"]
+    "calculator_v2": ["total_late_quota", "total_quota", "total_credit"]
 }
 DESCRIPTION_PAYMENT_RETURN = "Credit balance - System"
 PRODUCT_CONFIG_VALUES = ["host_url", "api_key"]
@@ -224,7 +224,7 @@ PATH_CONSTANTS_CREDIT_REQUEST = "product_config.calculator_config.calculator_val
 NUMBER_THREADS_FOR_MULTITASKING = 16
 
 AMORTIATION_TYPE = {
-    "calculator_movistar": ["reduce_quota", "reduce_time", "reduce_debt"]
+    "calculator_v2": ["reduce_quota", "reduce_time", "reduce_debt"]
 }
 
 EXPRESSIONS_OPERATIONS_IN_DB_NOT_ALLOWED = {
