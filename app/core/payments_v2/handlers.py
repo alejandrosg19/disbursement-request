@@ -1,17 +1,30 @@
+import json
+from app.core.payments_v2.store_payment import StorePayment
+from app.core.payments_v2.helpers import get_info_from_calculator
+from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.payments.payment_handler import PaymentHandler as PaymentRun
 from app.core.common.helpers import get_base_records, get_data_for_line
+from app.core.common.exceptions import (
+    AmortizedPaymentAlreadyExists,
+    PaymentRequestNotFound,
+    PaymentsNotFound
+)
 from app.core.common.utils import (
+    format_mongo_object,
     get_now,
-    dict_to_redis_format,
     validate_full_date
 )
-from app.core.payments_v2.store_payment import StorePayment
-from app.core.payments_v2.exceptions import InvalidFormatDate
+from app.core.payments_v2.exceptions import (
+    ErrorReversePayment,
+    InvalidFormatDate
+)
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
+    DisbursementQuerySet,
     PaymentRequestSqlQuerySet,
+    PaymentsQuerySet,
     StorePreviusDataQuerySet
 )
-from app.core.payments.payment_handler import PaymentHandler as PaymentRun
 from app.core.common.enums import (
     PurchaseProcessStatusCodeResponse,
     PurchaseProcessStatusResponse
@@ -93,9 +106,6 @@ class PaymentHandler:
                             disbursements: list,
                             reference: str):
 
-        data_credit_to_redis = dict_to_redis_format(
-            credit_line.to_json())
-
         key = REVERSE_PAYMENT_REFERENCE.format(
             reference,
             credit_line.uid)
@@ -103,16 +113,14 @@ class PaymentHandler:
         list_disbursements = {}
 
         for disbursement in disbursements:
-            data_disbursment_to_redis = dict_to_redis_format(
-                disbursement.to_json())
-
-            list_disbursements[disbursement['uid']] = data_disbursment_to_redis
+            list_disbursements[str(disbursement['id'])] = format_mongo_object(
+                disbursement)
 
         save_data = {
             'key': key,
             'created': get_now(),
             'data':  {
-                'credit_line': data_credit_to_redis,
+                'credit_line': format_mongo_object(credit_line),
                 'disbursement': list_disbursements
             }
         }
@@ -120,19 +128,79 @@ class PaymentHandler:
         StorePreviusDataQuerySet.save_record(save_data)
 
     @staticmethod
-    def payment_reverse(payment_request_reference):
-        query_payment_request = {
-            "reference": payment_request_reference,
-            "deleted_at": None
-        }
-        payment_request = PaymentRequestSqlQuerySet.find(
-            query_payment_request
-        )
-        credit_line = CreditLinesQuerySet.find({'id': payment_request.get('credit_line_id')})
+    def payment_reverse(payment_id: str):
+        payment = PaymentHandler.validate_last_payment(payment_id)
+
+        PaymentHandler.revers_payment_calculator(payment)
+
+        payment_request = PaymentRequestSqlQuerySet.find({
+            'id': payment.get('payment_request_id')
+        })
+
+        if not payment_request:
+            raise PaymentRequestNotFound()
+
+        credit_line = CreditLinesQuerySet.find({
+            'id': payment_request.get('credit_line_id')
+        })
 
         key_to_find = REVERSE_PAYMENT_REFERENCE.format(
-            payment_request_reference,
+            payment_request.get('reference'),
             credit_line.uid
         )
 
-        print(key_to_find)
+        # returning disbursement data
+        data_previus = StorePreviusDataQuerySet.find({'key': key_to_find})
+        total_disbursements_previus = data_previus.get('data', {}).get('disbursement', {})
+        disbursement_previus = total_disbursements_previus.get(
+            payment.get('disbursement_id'))
+
+        query = {"uid": disbursement_previus.get('uid')}
+        DisbursementQuerySet.update(query, disbursement_previus)
+
+        # returning credit line data
+        capital_return = float(payment.get('capital'))
+        DisbursementHandler.take_amount_from_enabled(
+                credit_line, capital_return)
+
+        return {
+            "status": PurchaseProcessStatusResponse.REVERSED_PAYMENT.value,
+            "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
+            'created_at': get_now()
+        }
+
+    @staticmethod
+    def validate_last_payment(payment_id: str) -> dict:
+        payment = PaymentsQuerySet.find_first({
+            "id": payment_id,
+            "deleted_at": None
+        })
+
+        if not payment:
+            raise PaymentsNotFound(payment_id)
+
+        last_payment = PaymentsQuerySet.find_all(
+            {'disbursement_id': payment.get('disbursement_id')})[-1]
+
+        if payment.get('id') != last_payment.get('id'):
+            raise AmortizedPaymentAlreadyExists
+
+        return payment
+
+    @staticmethod
+    def revers_payment_calculator(payment: dict):
+        disbursement = DisbursementQuerySet.find({
+            'id': payment.get('disbursement_id')
+        })
+
+        obj_calc = get_info_from_calculator(
+            disbursement
+        )
+
+        response, code = obj_calc.payment_reverse({
+            "app_uid": disbursement.uid,
+            "reference": payment.get('id')
+        })
+
+        if code != 200:
+            raise ErrorReversePayment(json.loads(response)['message'])

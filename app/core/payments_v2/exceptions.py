@@ -31,3 +31,9 @@ class NotDisbursementsForPaymentRequest(Exception):
         self.message = 'There are no disbursements for the payment request: {}'.format(
             payment_id
         )
+
+
+class ErrorReversePayment(Exception):
+    def __init__(self, msg):
+        self.code = 2003
+        self.message = 'Error reverse payment, calculator msg: {}'.format(msg)

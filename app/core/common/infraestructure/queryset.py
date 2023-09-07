@@ -725,6 +725,11 @@ class CreditLinesArrearQuerySet:
 
 
 class StorePreviusDataQuerySet:
+
     @staticmethod
     def save_record(data):
         return StorePreviusData.save_record(data)
+
+    @staticmethod
+    def find(data):
+        return StorePreviusData.find(data)

@@ -52,11 +52,11 @@ class PaymentView:
         ), tags=['Product']
     )
     @handle_exceptions_routers
-    def on_post_payment_reverse(self, request, response):
+    def on_post_payment_reverse(self, request, response, payment_id):
         """
-        Make payment for purchase
+        Make payment reverse
         """
-        data = request.media if request.media else {}
+        # data = request.media if request.media else {}
         response.status = falcon.HTTP_200
-        data = PaymentHandler.payment_reverse(data)
+        data = PaymentHandler.payment_reverse(payment_id)
         response.media = data

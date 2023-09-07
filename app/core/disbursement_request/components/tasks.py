@@ -32,7 +32,6 @@ def email_credit_line_created(**kwargs):
 
         }
     """
-    print("vaaa")
     disbursement = kwargs.get('disbursement', None)
     data = BuildNotifiactionInformation.email_credit_line_created(
         **kwargs)

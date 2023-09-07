@@ -1175,6 +1175,7 @@ class StorePreviusData(Document):
     created = DateTimeField(default=datetime.datetime.utcnow)
     key = StringField()
     data = DictField(required=False)
+    deleted_at = DateTimeField(default=None)
     meta = {
         'indexes': [
             {'fields':
@@ -1187,3 +1188,9 @@ class StorePreviusData(Document):
         record = StorePreviusData(**data)
         record.save()
         return record
+
+    @staticmethod
+    def find(query):
+        query['deleted_at'] = None
+        record = StorePreviusData.objects.filter(**query).first()
+        return format_mongo_object(record) if record else []

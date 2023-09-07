@@ -8,7 +8,7 @@ routes = {
     # payments
     '/api/v2/payment': PaymentView(),
 
-    '/api/v2/payment/{reference}/reverse': {
+    '/api/v2/payment/{payment_id}/reverse': {
         'view': PaymentView(),
         'suffix': 'payment_reverse'
     }
