@@ -1,5 +1,4 @@
 from functools import wraps
-from config import logger
 from app.core.common.exceptions import CalculatorError
 
 
