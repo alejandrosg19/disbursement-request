@@ -12,7 +12,7 @@ from app.core.common.exceptions import (
     NotCurrentPayment,
     NotQuotaSaved
 )
-
+from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
 CONTENT_TYPE = {
     'Content-Type': 'application/json'
 }
@@ -69,7 +69,8 @@ class CalculateProcess(CalculateProcess):
             ResourcesCalculator.PAYMENT_PLAN.value: self._get_payment_plan,
         }
         modules_calculator[self.endpoint]()
-
+    
+    @handle_exceptions_payment_plan
     def _get_debit(self):
         url_format = self._build_url()
         url = url_format.replace('uid_application', self.disbursement.uid)
@@ -80,6 +81,7 @@ class CalculateProcess(CalculateProcess):
         )
         self.result = response.json()
 
+    @handle_exceptions_payment_plan
     def _get_payment_plan(self):
         url_format = self._build_url()
         response = requests.post(
