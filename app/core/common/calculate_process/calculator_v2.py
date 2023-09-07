@@ -157,7 +157,7 @@ class CalculateProcess(CalculateProcess):
         if 'charges_resume' in result['data']:
             charges_resume = [result['data']['charges_resume']]
         else:
-            charges_resume = result['data']['curren_quotas']
+            charges_resume = result['data']['current_quotas']
 
         if not formatted:
             return charges_resume
