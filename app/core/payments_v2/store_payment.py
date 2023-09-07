@@ -266,7 +266,7 @@ class StorePayment:
         """
         amount_remain = amount_paid
         order_of_amortization = settings.ORDER_OF_AMORTIZATION.get(
-            'calculator_{}'.format(VersionsCalculator.MOVISTAR.value))
+            'calculator_v2')
         amort_pos = 0
         amount_by_app = {}
         should_process = True
@@ -397,15 +397,26 @@ class StorePayment:
         data_payment = {}
         payment = self.find_payment(disbursement_id)
 
+        info_disbursement = list(
+            filter(lambda obj: str(obj.id) == disbursement_id,
+                   self.disbursements))[0]
+
+        calculator_name = recursive_get(
+            info_disbursement.calculator_config,
+            "version_calculator.name",
+            default="-"
+        )
+
         data_payment = {
-            "calculator": "movistar",
+            "calculator": calculator_name,
             "app_uid": disbursement_uid,
             "date": meta_date(payment.date_at, True),
             "amount": str(round(payment.applied_amount, 2)),
             "reference": payment.id,
             "amortization_type": settings.AMORTIATION_TYPE.get(
-                'calculator_movistar')[1]
+                'calculator_v2')[1]
         }
+        d = d
 
         response, code = self.info_cal.send_payments(data_payment)
 
