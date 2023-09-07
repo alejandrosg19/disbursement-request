@@ -1,5 +1,6 @@
 from functools import wraps
 from config import logger
+from app.core.common.exceptions import CalculatorError
 
 
 def handle_exceptions_payment_plan(function):
@@ -8,6 +9,9 @@ def handle_exceptions_payment_plan(function):
         try:
             return function(self, *args, **kw)
         except Exception as e:
-            logger.info(f"Error Pay plan {e}")
-            raise e
+            data = {
+                "url": self.response.url,
+                "data_sent": self.params
+            }
+            raise CalculatorError(f"{e} data sent: {data}")
     return wrapper

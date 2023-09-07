@@ -201,9 +201,9 @@ class ProductConfigNotFound(Exception):
 
 
 class CalculatorError(Exception):
-    def __init__(self):
+    def __init__(self, error=""):
         self.code = 400
-        self.message = 'Error in Calculator'
+        self.message = f'Error in Calculator {error}'
 
 
 class DisbursementNotAllowForgiven(Exception):

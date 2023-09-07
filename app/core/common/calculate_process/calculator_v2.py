@@ -12,7 +12,7 @@ from app.core.common.exceptions import (
     NotCurrentPayment,
     NotQuotaSaved
 )
-
+from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
 CONTENT_TYPE = {
     'Content-Type': 'application/json'
 }
@@ -70,24 +70,26 @@ class CalculateProcess(CalculateProcess):
         }
         modules_calculator[self.endpoint]()
 
+    @handle_exceptions_payment_plan
     def _get_debit(self):
         url_format = self._build_url()
         url = url_format.replace('uid_application', self.disbursement.uid)
-        response = requests.get(
+        self.response = requests.get(
             url,
             params=self.params,
             headers=CONTENT_TYPE
         )
-        self.result = response.json()
+        self.result = self.response.json()
 
+    @handle_exceptions_payment_plan
     def _get_payment_plan(self):
         url_format = self._build_url()
-        response = requests.post(
+        self.response = requests.post(
             url_format,
             json=self.params,
             headers=CONTENT_TYPE
         )
-        self.result = response.json()
+        self.result = self.response.json()
 
     def _build_url(self):
         endpoint = recursive_get(
@@ -99,8 +101,7 @@ class CalculateProcess(CalculateProcess):
 
 # Methods related with the response----------------------------------------
     def get_quotas(self, formatted=False):
-        result = self.result
-        payment_plan = result["payment_plan"]
+        payment_plan = self.result["payment_plan"]
         if not formatted:
             return payment_plan
 
@@ -344,7 +345,7 @@ class CalculateProcess(CalculateProcess):
             headers=CONTENT_TYPE
         )
         self.result = response.json()
-        if response.status_code == 500 or response.status_code == 400 or not self.result['data']:
+        if response.status_code in [500, 400] or not self.result['data']:
             error = "Error send payment: {} url: {} data send {}".format(
                 str(response.text),
                 str(url_format),
