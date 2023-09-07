@@ -9,7 +9,6 @@ from constants_and_utils.utils.helpers import recursive_get
 from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.common.models.mysql import PaymentRequest, Payments
 from app.core.payments_v2.handle_error import handle_exceptions_payments
-from app.core.common.enums import DisbursementStatus, VersionsCalculator
 from app.core.common.exceptions import (
     DisbursementIdInvalid,
     ErrorPaymentRequestCalculate
@@ -24,6 +23,7 @@ from app.core.common.infraestructure.queryset import (
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet
 )
+from app.core.common.enums import DisbursementStatus
 
 
 class StorePayment:
@@ -381,8 +381,6 @@ class StorePayment:
             "amortization_type": settings.AMORTIATION_TYPE.get(
                 'calculator_v2')[1]
         }
-        d = d
-
         response, code = self.info_cal.send_payments(data_payment)
 
         if code != 200:
