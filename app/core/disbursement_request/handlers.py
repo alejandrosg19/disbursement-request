@@ -247,13 +247,18 @@ class DisbursementHandler:
             credit_request_code)
 
         params = {
-            "productId": credit_request.product,
+            "productId": credit_request.product_uuid,
             "contactId": 0
         }
+        produc_conf = credit_request.product_config["calculator_config"]
+        charges = credit_request.product_config.get("charges", {})
+        if charges:
+            produc_conf["charges"] = charges
+
         return DisbursementHandler.payment_plan(
             params=params,
             data=data,
-            calculations_config=credit_request.product_config["calculator_config"]
+            calculations_config=produc_conf
         )
 
     @staticmethod
