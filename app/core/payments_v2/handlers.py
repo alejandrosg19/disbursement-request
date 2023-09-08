@@ -2,8 +2,8 @@ import json
 from app.core.payments_v2.store_payment import StorePayment
 from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.payments.payment_handler import PaymentHandler as PaymentRun
 from app.core.common.helpers import get_base_records, get_data_for_line
+from app.core.payments.payment_handler import PaymentHandler as PaymentRun
 from app.core.common.exceptions import (
     AmortizedPaymentAlreadyExists,
     PaymentRequestNotFound,
@@ -23,7 +23,8 @@ from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet,
-    StorePreviusDataQuerySet
+    StorePreviusDataQuerySet,
+    ProductsQuerySet
 )
 from app.core.common.enums import (
     PurchaseProcessStatusCodeResponse,
@@ -131,7 +132,7 @@ class PaymentHandler:
     def payment_reverse(payment_id: str):
         payment = PaymentHandler.validate_last_payment(payment_id)
 
-        PaymentHandler.revers_payment_calculator(payment)
+        PaymentHandler.reverse_payment_calculator(payment)
 
         payment_request = PaymentRequestSqlQuerySet.find({
             'id': payment.get('payment_request_id')
@@ -150,18 +151,26 @@ class PaymentHandler:
         )
 
         # returning disbursement data
-        data_previus = StorePreviusDataQuerySet.find({'key': key_to_find})
-        total_disbursements_previus = data_previus.get('data', {}).get('disbursement', {})
-        disbursement_previus = total_disbursements_previus.get(
+        data_previus = StorePreviusDataQuerySet.find(
+            {'key': key_to_find}
+        )
+        total_disbursements_previus = data_previus.get(
+            'data', {}).get('disbursement', {})
+        previus_disbursement = total_disbursements_previus.get(
             payment.get('disbursement_id'))
 
-        query = {"uid": disbursement_previus.get('uid')}
-        DisbursementQuerySet.update(query, disbursement_previus)
+        query = {"uid": previus_disbursement.get('uid')}
+        DisbursementQuerySet.update(query, previus_disbursement)
 
         # returning credit line data
-        capital_return = float(payment.get('capital'))
-        DisbursementHandler.take_amount_from_enabled(
-                credit_line, capital_return)
+        credit_line_previus = data_previus.get(
+            'data', {}).get('credit_line', {})
+
+        PaymentHandler.validate_reverse_credit_line(
+            credit_line,
+            credit_line_previus,
+            payment
+        )
 
         return {
             "status": PurchaseProcessStatusResponse.REVERSED_PAYMENT.value,
@@ -188,7 +197,7 @@ class PaymentHandler:
         return payment
 
     @staticmethod
-    def revers_payment_calculator(payment: dict):
+    def reverse_payment_calculator(payment: dict):
         disbursement = DisbursementQuerySet.find({
             'id': payment.get('disbursement_id')
         })
@@ -204,3 +213,17 @@ class PaymentHandler:
 
         if code != 200:
             raise ErrorReversePayment(json.loads(response)['message'])
+
+    @staticmethod
+    def validate_reverse_credit_line(credit_line: object,
+                                     previus_credit_line: dict,
+                                     payment: dict):
+        product = ProductsQuerySet.find({'uuid': credit_line.product_id})
+
+        if product.allow_capital_reuse:
+            capital_return = float(payment.get('capital'))
+            DisbursementHandler.take_amount_from_enabled(
+                credit_line, capital_return)
+        else:
+            query = {"uid": credit_line.uid}
+            CreditLinesQuerySet.update(query, previus_credit_line)
