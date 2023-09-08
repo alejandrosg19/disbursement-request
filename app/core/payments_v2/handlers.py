@@ -106,6 +106,13 @@ class PaymentHandler:
     def store_previous_data(credit_line: object,
                             disbursements: list,
                             reference: str):
+        """_summary_
+
+        Args:
+            credit_line (object): object credit_line
+            disbursements (list): list of disbursements
+            reference (str): payment reference
+        """
 
         key = REVERSE_PAYMENT_REFERENCE.format(
             reference,
@@ -130,6 +137,17 @@ class PaymentHandler:
 
     @staticmethod
     def payment_reverse(payment_id: str):
+        """_summary_
+
+        Args:
+            payment_id (str): id of payment
+
+        Raises:
+            PaymentRequestNotFound: Not found payment request
+
+        Returns:
+            dict
+        """
         payment = PaymentHandler.validate_last_payment(payment_id)
 
         PaymentHandler.reverse_payment_calculator(payment)
@@ -180,6 +198,18 @@ class PaymentHandler:
 
     @staticmethod
     def validate_last_payment(payment_id: str) -> dict:
+        """_summary_
+
+        Args:
+            payment_id (str): _description_
+
+        Raises:
+            PaymentsNotFound: Not found payment
+            AmortizedPaymentAlreadyExists: Error deleted payment
+
+        Returns:
+            dict
+        """
         payment = PaymentsQuerySet.find_first({
             "id": payment_id,
             "deleted_at": None
@@ -198,6 +228,14 @@ class PaymentHandler:
 
     @staticmethod
     def reverse_payment_calculator(payment: dict):
+        """_summary_
+
+        Args:
+            payment (dict): dict payment
+
+        Raises:
+            ErrorReversePayment: Error calculator
+        """
         disbursement = DisbursementQuerySet.find({
             'id': payment.get('disbursement_id')
         })
@@ -218,6 +256,13 @@ class PaymentHandler:
     def validate_reverse_credit_line(credit_line: object,
                                      previus_credit_line: dict,
                                      payment: dict):
+        """_summary_
+
+        Args:
+            credit_line (object): object credit_line
+            previus_credit_line (dict): previous data of the line of credit
+            payment (dict): payment to reverse
+        """
         product = ProductsQuerySet.find({'uuid': credit_line.product_id})
 
         if product.allow_capital_reuse:
