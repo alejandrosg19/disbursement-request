@@ -4,6 +4,7 @@ import bson
 import json
 import importlib
 import operator
+import datetime
 from os import environ
 from config import logger
 import falcon
@@ -2456,3 +2457,75 @@ class DisbursementHandler:
         """
         disbursements = DisbursementQuerySet.find_all(query)
         return float(sum(diccionario[key] for diccionario in disbursements))
+
+    @staticmethod
+    def update_disbursments_quotas(payment_plan) -> None:
+        """_summary_
+
+        Args:
+            new_quotas (dict): _description_
+        """
+        if not payment_plan:
+            return
+
+        disbursement_uid = payment_plan.get("disbursement_uid", None)
+        new_quotas = payment_plan.get("quotas", None)
+        if not disbursement_uid or not new_quotas:
+            raise "disbursement_uid and  new_quotas are required"
+
+        disbursement = DisbursementQuerySet.find({"uid": disbursement_uid})
+        if not disbursement:
+            raise DisbursementNotFound
+
+        final_cuotas = []
+        for index_old_quota, old_quota in enumerate(disbursement.quotas):
+            # Quota paid
+            if "updated_at" in old_quota:
+                final_cuotas.append(old_quota)
+
+            # Quota delete
+            elif (
+                new_quotas[index_old_quota].get(
+                    "total_quota_value") == 0 and new_quotas[
+                    index_old_quota].get(
+                    "paid", None) == True):
+                return
+
+            # New Quota refinanced
+            else:
+                quota = new_quotas[index_old_quota]
+                number = int(quota["quota"])
+                quota_before_date = new_quotas[number - 1]['payment_date']
+                init_date = str(parse_date(quota_before_date,
+                                           no_time=True
+                                           ) + datetime.timedelta(days=1))
+
+                items = quota.get("items", {})
+                single_quota = {
+                    'uuid': str(uuid.uuid4()),
+                    'quota_number': number,
+                    'raw_object': quota,
+                    'charges': {},
+                    'start_date': init_date,
+                    'payment_date': quota["payment_date"],
+                    'expire_date': quota["expire_date"],
+                    'difference_day': quota["difference_day"],
+                    'is_late': None,
+                    'late_till': None,
+                    'deleted_at': None
+                }
+                quota_value = quota.get("quota_value", None)
+                total_quota_value = quota.get("total_quota_value", None)
+                single_quota["charges"]["cuota"] = quota_value
+
+                if total_quota_value:
+                    single_quota["charges"]["cuota"] = total_quota_value
+
+                capital = items["capital"]
+                single_quota["charges"]["capital"] = capital["value"]
+
+                # load charges simulator
+                capital_charges = items["capital"]["charges"]
+                for name_charge, value_charge in capital_charges.items():
+                    single_quota["charges"][name_charge] = value_charge["total"]
+                final_cuotas.append(single_quota)

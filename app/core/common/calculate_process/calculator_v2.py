@@ -163,7 +163,7 @@ class CalculateProcess(CalculateProcess):
             capital_charges = items["capital"]["charges"]
             for name_charge, value_charge in capital_charges.items():
                 single_quota["charges"][name_charge] = value_charge["total"]
-                formatted_quotas.append(single_quota)
+            formatted_quotas.append(single_quota)
 
         return formatted_quotas
 

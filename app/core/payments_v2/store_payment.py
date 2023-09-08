@@ -387,7 +387,11 @@ class StorePayment:
         if code != 200:
             raise ErrorSendingPayment(json.loads(response)['message'])
 
-        self.result_payments[payment.id] = response
+        new_payment_plan = response.get("data", {}).get("new_payment_plan", {})
+        if new_payment_plan:
+            self.result_payments[payment.id] = {}
+            self.result_payments[payment.id]["quotas"] = new_payment_plan
+            self.result_payments[payment.id]["disbursement_uid"] = disbursement_uid
 
     def update_payment(self, disbursement_id: str) -> object:
         """_summary_
