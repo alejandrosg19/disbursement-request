@@ -39,6 +39,7 @@ class StorePayment:
         self.make_return = False
         self.error = None
         self.extra = None
+        self.result_payments = {}
 
         self.payment_request_date = str(
             payment_request.get('date_to_calculate'))
@@ -385,6 +386,8 @@ class StorePayment:
 
         if code != 200:
             raise ErrorSendingPayment(json.loads(response)['message'])
+
+        self.result_payments[payment.id] = response
 
     def update_payment(self, disbursement_id: str) -> object:
         """_summary_
