@@ -12,6 +12,7 @@ from app.core.common.exceptions import (
     NotCurrentPayment,
     NotQuotaSaved
 )
+from app.core.common.exceptions import CalculatorError
 from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
 CONTENT_TYPE = {
     'Content-Type': 'application/json'
@@ -82,6 +83,14 @@ class CalculateProcess(CalculateProcess):
         )
         self.result = self.response.json()
 
+        if self.response.status_code != 200:
+            data = {
+                "error": self.response.text,
+                "url": self.response.url,
+                "data_sent": self.params
+            }
+            raise CalculatorError(f"in get_debit error: {data}")
+
     @handle_exceptions_payment_plan
     def _get_payment_plan(self):
         url_format = self._build_url()
@@ -91,6 +100,14 @@ class CalculateProcess(CalculateProcess):
             headers=CONTENT_TYPE
         )
         self.result = self.response.json()
+
+        if self.response.status_code != 200:
+            data = {
+                "error": self.response.text,
+                "url": self.response.url,
+                "data_sent": self.params
+            }
+            raise CalculatorError(f"in payment_plan error: {data}")
 
     def _build_url(self):
         endpoint = recursive_get(
