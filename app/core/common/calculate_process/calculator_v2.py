@@ -396,7 +396,7 @@ class CalculateProcess(CalculateProcess):
             headers=CONTENT_TYPE
         )
         self.result = response.json()
-        if response.status_code == 500 or response.status_code == 400 or not self.result['data']:
+        if response.status_code in [500, 400] or not self.result.get("data", None):
             error = "Error send payment: {} url: {} data send {}".format(
                 str(response.text),
                 str(url_format),

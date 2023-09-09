@@ -385,7 +385,7 @@ class StorePayment:
         response, code = self.info_cal.send_payments(data_payment)
 
         if code != 200:
-            raise ErrorSendingPayment(json.loads(response)['message'])
+            raise ErrorSendingPayment(response.text)
 
         new_payment_plan = response.get("data", {}).get("new_payment_plan", {})
         if new_payment_plan:

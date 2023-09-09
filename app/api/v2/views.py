@@ -56,7 +56,7 @@ class PaymentView:
         ), tags=['Product']
     )
     @handle_exceptions_routers
-    def on_post_payment_reverse(self, request, response, payment_id):
+    def on_post_payment_reverse(self, _, response, payment_id):
         """
         Make payment reverse
         """

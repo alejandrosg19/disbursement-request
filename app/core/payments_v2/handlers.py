@@ -90,7 +90,9 @@ class PaymentHandler:
             'id': payment_request["credit_line_id"],
             'is_active': True
         })
-
+        DisbursementHandler.update_disbursments_quotas(
+            store_payment.result_payments
+        )
         return {
             'customer_name': contact.get("name", None),
             'credit_reference': credit_line.uid if credit_line else None,
@@ -155,7 +157,6 @@ class PaymentHandler:
         payment_request = PaymentRequestSqlQuerySet.find({
             'id': payment.get('payment_request_id')
         })
-
         if not payment_request:
             raise PaymentRequestNotFound()
 
@@ -250,7 +251,7 @@ class PaymentHandler:
         })
 
         if code != 200:
-            raise ErrorReversePayment(json.loads(response)['message'])
+            raise ErrorReversePayment(response)
 
     @staticmethod
     def validate_reverse_credit_line(credit_line: object,
