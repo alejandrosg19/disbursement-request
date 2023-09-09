@@ -60,7 +60,6 @@ class PaymentView:
         """
         Make payment reverse
         """
-        # data = request.media if request.media else {}
         response.status = falcon.HTTP_200
         data = PaymentHandler.payment_reverse(payment_id)
         response.media = data
