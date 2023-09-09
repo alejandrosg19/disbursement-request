@@ -2489,8 +2489,7 @@ class DisbursementHandler:
                 elif (
                     new_quotas[index_old_quota].get(
                         "total_quota_value") == 0 and new_quotas[
-                        index_old_quota].get(
-                        "paid", None) == True):
+                        index_old_quota].get("paid", None)):
                     break
 
                 # New Quota refinanced
