@@ -2536,4 +2536,4 @@ class DisbursementHandler:
                 {"uid": disbursement_uid},
                 {"quotas": final_cuotas}
             )
-        return final_cuotas
+        return
