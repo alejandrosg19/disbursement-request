@@ -46,6 +46,8 @@ class CalculateProcess(CalculateProcess):
         self.params = {
             'date': self.specific_date
         }
+        if self.cut_day_consultation:
+            pass
 
     def _initialization_data_debit_payment_plan(self):
         constants = self.disbursement["calculator_config"].get(

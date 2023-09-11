@@ -36,6 +36,7 @@ class CalculateProcess:
         self.charges_detail = None
         self.accumulated_charges = None
         self.error_ms_calculator = ""
+        self.cut_day_consultation = args.get('cut_day_consultation', False)
 
         # Calculator info
         self.source = args.get('source', None)
