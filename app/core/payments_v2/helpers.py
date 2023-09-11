@@ -29,7 +29,8 @@ def get_info_from_calculator(disbursement: dict, specific_date: str = None) -> o
         product=product,
         calculations_config=calculations_config,
         disbursement=disbursement,
-        specific_date=specific_date if specific_date else get_now()
+        specific_date=specific_date if specific_date else get_now(
+        ).split(" ")[0]
     )
     _ = calculate_instance.process()
 

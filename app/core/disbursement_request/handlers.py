@@ -4,6 +4,7 @@ import bson
 import json
 import importlib
 import operator
+import datetime
 from os import environ
 from config import logger
 import falcon
@@ -42,6 +43,7 @@ from app.core.common.utils import (
     format_quotas,
     last_day_month
 )
+from app.core.common.helpers import format_quotas_calculator
 from app.core.common.exceptions import (
     DisbursementState,
     KeysNotMatch,
@@ -73,7 +75,8 @@ from app.core.common.exceptions import (
     DisbursementDatePriorOneAlreadyActive,
     ContactNotFound,
     DisbursementNotFound,
-    DataRequredContactOrCredit
+    DataRequredContactOrCredit,
+    InfoRequired
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -2456,3 +2459,54 @@ class DisbursementHandler:
         """
         disbursements = DisbursementQuerySet.find_all(query)
         return float(sum(diccionario[key] for diccionario in disbursements))
+
+    @staticmethod
+    def update_disbursments_quotas(payment_plan: dict) -> None:
+        """_summary_
+
+        Args:
+            new_quotas (dict): _description_
+        """
+        if not payment_plan:
+            return
+
+        for _, payment_plan in payment_plan.items():
+            disbursement_uid = payment_plan.get("disbursement_uid", None)
+            new_quotas = payment_plan.get("quotas", None)
+
+            if not disbursement_uid or not new_quotas:
+                raise InfoRequired
+
+            disbursement = DisbursementQuerySet.find({"uid": disbursement_uid})
+            if not disbursement:
+                raise DisbursementNotFound
+
+            final_cuotas = []
+            for index_old_quota, old_quota in enumerate(disbursement.quotas):
+                # Quota paid
+                if "updated_at" in old_quota:
+                    final_cuotas.append(old_quota)
+
+                # Quota delete
+                elif (
+                    new_quotas[index_old_quota].get(
+                        "total_quota_value") == 0 and new_quotas[
+                        index_old_quota].get("paid", None)):
+                    break
+                # New Quota refinanced
+                else:
+                    quota = new_quotas[index_old_quota]
+                    number = int(quota["quota"])
+                    quota_before_date = new_quotas[number - 1]['payment_date']
+                    init_date = str(parse_date(quota_before_date,
+                                               no_time=True
+                                               ) + datetime.timedelta(days=1))
+                    single_quota = format_quotas_calculator(
+                        quota, number, init_date
+                    )
+                    final_cuotas.append(single_quota)
+
+            DisbursementQuerySet.update(
+                {"uid": disbursement_uid},
+                {"quotas": final_cuotas}
+            )

@@ -2,6 +2,7 @@ import os
 import io
 import math
 import pdfkit
+import uuid
 from uuid import UUID
 from config import settings
 from PyPDF2 import PdfFileMerger
@@ -325,3 +326,37 @@ def get_data_for_line(credit_line_id):
         raise PaymentNotProcessedForInactiveDisbursements
 
     return credit_line, disbursements
+
+
+def format_quotas_calculator(quota: dict, number: int, init_date: str) -> dict:
+
+    items = quota.get("items", {})
+    single_quota = {
+        'uuid': str(uuid.uuid4()),
+        'quota_number': number,
+        'raw_object': quota,
+        'charges': {},
+        'start_date': init_date,
+        'payment_date': quota["payment_date"],
+        'expire_date': quota["expire_date"],
+        'difference_day': quota["difference_day"],
+        'is_late': None,
+        'late_till': None,
+        'deleted_at': None
+    }
+    quota_value = quota.get("quota_value", None)
+    total_quota_value = quota.get("total_quota_value", None)
+    single_quota["charges"]["cuota"] = quota_value
+
+    if total_quota_value:
+        single_quota["charges"]["cuota"] = total_quota_value
+
+    capital = items["capital"]
+    single_quota["charges"]["capital"] = capital["value"]
+
+    # load charges simulator
+    capital_charges = items["capital"]["charges"]
+    for name_charge, value_charge in capital_charges.items():
+        single_quota["charges"][name_charge] = value_charge["total"]
+
+    return single_quota

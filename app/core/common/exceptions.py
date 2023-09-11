@@ -650,3 +650,9 @@ class QueryNotPermitted(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'Query not permitted'
+
+
+class InfoRequired(Exception):
+    def __init__(self):
+        self.code = 2003
+        self.message = 'disbursements and quotas required'

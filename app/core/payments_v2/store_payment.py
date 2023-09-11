@@ -39,6 +39,7 @@ class StorePayment:
         self.make_return = False
         self.error = None
         self.extra = None
+        self.result_payments = {}
 
         self.payment_request_date = str(
             payment_request.get('date_to_calculate'))
@@ -384,7 +385,13 @@ class StorePayment:
         response, code = self.info_cal.send_payments(data_payment)
 
         if code != 200:
-            raise ErrorSendingPayment(json.loads(response)['message'])
+            raise ErrorSendingPayment(response.text)
+
+        new_payment_plan = response.get("data", {}).get("new_payment_plan", {})
+        if new_payment_plan:
+            self.result_payments[payment.id] = {}
+            self.result_payments[payment.id]["quotas"] = new_payment_plan
+            self.result_payments[payment.id]["disbursement_uid"] = disbursement_uid
 
     def update_payment(self, disbursement_id: str) -> object:
         """_summary_
