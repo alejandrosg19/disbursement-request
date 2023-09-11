@@ -2504,6 +2504,7 @@ class DisbursementHandler:
                     single_quota = format_quotas_calculator(
                         quota, number, init_date
                     )
+                    single_quota["is_late"] = old_quota["is_late"]
                     final_cuotas.append(single_quota)
 
             DisbursementQuerySet.update(
