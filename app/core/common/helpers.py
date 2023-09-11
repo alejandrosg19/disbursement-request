@@ -328,7 +328,7 @@ def get_data_for_line(credit_line_id):
     return credit_line, disbursements
 
 
-def format_quotas(quota: dict, number: int, init_date: str) -> dict:
+def format_quotas_calculator(quota: dict, number: int, init_date: str) -> dict:
 
     items = quota.get("items", {})
     single_quota = {

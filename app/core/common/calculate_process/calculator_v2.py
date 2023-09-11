@@ -4,7 +4,7 @@ import requests
 from config import logger
 from app.core.common.enums import ResourcesCalculator
 from app.core.common.utils import parse_date, meta_date
-from app.core.common.helpers import format_quotas
+from app.core.common.helpers import format_quotas_calculator
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process.default_calculator import CalculateProcess
 from app.core.common.utils import add_or_substract_time, long_date
@@ -135,7 +135,7 @@ class CalculateProcess(CalculateProcess):
                 init_date = str(parse_date(quota_before_date,
                                            no_time=True
                                            ) + datetime.timedelta(days=1))
-            single_quota = format_quotas(
+            single_quota = format_quotas_calculator(
                 quota, number, init_date
             )
             formatted_quotas.append(single_quota)

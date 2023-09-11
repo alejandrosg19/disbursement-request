@@ -43,6 +43,7 @@ from app.core.common.utils import (
     format_quotas,
     last_day_month
 )
+from app.core.common.helpers import format_quotas_calculator
 from app.core.common.exceptions import (
     DisbursementState,
     KeysNotMatch,
@@ -2500,7 +2501,7 @@ class DisbursementHandler:
                     init_date = str(parse_date(quota_before_date,
                                                no_time=True
                                                ) + datetime.timedelta(days=1))
-                    single_quota = format_quotas(
+                    single_quota = format_quotas_calculator(
                         quota, number, init_date
                     )
                     final_cuotas.append(single_quota)
