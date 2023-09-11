@@ -1,10 +1,10 @@
 
-import uuid
 import datetime
 import requests
 from config import logger
 from app.core.common.enums import ResourcesCalculator
 from app.core.common.utils import parse_date, meta_date
+from app.core.common.helpers import format_quotas
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process.default_calculator import CalculateProcess
 from app.core.common.utils import add_or_substract_time, long_date
@@ -135,36 +135,10 @@ class CalculateProcess(CalculateProcess):
                 init_date = str(parse_date(quota_before_date,
                                            no_time=True
                                            ) + datetime.timedelta(days=1))
-            items = quota.get("items", {})
-            single_quota = {
-                'uuid': str(uuid.uuid4()),
-                'quota_number': number,
-                'raw_object': quota,
-                'charges': {},
-                'start_date': init_date,
-                'payment_date': quota["payment_date"],
-                'expire_date': quota["expire_date"],
-                'difference_day': quota["difference_day"],
-                'is_late': None,
-                'late_till': None,
-                'deleted_at': None
-            }
-            quota_value = quota.get("quota_value", None)
-            total_quota_value = quota.get("total_quota_value", None)
-            single_quota["charges"]["cuota"] = quota_value
-
-            if total_quota_value:
-                single_quota["charges"]["cuota"] = total_quota_value
-
-            capital = items["capital"]
-            single_quota["charges"]["capital"] = capital["value"]
-
-            # load charges simulator
-            capital_charges = items["capital"]["charges"]
-            for name_charge, value_charge in capital_charges.items():
-                single_quota["charges"][name_charge] = value_charge["total"]
+            single_quota = format_quotas(
+                quota, number, init_date
+            )
             formatted_quotas.append(single_quota)
-
         return formatted_quotas
 
     def accumulated(self, formatted=False):
