@@ -89,6 +89,7 @@ class CalculateProcess(CalculateProcess):
                 "url": self.response.url,
                 "data_sent": self.params
             }
+            logger.error(f"Error in calculator in get_debit: {data}")
             raise CalculatorError(f"in get_debit error: {data}")
 
     @handle_exceptions_payment_plan
@@ -107,6 +108,7 @@ class CalculateProcess(CalculateProcess):
                 "url": self.response.url,
                 "data_sent": self.params
             }
+            logger.error(f"Error in calculator in payment_plan: {data}")
             raise CalculatorError(f"in payment_plan error: {data}")
 
     def _build_url(self):
@@ -343,7 +345,7 @@ class CalculateProcess(CalculateProcess):
                 str(url_format),
                 str(data)
             )
-            logger.error(error)
+            logger.error(f"Error in calculator in send_payments: {error}")
             return response.text, 500
 
         return self.result, response.status_code
@@ -376,7 +378,7 @@ class CalculateProcess(CalculateProcess):
                 str(url_format),
                 str(data)
             )
-            logger.error(error)
+            logger.error(f"Error in calculator in payment_reverse: {error}")
             return response.text, 500
 
         return self.result, response.status_code

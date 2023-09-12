@@ -11,12 +11,13 @@ from app.core.common.utils import (
 from app.core.common.enums import DisbursementStatus
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.infraestructure.queryset import ProductsQuerySet
-from app.core.disbursement_request.event_notification import EventNotification
+from app.core.disbursement_request.event_notification import notify_about_to_be_late_or_after
 
 
 class NotifyApplicationsCloseToLateOrAfter():
 
     def handle(self) -> dict:
+        logger.info("Execute NotifyApplicationsCloseToLateOrAfter")
         product_to_notify = ProductsQuerySet. \
             find_all_query({"notify_app__exists": True})
 
@@ -25,8 +26,13 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         for product in product_to_notify:
             dates = self.get_dates_from_days(product.notify_app)
-            logger.info("NotifyApplicationsCloseToLateOrAfter dates: " + str(dates))
             apps = self.get_apps(dates, product.uuid)
+            data_to_log = {
+                "task": "NotifyApplicationsCloseToLateOrAfter",
+                "product": product.uuid,
+                "dates": dates
+            }
+            logger.info(data_to_log)
             notify.delay(apps, dates)
 
     def get_dates_from_days(self, notify_app: str) -> dict:
@@ -82,7 +88,6 @@ class NotifyApplicationsCloseToLateOrAfter():
                 'application': app,
                 'quota': result_quota[0] if result_quota else []
             })
-            logger.info("NotifyApplicationsCloseToLateOrAfter app: " + str(app.get('uid')))
 
         return data_to_publish
 
@@ -98,13 +103,12 @@ class NotifyApplicationsCloseToLateOrAfter():
 @shared_task()
 def notify(data_to_publish: dict, dates: dict):
     dates_with_config = dates['datesWithConfig']
-
     for value in data_to_publish:
         app = value['application']
         quota = value['quota']
         date_configuration = dates_with_config[quota['payment_date']]
         if (str(os.environ.get('APP_ENV', None) != 'local')):
-            EventNotification.notify_about_to_be_late_or_after(
+            notify_about_to_be_late_or_after.delay(
                 app, quota, date_configuration)
 
 
