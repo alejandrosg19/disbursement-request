@@ -82,6 +82,10 @@ class PaymentHandler:
         store_payment = StorePayment()
         store_payment.run(payment_request)
 
+        print("store_payment.result: \n", store_payment.result_payments)
+
+        # Run Release Capital
+
         contact, _, _ = get_base_records(
             {'contactId': payment_request["contact_id"]})
 
@@ -89,9 +93,9 @@ class PaymentHandler:
             'id': payment_request["credit_line_id"],
             'is_active': True
         })
-        DisbursementHandler.update_disbursments_quotas(
-            store_payment.result_payments
-        )
+        # DisbursementHandler.update_disbursments_quotas(
+        #     store_payment.result_payments
+        # )
         return {
             'customer_name': contact.get("name", None),
             'credit_reference': credit_line.uid if credit_line else None,
