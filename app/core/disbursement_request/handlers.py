@@ -608,6 +608,8 @@ class DisbursementHandler:
         log_cal_sentry = params.get('logCalSentry', False)
         check_states_in_cal = params.get('checkStatesInCal', False)
         validate_in_redis = validate_bool(params.get('validateRedis', True))
+        cut_day_consultation = validate_bool(
+            params.get('cutDayConsultation', False))
         key_process_redis = DisbursementHandler.build_key_process_credit_line(
             credit_line.id, params
         )
@@ -683,7 +685,8 @@ class DisbursementHandler:
             debt_date=debt_date,
             log_cal_sentry=log_cal_sentry,
             check_states_in_cal=check_states_in_cal,
-            key_process_redis=key_process_redis
+            key_process_redis=key_process_redis,
+            cut_day_consultation=cut_day_consultation
         )
 
     @staticmethod
@@ -697,6 +700,7 @@ class DisbursementHandler:
         log_cal_sentry = kwargs.get("log_cal_sentry", None)
         raise_error = kwargs.get("raise_error", True)
         check_states_in_cal = kwargs.get("check_states_in_cal", False)
+        cut_day_consultation = kwargs.get("cut_day_consultation", False)
         key_process_redis = kwargs.get("key_process_redis")
 
         applications_payments = []
@@ -762,7 +766,8 @@ class DisbursementHandler:
                             specific_date=debt_date if debt_date else get_now(
                                 True),
                             log_cal_sentry=log_cal_sentry,
-                            raise_error=raise_error
+                            raise_error=raise_error,
+                            cut_day_consultation=cut_day_consultation
                         )
                         future = executor.submit(calculate_instance.process)
                         futures.append(future)

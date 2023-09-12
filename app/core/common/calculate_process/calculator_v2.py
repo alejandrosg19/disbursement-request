@@ -3,8 +3,11 @@ import datetime
 import requests
 from config import logger
 from app.core.common.enums import ResourcesCalculator
-from app.core.common.utils import parse_date, meta_date
-from app.core.common.helpers import format_quotas_calculator
+from app.core.common.utils import parse_date, meta_date, get_now
+from app.core.common.helpers import (
+    format_quotas_calculator,
+    get_active_nearest_future_quote
+)
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process.default_calculator import CalculateProcess
 from app.core.common.utils import add_or_substract_time, long_date
@@ -46,6 +49,16 @@ class CalculateProcess(CalculateProcess):
         self.params = {
             'date': self.specific_date
         }
+        if self.cut_day_consultation:
+            future_quota = get_active_nearest_future_quote(
+                self.disbursement.quotas
+            )
+            date_to_send = future_quota.get("payment_date")
+            last_date_app = str(
+                self.disbursement.plan_finish_date).split(" ")[0]
+            if get_now(True) > last_date_app:
+                date_to_send = get_now(True)
+            self.params["date"] = date_to_send
 
     def _initialization_data_debit_payment_plan(self):
         constants = self.disbursement["calculator_config"].get(
