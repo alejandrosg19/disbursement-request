@@ -27,7 +27,7 @@ class NotifyApplicationsCloseToLateOrAfter():
             dates = self.get_dates_from_days(product.notify_app)
             logger.info("NotifyApplicationsCloseToLateOrAfter dates: " + str(dates))
             apps = self.get_apps(dates, product.uuid)
-            notify(apps, dates)
+            notify.delay(apps, dates)
 
     def get_dates_from_days(self, notify_app: str) -> dict:
         notify_app = dict(notify_app)
