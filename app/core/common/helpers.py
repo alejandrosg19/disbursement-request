@@ -28,7 +28,7 @@ from app.core.common.exceptions import (
     DisbursementNotFound,
     ContactNotFound
 )
-from app.core.common.utils import date_with_milliseconds
+from app.core.common.utils import date_with_milliseconds, get_now
 
 MEASURING_IN = '0.75in'
 
@@ -360,3 +360,39 @@ def format_quotas_calculator(quota: dict, number: int, init_date: str) -> dict:
         single_quota["charges"][name_charge] = value_charge["total"]
 
     return single_quota
+
+
+def get_active_nearest_future_quote(quotas: list, date: str = False) -> dict:
+    """_summary_
+
+    Args:
+        get nearest active future installment,
+        if all are paid return the first
+
+        quotas (list): _description_
+        date (str, optional): _description_. Defaults to False.
+
+    Returns:
+        dict:   {
+            "uuid": "cbfbf55c-a758-4893-94cc-f3986256a275",
+            "quota_number": 1,
+            "is_late": "None",
+            "late_till": "None",
+            "deleted_at": "None"
+            ....
+        },
+    """
+    if not quotas:
+        return
+
+    if not date:
+        date = get_now(True)
+
+    quota_to_return = quotas[0]
+    for quota in quotas:
+        cond_1 = quota["payment_date"] >= date
+        cond_2 = quota.get("updated_at", None)
+        cond_3 = quota.get("is_late") in [None, 0]
+        if cond_1 and not cond_2 and cond_3:
+            return quota
+    return quota_to_return
