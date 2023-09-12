@@ -26,11 +26,12 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         for product in product_to_notify:
             dates = self.get_dates_from_days(product.notify_app)
-            apps = self.get_apps(dates, product.uuid)
+            uids, apps = self.get_apps(dates, product.uuid)
             data_to_log = {
                 "task": "NotifyApplicationsCloseToLateOrAfter",
                 "product": product.uuid,
-                "dates": dates
+                "dates": dates,
+                "apps": uids
             }
             logger.info(data_to_log)
             notify.delay(apps, dates)
@@ -70,6 +71,7 @@ class NotifyApplicationsCloseToLateOrAfter():
     def get_apps(self, dates: dict, product_uuid: str) -> list:
         only_dates = dates['onlyDates']
         data_to_publish = []
+        apps = []
         disbursements = DisbursementsModel._get_collection().find({
             'is_active': True,
             'flow_state': DisbursementStatus.DISBURSED.value,
@@ -88,8 +90,9 @@ class NotifyApplicationsCloseToLateOrAfter():
                 'application': app,
                 'quota': result_quota[0] if result_quota else []
             })
+            apps.append(app.get('uid'))
 
-        return data_to_publish
+        return apps, data_to_publish
 
     def update_json_fields(self, app: dict) -> dict:
         app['id'] = str(app['_id'])
