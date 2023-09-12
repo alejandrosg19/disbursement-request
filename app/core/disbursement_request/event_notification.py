@@ -22,6 +22,7 @@ class EventNotification:
     @staticmethod
     def notify_about_to_be_late_or_after(
             app: dict, _: dict, date_configuration: dict):
+        logger.info("notify_about_to_be_late_or_after check")
         contact, product, _ = get_base_records(
             {'contactId': app['contact_id'], 'productId': app['product_id']})
         credit_line = CreditLinesQuerySet.find({'id': app['credit_line_id']})
@@ -40,6 +41,7 @@ class EventNotification:
             specific_date=date
         )
         _ = calculate_instance.process()
+        logger.info("response calculator check: " + str(_.result))
 
         values_to_paid = (
             calculate_instance.to_pay_at_date()

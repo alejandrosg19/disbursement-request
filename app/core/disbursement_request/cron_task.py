@@ -1,4 +1,5 @@
 import os
+from config import logger
 from datetime import datetime
 from celery import shared_task
 from app.core.common.utils import (
@@ -24,6 +25,7 @@ class NotifyApplicationsCloseToLateOrAfter():
 
         for product in product_to_notify:
             dates = self.get_dates_from_days(product.notify_app)
+            logger.info("NotifyApplicationsCloseToLateOrAfter dates: " + str(dates))
             apps = self.get_apps(dates, product.uuid)
             notify.delay(apps, dates)
 
@@ -80,6 +82,7 @@ class NotifyApplicationsCloseToLateOrAfter():
                 'application': app,
                 'quota': result_quota[0] if result_quota else []
             })
+            logger.info("NotifyApplicationsCloseToLateOrAfter app: " + str(app.get('uid')))
 
         return data_to_publish
 
