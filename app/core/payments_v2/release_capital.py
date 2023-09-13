@@ -1,6 +1,7 @@
 import math
 from datetime import timedelta
 from operator import itemgetter
+from app.core.payments_v2.handle_error import handle_exceptions_payments
 from config import logger, settings
 from app.core.common.enums import DisbursementStatus
 from app.core.common.utils import get_now, parse_date
@@ -27,7 +28,7 @@ class ReleaseCapital:
         self.error = None
         self.extra = None
 
-    # @handle_exceptions_payments
+    @handle_exceptions_payments
     def execute(self, credit_line_id: str, amortized_payments: dict):
         self.credit_line = self.get_credit_line(credit_line_id)
         logger.info("Release capital, credit_line: {}".format(
