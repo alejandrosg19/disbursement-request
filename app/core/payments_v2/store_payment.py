@@ -48,7 +48,6 @@ class StorePayment:
             self.payment_request.get('sign')
         )
 
-        # redis.delete(self.key_process)
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
             logger.info("{} en redis timeline con info {}".format(

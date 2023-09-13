@@ -2471,8 +2471,12 @@ class DisbursementHandler:
             return
 
         for _, payment_plan in payment_plan.items():
+
+            if not payment_plan.get('new_payment_plan'):
+                continue
+
             disbursement_uid = payment_plan.get("disbursement_uid", None)
-            new_quotas = payment_plan.get("quotas", None)
+            new_quotas = payment_plan.get("new_payment_plan", None)
 
             if not disbursement_uid or not new_quotas:
                 raise InfoRequired

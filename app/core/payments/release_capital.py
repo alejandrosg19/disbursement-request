@@ -79,7 +79,7 @@ class ReleaseCapital:
                 last_payments=last_payments,
                 reference_type=ReferenceTypes.PAYMENT
             )
-            at_least_one_is_late = True if late_quota else False
+            at_least_one_is_late = True if (late_quota or at_least_one_is_late) else False
             logger.info("Release capital, disbursement: {} OK".format(
                 disbursement['uid']
             ))

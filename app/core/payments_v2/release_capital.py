@@ -28,7 +28,7 @@ class ReleaseCapital:
         self.extra = None
 
     # @handle_exceptions_payments
-    def execute(self, credit_line_id: object, amortized_payments: dict):
+    def execute(self, credit_line_id: str, amortized_payments: dict):
         self.credit_line = self.get_credit_line(credit_line_id)
         logger.info("Release capital, credit_line: {}".format(
             self.credit_line['uid']))
@@ -40,9 +40,10 @@ class ReleaseCapital:
         paid_capital = 0
         total_capital = 0
         quotas_to_update = {}
+        at_least_one_is_late = False
 
         for payment_id, amortized_data in amortized_payments.items():
-            self.payment = PaymentsQuerySet.find({'id': payment_id})
+            self.payment = PaymentsQuerySet.find_first({'id': payment_id})
 
             if 'new_payment_plan' in amortized_data:
                 quotas_to_update = amortized_data.get('new_payment_plan')
@@ -59,13 +60,22 @@ class ReleaseCapital:
             paid_capital += get_capital_paid(payments)
 
             late_quota = self.update_late_days(disbursement)
-            at_least_one_is_late = True if late_quota else False
+            at_least_one_is_late = True if (late_quota or at_least_one_is_late) else False
             logger.info("Release capital, disbursement: {} OK".format(
                 disbursement['uid']
             ))
 
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)
+
+    def get_credit_line(self, credit_line_id: object) -> object:
+        query_credit_line = {
+            'id': credit_line_id,
+            'deleted_at': None
+        }
+        credit_line = CreditLinesQuerySet.get_by_line(query_credit_line)
+
+        return credit_line
 
     def close_or_update_disbursement(self, quotas: dict, disbursement_uid: str):
         data_update = {}
@@ -100,14 +110,6 @@ class ReleaseCapital:
 
         return record
 
-    def get_disbursement_payments(self, disbursement: object) -> object:
-        query_payments = {
-            'disbursement_id': str(disbursement.id)
-        }
-        payments = PaymentsQuerySet.find_all(query_payments, not_order=False)
-
-        return payments
-
     def pay_disbursement(self, disbursement: object):
         data = {
             'reason': 'payments completed'
@@ -128,13 +130,20 @@ class ReleaseCapital:
         )
         transition_processor.run()
 
-    def update_late_days(self, disbursement: object) -> dict:
+    def get_disbursement_payments(self, disbursement: object) -> object:
+        query_payments = {
+            'disbursement_id': str(disbursement.id)
+        }
+        payments = PaymentsQuerySet.find_all(query_payments, not_order=False)
 
+        return payments
+
+    def update_late_days(self, disbursement: object) -> dict:
         today = parse_date(get_now(False), False)
         days = 0
 
         quotas = list(filter(lambda quota: not quota['deleted_at'] and quota[
-            'is_late'] == 1, disbursement.get('quotas')))
+            'is_late'] == 1, disbursement.quotas))
 
         late_quota = []
 
