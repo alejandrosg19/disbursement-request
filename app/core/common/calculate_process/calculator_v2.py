@@ -189,7 +189,10 @@ class CalculateProcess(CalculateProcess):
             charges_resume = [result['data']['charges_resume']]
         else:
             # when a payment is amortized
-            charges_resume = result['data']['current_quotas']
+            charges_resume = result['data'].get('new_payment_plan', None)
+
+            if not charges_resume:
+                charges_resume = result['data']['current_quotas']
 
         if not formatted:
             return charges_resume
@@ -248,6 +251,8 @@ class CalculateProcess(CalculateProcess):
         readable_charges = {}
         charges_total = 0
         taxes_total = 0
+        amortized_value = 0
+        amortized_tax_value = 0
         for charge_name, values in charges.items():
             if accumulated_or_cascade not in values:
                 values[accumulated_or_cascade] = 0
@@ -256,19 +261,14 @@ class CalculateProcess(CalculateProcess):
             charge_resume = {
                 'code': charge_name,
                 'name': charge_name,
-                'quantity': 1,
-                'unity_price': values[accumulated_or_cascade],
-                'base': values[accumulated_or_cascade],
-                'discount': 0,
-                'neto': values[accumulated_or_cascade],
-                'total_taxes': 0,
-                'total': values[accumulated_or_cascade],
-                'taxes': []
+                **values
             }
-            readable_charges[charge_name]['value'] = charge_resume['total']
-            readable_charges[charge_name]['taxes'] = charge_resume['total_taxes']
+            readable_charges[charge_name]['value'] = charge_resume['value']
+            readable_charges[charge_name]['taxes'] = charge_resume['tax_value']
             readable_charges[charge_name]['total'] = charge_resume['total']
-            taxes_total += charge_resume['total_taxes']
+            taxes_total += charge_resume['tax_value']
+            amortized_value += charge_resume.get('amortized_value', 0)
+            amortized_tax_value += charge_resume.get('amortized_tax_value', 0)
             charges_total += charge_resume['total']
             charges_detail.append(charge_resume)
 
@@ -276,7 +276,9 @@ class CalculateProcess(CalculateProcess):
             'charges_total': charges_total,
             'charges_detail': charges_detail,
             'taxes_total': taxes_total,
-            'readable_charges': readable_charges
+            'readable_charges': readable_charges,
+            'amortized_value': amortized_value,
+            'amortized_tax_value': amortized_tax_value
         }
 
         return final_object
