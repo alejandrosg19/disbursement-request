@@ -161,6 +161,8 @@ class PaymentHandler:
 
         PaymentHandler.reverse_payment_calculator(payment)
 
+        PaymentsQuerySet.delete({'id': payment_id})
+
         payment_request = PaymentRequestSqlQuerySet.find({
             'id': payment.get('payment_request_id')
         })
