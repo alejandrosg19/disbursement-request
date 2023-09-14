@@ -1,4 +1,5 @@
 from app.core.payments_v2.store_payment import StorePayment
+from app.core.payments_v2.release_capital import ReleaseCapital
 from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.helpers import get_base_records, get_data_for_line
@@ -81,6 +82,13 @@ class PaymentHandler:
         # Run Store Payment
         store_payment = StorePayment()
         store_payment.run(payment_request)
+
+        # Run Release Capital
+        release_capital = ReleaseCapital()
+        release_capital.execute(
+            str(credit_line.id),
+            store_payment.result_payments
+        )
 
         contact, _, _ = get_base_records(
             {'contactId': payment_request["contact_id"]})

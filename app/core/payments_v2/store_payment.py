@@ -48,7 +48,6 @@ class StorePayment:
             self.payment_request.get('sign')
         )
 
-        # redis.delete(self.key_process)
         procces_payment_request_id = redis.get(self.key_process)
         if procces_payment_request_id:
             logger.info("{} en redis timeline con info {}".format(
@@ -387,11 +386,9 @@ class StorePayment:
         if code != 200:
             raise ErrorSendingPayment(response.text)
 
-        new_payment_plan = response.get("data", {}).get("new_payment_plan", {})
-        if new_payment_plan:
-            self.result_payments[payment.id] = {}
-            self.result_payments[payment.id]["quotas"] = new_payment_plan
-            self.result_payments[payment.id]["disbursement_uid"] = disbursement_uid
+        amortized_data = response.get("data", {})
+        amortized_data['disbursement_uid'] = disbursement_uid
+        self.result_payments[payment.id] = amortized_data
 
     def update_payment(self, disbursement_id: str) -> object:
         """_summary_
