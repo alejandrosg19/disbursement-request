@@ -68,7 +68,7 @@ class NotifyApplicationsCloseToLateOrAfter():
             'datesWithConfig': dates_with_config
         }
 
-    def get_apps(self, dates: dict, product_uuid: str) -> list:
+    def get_apps(self, dates: dict, product_uuid: str) -> tuple:
         only_dates = dates['onlyDates']
         data_to_publish = []
         apps = []

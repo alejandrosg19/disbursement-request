@@ -2193,6 +2193,7 @@ class DisbursementHandler:
         extra_data = {}
 
         debt_left = payment.pop("debt_left", {})
+        debt_left = debt_left if debt_left not in ["None", None] else {}
         if debt_left:
             debt_left = json.loads(debt_left)
 
@@ -2231,7 +2232,7 @@ class DisbursementHandler:
         extra_data["balance"] = float(
             debt_left.get("today_to_pay", {}).get("total", 0))
 
-        for charge, values in debt_left["readable_charges"].items():
+        for charge, values in debt_left.get("readable_charges", {}).items():
             if charge in charges_default:
                 charges_default[charge] = values["total"]
             else:

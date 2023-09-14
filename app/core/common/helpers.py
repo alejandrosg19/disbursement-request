@@ -383,7 +383,7 @@ def get_active_nearest_future_quote(quotas: list, date: str = False) -> dict:
         },
     """
     if not quotas:
-        return
+        return {}
 
     if not date:
         date = get_now(True)
