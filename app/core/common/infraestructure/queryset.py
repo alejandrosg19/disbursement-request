@@ -216,7 +216,6 @@ class DisbursementQuerySet:
         result = DisbursementsModel.update(record, data)
         historical_data = result.to_mongo()
         historical_data['disbursement_id'] = str(result.id)
-        historical_data['created_at'] = get_now()
         historical_data['updated_at'] = get_now()
         DisbursementHistoricalModel.save_record(historical_data)
 
@@ -228,7 +227,6 @@ class DisbursementQuerySet:
         result = DisbursementsModel.save_meta(record, column, data)
         historical_data = result.to_mongo()
         historical_data['disbursement_id'] = str(result.id)
-        historical_data['created_at'] = get_now()
         historical_data['updated_at'] = get_now()
         DisbursementHistoricalModel.save_record(historical_data)
 
