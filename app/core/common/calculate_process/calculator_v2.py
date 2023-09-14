@@ -53,7 +53,10 @@ class CalculateProcess(CalculateProcess):
             future_quota = get_active_nearest_future_quote(
                 self.disbursement.quotas
             )
-            date_to_send = future_quota.get("payment_date")
+            date_to_send = future_quota.get("cut_day")
+            if not date_to_send:
+                date_to_send = future_quota.get("payment_date")
+
             last_date_app = str(
                 self.disbursement.plan_finish_date).split(" ")[0]
             if get_now(True) > last_date_app:

@@ -339,6 +339,7 @@ def format_quotas_calculator(quota: dict, number: int, init_date: str) -> dict:
         'start_date': init_date,
         'payment_date': quota["payment_date"],
         'expire_date': quota["expire_date"],
+        'cut_day': quota.get("init_payment_date", None),
         'difference_day': quota["difference_day"],
         'is_late': None,
         'late_till': None,
@@ -390,7 +391,9 @@ def get_active_nearest_future_quote(quotas: list, date: str = False) -> dict:
 
     quota_to_return = quotas[0]
     for quota in quotas:
-        cond_1 = quota["payment_date"] >= date
+        key = "cut_day" if quota.get(
+            "cut_day", None) else "payment_date"
+        cond_1 = quota[key] >= date
         cond_2 = quota.get("updated_at", None)
         cond_3 = quota.get("is_late") in [None, 0]
         if cond_1 and not cond_2 and cond_3:
