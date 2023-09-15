@@ -186,7 +186,6 @@ class CalculateProcess(CalculateProcess):
 
     def payment_cascade(self, formatted=True):
         result = self.result
-
         if 'charges_resume' in result['data']:
             # when consulting debt
             charges_resume = [result['data']['charges_resume']]
@@ -194,7 +193,12 @@ class CalculateProcess(CalculateProcess):
             # when a payment is amortized
             charges_resume = result['data'].get('new_payment_plan', None)
 
-            if not charges_resume:
+            if charges_resume:
+                condition_filter = (
+                    lambda quota: quota.get("paid") and quota.get("total_quota_value") != 0
+                )
+                charges_resume = list(filter(condition_filter, charges_resume))
+            else:
                 charges_resume = result['data']['current_quotas']
 
         if not formatted:
