@@ -115,9 +115,12 @@ class Paginator:
     def __init__(self,
                  object_list: list,
                  per_page: int,
-                 order_by: tuple = 1):
+                 order_by: str = "date",
+                 reversed_order: bool = False
+                 ):
 
         self.object_list = object_list
+        self.reverse_order = reversed_order
         self._sort_list(order_by)
 
         self.per_page = int(per_page)
@@ -153,7 +156,8 @@ class Paginator:
     def _sort_list(self, order_by: str):
         if order_by:
             self.object_list = sorted(
-                self.object_list, key=itemgetter(order_by))
+                self.object_list, key=itemgetter(order_by),
+                reverse=self.reverse_order)
 
 
 class BuildNotifiactionInformation:

@@ -1941,6 +1941,12 @@ class DisbursementHandler:
         exact_date = params.get("exact_date", None)
         get_active_disbursement = params.get("get_active_disbursement", None)
 
+        reversed_order = False
+        order_by = params.get("orderBy", "date")
+        if "-" in order_by:
+            reversed_order = True
+            order_by = order_by.split("-")[1]
+
         # Filters transactions
         type_transactions = params.get("type_transactions", "").split(",")
         disbursement_state = params.get(
@@ -2131,7 +2137,9 @@ class DisbursementHandler:
         transactions = Paginator(
             object_list=list_disbursment + list_payments,
             per_page=per_page,
-            order_by=key_to_add_and_rename)
+            order_by=order_by,
+            reversed_order=reversed_order
+        )
 
         transactions_history = {}
         for transaction in transactions.get_page(page_number):
