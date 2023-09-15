@@ -16,7 +16,8 @@ from app.core.common.utils import (
     dict_to_redis_format,
     bytes_to_dict,
     get_now,
-    current_milli_time
+    current_milli_time,
+    validate_bool
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -56,7 +57,9 @@ REDIS_FIND_REVERSE_PAYMENT_REFERENCE = (
 class PurchaseProcess:
 
     @staticmethod
-    def get_info(credit_line_uid: str, validate_redis: bool = True) -> dict:
+    def get_info(credit_line_uid: str,
+                 validate_redis: bool = True,
+                 params: dict = {}) -> dict:
         """[summary]
 
         Args:
@@ -64,6 +67,9 @@ class PurchaseProcess:
         Returns:
             dict
         """
+        cut_day_consultation = validate_bool(
+            params.get('cutDayConsultation', False))
+
         credit_line = CreditLinesModel.find({
             'uid': credit_line_uid,
             'is_active': True
@@ -111,6 +117,7 @@ class PurchaseProcess:
                     product=product,
                     calculations_config=calculations_config,
                     disbursement=app,
+                    cut_day_consultation=cut_day_consultation,
                     specific_date=get_now(True)
                 )
 

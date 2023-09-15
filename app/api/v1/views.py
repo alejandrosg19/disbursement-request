@@ -1275,7 +1275,10 @@ class ExternalIntegrationView:
         Get disbursement of the purchase
         """
         try:
-            result = PurchaseProcess.get_info(credit_line_uid)
+            result = PurchaseProcess.get_info(
+                credit_line_uid,
+                params=request.params
+            )
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:
