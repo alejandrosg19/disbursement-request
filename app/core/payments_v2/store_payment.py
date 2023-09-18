@@ -427,11 +427,17 @@ class StorePayment:
         debt_left = calculator_info_obj.accumulated(True)
         debt_left['capital_paid_in_advance'] = 0 if capital_paid_in_advance <= 0 else capital_paid_in_advance
         payment.debt_left = json.dumps(debt_left)
-        charges_detail['lastPaidToCapital'] = last_paid_to_capital
-        payment.capital = charges_detail['lastPaidToCapital']
+        payment.capital = last_paid_to_capital
+
+        applied_amount = charges_detail['charges_total'] + last_paid_to_capital
 
         # Store answer calculator in meta_calculate____________________________
+        total_credit_disbursement = (
+            list(filter(lambda x: x.get('uid', 0) == disbursement_id, self.values_to_pay))[0]['total_credit']
+        )
         meta_calculate["responseCalculator"] = response_calculator
+        meta_calculate['todayToPay'] = {}
+        meta_calculate['todayToPay']['total'] = total_credit_disbursement - applied_amount
 
         # Store in AWS --------------------------------------------------------
         query_payment = {
@@ -449,13 +455,8 @@ class StorePayment:
             'meta_charges',
             charges_detail['charges_detail']
         )
-
-        charges_detail['chargesTotal'] = (
-            charges_detail['amortized_value'] + charges_detail['amortized_tax_value']
-        )
-        payment.total_charges = charges_detail['chargesTotal']
-        payment.applied_amount = charges_detail[
-            'chargesTotal'] + charges_detail['lastPaidToCapital']
+        payment.total_charges = charges_detail['charges_total']
+        payment.applied_amount = applied_amount
 
         payment.updated_at = get_now(True)
 

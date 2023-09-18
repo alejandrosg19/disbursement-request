@@ -188,35 +188,34 @@ class CalculateProcess(CalculateProcess):
 
     def payment_cascade(self, formatted=True):
         result = self.result
+        remaining_amount = 0
+        capital_paid = 0
+
         if 'charges_resume' in result['data']:
             # when consulting debt
             charges_resume = [result['data']['charges_resume']]
         else:
             # when a payment is amortized
-            charges_resume = result['data'].get('new_payment_plan', None)
-
-            if charges_resume:
-                condition_filter = (
-                    lambda quota: quota.get("paid") and quota.get("total_quota_value") != 0
-                )
-                charges_resume = list(filter(condition_filter, charges_resume))
-            else:
-                charges_resume = result['data']['current_quotas']
+            remaining_amount = result['data'].get('remaining_amount', 0)
+            charges_resume = result['data'].get('quota_amortization_resume', {})
 
         if not formatted:
             return charges_resume
 
-        sum_values = self._sum_values_quotas(charges_resume, ['date'])
-        charges = sum_values['charges']
-
         if 'charges_resume' in result['data']:
             # when consulting debt
+            sum_values = self._sum_values_quotas(charges_resume, ['date'])
+            charges = sum_values['charges']
             result = self._format_details(charges, 'value')
+            result['capital_paid'] = sum_values['amortized_capital']
         else:
             # when a payment is amortized
-            result = self._format_details(charges, 'amortized')
-
-        result['capital_paid'] = sum_values['amortized_capital']
+            charges_resume = charges_resume['capital']
+            capital_paid = (
+                charges_resume.pop('amortized_capital') + remaining_amount
+            )
+            result = self._format_details_payment_amortized(charges_resume)
+            result['capital_paid'] = capital_paid
 
         return result
 
@@ -260,8 +259,6 @@ class CalculateProcess(CalculateProcess):
         readable_charges = {}
         charges_total = 0
         taxes_total = 0
-        amortized_value = 0
-        amortized_tax_value = 0
         for charge_name, values in charges.items():
             if accumulated_or_cascade not in values:
                 values[accumulated_or_cascade] = 0
@@ -276,8 +273,6 @@ class CalculateProcess(CalculateProcess):
             readable_charges[charge_name]['taxes'] = charge_resume['tax_value']
             readable_charges[charge_name]['total'] = charge_resume['total']
             taxes_total += charge_resume['tax_value']
-            amortized_value += charge_resume.get('amortized_value', 0)
-            amortized_tax_value += charge_resume.get('amortized_tax_value', 0)
             charges_total += charge_resume['total']
             charges_detail.append(charge_resume)
 
@@ -285,9 +280,37 @@ class CalculateProcess(CalculateProcess):
             'charges_total': charges_total,
             'charges_detail': charges_detail,
             'taxes_total': taxes_total,
-            'readable_charges': readable_charges,
-            'amortized_value': amortized_value,
-            'amortized_tax_value': amortized_tax_value
+            'readable_charges': readable_charges
+        }
+
+        return final_object
+
+    def _format_details_payment_amortized(self, charges: dict = {}):
+        charges_detail = []
+        readable_charges = {}
+        charges_total = 0
+        taxes_total = 0
+        for charge_name, values in charges.items():
+            readable_charges[charge_name] = {}
+            charge_resume = {
+                'code': charge_name,
+                'name': charge_name,
+                'value': values['amortized_value'],
+                'tax': values['amortized_tax_value'],
+                'total': (values['amortized_value'] + values['amortized_tax_value'])
+            }
+            readable_charges[charge_name]['value'] = charge_resume['value']
+            readable_charges[charge_name]['taxes'] = charge_resume['tax']
+            readable_charges[charge_name]['total'] = charge_resume['total']
+            taxes_total += charge_resume['tax']
+            charges_total += charge_resume['total']
+            charges_detail.append(charge_resume)
+
+        final_object = {
+            'charges_total': charges_total,
+            'charges_detail': charges_detail,
+            'taxes_total': taxes_total,
+            'readable_charges': readable_charges
         }
 
         return final_object
