@@ -1,10 +1,11 @@
 import json
 import openpyxl
 import secrets
+import re
 from config.settings import AWS
 from os import environ
 from celery import shared_task
-from datetime import timedelta
+from datetime import timedelta, datetime
 from operator import itemgetter
 from bson.objectid import ObjectId
 from config import settings, logger, redis
@@ -36,7 +37,8 @@ from app.core.common.infraestructure.queryset import (
     PrepaidQuerySet,
     ProductsQuerySet,
     CreditLinesArrearQuerySet,
-    PaymentsQuerySet
+    PaymentsQuerySet,
+    TmpDataQuerySet
 )
 from app.core.common.utils import bytes_to_json
 from app.core.payments.payment_handler import PaymentHandler
@@ -619,6 +621,8 @@ def storage_of_lines_with_many_disbursements():
     ))
     lines_with_many_disbursements = DisbursementsModel._get_collection().aggregate(
         [
+            {'$match': {
+                'flow_state': DisbursementStatus.DISBURSED.value}},
             {'$group': {
                 '_id': '$credit_line_id',
                 'amount_of_disbursements': {'$sum': 1}}},
@@ -850,3 +854,36 @@ def atomatic_payments_waldos():
             }
             PaymentHandler.run(payment)
             logger.info(f"Linea de credito {line} pago enviado por {debt}")
+
+
+@shared_task
+def send_notify_users():
+    init_payment_date_pattern = re.compile(
+        r'"init_payment_date": "2023-09-18"')
+    data_pattern = re.compile(r'^\{"credit_line": ')
+    date_filter = {
+        "dateField": {"$gte": ""}
+    }
+    query = {
+        "$and": [
+            {"data": {"$regex": data_pattern}},
+            date_filter,
+            {"data": {"$regex": init_payment_date_pattern}},
+        ]
+    }
+    recorcods_new_bedt = TmpDataQuerySet.find_by_collection(query)
+    print("va")
+    for record in recorcods_new_bedt:
+        print(record)
+
+
+@shared_task
+def send_notify_new_debt(query: dict):
+    days_late_pattern = re.compile(r'"days_late": 0,')
+    query["ffffffffff"] = 2
+
+
+@shared_task
+def send_notify_old_debt(query):
+    days_late_pattern = re.compile(r'"days_late": [1-9][0-9]*,')
+    print(query)

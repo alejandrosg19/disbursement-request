@@ -706,6 +706,10 @@ class TmpDataQuerySet:
     def delete_record(data):
         TmpData.delete(data)
 
+    @staticmethod
+    def find_by_collection(query):
+        return TmpData._get_collection().find(query)
+
 
 class TmpDataLinesPublishQuerySet:
     @staticmethod
