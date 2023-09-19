@@ -53,7 +53,8 @@ def before_send(event, hint):
             'CalculatorError',
             'CreditLineNotFound',
             'TemplateNotFound',
-            'OperationalError'
+            'OperationalError',
+            "QueueDoesNotExist"
         ]
         if exc_type.__name__ in error_types_to_ignore:
             return None

@@ -184,8 +184,8 @@ KEYS_NOT_SAVED_REDIS = ["logCalSentry", "checkStatesInCal", "validateRedis"]
 
 PARAMS_PAGINATOR = ['perPage', 'pageNumber', 'orderBy']
 
-MAXIMUM_NUMBER_OF_DISBURSEMENTS = environ.get(
-    'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5)
+MAXIMUM_NUMBER_OF_DISBURSEMENTS = int(environ.get(
+    'MAXIMUM_NUMBER_OF_DISBURSEMENTS', 5))
 
 PRODUCTS_TO_NOTIFY = [
     "aliatu-cuota-variable-estandar"

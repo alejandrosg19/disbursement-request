@@ -137,7 +137,8 @@ class StorePayment:
 
         # 4* Validate and store  ----------------------------------------------
         self.validate_and_save_disbursements_and_paymets(
-            list_disbursement_processed)
+            list_disbursement_processed
+        )
 
         return self.payment_request_id
 

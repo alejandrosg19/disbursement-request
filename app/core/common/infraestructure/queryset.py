@@ -706,6 +706,10 @@ class TmpDataQuerySet:
     def delete_record(data):
         TmpData.delete(data)
 
+    @staticmethod
+    def find_by_aggregate(pipeline):
+        return TmpData.objects.aggregate(*pipeline)
+
 
 class TmpDataLinesPublishQuerySet:
     @staticmethod
