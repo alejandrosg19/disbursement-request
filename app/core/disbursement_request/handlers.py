@@ -75,8 +75,7 @@ from app.core.common.exceptions import (
     DisbursementDatePriorOneAlreadyActive,
     ContactNotFound,
     DisbursementNotFound,
-    DataRequredContactOrCredit,
-    InfoRequired
+    DataRequredContactOrCredit
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -2481,9 +2480,6 @@ class DisbursementHandler:
         Args:
             new_quotas (dict): _description_
         """
-        if not payment_plan:
-            return
-
         for _, payment_plan in payment_plan.items():
 
             if not payment_plan.get('new_payment_plan'):
@@ -2491,9 +2487,6 @@ class DisbursementHandler:
 
             disbursement_uid = payment_plan.get("disbursement_uid", None)
             new_quotas = payment_plan.get("new_payment_plan", None)
-
-            if not disbursement_uid or not new_quotas:
-                raise InfoRequired
 
             disbursement = DisbursementQuerySet.find({"uid": disbursement_uid})
             if not disbursement:
