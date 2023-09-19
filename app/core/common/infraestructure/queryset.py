@@ -707,8 +707,8 @@ class TmpDataQuerySet:
         TmpData.delete(data)
 
     @staticmethod
-    def find_by_collection(query):
-        return TmpData._get_collection().find(query)
+    def find_by_aggregate(pipeline):
+        return TmpData.objects.aggregate(*pipeline)
 
 
 class TmpDataLinesPublishQuerySet:

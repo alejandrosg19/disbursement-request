@@ -858,32 +858,49 @@ def atomatic_payments_waldos():
 
 @shared_task
 def send_notify_users():
-    init_payment_date_pattern = re.compile(
-        r'"init_payment_date": "2023-09-18"')
+    # Define the regular expression patterns
+    current_date_str = datetime.now().strftime("%Y-%m-%d")
     data_pattern = re.compile(r'^\{"credit_line": ')
-    date_filter = {
-        "dateField": {"$gte": ""}
-    }
-    query = {
-        "$and": [
-            {"data": {"$regex": data_pattern}},
-            date_filter,
-            {"data": {"$regex": init_payment_date_pattern}},
-        ]
-    }
-    recorcods_new_bedt = TmpDataQuerySet.find_by_collection(query)
-    print("va")
-    for record in recorcods_new_bedt:
-        print(record)
+    # Construct the aggregation pipeline
+    pipeline = [
+        {"$match": {
+            "$and": [
+                {"data": {"$regex": data_pattern}},
+                {"created": {"$gte": datetime.now()}}
+            ]
+        }}
+    ]
+    # on day mora
+    days_late_pattern = re.compile(r'"days_late": 1,')
+    pipeline[0]["$match"]["$and"].append(
+        {"data": {"$regex": days_late_pattern}}
+    )
+
+    recorcods_new_bedt = TmpDataQuerySet.find_by_aggregate(pipeline)
+    for debt in recorcods_new_bedt:
+        send_notify_new_debt.dealy(debt["data"])
+
+    pipeline[0]["$match"]["$and"].pop()
+
+    # on cut day
+    cut_day_pattern = re.compile(fr'"cut_day": "{current_date_str}"')
+    days_late_pattern = re.compile(r'"days_late": [2-9]\d*,')
+    pipeline[0]["$match"]["$and"].append(
+        {"data": {"$regex": cut_day_pattern}}
+    )
+    pipeline[0]["$match"]["$and"].append(
+        {"data": {"$regex": days_late_pattern}}
+    )
+    recorcods_new_bedt = TmpDataQuerySet.find_by_aggregate(pipeline)
+    for cut_day_info in recorcods_new_bedt:
+        send_notify_old_debt.dealy(cut_day_info["data"])
 
 
 @shared_task
-def send_notify_new_debt(query: dict):
-    days_late_pattern = re.compile(r'"days_late": 0,')
-    query["ffffffffff"] = 2
+def send_notify_new_debt(data: dict):
+    pass
 
 
 @shared_task
-def send_notify_old_debt(query):
-    days_late_pattern = re.compile(r'"days_late": [1-9][0-9]*,')
-    print(query)
+def send_notify_old_debt(data):
+    pass
