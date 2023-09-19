@@ -160,26 +160,37 @@ class CalculateProcess(CalculateProcess):
         return formatted_quotas
 
     def accumulated(self, formatted=False):
-        result = self.result
-        if not result['data']:
+        response = self.result
+        if not response['data']:
             return {}
 
-        if 'charges_resume' in result['data']:
-            charges_resume = [result['data']['charges_resume']]
+        if 'charges_resume' in response['data']:
+            charges_resume = [response['data']['charges_resume']]
         else:
-            charges_resume = result['data']['current_quotas']
+            charges_resume = response['data']['current_quotas']
 
         if not formatted:
             return charges_resume
 
         sum_values = self._sum_values_quotas(charges_resume, ['date'])
         sum_values['charges']['mora'] = sum_values['charges'].pop('capital_late_interest')
-
         charges = sum_values['charges']
+        charges.pop('capital_late')
+
         result = self._format_details(charges, 'total')
         result['capital_paid'] = sum_values['amortized_capital']
-        result['last_quota_capital'] = (
-            charges_resume[0]['items']['capital']['charges']['capital_late']['total'])
+
+        if 'charges_resume' in response['data']:
+            # when consulting debt
+            result['last_quota_capital'] = (
+                charges_resume[0]['total_late_quota']
+            )
+        else:
+            # when a payment is amortized
+            result['last_quota_capital'] = (
+                    charges_resume[0]['items']['capital']['charges']['capital_late']['total']
+            )
+
         result['quota_capital'] = (
             charges_resume[0]['items']['capital']['value'])
         result['total_capital'] = self.disbursement.original_principal
@@ -267,12 +278,35 @@ class CalculateProcess(CalculateProcess):
             charge_resume = {
                 'code': charge_name,
                 'name': charge_name,
-                **values
+                'value': values['value'],
+                'base': values['value'],
+                'total': (values['value'] + values['tax_value']),
+                'taxes': [
+                    {
+                        'code': "iva",
+                        'name': "iva",
+                        'base': values['value'],
+                        'val': values['tax_value'],
+                    }
+                ]
             }
+
             readable_charges[charge_name]['value'] = charge_resume['value']
-            readable_charges[charge_name]['taxes'] = charge_resume['tax_value']
+            readable_charges[charge_name]['taxes'] = charge_resume['taxes'][0]['val']
             readable_charges[charge_name]['total'] = charge_resume['total']
-            taxes_total += charge_resume['tax_value']
+
+            if 'amortized_value' in values:
+                readable_charges[charge_name]['value'] = (
+                    values['value'] - values['amortized_value']
+                )
+                readable_charges[charge_name]['taxes'] = (
+                    values['tax_value'] - values['amortized_tax_value']
+                )
+                readable_charges[charge_name]['total'] = (
+                    values['total'] - values['amortized_value'] - values['amortized_tax_value']
+                )
+
+            taxes_total += charge_resume['taxes'][0]['val']
             charges_total += charge_resume['total']
             charges_detail.append(charge_resume)
 
@@ -296,13 +330,21 @@ class CalculateProcess(CalculateProcess):
                 'code': charge_name,
                 'name': charge_name,
                 'value': values['amortized_value'],
-                'tax': values['amortized_tax_value'],
-                'total': (values['amortized_value'] + values['amortized_tax_value'])
+                'base': values['amortized_value'],
+                'total': (values['amortized_value'] + values['amortized_tax_value']),
+                'taxes': [
+                    {
+                        'code': "iva",
+                        'name': "iva",
+                        'base': values['amortized_value'],
+                        'val': values['amortized_tax_value'],
+                    }
+                ]
             }
             readable_charges[charge_name]['value'] = charge_resume['value']
-            readable_charges[charge_name]['taxes'] = charge_resume['tax']
+            readable_charges[charge_name]['taxes'] = charge_resume['taxes'][0]['val']
             readable_charges[charge_name]['total'] = charge_resume['total']
-            taxes_total += charge_resume['tax']
+            taxes_total += charge_resume['taxes'][0]['val']
             charges_total += charge_resume['total']
             charges_detail.append(charge_resume)
 
