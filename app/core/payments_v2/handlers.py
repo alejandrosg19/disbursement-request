@@ -89,7 +89,7 @@ class PaymentHandler:
             str(credit_line.id),
             store_payment.result_payments
         )
-        DisbursementHandler.clean_data_of_line_in_redis(credit_line.id)
+        DisbursementHandler.clean_data_of_line_in_redis(str(credit_line.id))
         contact, _, _ = get_base_records(
             {'contactId': payment_request["contact_id"]})
 
@@ -199,7 +199,7 @@ class PaymentHandler:
             credit_line_previus,
             payment
         )
-
+        DisbursementHandler.clean_data_of_line_in_redis(str(credit_line.id))
         return {
             "status": PurchaseProcessStatusResponse.REVERSED_PAYMENT.value,
             "status_code": PurchaseProcessStatusCodeResponse.APPROVED.value,
