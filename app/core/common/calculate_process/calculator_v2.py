@@ -175,6 +175,7 @@ class CalculateProcess(CalculateProcess):
         sum_values = self._sum_values_quotas(charges_resume, ['date'])
         sum_values['charges']['mora'] = sum_values['charges'].pop('capital_late_interest')
         charges = sum_values['charges']
+        charges.pop('capital_late')
 
         result = self._format_details(charges, 'total')
         result['capital_paid'] = sum_values['amortized_capital']
