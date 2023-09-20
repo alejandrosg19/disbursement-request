@@ -233,3 +233,8 @@ EXPRESSIONS_OPERATIONS_IN_DB_NOT_ALLOWED = {
 EXPRESSIONS_OPERATIONS_IN_DB_ALLOWED = {
     'mysql': r'\bSELECT\b'
 }
+DETAIL_NOTIFY_TRANSACTION = {
+    'default': 'Notification',
+    'line_paid': 'credit-line.paid',
+    'line_deleted': 'credit_line.deleted'
+}

@@ -1,8 +1,9 @@
 import json
 from os import environ
-from config import settings, logger
-from celery import shared_task
 from functools import wraps
+from celery import shared_task
+from config import settings, logger
+from app.core.common.enums import CreditLineStatus
 from app.core.common.utils import format_mongo_object
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
@@ -34,6 +35,8 @@ class NotifyTransaction:
         if not data or not data["contract_id"]:
             return
 
+        detail_notify_transaction = settings.DETAIL_NOTIFY_TRANSACTION.get('default')
+
         if contract_name == "CreditLinesModel":
             if not data.get("contact_id", None):
                 return
@@ -41,6 +44,13 @@ class NotifyTransaction:
             data = NotifyTransaction.get_data_contract_credit_line(
                 data
             )
+
+            if not data.get('is_active'):
+                detail_notify_transaction = (
+                    settings.DETAIL_NOTIFY_TRANSACTION.get('line_paid') if
+                    data.get('state') == CreditLineStatus.PAID.value else
+                    settings.DETAIL_NOTIFY_TRANSACTION.get('line_deleted')
+                )
 
         if contract_name == "DisbursementsModel":
             if not data.get("contact_id", None) or not data.get(
@@ -58,7 +68,8 @@ class NotifyTransaction:
                 "items"]["prepaid"]) < 3:
             return
 
-        send_notify_transaction.delay(data, contract_name)
+        send_notify_transaction.delay(
+            data, contract_name, detail_notify_transaction)
 
     @staticmethod
     def validate_and_get_data_base_object(object_info: object):
@@ -122,7 +133,9 @@ class NotifyTransaction:
 
 
 @shared_task
-def send_notify_transaction(data_to_send: dict, contract_name=None):
+def send_notify_transaction(data_to_send: dict,
+                            contract_name=None,
+                            detail_type='Notification'):
     """_summary_
 
     Args:
@@ -136,13 +149,14 @@ def send_notify_transaction(data_to_send: dict, contract_name=None):
     try:
         EventBridgeServiceProvider.put_events(
             source=source,
-            detail_type='Notification',
+            detail_type=detail_type,
             detail=json.dumps(data_to_send)
         )
         logger.info(
-            "Publicado en MS reporter, source: {} para {} contract {}".format(
+            "Publicado en MS reporter, source: {} para {} detail_type {} contract {}".format(
                 source,
                 contract_name,
+                detail_type,
                 data_to_send.get("contract_id", None)))
         logger.info(data_to_send)
     except Exception as e:
