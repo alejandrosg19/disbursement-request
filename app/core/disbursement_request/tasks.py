@@ -861,11 +861,13 @@ def atomatic_payments_waldos():
 def send_notify_users():
     current_date_str = datetime.now().strftime("%Y-%m-%d")
     data_pattern = re.compile(r'^\{"credit_line": ')
-
+    regex = "$regex"
+    match = "$match"
+    and_cond = "$and"
     pipeline = [
-        {"$match": {
-            "$and": [
-                {"data": {"$regex": data_pattern}},
+        {match: {
+            and_cond: [
+                {"data": {regex: data_pattern}},
                 {"created": {"$gte": datetime.now().replace(
                     hour=0, minute=0, second=0, microsecond=0)}}
             ]
@@ -878,8 +880,8 @@ def send_notify_users():
     }
     # Pipeline for new Debt ---------------------------------------
     days_late_pattern = re.compile(r'"days_late": 1,')
-    pipeline[0]["$match"]["$and"].append(
-        {"data": {"$regex": days_late_pattern}}
+    pipeline[0][match][and_cond].append(
+        {"data": {regex: days_late_pattern}}
     )
     record_new_debt = TmpDataQuerySet.find_by_aggregate(pipeline)
     new_debt_inf = "El pago de tu crédito está disponible. Te recomendamos pagar a tiempo."
@@ -889,16 +891,16 @@ def send_notify_users():
         new_debt_info = buld_data_panel_notify(json.loads(debt["data"]), info)
         send_notify.delay(new_debt_info)
 
-    pipeline[0]["$match"]["$and"].pop()
+    pipeline[0][match][and_cond].pop()
 
     # Pipeline for old Debt by cut day ---------------------------------
     cut_day_pattern = re.compile(fr'"cut_day": "{current_date_str}"')
     days_late_pattern = re.compile(r'"days_late": [2-9]\d*,')
-    pipeline[0]["$match"]["$and"].append(
-        {"data": {"$regex": cut_day_pattern}}
+    pipeline[0][match][and_cond].append(
+        {"data": {regex: cut_day_pattern}}
     )
-    pipeline[0]["$match"]["$and"].append(
-        {"data": {"$regex": days_late_pattern}}
+    pipeline[0][match][and_cond].append(
+        {"data": {regex: days_late_pattern}}
     )
     record_old_bedt = TmpDataQuerySet.find_by_aggregate(pipeline)
     days = 0
