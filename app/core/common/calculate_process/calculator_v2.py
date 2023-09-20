@@ -165,35 +165,24 @@ class CalculateProcess(CalculateProcess):
             return {}
 
         if 'charges_resume' in response['data']:
-            charges_resume = [response['data']['charges_resume']]
+            # when consulting debt
+            charges_resume = response['data']['charges_resume']
         else:
-            charges_resume = response['data']['current_quotas']
+            # when a payment is amortized
+            charges_resume = response['data']['debt']['charges_resume']
 
         if not formatted:
             return charges_resume
 
-        sum_values = self._sum_values_quotas(charges_resume, ['date'])
-        sum_values['charges']['mora'] = sum_values['charges'].pop('capital_late_interest')
-        charges = sum_values['charges']
+        charges = charges_resume['items']['capital']['charges']
+        charges['mora'] = charges.pop('capital_late_interest')
         charges.pop('capital_late')
-
         result = self._format_details(charges, 'total')
-        result['capital_paid'] = sum_values['amortized_capital']
 
-        if 'charges_resume' in response['data']:
-            # when consulting debt
-            result['last_quota_capital'] = (
-                charges_resume[0]['total_late_quota']
-            )
-        else:
-            # when a payment is amortized
-            result['last_quota_capital'] = (
-                    charges_resume[0]['items']['capital']['charges']['capital_late']['total']
-            )
-
-        result['quota_capital'] = (
-            charges_resume[0]['items']['capital']['value'])
-        result['total_capital'] = self.disbursement.original_principal
+        result['last_quota_capital'] = charges_resume['total_late_quota']
+        result['quota_capital'] = charges_resume['items']['capital']['value']
+        result['value'] = charges_resume['total_quota']
+        result['total_capital'] = charges_resume['total_credit']
 
         return result
 
@@ -204,7 +193,7 @@ class CalculateProcess(CalculateProcess):
 
         if 'charges_resume' in result['data']:
             # when consulting debt
-            charges_resume = [result['data']['charges_resume']]
+            charges_resume = result['data']['charges_resume']
         else:
             # when a payment is amortized
             remaining_amount = result['data'].get('remaining_amount', 0)
@@ -215,10 +204,10 @@ class CalculateProcess(CalculateProcess):
 
         if 'charges_resume' in result['data']:
             # when consulting debt
-            sum_values = self._sum_values_quotas(charges_resume, ['date'])
-            charges = sum_values['charges']
+            charges = charges_resume['items']['capital']['charges']
+            charges['mora'] = charges.pop('capital_late_interest')
+            charges.pop('capital_late')
             result = self._format_details(charges, 'value')
-            result['capital_paid'] = sum_values['amortized_capital']
         else:
             # when a payment is amortized
             charges_resume = charges_resume['capital']
@@ -229,41 +218,6 @@ class CalculateProcess(CalculateProcess):
             result['capital_paid'] = capital_paid
 
         return result
-
-    # Add the values ​​of the two dictionaries of 'capital' and 'capital_iva' from the calculator's answer
-    def _sum_values_quotas(self, quotas, skip_values):
-        charges = {}
-        for quota in quotas:
-            for _, value in quota['items'].items():
-                charges = self._sum_values_charges(value, charges, skip_values)
-
-        return charges
-
-    def _sum_values_charges(self, data_calculator, charges, skip_values):
-        new_charges = charges
-        data = data_calculator
-
-        for key, value in data.items():
-            if isinstance(value, dict):
-                new_charges[key] = new_charges[key] if key in new_charges else {}
-                continue
-
-            if key not in new_charges:
-                new_charges[key] = value
-            else:
-                new_charges[key] += value
-
-        for key, value in data['charges'].items():
-            if key not in new_charges['charges']:
-                new_charges['charges'][key] = {}
-
-            for sub_key, sub_value in data['charges'][key].items():
-                if (sub_key not in new_charges['charges'][key]) or (sub_key in skip_values):
-                    new_charges['charges'][key][sub_key] = sub_value
-                else:
-                    new_charges['charges'][key][sub_key] += sub_value
-
-        return new_charges
 
     def _format_details(self, charges: dict = {}, accumulated_or_cascade: str = ""):
         charges_detail = []
