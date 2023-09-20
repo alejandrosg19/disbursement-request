@@ -494,6 +494,7 @@ class CreditLineHandler:
             raise BalanceNotZero
 
         data = {
+            'is_active': False,
             'deleted_at': get_now()
         }
 
