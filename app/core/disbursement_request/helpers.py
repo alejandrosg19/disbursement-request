@@ -644,22 +644,23 @@ class BuildNotifiactionInformation:
     @staticmethod
     def alert_profile_credit_create(**kwargs) -> dict:
         name_template = "profile_notification"
-        credit_line = kwargs.get('credit_line', {})
+        credit_request_id = kwargs.get(
+            'extra_information', {}).get("credit_request")
 
         contact = BuildNotifiactionInformation.get_info_contact(
-            credit_line["credit_request_id"])
+            credit_request_id)
 
         template = TemplateQuerySet.find({"name": name_template})
         if not template:
             logger.error(f"Template name {name_template} not found")
-
+        text = ""
         data_to_send = template["data"]
         data_to_send["document_id"] = contact.get("identifier")
         data_to_send["notification"]["title"] = ""
         data_to_send["notification"]["resumen"] = ""
         data_to_send["notification"][
             "date"] = datetime.datetime.now().strftime("%d/%m/%Y"),
-        data_to_send["notification"]["typeAlert"] = "alert"
+        data_to_send["notification"]["typeAlert"] = "warning"
 
         return data_to_send
 

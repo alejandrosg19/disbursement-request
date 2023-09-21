@@ -255,7 +255,6 @@ def alert_profile_credit_create(**kwargs):
     data = BuildNotifiactionInformation.alert_profile_credit_create(
         **kwargs)
 
-    NotifyService.run(
-        data_to_send=data,
+    NotifyService.run(data,
     )
     return {}

@@ -8,11 +8,11 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
 
 class Service:
     @staticmethod
-    def run(**kwargs):
+    def run(data_to_send):
 
         source = environ.get('SOURCE_EVENT_BRIDGE_FIREBASE',
                              "comunications.waldos.firebase"),
-        data_to_send = json.dumps(kwargs)
+        data_to_send = json.dumps(data_to_send)
         print(data_to_send)
         EventBridgeServiceProvider.put_events(
             source=source,
