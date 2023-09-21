@@ -236,5 +236,5 @@ EXPRESSIONS_OPERATIONS_IN_DB_ALLOWED = {
 DETAIL_NOTIFY_TRANSACTION = {
     'default': 'Notification',
     'line_paid': 'credit-line.paid',
-    'line_deleted': 'credit_line.deleted'
+    'line_deleted': 'credit-line.deleted'
 }
