@@ -1,7 +1,7 @@
 import math
 import datetime
 from os import environ
-from config import settings
+from config import settings, logger
 from operator import itemgetter
 from config.settings import AWS
 from app.core.common.helpers import html_to_pdf
@@ -16,6 +16,7 @@ from app.core.disbursement_request.exceptions import IncorrectDateFormat
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
+from app.core.common.infraestructure.queryset import TemplateQuerySet
 
 from app.core.common.utils import (
     get_now, short_date,
@@ -639,6 +640,28 @@ class BuildNotifiactionInformation:
                 "snipett": "Cada pago se convierte en beneficios"
             }
         }
+
+    @staticmethod
+    def alert_profile_credit_create(**kwargs) -> dict:
+        name_template = "profile_notification"
+        credit_line = kwargs.get('credit_line', {})
+
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line["credit_request_id"])
+
+        template = TemplateQuerySet.find({"name": name_template})
+        if not template:
+            logger.error(f"Template name {name_template} not found")
+
+        data_to_send = template["data"]
+        data_to_send["document_id"] = contact.get("identifier")
+        data_to_send["notification"]["title"] = ""
+        data_to_send["notification"]["resumen"] = ""
+        data_to_send["notification"][
+            "date"] = datetime.datetime.now().strftime("%d/%m/%Y"),
+        data_to_send["notification"]["typeAlert"] = "alert"
+
+        return data_to_send
 
     @staticmethod
     def get_info_contact(code: str) -> dict:

@@ -180,6 +180,8 @@ class NotificationType(Enum):
     WEBHOOK_DISBURSEMENT_DISBURSED = "webhook_disbursement_disbursed"
     WEBHOOK_CREDIT_LINE_CREATION = "webhook_credit_line_creation"
 
+    ALERT_CREDIT_CREATED = "alert_profile_credit_create"
+
     @staticmethod
     def values():
         return list(map(lambda e: e.value, NotificationType))
