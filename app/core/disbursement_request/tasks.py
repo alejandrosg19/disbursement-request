@@ -15,7 +15,11 @@ from app.core.common.exceptions import CreditLineNotFound
 from app.core.products.purchase.process import PurchaseProcess
 from app.core.payments.event_notification import EventNotification
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.enums import CreditLinesArrearTypes, DisbursementStatus
+from app.core.common.enums import (
+    CreditLinesArrearTypes,
+    DisbursementStatus,
+    NotifyTemplatesName
+)
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
@@ -39,7 +43,8 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesArrearQuerySet,
     PaymentsQuerySet,
     TmpDataQuerySet,
-    ContactQuerySet
+    ContactQuerySet,
+    TemplateQuerySet
 )
 from app.core.common.utils import bytes_to_json
 from app.core.payments.payment_handler import PaymentHandler
@@ -859,102 +864,109 @@ def atomatic_payments_waldos():
 
 @shared_task
 def send_notify_users():
+
     current_date_str = datetime.now().strftime("%Y-%m-%d")
-    data_pattern = re.compile(r'^\{"credit_line": ')
-    regex = "$regex"
-    match = "$match"
-    and_cond = "$and"
-    pipeline = [
-        {match: {
-            and_cond: [
-                {"data": {regex: data_pattern}},
-                {"created": {"$gte": datetime.now().replace(
-                    hour=0, minute=0, second=0, microsecond=0)}}
-            ]
-        }}
-    ]
-
-    info = {
-        "title": "title",
-        "resumen": "title"
-    }
-    # Pipeline for new Debt ---------------------------------------
-    days_late_pattern = re.compile(r'"days_late": 1,')
-    pipeline[0][match][and_cond].append(
-        {"data": {regex: days_late_pattern}}
-    )
-    record_new_debt = TmpDataQuerySet.find_by_aggregate(pipeline)
-    new_debt_inf = "El pago de tu crédito está disponible. Te recomendamos pagar a tiempo."
-    for debt in record_new_debt:
-        info["title"] = new_debt_inf
-        info["resumen"] = new_debt_inf
-        new_debt_info = buld_data_panel_notify(json.loads(debt["data"]), info)
-        send_notify.delay(new_debt_info)
-
-    pipeline[0][match][and_cond].pop()
-
-    # Pipeline for old Debt by cut day ---------------------------------
+    # Pipeline for before debt Debt
     cut_day_pattern = re.compile(fr'"cut_day": "{current_date_str}"')
-    days_late_pattern = re.compile(r'"days_late": [2-9]\d*,')
-    pipeline[0][match][and_cond].append(
-        {"data": {regex: cut_day_pattern}}
-    )
-    pipeline[0][match][and_cond].append(
-        {"data": {regex: days_late_pattern}}
-    )
-    record_old_bedt = TmpDataQuerySet.find_by_aggregate(pipeline)
-    days = 0
-    for cut_day_info in record_old_bedt:
-        info_cut = json.loads(cut_day_info["data"])
-        disbursements = info_cut.get("disbursements", {})
+    days_late_pattern = re.compile(r'"days_late": 0,')
 
+    ProfileNotify().run(
+        [cut_day_pattern, days_late_pattern],
+        NotifyTemplatesName.CUT_DAY_WHITOUT_DEBT.value
+    )
+    # Pipeline for 1 day Debt
+    days_late_pattern = re.compile(r'"days_late": 1,')
+    ProfileNotify().run(
+        [days_late_pattern],
+        NotifyTemplatesName.CUT_DAY_DEBT.value
+    )
+    # Pipeline for >1 day Debt and cut day
+    days_late_pattern = re.compile(r'"days_late": [2-9]\d*,')
+    ProfileNotify().run(
+        [cut_day_pattern, days_late_pattern],
+        NotifyTemplatesName.CUT_DAY_DEBT.value
+    )
+
+
+class ProfileNotify:
+    def __init__(self) -> None:
+        self.dynamic_days = "dynamic_days"
+        data_pattern = re.compile(r'^\{"credit_line": ')
+        self.regex = "$regex"
+        self.match = "$match"
+        self.and_cond = "$and"
+
+        self.pipeline = [
+            {self.match: {
+                self.and_cond: [
+                    {"data": {self.regex: data_pattern}},
+                    {"created": {"$gte": datetime.now().replace(
+                        hour=0, minute=0, second=0, microsecond=0)}}
+                ]
+            }}
+        ]
+
+    def run(self, pipelines: list, template_name: str):
+        for pipeline in pipelines:
+            self.pipeline[0][self.match][self.and_cond].append(
+                {"data": {self.regex: pipeline}})
+
+        template = TemplateQuerySet.find({"name": template_name})
+        if not template:
+            logger.error(f"Template name {template_name} not found")
+            return
+
+        template = template["data"]
+        records = TmpDataQuerySet.find_by_aggregate(self.pipeline)
+        for record in records:
+            record = json.loads(record["data"])
+
+            # add Dynamic days
+            if self.dynamic_days in template["notification"].get("title"):
+                days_late = self.find_days_late(record)
+                template["notification"]["title"] = template[
+                    "notification"]["title"].replace(
+                        self.dynamic_days, days_late)
+
+            # add Dynamic days
+            if self.dynamic_days in template["notification"].get("resumen"):
+                days_late = self.find_days_late(record)
+                template["notification"]["resumen"] = template[
+                    "notification"]["resumen"] .replace(
+                        self.dynamic_days, days_late
+                )
+
+            info_to_send = self.buld_data_panel_notify(
+                template, record)
+            self.send_notify(info_to_send)
+
+    def buld_data_panel_notify(self, data_to_notify: dict, detail: dict) -> dict:
+        credit_line = detail.get("credit_line", None)
+        credit = CreditLinesQuerySet.find({"uid": credit_line})
+        if not credit:
+            return {}
+        contact = ContactQuerySet.find({"id": credit.contact_id})
+        if not contact:
+            return {}
+
+        data_to_notify["document_id"] = contact["document"]
+        data_to_notify["notification"]["date"] = datetime.now(
+        ).strftime("%d/%m/%Y")
+        return data_to_notify
+
+    def send_notify(self, data: dict):
+        EventBridgeServiceProvider.put_events(
+            source=environ.get(
+                'SOURCE_EVENT_BRIDGE_FIREBASE',
+                "comunications.waldos.firebase"),
+            detail_type='Notification',
+            detail=json.dumps(data)
+        )
+        logger.info(f"Panel notify sent: {data}")
+
+    def find_days_late(self, data: dict) -> str:
+        days = ""
+        disbursements = data.get("disbursements", {})
         if disbursements:
             days = disbursements[0].get("disbursement", {}).get("days_late", 0)
-
-        text = f"Tienes {days} días de mora. Te recomendamos pagar pronto."
-        info["title"] = text
-        info["resumen"] = text
-        cut_day_information = buld_data_panel_notify(info_cut, info)
-        send_notify.delay(cut_day_information)
-
-
-@ shared_task
-def send_notify(data: dict):
-    EventBridgeServiceProvider.put_events(
-        source=environ.get(
-            'SOURCE_EVENT_BRIDGE_FIREBASE',
-            "comunications.waldos.firebase"),
-        detail_type='Notification',
-        detail=json.dumps(data)
-    )
-    logger.info(f"Panel notify sent: {data}")
-
-
-def buld_data_panel_notify(data: dict, detail: dict) -> dict:
-    credit_line = data.get("credit_line", None)
-    credit = CreditLinesQuerySet.find({"uid": credit_line})
-
-    title = detail.get("title", "-")
-    resumen = detail.get("resumen", "-")
-
-    if not credit:
-        return {}
-    contact = ContactQuerySet.find({"id": credit.contact_id})
-    if not contact:
-        return {}
-    return {
-        "document_id": contact["document"],
-        "tenant": "waldos",
-        "notification": {
-            "title": title,
-            "resumen": resumen,
-            "detail": "",
-            "date": datetime.now().strftime("%d/%m/%Y"),
-            "status": "unread",
-            "typeAlert": "warning",
-            "action": {
-                "type": "modal",
-                "detail": ""
-            }
-        }
-    }
+        return str(days)

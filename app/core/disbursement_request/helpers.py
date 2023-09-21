@@ -1,14 +1,18 @@
 import math
 import datetime
 from os import environ
-from config import settings
+from config import settings, logger
 from operator import itemgetter
 from config.settings import AWS
 from app.core.common.helpers import html_to_pdf
 from app.core.common.utils import format_mongo_object
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
-from app.core.common.enums import CreditLineStatus, DisbursementStatus
+from app.core.common.enums import (
+    CreditLineStatus,
+    DisbursementStatus,
+    NotifyTemplatesName
+)
 from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet, DisbursementQuerySet, CreditLinesQuerySet, ProductsQuerySet
 )
@@ -16,6 +20,7 @@ from app.core.disbursement_request.exceptions import IncorrectDateFormat
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
+from app.core.common.infraestructure.queryset import TemplateQuerySet
 
 from app.core.common.utils import (
     get_now, short_date,
@@ -641,6 +646,25 @@ class BuildNotifiactionInformation:
         }
 
     @staticmethod
+    def alert_profile_credit_create(**kwargs) -> dict:
+        name_template = NotifyTemplatesName.CREDIT_READY_TO_USE.value
+
+        credit_line = CreditLinesQuerySet.find(
+            {'uid': kwargs['credit_line']["uid"]})
+        contact = BuildNotifiactionInformation.get_info_contact(
+            credit_line.credit_request_id)
+
+        template = TemplateQuerySet.find({"name": name_template})
+        if not template:
+            logger.error(f"Template name {name_template} not found")
+        data_to_send = template["data"]
+        data_to_send["document_id"] = contact.get("identifier")
+        data_to_send["notification"][
+            "date"] = datetime.datetime.now().strftime("%d/%m/%Y")
+
+        return data_to_send
+
+    @staticmethod
     def get_info_contact(code: str) -> dict:
         """_summary_
 
@@ -650,6 +674,7 @@ class BuildNotifiactionInformation:
         Returns:
             dict: _description
         """
+        print(code)
         credit_request = CreditRequestQuerySet.find({
             "code": code})
 

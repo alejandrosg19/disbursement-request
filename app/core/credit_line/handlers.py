@@ -279,7 +279,8 @@ class CreditLineHandler:
         ComponentsHandler(
             notification_types=[
                 NotificationType.WEBHOOK_CREDIT_LINE_CREATION.value,
-                NotificationType.EMAIL_CREDIT_LINE_CREATED.value
+                NotificationType.EMAIL_CREDIT_LINE_CREATED.value,
+                NotificationType.ALERT_CREDIT_CREATED.value
 
             ],
             credit_line=record,
