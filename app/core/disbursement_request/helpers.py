@@ -8,7 +8,11 @@ from app.core.common.helpers import html_to_pdf
 from app.core.common.utils import format_mongo_object
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
-from app.core.common.enums import CreditLineStatus, DisbursementStatus
+from app.core.common.enums import (
+    CreditLineStatus,
+    DisbursementStatus,
+    NotifyTemplatesName
+)
 from app.core.common.infraestructure.queryset import (
     CreditRequestQuerySet, DisbursementQuerySet, CreditLinesQuerySet, ProductsQuerySet
 )
@@ -643,24 +647,20 @@ class BuildNotifiactionInformation:
 
     @staticmethod
     def alert_profile_credit_create(**kwargs) -> dict:
-        name_template = "profile_notification"
-        credit_request_id = kwargs.get(
-            'extra_information', {}).get("credit_request")
+        name_template = NotifyTemplatesName.CREDIT_READY_TO_USE.value
 
+        credit_line = CreditLinesQuerySet.find(
+            {'uid': kwargs['credit_line']["uid"]})
         contact = BuildNotifiactionInformation.get_info_contact(
-            credit_request_id)
+            credit_line.credit_request_id)
 
         template = TemplateQuerySet.find({"name": name_template})
         if not template:
             logger.error(f"Template name {name_template} not found")
-        text = ""
         data_to_send = template["data"]
         data_to_send["document_id"] = contact.get("identifier")
-        data_to_send["notification"]["title"] = ""
-        data_to_send["notification"]["resumen"] = ""
         data_to_send["notification"][
-            "date"] = datetime.datetime.now().strftime("%d/%m/%Y"),
-        data_to_send["notification"]["typeAlert"] = "warning"
+            "date"] = datetime.datetime.now().strftime("%d/%m/%Y")
 
         return data_to_send
 
@@ -674,6 +674,7 @@ class BuildNotifiactionInformation:
         Returns:
             dict: _description
         """
+        print(code)
         credit_request = CreditRequestQuerySet.find({
             "code": code})
 

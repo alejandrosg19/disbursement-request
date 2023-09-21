@@ -269,3 +269,18 @@ class ResourcesCalculator(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, ResourcesCalculator))
+
+
+@unique
+class NotifyTemplatesName(Enum):
+    """Class for enums of disbursement status"""
+
+    """Class for enums of credit line status"""
+
+    CREDIT_READY_TO_USE = "credit_ready_to_use_notify"
+    CUT_DAY_WHITOUT_DEBT = "cut_day_whitout_debt_notify"
+    CUT_DAY_DEBT = "cut_day_debt_notify"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, NotifyTemplatesName))

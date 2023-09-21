@@ -13,7 +13,6 @@ class Service:
         source = environ.get('SOURCE_EVENT_BRIDGE_FIREBASE',
                              "comunications.waldos.firebase"),
         data_to_send = json.dumps(data_to_send)
-        print(data_to_send)
         EventBridgeServiceProvider.put_events(
             source=source,
             detail_type='Notification',

@@ -15,7 +15,11 @@ from app.core.common.exceptions import CreditLineNotFound
 from app.core.products.purchase.process import PurchaseProcess
 from app.core.payments.event_notification import EventNotification
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.enums import CreditLinesArrearTypes, DisbursementStatus
+from app.core.common.enums import (
+    CreditLinesArrearTypes,
+    DisbursementStatus,
+    NotifyTemplatesName
+)
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
@@ -860,47 +864,27 @@ def atomatic_payments_waldos():
 
 @shared_task
 def send_notify_users():
+
     current_date_str = datetime.now().strftime("%Y-%m-%d")
-    info = {
-        "title": "title",
-        "resumen": "title",
-        "action_type": "modal",
-        "type_alert": "warning"
-    }
     # Pipeline for before debt Debt
-    new_debt_inf = "El pago de tu crédito está disponible. Te recomendamos pagar a tiempo."
     cut_day_pattern = re.compile(fr'"cut_day": "{current_date_str}"')
     days_late_pattern = re.compile(r'"days_late": 0,')
 
-    info["title"] = new_debt_inf
-    info["resumen"] = new_debt_inf
-    info["type_alert"] = "info"
-
     ProfileNotify().run(
         [cut_day_pattern, days_late_pattern],
-        info
+        NotifyTemplatesName.CUT_DAY_WHITOUT_DEBT.value
     )
     # Pipeline for 1 day Debt
-    text = "Tienes 1 días de mora. Te recomendamos pagar pronto."
-    info["title"] = text
-    info["resumen"] = text
-
     days_late_pattern = re.compile(r'"days_late": 1,')
-    info["title"] = text
-    info["resumen"] = text
     ProfileNotify().run(
         [days_late_pattern],
-        info
+        NotifyTemplatesName.CUT_DAY_DEBT.value
     )
     # Pipeline for >1 day Debt and cut day
-    text = "Tienes dynamic_days días de mora. Te recomendamos pagar pronto."
-    info["title"] = text
-    info["resumen"] = text
-    info["type_alert"] = "warning"
     days_late_pattern = re.compile(r'"days_late": [2-9]\d*,')
     ProfileNotify().run(
         [cut_day_pattern, days_late_pattern],
-        info
+        NotifyTemplatesName.CUT_DAY_DEBT.value
     )
 
 
@@ -922,63 +906,52 @@ class ProfileNotify:
             }}
         ]
 
-    def run(self, pipelines: list, info_to_add: dict):
+    def run(self, pipelines: list, template_name: str):
         for pipeline in pipelines:
             self.pipeline[0][self.match][self.and_cond].append(
                 {"data": {self.regex: pipeline}})
 
+        template = TemplateQuerySet.find({"name": template_name})
+        if not template:
+            logger.error(f"Template name {template_name} not found")
+            return
+
+        template = template["data"]
         records = TmpDataQuerySet.find_by_aggregate(self.pipeline)
         for record in records:
             record = json.loads(record["data"])
 
             # add Dynamic days
-            if self.dynamic_days in info_to_add.get("title", None):
+            if self.dynamic_days in template["notification"].get("title"):
                 days_late = self.find_days_late(record)
-                info_to_add["title"] = info_to_add[
-                    "title"].replace(self.dynamic_days, days_late)
+                template["notification"]["title"] = template[
+                    "notification"]["title"].replace(
+                        self.dynamic_days, days_late)
 
             # add Dynamic days
-            if self.dynamic_days in info_to_add.get("resumen", None):
+            if self.dynamic_days in template["notification"].get("resumen"):
                 days_late = self.find_days_late(record)
-                info_to_add["resumen"] = info_to_add[
-                    "resumen"].replace(self.dynamic_days, days_late)
+                template["notification"]["resumen"] = template[
+                    "notification"]["resumen"] .replace(
+                        self.dynamic_days, days_late
+                )
 
             info_to_send = self.buld_data_panel_notify(
-                record, info_to_add)
+                template, record)
             self.send_notify(info_to_send)
 
-    def buld_data_panel_notify(self, data: dict, detail: dict) -> dict:
-        name_template = "profile_notification"
-        credit_line = data.get("credit_line", None)
+    def buld_data_panel_notify(self, data_to_notify: dict, detail: dict) -> dict:
+        credit_line = detail.get("credit_line", None)
         credit = CreditLinesQuerySet.find({"uid": credit_line})
-
-        title = detail.get("title", "-")
-        resumen = detail.get("resumen", "-")
-        action_type = detail.get("action_type", "modal")
-        type_alert = detail.get("type_alert", "warning")
-
         if not credit:
             return {}
         contact = ContactQuerySet.find({"id": credit.contact_id})
         if not contact:
             return {}
 
-        template_info = TemplateQuerySet.find({"name": name_template})
-        if not template_info:
-            logger.error(f"Template name {name_template} not found")
-
-        if not template_info:
-            logger.error(f"Template name {name_template} not found")
-
-        data_to_notify = template_info["data"]
         data_to_notify["document_id"] = contact["document"]
-        data_to_notify["notification"]["title"] = title
-        data_to_notify["notification"]["resumen"] = resumen
         data_to_notify["notification"]["date"] = datetime.now(
         ).strftime("%d/%m/%Y")
-
-        data_to_notify["notification"]["typeAlert"] = type_alert
-        data_to_notify["notification"]["action"]["type"] = action_type
         return data_to_notify
 
     def send_notify(self, data: dict):
