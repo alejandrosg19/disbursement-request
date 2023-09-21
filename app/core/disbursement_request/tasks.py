@@ -986,7 +986,7 @@ class ProfileNotify:
             source=environ.get(
                 'SOURCE_EVENT_BRIDGE_FIREBASE',
                 "comunications.waldos.firebase"),
-            detail_type='Notificatioqn',
+            detail_type='Notification',
             detail=json.dumps(data)
         )
         logger.info(f"Panel notify sent: {data}")
