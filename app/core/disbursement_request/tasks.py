@@ -982,13 +982,13 @@ class ProfileNotify:
         return data_to_notify
 
     def send_notify(self, data: dict):
-        # EventBridgeServiceProvider.put_events(
-        #     source=environ.get(
-        #         'SOURCE_EVENT_BRIDGE_FIREBASE',
-        #         "comunications.waldos.firebase"),
-        #     detail_type='Notificatioqn',
-        #     detail=json.dumps(data)
-        # )
+        EventBridgeServiceProvider.put_events(
+            source=environ.get(
+                'SOURCE_EVENT_BRIDGE_FIREBASE',
+                "comunications.waldos.firebase"),
+            detail_type='Notificatioqn',
+            detail=json.dumps(data)
+        )
         logger.info(f"Panel notify sent: {data}")
 
     def find_days_late(self, data: dict) -> str:
