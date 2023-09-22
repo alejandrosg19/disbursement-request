@@ -254,12 +254,25 @@ class DisbursementHandler:
         }
         produc_conf = credit_request.product_config["calculator_config"]
         charges = credit_request.product_config.get("charges", {})
+        constants = credit_request.product_config.get(
+            'calculator_config').get('calculator_values').get('constants')
+        start_date = data.get('startDate', None) if data else None
+
+        if not start_date:
+            start_date = utils.short_date(credit_request.created_at)
+
+        data_to_send = {
+            "principalAmount": constants.get('capital_constant'),
+            "numberOfPeriods": constants.get('periodos_constant'),
+            "startDate": start_date
+        }
+
         if charges:
             produc_conf["charges"] = charges
 
         return DisbursementHandler.payment_plan(
             params=params,
-            data=data,
+            data=data_to_send,
             calculations_config=produc_conf
         )
 
