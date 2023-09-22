@@ -18,9 +18,8 @@ class PrepaidCharges():
     def get_all_commission(disbursement: dict) -> list:
         amount = float(disbursement['principal'])
 
-        charges_prepaid = PrepaidCharges.get_prepaid_config(
-            disbursement['product_id']
-        )
+        charges_prepaid = disbursement.get(
+            'calculator_config', {}).get('charges_prepaids')
 
         if not charges_prepaid:
             return charges_prepaid

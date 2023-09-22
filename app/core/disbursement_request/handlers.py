@@ -127,6 +127,7 @@ class DisbursementHandler:
                 product)
 
         calculator_values = calculations_config.get('calculator_values', {})
+        charges_prepaid = calculations_config.get('charges_prepaid', {})
         calculator_values['constants'] = {
             key: (int(value) if isinstance(
                 value, str) and value.isdigit() else value)
@@ -146,7 +147,8 @@ class DisbursementHandler:
                 'constants': calculator_values.get('constants', {}),
                 'period': calculator_values.get('period', {}),
                 'output': calculator_values.get('output', {}),
-                'product': calculator_values.get('product', {})
+                'product': calculator_values.get('product', {}),
+                'charges_prepaids': charges_prepaid,
             },
             'flow_state': 'request-init',
             'concept': 'simulate_disbursement',
@@ -252,8 +254,7 @@ class DisbursementHandler:
             "productId": credit_request.product_uuid,
             "contactId": 0
         }
-        produc_conf = credit_request.product_config["calculator_config"]
-        charges = credit_request.product_config.get("charges", {})
+        calculations_config = credit_request.product_config["calculator_config"]
         constants = credit_request.product_config.get(
             'calculator_config').get('calculator_values').get('constants')
         start_date = data.get('startDate', None) if data else None
@@ -267,13 +268,10 @@ class DisbursementHandler:
             "startDate": start_date
         }
 
-        if charges:
-            produc_conf["charges"] = charges
-
         return DisbursementHandler.payment_plan(
             params=params,
             data=data_to_send,
-            calculations_config=produc_conf
+            calculations_config=calculations_config
         )
 
     @staticmethod
