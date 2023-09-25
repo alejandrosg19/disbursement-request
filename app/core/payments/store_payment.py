@@ -170,9 +170,7 @@ class StorePayment:
     def get_disbursements(self):
         """[Get get_disbursements by disbursement_id or credit_line]
         """
-        filter_date = '{} {}'.format(
-            self.payment_request_date, get_now().split(' ')[1]
-        )
+        filter_date = '{} {}'.format(self.payment_request_date, "23:59:59")
 
         query_disbursements = {
             "credit_line_id": str(self.payment_request.credit_line_id),
