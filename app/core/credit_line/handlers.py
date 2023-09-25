@@ -589,12 +589,12 @@ class CreditLineHandler:
         product = None
         if "contact_id" in data:
             contact, _, _ = get_base_records({
-                "contactId": data.get("contact_id")
+                "contactId": data.pop("contact_id")
             })
 
         if "product_id" in data:
             _, product, _ = get_base_records({
-                "productId": data.get("product_id")
+                "productId": data.pop("product_id")
             })
 
         query_credit_line = {}
