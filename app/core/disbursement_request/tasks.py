@@ -920,21 +920,14 @@ class ProfileNotify:
         records = TmpDataQuerySet.find_by_aggregate(self.pipeline)
         for record in records:
             record = json.loads(record["data"])
-
+            days_late = self.find_days_late(record)
             # add Dynamic days
-            if self.dynamic_days in template["notification"].get("title"):
-                days_late = self.find_days_late(record)
-                template["notification"]["title"] = template[
-                    "notification"]["title"].replace(
-                        self.dynamic_days, days_late)
-
-            # add Dynamic days
-            if self.dynamic_days in template["notification"].get("resumen"):
-                days_late = self.find_days_late(record)
-                template["notification"]["resumen"] = template[
-                    "notification"]["resumen"] .replace(
-                        self.dynamic_days, days_late
-                )
+            items = ["title", "resumen", "detail"]
+            for item in items:
+                if self.dynamic_days in template["notification"].get(item):
+                    template["notification"][item] = template[
+                        "notification"][item].replace(
+                            self.dynamic_days, days_late)
 
             info_to_send = self.buld_data_panel_notify(
                 template, record)
