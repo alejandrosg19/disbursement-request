@@ -2116,6 +2116,7 @@ class DisbursementHandler:
             "debt_left",
             "total_charges",
             "meta_calculate",
+            "meta_charges",
             "payment_request_id",
             "original_amount"
         ]
@@ -2233,13 +2234,12 @@ class DisbursementHandler:
         if pay_req.get("payment_method_id", None):
             method = PaymentMethodsSqlQuerySet.find(
                 {"id": pay_req["payment_method_id"]})
-
+        meta_charges = PaymentsQuerySet.get_meta(payment['meta_charges'])
         # Info charges
         charges_default = {"fng": 0, "seguro": 0, "interes": 0, "iva": 0}
         others_charges = {}
 
         # Data response
-
         extra_data["date"] = payment.get("date", "")
         extra_data["capital"] = float(payment.pop("original_amount", None))
         extra_data["disbursement_id"] = disbusement.uid
@@ -2247,6 +2247,9 @@ class DisbursementHandler:
         extra_data["quotas"] = f"{last_quota}/{periods}"
         extra_data["payment_capital"] = float(payment.pop("capital", 0))
         extra_data["payment_charges"] = float(payment.pop("total_charges", 0))
+        extra_data["charges"] = DisbursementHandler.format_charges(
+            meta_charges
+        )
         extra_data["balance"] = float(
             debt_left.get("today_to_pay", {}).get("total", 0))
 
@@ -2261,6 +2264,26 @@ class DisbursementHandler:
         extra_data["others_charges"] = others_charges
 
         return extra_data
+
+    @staticmethod
+    def format_charges(meta_charges: str) -> dict:
+        response = {}
+        if not meta_charges:
+            return response
+
+        inf_meta_charges = utils.bytes_to_json(meta_charges)
+        for charge in inf_meta_charges:
+            val = 0
+            taxes = charge.get("taxes", [])
+            if taxes and isinstance(taxes, list):
+                val = taxes[0].get("val", 0)
+
+            response[charge["name"]] = {
+                "base": charge.get("base", 0),
+                "val": val,
+                "total":  charge.get("total", 0)
+            }
+        return response
 
     @staticmethod
     def repair(request):
