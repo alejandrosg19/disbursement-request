@@ -1194,3 +1194,37 @@ class StorePreviusData(Document):
         query['deleted_at'] = None
         record = StorePreviusData.objects.filter(**query).first()
         return format_mongo_object(record) if record else []
+
+
+class ReleaseCapital(Document):
+    created = DateTimeField(default=datetime.datetime.utcnow)
+    credit_line_id = StringField()
+    status = StringField()
+    error = StringField(default="")
+
+    meta = {
+        'indexes': [
+            {'fields': ['created'], 'expireAfterSeconds': TIME_EXPIRE_TMP_DATA}
+        ]
+    }
+
+    @staticmethod
+    def save_record(data):
+        record = ReleaseCapital(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query):
+        record = ReleaseCapital.objects.filter(**query).first()
+        return record
+
+    @staticmethod
+    def find_all(query):
+        record = ReleaseCapital.objects.filter(**query)
+        return record if record else []
+
+    @staticmethod
+    def update(query, data):
+        record = ReleaseCapital.objects(**query).modify(**data)
+        return record

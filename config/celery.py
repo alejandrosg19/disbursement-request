@@ -87,5 +87,9 @@ celery_app.conf.beat_schedule = {
     'atomatic_payments_waldos': {
         'task': 'app.core.disbursement_request.tasks.atomatic_payments_waldos',
         'schedule': crontab(minute='*/120')
+    },
+    'release_capital_after_payment': {
+        'task': 'app.core.payments.tasks.release_capital_after_payment',
+        'schedule': crontab()
     }
 }
