@@ -284,3 +284,16 @@ class NotifyTemplatesName(Enum):
     @staticmethod
     def values():
         return list(map(lambda e: e.value, NotifyTemplatesName))
+
+
+@unique
+class ReleaseCapital(Enum):
+    """Class for enums of collection release capital status"""
+
+    PENDING = "pending"
+    ERROR = "error"
+    PROCESSED = "processed"
+
+    @staticmethod
+    def values():
+        return list(map(lambda e: e.value, UpdateCreditRequestTypes))

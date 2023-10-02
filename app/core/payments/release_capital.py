@@ -2,16 +2,16 @@ import os
 import json
 import math
 from config import logger
+from config import settings
 from operator import itemgetter
 from datetime import timedelta
-
 from app.core.common.enums import ReferenceTypes
-from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import get_base_records
 from app.core.common.enums import DisbursementStatus
-from config import settings
+from constants_and_utils.utils.helpers import recursive_get
 from .handling_exceptions import handle_exceptions_payments
 from app.core.payments.event_notification import EventNotification
+from app.core.common.enums import ReleaseCapital as EnumReleaseCapital
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.utils import (
     get_now, parse_date,
@@ -29,7 +29,8 @@ from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
     PaymentsQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    ReleaseCapitalQuerySet
 )
 
 
@@ -86,6 +87,7 @@ class ReleaseCapital:
 
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)
+        self.check_release_capital_after_payment(credit_line_id)
 
     def get_credit_line(self, credit_line_id: object) -> object:
         query_credit_line = {
@@ -312,3 +314,17 @@ class ReleaseCapital:
         )
 
         CreditLinesQuerySet.update(record_credit_line, update_credit_line)
+
+    def check_release_capital_after_payment(self, credit_line_id: str):
+        record_release_capital = ReleaseCapitalQuerySet.find({
+            'credit_line_id': credit_line_id,
+            'status': EnumReleaseCapital.PENDING.value
+        })
+
+        if not record_release_capital:
+            return
+
+        ReleaseCapitalQuerySet.update(
+            {'id': str(record_release_capital.id)},
+            {'status': EnumReleaseCapital.PROCESSED.value}
+        )

@@ -10,6 +10,7 @@ from app.core.common.models.mongo import (
     ContactsModel,
     CreditRequestModel,
     ExternalProducts,
+    ReleaseCapital,
     ReverseModel,
     CreditLinesRequestModel,
     CreditLinesArrearModel,
@@ -741,3 +742,22 @@ class StorePreviusDataQuerySet:
     @staticmethod
     def find(data):
         return StorePreviusData.find(data)
+
+
+class ReleaseCapitalQuerySet:
+    @staticmethod
+    def save_record(data):
+        result = ReleaseCapital.save_record(data)
+        return result
+
+    @staticmethod
+    def find(query):
+        return ReleaseCapital.find(query)
+
+    @staticmethod
+    def find_all(query):
+        return ReleaseCapital.find_all(query)
+
+    @staticmethod
+    def update(query, data):
+        return ReleaseCapital.update(query, data)
