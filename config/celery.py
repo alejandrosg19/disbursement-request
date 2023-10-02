@@ -1,5 +1,4 @@
 from celery import Celery
-from celery.schedules import crontab
 from dotenv import load_dotenv
 from os import environ
 from config.settings import REDIS
