@@ -395,7 +395,8 @@ def notify_disbursements_in_arrears() -> dict:
         return {}
 
     credit_line_ids = DisbursementQuerySet.filter_records(
-        {'days_late__gt': 0},
+        {'days_late__gt': 0,
+         'is_active': True},
         {'credit_line_id'})
 
     set_ids = set([list(dict_id.values())[0] for dict_id in credit_line_ids])
