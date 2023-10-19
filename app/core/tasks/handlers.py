@@ -174,7 +174,7 @@ class TasksHandler:
         }
 
     @staticmethod
-    def delete_redis_key(redis_key) -> str:
+    def delete_redis_key(request) -> str:
         """_summary_
 
         Args:
@@ -185,6 +185,7 @@ class TasksHandler:
         Returns:
             str: "Success"
         """
+        redis_key = request.get("redis_key")
         TmpDataQuerySet.delete_record({
             "key": redis_key
         })
