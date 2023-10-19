@@ -13,7 +13,8 @@ from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
     PaymentsQuerySet,
     ReverseModelQuerySet,
-    PrepaidQuerySet
+    PrepaidQuerySet,
+    TmpDataQuerySet
 )
 from app.core.common.transaction_notifications import (
     NotifyTransaction
@@ -184,8 +185,9 @@ class TasksHandler:
         Returns:
             str: "Success"
         """
-        redis.delete(redis_key)
-
+        TmpDataQuerySet.delete_record({
+            "key": redis_key
+        })
         return f"key {redis_key} deleted"
 
     @staticmethod
