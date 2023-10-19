@@ -945,7 +945,7 @@ class ProfileNotify:
 
         data_to_notify["document_id"] = contact["document"]
         data_to_notify["notification"]["date"] = datetime.now(
-        ).strftime("%d/%m/%Y")
+        ).strftime("%d/%m/%YT%H:%M:%S")
         return data_to_notify
 
     def send_notify(self, data: dict):
