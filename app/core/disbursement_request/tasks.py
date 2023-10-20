@@ -96,8 +96,10 @@ def check_late_quotas() -> dict:
     )
 
     # 2 Update credit_lines ------------------------------------------------
+    logger.info(f"Credit lines to block: {credit_lines}")
     if credit_lines:
         for credit_line in credit_lines:
+            logger.info(f"Line to block: {credit_line}")
             query_credit_line = {
                 "id": credit_line
             }
