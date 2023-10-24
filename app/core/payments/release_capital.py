@@ -42,12 +42,13 @@ class ReleaseCapital:
     @handle_exceptions_payments
     def execute(self, credit_line_id: object):
         self.credit_line = self.get_credit_line(credit_line_id)
-        logger.info("Release capital, credit_line: {}".format(
-            self.credit_line['uid']))
 
         if not self.credit_line:
             self.error = CreditLineNotFound().message
             raise CreditLineNotFound
+
+        logger.info("Release capital, credit_line: {}".format(
+            self.credit_line['uid']))
 
         active_disbursements = self.get_active_disbursements()
         if not active_disbursements:
