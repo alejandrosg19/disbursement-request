@@ -45,7 +45,8 @@ class NotifyTransaction:
                 data
             )
 
-            if not data.get('is_active'):
+            # Do not send delinquent lines of credit, all others are sent.
+            if (not (data.get('state') == CreditLineStatus.ALLOWED.value and data.get('is_blocked'))):
                 detail_notify_transaction = (
                     settings.DETAIL_NOTIFY_TRANSACTION.get('line_paid') if
                     data.get('state') == CreditLineStatus.PAID.value else
