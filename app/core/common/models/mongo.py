@@ -262,8 +262,10 @@ class CreditLinesModel(BaseDocument, Document):
     @staticmethod
     def update(record, data):
         record = CreditLinesModel.objects(**record).modify(**data)
-        NotifyTransaction.notify(record.reload())
-        return record.reload()
+        if record:
+            record = record.reload()
+            NotifyTransaction.notify(record)
+        return record
 
     @staticmethod
     def states(state):
