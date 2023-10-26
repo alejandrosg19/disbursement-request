@@ -79,7 +79,8 @@ def check_late_quotas() -> dict:
                 "payment_date": {"$lte": yesterday},
                 "is_late": None
             }
-        }
+        },
+        "flow_state": DisbursementStatus.DISBURSED.value
     }
     disbursements = DisbursementQuerySet.find_all(query)
     credit_lines = [app["credit_line_id"] for app in disbursements]
