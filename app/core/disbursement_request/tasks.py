@@ -92,7 +92,7 @@ def check_late_quotas() -> dict:
     }
 
     quota_info = DisbursementsModel._get_collection().update_many(
-        {},
+        {"flow_state": DisbursementStatus.DISBURSED.value},
         {"$set": {"quotas.$[quota].is_late": 1}},
         array_filters=[array_filters]
     )
