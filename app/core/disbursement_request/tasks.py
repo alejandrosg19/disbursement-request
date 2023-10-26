@@ -72,17 +72,18 @@ def check_late_quotas() -> dict:
     )
 
     # GET credit_lines to update before update is_late
-    disbursements = DisbursementsModel._get_collection().find({
-        "quotas.payment_date": {"$lte": yesterday},
-        "flow_state": DisbursementStatus.DISBURSED.value,
-        "quotas.is_late": None
-    },
-        {
-            "credit_line_id": 1,
-            "_id": 0
-    })
-    credit_lines = [ObjectId(quota["credit_line_id"])
-                    for quota in disbursements]
+    # 1 Update quotas ------------------------------------------------------
+    query = {
+        "quotas": {
+            "$elemMatch": {
+                "payment_date": {"$lte": yesterday},
+                "is_late": None
+            }
+        }
+    }
+    disbursements = DisbursementQuerySet.find_all(query)
+    credit_lines = [app["credit_line_id"] for app in disbursements]
+    credit_lines = set(credit_lines)
     # 1 Update quotas ------------------------------------------------------
     array_filters = {
         "quota.payment_date": {"$lte": yesterday},
@@ -96,12 +97,12 @@ def check_late_quotas() -> dict:
     )
 
     # 2 Update credit_lines ------------------------------------------------
-    logger.info(f"Credit lines to block: {credit_lines}")
+    logger.info(f"Credit lines to block:: {credit_lines}")
     if credit_lines:
         for credit_line in credit_lines:
             logger.info(f"Line to block: {credit_line}")
             query_credit_line = {
-                "id": credit_line
+                "id": ObjectId(credit_line)
             }
             CreditLinesQuerySet.update(record=query_credit_line, data={
                 "is_blocked": True,
