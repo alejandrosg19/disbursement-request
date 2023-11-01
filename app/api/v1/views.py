@@ -652,7 +652,9 @@ class CreditLineView:
         }
         try:
             result = CreditLineHandler.delete_credit_line_payments_and_disbursements(
-                params)
+                params,
+                request.media
+            )
             response.status = falcon.HTTP_200
             response.media = result
 

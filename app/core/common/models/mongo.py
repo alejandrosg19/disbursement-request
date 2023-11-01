@@ -25,6 +25,7 @@ from mongoengine import (
     DynamicDocument,
     # Fields
     StringField,
+    EmailField,
     IntField,
     BooleanField,
     FloatField,
@@ -1229,4 +1230,15 @@ class ReleaseCapital(Document):
     @staticmethod
     def update(query, data):
         record = ReleaseCapital.objects(**query).modify(**data)
+        return record
+
+
+class TrackingModel(BaseDocument, Document):
+    email = EmailField()
+    service_desk = StringField()
+
+    @staticmethod
+    def save_record(data):
+        record = TrackingModel(**data)
+        record.save()
         return record

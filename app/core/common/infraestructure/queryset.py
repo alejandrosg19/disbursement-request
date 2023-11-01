@@ -18,7 +18,8 @@ from app.core.common.models.mongo import (
     TmpData,
     TmpDataLinesPublish,
     UpdateCreditRequestModel,
-    TemplateModel
+    TemplateModel,
+    TrackingModel
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -761,3 +762,9 @@ class ReleaseCapitalQuerySet:
     @staticmethod
     def update(query, data):
         return ReleaseCapital.update(query, data)
+
+
+class TrackingQuerySet:
+    @staticmethod
+    def save_record(data):
+        return TrackingModel.save_record(data)
