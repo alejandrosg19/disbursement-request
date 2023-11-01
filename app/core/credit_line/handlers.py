@@ -45,6 +45,7 @@ from app.core.common.exceptions import (
 )
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.enums import NotificationType
+from app.core.tracking.track_validator import validate_and_save_track
 
 
 class CreditLineHandler:
@@ -392,7 +393,10 @@ class CreditLineHandler:
         return {'uid': credit_line.uuid}
 
     @staticmethod
-    def delete_credit_line_payments_and_disbursements(params: dict) -> dict:
+    @validate_and_save_track
+    def delete_credit_line_payments_and_disbursements(
+            params: dict,
+            _: dict) -> dict:
         contact_id = params.get('contactId')
 
         contact = ContactQuerySet.find({

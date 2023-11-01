@@ -656,3 +656,9 @@ class InfoRequired(Exception):
     def __init__(self):
         self.code = 2003
         self.message = 'disbursements and quotas required'
+
+
+class Accessdenied(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = 'You have to provide email and sd to carry out this action'
