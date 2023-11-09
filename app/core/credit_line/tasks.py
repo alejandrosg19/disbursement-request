@@ -53,11 +53,14 @@ def validate_lines_blocked():
 
         [all_quotas.extend(app.quotas) for app in disbursements]
 
+        make_release_capital = True
         for quota in all_quotas:
             if quota.get('is_late') == 1:
-                total_lines_released.append(line.uid)
-                release_capital.execute(str(line.id))
-                break
+                make_release_capital = False
+
+        if make_release_capital:
+            total_lines_released.append(line.uid)
+            release_capital.execute(str(line.id))
 
     logger.info("Total lines released: {}\nUID's lines released: {}".format(
         len(total_lines_released),
