@@ -91,5 +91,9 @@ celery_app.conf.beat_schedule = {
     'release_capital_after_payment': {
         'task': 'app.core.payments.tasks.release_capital_after_payment',
         'schedule': crontab()
+    },
+    'validate_lines_blocked': {
+        'task': 'app.core.credit_line.tasks.validate_lines_blocked',
+        'schedule': crontab(hour=1, minute=0)
     }
 }
