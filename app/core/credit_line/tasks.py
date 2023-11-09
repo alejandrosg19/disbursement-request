@@ -7,6 +7,7 @@ from app.core.common.utils import get_now
 from app.core.common.utils import format_mongo_object
 from config.settings import CREDIT_LINE_CREATION_QUEUE
 from app.core.credit_line.handlers import CreditLineHandler
+from app.core.payments.release_capital import ReleaseCapital
 from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.common.exceptions import MissingParametersToCreateCreditLine
 from app.core.common.infraestructure.sqs_service_provider import (
@@ -16,13 +17,52 @@ from app.core.common.infraestructure.queryset import (
     ContactsModelQuerySet,
     CreditLinesQuerySet,
     CreditRequestQuerySet,
-    ProductsQuerySet
+    ProductsQuerySet,
+    DisbursementQuerySet
 )
 
 
 @shared_task
 def testing():
     logger.info('test task')
+
+
+@shared_task
+def validate_lines_blocked():
+    logger.info('Execute validate_lines_blocked')
+    lines_blocked = CreditLinesQuerySet.find_all({
+        "is_active": True,
+        "is_blocked": True
+    })
+
+    if not lines_blocked:
+        return
+
+    logger.info(f'Number of lines blocked: {len(lines_blocked)}')
+    total_lines_released = []
+    release_capital = ReleaseCapital()
+    for line in lines_blocked:
+        all_quotas = []
+        disbursements = DisbursementQuerySet.find_all({
+            "credit_line_id": str(line.id),
+            "is_active": True
+        })
+
+        if not disbursements:
+            continue
+
+        [all_quotas.extend(app.quotas) for app in disbursements]
+
+        for quota in all_quotas:
+            if quota.get('is_late') == 1:
+                total_lines_released.append(line.uid)
+                release_capital.execute(str(line.id))
+                break
+
+    logger.info("Total lines released: {}\nUID's lines released: {}".format(
+        len(total_lines_released),
+        total_lines_released
+    ))
 
 
 @shared_task
