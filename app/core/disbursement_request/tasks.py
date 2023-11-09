@@ -77,7 +77,7 @@ def check_late_quotas() -> dict:
         "quotas": {
             "$elemMatch": {
                 "payment_date": {"$lte": yesterday},
-                "is_late__in": [None, 1]
+                "is_late": {"$in": [None, 1]}
             }
         },
         "flow_state": DisbursementStatus.DISBURSED.value
