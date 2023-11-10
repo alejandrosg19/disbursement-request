@@ -660,8 +660,7 @@ class BuildNotifiactionInformation:
         data_to_send = template["data"]
         data_to_send["document_id"] = contact.get("identifier")
         data_to_send["notification"][
-            "date"] = datetime.datetime.now().strftime("%d/%m/%Y")
-
+            "date"] = datetime.datetime.now().strftime("%d/%m/%YT%H:%M:%S")
         return data_to_send
 
     @staticmethod
