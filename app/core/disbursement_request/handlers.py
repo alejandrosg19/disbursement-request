@@ -870,7 +870,7 @@ class DisbursementHandler:
         })
         if not storage_disbursement:
             return None
-        return json.loads(storage_disbursement)
+        return storage_disbursement
 
     @staticmethod
     def save_data_in_redis(
@@ -885,7 +885,7 @@ class DisbursementHandler:
         })
         TmpDataQuerySet.save_record({
             "key": key_process,
-            "data": json.dumps(data)
+            "data": data
         })
 
     @staticmethod

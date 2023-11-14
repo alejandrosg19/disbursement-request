@@ -712,6 +712,18 @@ class TmpDataQuerySet:
     def find_by_aggregate(pipeline):
         return TmpData.objects.aggregate(*pipeline)
 
+    @staticmethod
+    def find_nested(kwargs):
+        """Find first :obj:`Disbursements` by given params
+        Args:
+            kwargs
+        Returns:
+            Disbursements
+        """
+        result = TmpData._get_collection().find(kwargs)
+        records = [record["data"] for record in result]
+        return records
+
 
 class TmpDataLinesPublishQuerySet:
     @staticmethod
