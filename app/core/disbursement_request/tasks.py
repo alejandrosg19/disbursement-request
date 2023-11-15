@@ -898,10 +898,10 @@ def send_notify_users():
         "$elemMatch"].pop("disbursement.quotas")
     query["data.disbursements"][
         "$elemMatch"]["disbursement.days_late"] = 1
-    disbursements = TmpDataQuerySet.find_all(query)
+    disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
         disbursements,
-        NotifyTemplatesName.CUT_DAY_WHITOUT_DEBT.value
+        NotifyTemplatesName.CUT_DAY_DEBT.value
     )
     # Pipeline for >1 day Debt and cut day
     query["data.disbursements"][
@@ -909,12 +909,12 @@ def send_notify_users():
 
     query["data.disbursements"][
         "$elemMatch"]["disbursement.days_late"] = {
-        "gte": 2}
+        "$gte": 2}
 
-    disbursements = TmpDataQuerySet.find_all(query)
+    disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
         disbursements,
-        NotifyTemplatesName.CUT_DAY_WHITOUT_DEBT.value
+        NotifyTemplatesName.CUT_DAY_DEBT.value
     )
 
 
