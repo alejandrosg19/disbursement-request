@@ -5,9 +5,10 @@ from config import settings
 from bson.objectid import ObjectId
 from concurrent.futures import wait
 from concurrent.futures import ThreadPoolExecutor
+from app.core.common.enums import NotificationType
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.helpers import get_base_records, get_data_for_line
+from app.core.disbursement_request.components.handler import ComponentsHandler
 from config.settings import (
     REDIS_TIME_OUT_REVERSE,
 )
@@ -18,6 +19,11 @@ from app.core.common.utils import (
     get_now,
     current_milli_time,
     validate_bool
+)
+from app.core.common.helpers import (
+    get_base_records,
+    get_calculator_version,
+    get_data_for_line
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -32,6 +38,7 @@ from app.core.common.calculate_process import (
     CalculateProcess
 )
 from app.core.common.exceptions import (
+    CalculatorVersionNotBelongToLine,
     ContactNotFound,
     CreditLineNotFound,
     InvalidFormatDate,
@@ -40,10 +47,9 @@ from app.core.common.exceptions import (
 from app.core.common.enums import (
     PurchaseProcessStatusResponse,
     PurchaseProcessStatusCodeResponse,
-    DisbursementStatus
+    DisbursementStatus,
+    VersionsCalculator
 )
-from app.core.disbursement_request.components.handler import ComponentsHandler
-from app.core.common.enums import NotificationType
 
 
 REDIS_REVERSE_PAYMENT_REFERENCE = (
@@ -215,6 +221,11 @@ class PurchaseProcess:
         credit_line, disbursements = get_data_for_line(
             data.get("credit_reference", None)
         )
+
+        version_calculator = get_calculator_version(disbursements)
+
+        if version_calculator != VersionsCalculator.DEFAULT.value:
+            raise CalculatorVersionNotBelongToLine
 
         disbursement_id = data.get('disbursement_id', None)
         data['is_debit'] = data.get('is_debit', "false")

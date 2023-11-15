@@ -662,3 +662,10 @@ class Accessdenied(Exception):
     def __init__(self):
         self.code = 400
         self.message = 'You have to provide email and sd to carry out this action'
+
+
+class CalculatorVersionNotBelongToLine(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = ('The calculator version to which the product of the '
+                        'line to be paid refers does not correspond to this end point')
