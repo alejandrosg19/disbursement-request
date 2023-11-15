@@ -1,7 +1,6 @@
 import json
 import openpyxl
 import secrets
-import re
 from config.settings import AWS
 from os import environ
 from celery import shared_task
@@ -869,26 +868,58 @@ def atomatic_payments_waldos():
 
 @shared_task
 def send_notify_users():
-
     current_date_str = datetime.now().strftime("%Y-%m-%d")
-    # Pipeline for before debt Debt
-    cut_day_pattern = re.compile(fr'"cut_day": "{current_date_str}"')
-    days_late_pattern = re.compile(r'"days_late": 0,')
+    # Pipeline for before debt Debt and cut day
+    cons_days_late = "disbursement.days_late"
+    cons_quotas = "disbursement.quotas"
+    cons_disbursements = "data.disbursements"
+    cons_elem_match = "$elemMatch"
+    cons_get = "$gte"
 
+    query = {
+        "created": {
+            cons_get: datetime.now().replace(
+                hour=0, minute=0,
+                second=0, microsecond=0
+            )},
+        cons_disbursements: {
+            cons_elem_match: {
+                cons_quotas: {
+                    cons_elem_match: {
+                        "cut_date": current_date_str
+                    }
+                },
+                cons_days_late: 0
+            }
+        }
+    }
+    disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
-        [cut_day_pattern, days_late_pattern],
+        disbursements,
         NotifyTemplatesName.CUT_DAY_WHITOUT_DEBT.value
     )
-    # Pipeline for 1 day Debt
-    days_late_pattern = re.compile(r'"days_late": 1,')
+
+    # Pipeline for one day debt without quotas dates
+    data_delete = query[cons_disbursements][
+        cons_elem_match].pop(cons_quotas)
+    query[cons_disbursements][
+        cons_elem_match][cons_days_late] = 1
+    disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
-        [days_late_pattern],
+        disbursements,
         NotifyTemplatesName.CUT_DAY_DEBT.value
     )
     # Pipeline for >1 day Debt and cut day
-    days_late_pattern = re.compile(r'"days_late": [2-9]\d*,')
+    query[cons_disbursements][
+        cons_elem_match][cons_quotas] = data_delete
+
+    query[cons_disbursements][
+        cons_elem_match][cons_days_late] = {
+        cons_get: 2}
+
+    disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
-        [cut_day_pattern, days_late_pattern],
+        disbursements,
         NotifyTemplatesName.CUT_DAY_DEBT.value
     )
 
@@ -896,35 +927,15 @@ def send_notify_users():
 class ProfileNotify:
     def __init__(self) -> None:
         self.dynamic_days = "dynamic_days"
-        data_pattern = re.compile(r'^\{"credit_line": ')
-        self.regex = "$regex"
-        self.match = "$match"
-        self.and_cond = "$and"
 
-        self.pipeline = [
-            {self.match: {
-                self.and_cond: [
-                    {"data": {self.regex: data_pattern}},
-                    {"created": {"$gte": datetime.now().replace(
-                        hour=0, minute=0, second=0, microsecond=0)}}
-                ]
-            }}
-        ]
-
-    def run(self, pipelines: list, template_name: str):
-        for pipeline in pipelines:
-            self.pipeline[0][self.match][self.and_cond].append(
-                {"data": {self.regex: pipeline}})
-
+    def run(self, records: list, template_name: str):
         template = TemplateQuerySet.find({"name": template_name})
         if not template:
             logger.error(f"Template name {template_name} not found")
             return
 
         template = template["data"]
-        records = TmpDataQuerySet.find_by_aggregate(self.pipeline)
         for record in records:
-            record = json.loads(record["data"])
             days_late = self.find_days_late(record)
             # add Dynamic days
             items = ["title", "resumen", "detail"]
@@ -963,6 +974,15 @@ class ProfileNotify:
         logger.info(f"Panel notify sent: {data}")
 
     def find_days_late(self, data: dict) -> str:
+        """
+        This funcionality is just for ordinary products
+
+        Args:
+            data (dict): _description_
+
+        Returns:
+            str: _description_
+        """
         days = ""
         disbursements = data.get("disbursements", {})
         if disbursements:

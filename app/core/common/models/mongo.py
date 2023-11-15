@@ -689,7 +689,7 @@ class ReverseModel(BaseDocument, Document):
 class TmpData(Document):
     created = DateTimeField(default=datetime.datetime.utcnow)
     key = StringField()
-    data = StringField()
+    data = DictField()
     meta = {
         'indexes': [
             {'fields': ['created'], 'expireAfterSeconds': TIME_EXPIRE_TMP_DATA}
