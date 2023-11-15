@@ -870,7 +870,9 @@ class DisbursementHandler:
         })
         if not storage_disbursement:
             return None
-        return storage_disbursement
+        return storage_disbursement if isinstance(
+            storage_disbursement, dict) else json.loads(
+                storage_disbursement)
 
     @staticmethod
     def save_data_in_redis(
