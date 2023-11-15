@@ -10,8 +10,9 @@ from bson.objectid import ObjectId
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from PyPDF2 import PdfFileWriter, PdfFileReader
-from app.core.common.enums import DisbursementStatus
 from app.core.common.render_template import RenderTemplate
+from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.enums import DisbursementStatus, VersionsCalculator
 from app.core.common.infraestructure.product_process import ProductProcess
 from app.core.common.exceptions import (
     CreditLineNotFound,
@@ -399,3 +400,16 @@ def get_active_nearest_future_quote(quotas: list, date: str = False) -> dict:
         if cond_1 and not cond_2 and cond_3:
             return quota
     return quota_to_return
+
+
+def get_calculator_version(disbursements: list) -> str:
+    version_calculator = VersionsCalculator.DEFAULT.value
+
+    for app in disbursements:
+        version_calculator = recursive_get(
+            app["calculator_config"],
+            settings.CALCULATOR_VERSION_PATH,
+            default=VersionsCalculator.DEFAULT.value
+        )
+
+    return version_calculator

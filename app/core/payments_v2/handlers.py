@@ -2,12 +2,17 @@ from app.core.payments_v2.store_payment import StorePayment
 from app.core.payments_v2.release_capital import ReleaseCapital
 from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.disbursement_request.handlers import DisbursementHandler
-from app.core.common.helpers import get_base_records, get_data_for_line
 from app.core.payments.payment_handler import PaymentHandler as PaymentRun
 from app.core.common.exceptions import (
+    CalculatorVersionNotBelongToLine,
     AmortizedPaymentAlreadyExists,
     PaymentRequestNotFound,
     PaymentsNotFound
+)
+from app.core.common.helpers import (
+    get_calculator_version,
+    get_data_for_line,
+    get_base_records
 )
 from app.core.common.utils import (
     format_mongo_object,
@@ -28,7 +33,8 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.enums import (
     PurchaseProcessStatusCodeResponse,
-    PurchaseProcessStatusResponse
+    PurchaseProcessStatusResponse,
+    VersionsCalculator
 )
 
 REVERSE_PAYMENT_REFERENCE = (
@@ -62,6 +68,11 @@ class PaymentHandler:
         credit_line, disbursements = get_data_for_line(
             data.get("credit_reference", None)
         )
+
+        version_calculator = get_calculator_version(disbursements)
+
+        if version_calculator == VersionsCalculator.DEFAULT.value:
+            raise CalculatorVersionNotBelongToLine
 
         if disbursement_id:
             data["credit_reference"] = disbursement_id
