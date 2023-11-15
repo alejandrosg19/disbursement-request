@@ -870,20 +870,26 @@ def atomatic_payments_waldos():
 def send_notify_users():
     current_date_str = datetime.now().strftime("%Y-%m-%d")
     # Pipeline for before debt Debt and cut day
+    cons_days_late = "disbursement.days_late"
+    cons_quotas = "disbursement.quotas"
+    cons_disbursements = "data.disbursements"
+    cons_elem_match = "$elemMatch"
+    cons_get = "$gte"
+
     query = {
         "created": {
-            "$gte": datetime.now().replace(
+            cons_get: datetime.now().replace(
                 hour=0, minute=0,
                 second=0, microsecond=0
             )},
-        "data.disbursements": {
-            "$elemMatch": {
-                "disbursement.quotas": {
-                    "$elemMatch": {
+        cons_disbursements: {
+            cons_elem_match: {
+                cons_quotas: {
+                    cons_elem_match: {
                         "cut_date": current_date_str
                     }
                 },
-                "disbursement.days_late": 0
+                cons_days_late: 0
             }
         }
     }
@@ -894,22 +900,22 @@ def send_notify_users():
     )
 
     # Pipeline for one day debt without quotas dates
-    data_delete = query["data.disbursements"][
-        "$elemMatch"].pop("disbursement.quotas")
-    query["data.disbursements"][
-        "$elemMatch"]["disbursement.days_late"] = 1
+    data_delete = query[cons_disbursements][
+        cons_elem_match].pop(cons_quotas)
+    query[cons_disbursements][
+        cons_elem_match][cons_days_late] = 1
     disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
         disbursements,
         NotifyTemplatesName.CUT_DAY_DEBT.value
     )
     # Pipeline for >1 day Debt and cut day
-    query["data.disbursements"][
-        "$elemMatch"]["disbursement.quotas"] = data_delete
+    query[cons_disbursements][
+        cons_elem_match][cons_quotas] = data_delete
 
-    query["data.disbursements"][
-        "$elemMatch"]["disbursement.days_late"] = {
-        "$gte": 2}
+    query[cons_disbursements][
+        cons_elem_match][cons_days_late] = {
+        cons_get: 2}
 
     disbursements = TmpDataQuerySet.find_nested(query)
     ProfileNotify().run(
