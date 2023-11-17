@@ -98,7 +98,9 @@ class CalculateProcess(CalculateProcess):
             headers=CONTENT_TYPE
         )
         self.result = self.response.json()
-
+        if self.log_cal_sentry:
+            logger.info(
+                f"Consulta {self.response.url}, respuesta {self.result}")
         if self.response.status_code != 200:
             data = {
                 "error": self.response.text,
@@ -175,7 +177,6 @@ class CalculateProcess(CalculateProcess):
             return charges_resume
 
         charges = charges_resume['items']['capital']['charges']
-        logger.info(f"charges conf: {charges}")
         charges['mora'] = charges.pop('capital_late_interest')
         charges.pop('capital_late')
         result = self._format_details(charges, 'total')
