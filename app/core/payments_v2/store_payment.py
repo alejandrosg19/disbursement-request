@@ -1,10 +1,11 @@
 import json
 import uuid
-from sqlalchemy import desc
 from typing import Union
+from sqlalchemy import desc
 from mongomock import ObjectId
 from config import Session, logger, settings, redis
 from app.core.common.utils import get_now, meta_date
+from app.core.payments.handlers import PaymentsHandler
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.common.models.mysql import PaymentRequest, Payments
@@ -15,6 +16,7 @@ from app.core.common.exceptions import (
 )
 from app.core.payments_v2.exceptions import (
     DisbursementHasNoDebtDate,
+    ErrorReversePayment,
     ErrorSendingPayment,
     NotDisbursementsForPaymentRequest
 )
@@ -40,6 +42,8 @@ class StorePayment:
         self.error = None
         self.extra = None
         self.result_payments = {}
+        self.payment_sent = None
+        self.id_current_disbursement = None
 
         self.payment_request_date = str(
             payment_request.get('date_to_calculate'))
@@ -333,9 +337,9 @@ class StorePayment:
         self.session = Session()
 
         for dict_payment in disbursement_processed:
-            disbursement_uid = dict_payment["uid"]
+            self.id_current_disbursement = dict_payment["uid"]
             disbursement_id = dict_payment["disbursement_id"]
-            self.send_payment(disbursement_uid, disbursement_id)
+            self.send_payment(self.id_current_disbursement, disbursement_id)
             self.update_payment(disbursement_id)
 
         self.update_payment_request(self.amortization)
@@ -386,6 +390,7 @@ class StorePayment:
         if code != 200:
             raise ErrorSendingPayment(response.text)
 
+        self.payment_sent = payment
         amortized_data = response.get("data", {})
         amortized_data['disbursement_uid'] = disbursement_uid
         self.result_payments[payment.id] = amortized_data
@@ -536,3 +541,33 @@ class StorePayment:
             "processed_at": get_now(),
             "is_calculated": True
         }
+
+    def reverse_payment(self):
+        if not self.payment_sent:
+            return
+
+        disbursement = DisbursementQuerySet.find({
+            'uid': self.id_current_disbursement
+        })
+
+        obj_calc = get_info_from_calculator(
+            disbursement
+        )
+
+        response, code = obj_calc.payment_reverse({
+            "app_uid": disbursement.uid,
+            "reference": self.payment_sent.id
+        })
+
+        if code != 200:
+            raise ErrorReversePayment(response)
+
+        PaymentsQuerySet.delete({'id': self.payment_sent.id})
+
+        payment_request = PaymentRequestSqlQuerySet.find({
+            'id':  self.payment_sent.payment_request_id
+        })
+
+        PaymentsHandler.put_delete_payment_requests({
+            "sign": payment_request.get('sign')
+        })
