@@ -786,6 +786,7 @@ class DisbursementHandler:
                 wait(futures)
                 for disbursement in info_disbursements['disbursements']:
                     single_application = {}
+                    calculate_instance = None
                     if info_futures.get(disbursement.uuid, None):
                         calculate_instance = info_futures[
                             disbursement.uuid].result()
