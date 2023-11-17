@@ -175,6 +175,7 @@ class CalculateProcess(CalculateProcess):
             return charges_resume
 
         charges = charges_resume['items']['capital']['charges']
+        print(f"charges conf: {charges}")
         charges['mora'] = charges.pop('capital_late_interest')
         charges.pop('capital_late')
         result = self._format_details(charges, 'total')
