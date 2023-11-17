@@ -12,6 +12,8 @@ def handle_exceptions_payments(function):
                 if self.session:
                     self.session.rollback()
                 redis.delete(self.key_process)
+                self.reverse_payment()
+
             logger.error("Errors store payment: {} {}".format(
                 self.error,
                 e
