@@ -177,11 +177,12 @@ class CalculateProcess(CalculateProcess):
             return charges_resume
 
         charges = charges_resume['items']['capital']['charges']
+        logger.info(f"va a crear mora {charges}")
         charges['mora'] = charges["capital_late_interest"]
-
         keys_to_delete = ["capital_late", "capital_late_interest"]
         for key_to_delete in keys_to_delete:
             if key_to_delete in charges:
+                logger.info(f"elimina key  {key_to_delete}")
                 charges.pop(key_to_delete)
 
         result = self._format_details(charges, 'total')
