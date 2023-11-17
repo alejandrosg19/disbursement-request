@@ -175,7 +175,8 @@ class CalculateProcess(CalculateProcess):
 
         if not formatted:
             return charges_resume
-
+        logger.info(f"Response test {response}")
+        logger.info(f"charges_resume test {charges_resume}")
         charges = charges_resume['items']['capital']['charges']
         charges['mora'] = charges.pop('capital_late_interest')
         charges.pop('capital_late')
