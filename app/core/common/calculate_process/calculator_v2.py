@@ -175,18 +175,21 @@ class CalculateProcess(CalculateProcess):
 
         if not formatted:
             return charges_resume
-        logger.info(f"Response test {response}")
-        logger.info(f"charges_resume test {charges_resume}")
+
         charges = charges_resume['items']['capital']['charges']
-        charges['mora'] = charges.pop('capital_late_interest')
-        charges.pop('capital_late')
+        charges['mora'] = charges["capital_late_interest"]
+
+        keys_to_delete = ["capital_late", "capital_late_interest"]
+        for key_to_delete in keys_to_delete:
+            if key_to_delete in charges:
+                charges.pop(key_to_delete)
+
         result = self._format_details(charges, 'total')
 
         result['last_quota_capital'] = charges_resume['total_late_quota']
         result['quota_capital'] = charges_resume['items']['capital']['value']
         result['value'] = charges_resume['total_quota']
         result['total_capital'] = charges_resume['total_credit']
-
         return result
 
     def payment_cascade(self, formatted=True):
@@ -200,7 +203,8 @@ class CalculateProcess(CalculateProcess):
         else:
             # when a payment is amortized
             remaining_amount = result['data'].get('remaining_amount', 0)
-            charges_resume = result['data'].get('quota_amortization_resume', {})
+            charges_resume = result['data'].get(
+                'quota_amortization_resume', {})
 
         if not formatted:
             return charges_resume
@@ -260,7 +264,8 @@ class CalculateProcess(CalculateProcess):
                     values['tax_value'] - values['amortized_tax_value']
                 )
                 readable_charges[charge_name]['total'] = (
-                    values['total'] - values['amortized_value'] - values['amortized_tax_value']
+                    values['total'] - values['amortized_value'] -
+                    values['amortized_tax_value']
                 )
 
             taxes_total += charge_resume['taxes'][0]['val']
