@@ -8,8 +8,12 @@ from app.core.common.utils import get_now, meta_date
 from app.core.payments.handlers import PaymentsHandler
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.payments_v2.helpers import get_info_from_calculator
-from app.core.common.models.mysql import PaymentRequest, Payments
 from app.core.payments_v2.handle_error import handle_exceptions_payments
+from app.core.common.models.mysql import (
+    PaymentRequest,
+    PaymentReturns,
+    Payments
+)
 from app.core.common.exceptions import (
     DisbursementIdInvalid,
     ErrorPaymentRequestCalculate
@@ -22,6 +26,7 @@ from app.core.payments_v2.exceptions import (
 )
 from app.core.common.infraestructure.queryset import (
     DisbursementQuerySet,
+    PaymentMethodsSqlQuerySet,
     PaymentRequestSqlQuerySet,
     PaymentsQuerySet
 )
@@ -541,6 +546,29 @@ class StorePayment:
             "processed_at": get_now(),
             "is_calculated": True
         }
+
+    def make_return_if_exists(self, amount):
+        payment_return = PaymentReturns()
+
+        bank_id = None
+        payment_methods = PaymentMethodsSqlQuerySet.find({
+            "id": self.payment_request.get('payment_method_id')
+        })
+
+        if payment_methods:
+            bank_id = payment_methods.get("bank_id", None)
+
+        data_payment_return = {
+            "amount": amount,
+            "description": settings.DESCRIPTION_PAYMENT_RETURN,
+            "incoming_bank_id": bank_id,
+            "payment_request_id": self.payment_request_id,
+            "created_at": get_now(),
+        }
+        for key, value in data_payment_return.items():
+            setattr(payment_return, key, value)
+
+        return payment_return
 
     def reverse_payment(self):
         if not self.payment_sent:

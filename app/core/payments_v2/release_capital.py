@@ -45,11 +45,7 @@ class ReleaseCapital:
 
         for payment_id, amortized_data in amortized_payments.items():
             self.payment = PaymentsQuerySet.find_first({'id': payment_id})
-
-            if 'new_payment_plan' in amortized_data:
-                quotas_to_update = amortized_data.get('new_payment_plan')
-            else:
-                quotas_to_update = amortized_data.get('current_quotas')
+            quotas_to_update = amortized_data.get('debt').get('current_quotas')
 
             disbursement = self.close_or_update_disbursement(
                 quotas_to_update,
@@ -102,12 +98,14 @@ class ReleaseCapital:
             data_update['is_active'] = False
             data_update['updated_at'] = get_now()
             data_update['closed_at'] = self.payment.get('date_at')
-            self.pay_disbursement(disbursement)
 
         record = DisbursementQuerySet.update(
             {'uid': disbursement_uid},
             data_update
         )
+
+        if disbursement.periods == number_of_quotas_paid:
+            self.pay_disbursement(record)
 
         return record
 
