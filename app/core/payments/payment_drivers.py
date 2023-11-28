@@ -698,3 +698,21 @@ class PagomanualBancomer(CommonManual):
 
     def __init__(self, incoming_data, payment_method_id) -> None:
         super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
+
+
+class PagomanualBanorte(CommonManual):
+    """[summary]
+        'Driver example'
+        {
+            'date': '221-12-02',
+            'amount': '30000',
+            'reference': 103383758017,
+            'is_debit': 'false',
+            'disbursement_id': '13',
+            'user': '22'
+        }
+    """
+    data = {}
+
+    def __init__(self, incoming_data, payment_method_id) -> None:
+        super().__init__(incoming_data, self.__class__.__name__, payment_method_id)
