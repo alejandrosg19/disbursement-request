@@ -6,6 +6,7 @@ from constants_and_utils.utils.helpers import recursive_get
 from config import settings
 
 from app.core.common.exceptions import ScopeNotFound
+from app.core.common.calculate_process.plurall import CalculateProcess as PlurallCalculator
 from .default_calculator import CalculateProcess as DefaultCalculator
 from .movistar_calculator import CalculateProcess as MovistarCalculator
 from .demo_calculator import CalculateProcess as DemoCalculator
@@ -23,7 +24,8 @@ class CalculateProcess():
             VersionsCalculator.DEFAULT.value: DefaultCalculator,
             VersionsCalculator.MOVISTAR.value: MovistarCalculator,
             VersionsCalculator.LINERU_LITE.value: DemoCalculator,
-            VersionsCalculator.WALDOS_MOTOS.value: WaldosMotosCalculator
+            VersionsCalculator.WALDOS_MOTOS.value: WaldosMotosCalculator,
+            VersionsCalculator.PLURALL.value: PlurallCalculator
         }
 
         args["source"] = self.source

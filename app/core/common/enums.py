@@ -252,6 +252,7 @@ class VersionsCalculator(Enum):
     MOVISTAR = "movistar"
     LINERU_LITE = "demo"
     WALDOS_MOTOS = "waldos_motos"
+    PLURALL = "plurall"
 
     @staticmethod
     def values():
