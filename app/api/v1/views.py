@@ -1568,7 +1568,7 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_put_remove_redis_key(self, request, response, redis_key):
+    def on_put_remove_redis_key(self, request, response):
         """
         Run task
         """
