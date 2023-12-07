@@ -1,4 +1,5 @@
 import json
+import ast
 from os import environ
 from app.core.disbursement_request.components.helpers import get_context_by_disbursement
 from config import logger
@@ -6,7 +7,6 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
 from app.core.common.infraestructure.queryset import TemplateQuerySet
-from app.core.disbursement_request.map_dict import update_data_map
 
 
 class Service:
@@ -22,7 +22,7 @@ class Service:
         disbursement = kwargs.get('disbursement', {})
 
         if not source:
-            logger.error(f"slack source required")
+            logger.error("slack source required")
             return disbursement
 
         context = get_context_by_disbursement(disbursement)
@@ -33,14 +33,13 @@ class Service:
                 logger.error(f"slack templete {slack} not found")
                 continue
 
-            data = update_data_map(
-                data_to_map["data"],
-                data_to_map["data"]["vars_to_map"],
-                context)
-
-            data.pop("vars_to_map")
+            credit_request = context["credit_request"].get("code", "-")
+            data_to_map_str = str(data_to_map)
+            data_to_map_str = data_to_map_str.replace(
+                "{credit_request}", credit_request)
+            data_to_map = ast.literal_eval(data_to_map_str)
             try:
-                data_to_send = json.dumps(data)
+                data_to_send = json.dumps(data_to_map)
                 EventBridgeServiceProvider.put_events(
                     source=source,
                     detail_type='Notification',
