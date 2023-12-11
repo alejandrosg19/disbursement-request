@@ -32,7 +32,7 @@ class Service:
             if not data_to_map:
                 logger.error(f"slack templete {slack} not found")
                 continue
-
+            data_to_map = data_to_map["data"]
             credit_request = context["credit_request"].get("code", "-")
             data_to_map_str = str(data_to_map)
             data_to_map_str = data_to_map_str.replace(
