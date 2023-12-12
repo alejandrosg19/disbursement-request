@@ -86,7 +86,10 @@ routes = {
         'view': DisbursementView(),
         'suffix': 'all'
     },
-
+    '/api/v1/disbursement_detail/{app}/{date}': {
+        'view': DisbursementView(),
+        'suffix': 'disbursement_detail'
+    },
     '/api/v1/change-state-credit/{credit_line}/{new_state}': {
         'view': ApplicationTransitionView(),
         'suffix': 'change_state_line'
