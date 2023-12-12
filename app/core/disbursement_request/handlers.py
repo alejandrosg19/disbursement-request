@@ -2,12 +2,12 @@ import os
 import uuid
 import bson
 import json
+import falcon
 import importlib
 import operator
 import datetime
 from os import environ
 from config import logger
-import falcon
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import wait
 from operator import itemgetter
@@ -134,12 +134,15 @@ class DisbursementHandler:
             for (key, value) in calculator_values['constants'].items()
         }
         start_date = str(parse_date(data.get('startDate'), True))
+
+        principal_amount = int(float(data.get('principalAmount')))
+
         disbursement_data = {
             "uuid": str(uuid.uuid4()),
             "uid": disbursement_utils.get_random_number(9, DisbursementQuerySet),
             "product_id": product.uuid,
-            "principal": int(data.get('principalAmount')),
-            "original_principal": int(data.get('principalAmount')),
+            "principal": principal_amount,
+            "original_principal": principal_amount,
             "plan_start_date": start_date,
             "periods": int(data.get('numberOfPeriods')),
             "contact_id": '0',
