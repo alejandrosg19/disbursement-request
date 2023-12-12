@@ -313,6 +313,23 @@ class DisbursementView:
 
     @api.validate(
         resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Disbursement']
+    )
+    def on_get_disbursement_detail(self, _, response, app, date):
+        """
+        Get disbursement
+        """
+        try:
+            result = DisbursementHandler.disbursement_detail(app, date)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
             HTTP_200=CalculatorDisbursementResponseSerializer,
             HTTP_403=None
         ), tags=['Disbursement']

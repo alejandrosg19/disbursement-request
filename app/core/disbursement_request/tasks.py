@@ -886,7 +886,7 @@ def send_notify_users():
             cons_elem_match: {
                 cons_quotas: {
                     cons_elem_match: {
-                        "cut_date": current_date_str
+                        "cut_day": current_date_str
                     }
                 },
                 cons_days_late: 0

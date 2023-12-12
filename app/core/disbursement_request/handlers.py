@@ -603,6 +603,9 @@ class DisbursementHandler:
             'is_active': True,
             'deleted_at': None
         }
+        if not params.get('validate_credit_line', True):
+            query_credit_line.pop("is_active")
+
         credit_line = CreditLinesQuerySet.get_by_line(query_credit_line)
 
         if not credit_line:
@@ -2495,6 +2498,38 @@ class DisbursementHandler:
             "response": calculate_instance.result,
             "data_sent": calculate_instance.calculator_object
         }
+
+    @staticmethod
+    def disbursement_detail(disbursement_uid: str, date: str) -> tuple:
+        """_summary_
+
+        Args:
+            params (dict): {
+                date: "AAAA-MM-DD",
+                "disbursement:"13"
+                }
+
+        Returns:
+            dict: {}
+        """
+        disbursement = DisbursementQuerySet.find({
+            "uid": disbursement_uid
+        })
+        if not disbursement:
+            raise DisbursementNotFound
+
+        params = {
+            'contactId': disbursement.contact_id,
+            'productId': disbursement.product_id,
+            'params': {
+                'validate_credit_line': False,
+                'debtDate': date,
+                'idDisbursement': disbursement_uid,
+                'checkStatesInCal': True
+            }
+        }
+
+        return DisbursementHandler.get_disbursement(params)
 
     @staticmethod
     def sum_value_disbursements(key: str, query: dict):
