@@ -2524,9 +2524,12 @@ class DisbursementHandler:
         params = {
             'contactId': disbursement.contact_id,
             'productId': disbursement.product_id,
+            'validate_credit_line': False,
             'params': {
-                'validate_credit_line': False,
                 'debtDate': date,
+                'states': [DisbursementStatus.PAID.value,
+                           DisbursementStatus.DISBURSED.value
+                           ],
                 'idDisbursement': disbursement_uid,
                 'checkStatesInCal': True
             }
