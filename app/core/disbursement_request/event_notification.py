@@ -43,19 +43,35 @@ def notify_about_to_be_late_or_after(
         specific_date=date
     )
     _ = calculate_instance.process()
+    num_quotas_late = 0
+    last_quota_late = 0
+    info_disbursement = format_mongo_object(disbursement)
+    for quotas_late in info_disbursement.get("quotas", []):
+        if quotas_late.get("is_late", None) == 1:
+            num_quotas_late += 1
+            last_quota_late = quotas_late.get("quota_number", None)
+        else:
+            break
+    info_disbursement["quotas_late"] = num_quotas_late
+    info_disbursement["last_quota_late"] = last_quota_late
 
     values_to_paid = (
         calculate_instance.to_pay_at_date()
         if calculate_instance else ''
     )
+    template = "recordatorio-dia-de-pago"
+    if date_configuration.get("type", None) == "close":
+        template = "recordatorio-mora-dia-de-pago"
 
-    name_template = 'recordatorio-dia-de-pago-{}'.format(
+    name_template = '{}-{}'.format(
+        template,
         date_configuration.get('days')
     )
     context = {
         "credit_request": format_mongo_object(credit_request),
         "values_to_paid": values_to_paid,
         "credit_line": format_mongo_object(credit_line),
+        "disbursement": info_disbursement
     }
     data_to_map = TemplateQuerySet.find({"name": name_template})
 
@@ -67,6 +83,7 @@ def notify_about_to_be_late_or_after(
         data_to_map["data"],
         data_to_map["data"]["vars_to_map"],
         context)
+    response.pop("vars_to_map")
 
     source = environ.get(
         'SOURCE_SEND_EMAIL',
