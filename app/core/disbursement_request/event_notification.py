@@ -32,27 +32,25 @@ def notify_about_to_be_late_or_after(
     credit_request = CreditRequestModel.find(
         {'code': credit_line.credit_request_id})
 
-    date = (date_configuration['date']
-            if 'date' in date_configuration else get_now())
     calculations_config = ProductsQuerySet.get_calculation_config(product)
     calculate_instance = CalculateProcess(
         contact=contact,
         product=product,
         calculations_config=calculations_config,
         disbursement=disbursement,
-        specific_date=date
+        specific_date=get_now(True)
     )
     _ = calculate_instance.process()
-    last_quota_late = 0
     info_disbursement = format_mongo_object(disbursement)
     quotas = info_disbursement.get("quotas", [])
-    for quotas_late in quotas:
-        if quotas_late.get("is_late", None) == 1:
-            last_quota_late = quotas_late.get("quota_number", None)
-            break
-    info_disbursement["quotas_late"] = quotas[-1].get(
+    quotas_late = 0
+    for quota in quotas:
+        if quota.get("is_late", None) == 1:
+            quotas_late += 1
+
+    info_disbursement["total_quotas"] = quotas[-1].get(
         "quota_number") if quotas else "-"
-    info_disbursement["last_quota_late"] = last_quota_late
+    info_disbursement["quotas_late"] = quotas_late
 
     values_to_paid = (
         calculate_instance.to_pay_at_date()
