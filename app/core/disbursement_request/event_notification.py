@@ -49,7 +49,6 @@ def notify_about_to_be_late_or_after(
     for quotas_late in quotas:
         if quotas_late.get("is_late", None) == 1:
             last_quota_late = quotas_late.get("quota_number", None)
-        else:
             break
     info_disbursement["quotas_late"] = quotas[-1].get(
         "quota_number") if quotas else "-"
