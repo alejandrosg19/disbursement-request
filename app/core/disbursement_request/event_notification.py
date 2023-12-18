@@ -43,16 +43,16 @@ def notify_about_to_be_late_or_after(
         specific_date=date
     )
     _ = calculate_instance.process()
-    num_quotas_late = 0
     last_quota_late = 0
     info_disbursement = format_mongo_object(disbursement)
-    for quotas_late in info_disbursement.get("quotas", []):
+    quotas = info_disbursement.get("quotas", [])
+    for quotas_late in quotas:
         if quotas_late.get("is_late", None) == 1:
-            num_quotas_late += 1
             last_quota_late = quotas_late.get("quota_number", None)
         else:
             break
-    info_disbursement["quotas_late"] = num_quotas_late
+    info_disbursement["quotas_late"] = quotas[-1].get(
+        "quota_number") if quotas else "-"
     info_disbursement["last_quota_late"] = last_quota_late
 
     values_to_paid = (
