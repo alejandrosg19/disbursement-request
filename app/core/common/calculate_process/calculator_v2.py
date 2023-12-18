@@ -316,7 +316,12 @@ class CalculateProcess(CalculateProcess):
     # Methods related with the raw response------------------------------------
 
     def payment_plan(self):
-        return self.result.get("payment_plan", [])
+        quotas = {}
+        if self.disbursement and self.disbursement.quotas:
+            for quota in self.disbursement.quotas:
+                quotas[str(quota["quota_number"])] = quota["raw_object"]
+            return quotas
+        return []
 
     def to_pay_at_date(self):
         response = {
@@ -369,9 +374,7 @@ class CalculateProcess(CalculateProcess):
             return {}
 
         self.consult_debt()
-
         return {
-            # "paymentPlan": ?? ,
             "paymentsDone": self.payments(),
             "todayToPay": self.to_pay_at_date()
         }
