@@ -35,7 +35,8 @@ class NotifyTransaction:
         if not data or not data["contract_id"]:
             return
 
-        detail_notify_transaction = settings.DETAIL_NOTIFY_TRANSACTION.get('default')
+        detail_notify_transaction = settings.DETAIL_NOTIFY_TRANSACTION.get(
+            'default')
 
         if contract_name == "CreditLinesModel":
             if not data.get("contact_id", None):
@@ -65,6 +66,11 @@ class NotifyTransaction:
             if not data:
                 return
 
+            closed_at = data.get("closed_at", None)
+            if closed_at:
+                data["closed_at"] = ms_to_date(
+                    data["closed_at"].get("$date", None)
+                )
         if contract_name == "PrepaidsModel" and len(data[
                 "items"]["prepaid"]) < 3:
             return
