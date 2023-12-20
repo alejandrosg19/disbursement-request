@@ -3,20 +3,25 @@ import datetime
 import requests
 from config import logger
 from app.core.common.enums import ResourcesCalculator
-from app.core.common.utils import parse_date, meta_date, get_now
+from app.core.common.exceptions import CalculatorError
+from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.utils import add_or_substract_time, long_date
+from app.core.common.calculate_process.default_calculator import CalculateProcess
+from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
+from app.core.common.utils import (
+    merge_dicts,
+    parse_date,
+    meta_date,
+    get_now
+)
 from app.core.common.helpers import (
     format_quotas_calculator,
     get_active_nearest_future_quote
 )
-from constants_and_utils.utils.helpers import recursive_get
-from app.core.common.calculate_process.default_calculator import CalculateProcess
-from app.core.common.utils import add_or_substract_time, long_date
 from app.core.common.exceptions import (
     NotCurrentPayment,
     NotQuotaSaved
 )
-from app.core.common.exceptions import CalculatorError
-from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
 CONTENT_TYPE = {
     'Content-Type': 'application/json'
 }
@@ -189,7 +194,6 @@ class CalculateProcess(CalculateProcess):
 
     def payment_cascade(self, formatted=True):
         result = self.result
-        remaining_amount = 0
         capital_paid = 0
 
         if 'charges_resume' in result['data']:
@@ -197,9 +201,14 @@ class CalculateProcess(CalculateProcess):
             charges_resume = result['data']['charges_resume']
         else:
             # when a payment is amortized
-            remaining_amount = result['data'].get('remaining_amount', 0)
-            charges_resume = result['data'].get(
-                'quota_amortization_resume', {})
+            amortization_resume = result['data'].get('amortization_resume', {})
+            charges_base = amortization_resume['quotas']['capital']
+            charges_to_mergue = {}
+
+            if amortization_resume.get('other_process'):
+                charges_to_mergue = amortization_resume['other_process']
+
+            charges_resume = merge_dicts(charges_base, charges_to_mergue)
 
         if not formatted:
             return charges_resume
@@ -212,10 +221,8 @@ class CalculateProcess(CalculateProcess):
             result = self._format_details(charges, 'value')
         else:
             # when a payment is amortized
-            charges_resume = charges_resume['capital']
-            capital_paid = (
-                charges_resume.pop('amortized_capital') + remaining_amount
-            )
+            capital_paid = charges_resume.pop('amortized_capital')
+
             result = self._format_details_payment_amortized(charges_resume)
             result['capital_paid'] = capital_paid
 

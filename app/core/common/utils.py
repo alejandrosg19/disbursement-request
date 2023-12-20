@@ -340,3 +340,18 @@ def validate_query(query: str, expression_allowed: str, expression_not_allowed: 
         return False
     else:
         return True
+
+
+def merge_dicts(dict_base: dict = {}, dict_to_merge: dict = {}) -> dict:
+    if not dict_base or not dict_to_merge:
+        return dict_base
+
+    for key, value in dict_to_merge.items():
+        if key in dict_base:
+            if isinstance(value, dict) and isinstance(dict_base[key], dict):
+                merge_dicts(dict_base[key], value)
+            elif not isinstance(value, dict):
+                dict_base[key] += value
+        elif isinstance(value, dict):
+            merge_dicts(dict_base, value)
+    return dict_base
