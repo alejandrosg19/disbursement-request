@@ -45,7 +45,7 @@ class ReleaseCapital:
 
         for payment_id, amortized_data in amortized_payments.items():
             self.payment = PaymentsQuerySet.find_first({'id': payment_id})
-            quotas_to_update = amortized_data.get('debt').get('current_quotas')
+            quotas_to_update = amortized_data.get('quotas_modified')
 
             disbursement = self.close_or_update_disbursement(
                 quotas_to_update,
