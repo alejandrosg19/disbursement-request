@@ -1,3 +1,4 @@
+import os
 import importlib
 import requests
 from os import environ
@@ -239,6 +240,19 @@ class TasksHandler:
             for line in reversed(lines):
                 logs_content.append(line.strip())
         return {'logs': logs_content}
+
+    @staticmethod
+    def delete_logs() -> dict:
+        file_handler.close()
+        for i in range(5, 0, -1):
+            current_file = f"{settings.FILE_LOGS}.{i}"
+            if os.path.exists(current_file):
+                os.remove(current_file)
+        current_file = f"{settings.FILE_LOGS}"
+        if os.path.exists(current_file):
+            os.remove(current_file)
+
+        return "Logs deleted"
 
     @staticmethod
     def meta(request) -> str:

@@ -1632,6 +1632,17 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
+    def on_delete_logs(self, _, response):
+        """
+        Run task
+        """
+        try:
+            result = TasksHandler.delete_logs()
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
     def on_get_meta(self, request, response):
         """
         Run task
