@@ -437,7 +437,8 @@ class DisbursementHandler:
         }
 
         result = DisbursementQuerySet.save_record(disbursement_data)
-
+        DisbursementHandler.clean_data_of_line_in_redis(str(
+            credit_line.id))
         return {disbursement_data["uuid"]: disbursement_utils
                 .clear_information(result)}
 
