@@ -10,17 +10,15 @@ def handle_exceptions_payments(function):
     def wrapper(self, *args, **kw):
         try:
             return function(self, *args, **kw)
-        except Exception as e:
+        except Exception as _:
             if wrapper.__name__ == "validate_and_save_disbursements_and_paymets":
                 if self.session:
                     self.session.rollback()
                 redis.delete(self.key_process)
-            error = "Errors release capital: {} {}".format(
-                self.error,
-                e
-            )
+            error = f"Errors release capital: {self.error}"
             logger.error(error)
-            record_error_in_capital_release(args[0], error)
+            if hasattr(self, "credit_line_id"):
+                record_error_in_capital_release(self.credit_line_id, error)
     return wrapper
 
 
@@ -45,9 +43,5 @@ def handle_exceptions_process_payments(function):
         try:
             return function(self, *args, **kw)
         except Exception as e:
-            error = "Errors in process_payments: {} {}".format(
-                self.error,
-                e
-            )
-            logger.error(error)
+            logger.error(f"Errors in process_payments:  {e}")
     return wrapper

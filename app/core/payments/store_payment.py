@@ -71,6 +71,7 @@ class StorePayment:
                 self.payment_request_id))
             raise PaymentRequestNotFound
 
+        self.credit_line_id = self.payment_request.credit_line_id
         self.payment_request_date = str(self.payment_request.date_to_calculate)
 
         self.key_process = "payment_requests_{}".format(
@@ -156,6 +157,7 @@ class StorePayment:
                 self.amortization["remain"]
             )
             self.session.add(payment_return)
+            self.delete_payments()
 
         self.session.commit()
 
@@ -393,10 +395,11 @@ class StorePayment:
             self.error = f"""Amount applied greater than the original
             disbursement_id: {str(disbursement.id)}, payment applied:
             {payment.applied_amount}, original payment: {payment.original_amount}"""
-            raise ValueError
-
+            logger.error(self.error)
+            self.make_return = True
         try:
-            NotifyTransaction.notify(payment)
+            if not self.make_return:
+                NotifyTransaction.notify(payment)
         except Exception as e:
             error = "NotifyTransaction error {}".format(e)
             logger.error(error)
@@ -457,6 +460,15 @@ class StorePayment:
             setattr(payment_return, key, value)
 
         return payment_return
+
+    def delete_payments(self):
+        query_payment = {
+            "payment_request_id": self.payment_request.id
+        }
+        payments = self.session.query(Payments).filter_by(
+            **query_payment).order_by(desc(Payments.created_at)).all()
+        for payment in payments:
+            payment.deleted_at = get_now()
 
     def update_payment_request_and_make_return(self):
         """[Update paymentrequest
