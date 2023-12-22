@@ -61,6 +61,7 @@ class StorePayment:
 
         self.session = None
         self.make_return = False
+        self.error_payment_process = False
         self.error = None
         self.extra = None
 
@@ -157,7 +158,8 @@ class StorePayment:
                 self.amortization["remain"]
             )
             self.session.add(payment_return)
-            self.delete_payments()
+            if self.error_payment_process:
+                self.delete_payments()
 
         self.session.commit()
 
@@ -396,9 +398,9 @@ class StorePayment:
             disbursement_id: {str(disbursement.id)}, payment applied:
             {payment.applied_amount}, original payment: {payment.original_amount}"""
             logger.error(self.error)
-            self.make_return = True
+            self.error_payment_process = True
         try:
-            if not self.make_return:
+            if not self.error_payment_process:
                 NotifyTransaction.notify(payment)
         except Exception as e:
             error = "NotifyTransaction error {}".format(e)
