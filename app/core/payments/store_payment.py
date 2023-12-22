@@ -158,8 +158,8 @@ class StorePayment:
                 self.amortization["remain"]
             )
             self.session.add(payment_return)
-            if self.error_payment_process:
-                self.delete_payments()
+        if self.error_payment_process:
+            self.delete_payments()
 
         self.session.commit()
 
