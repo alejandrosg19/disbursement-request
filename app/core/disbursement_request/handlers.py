@@ -210,6 +210,9 @@ class DisbursementHandler:
         _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
 
+        if not payment_plan:
+            payment_plan = calculate_instance.result['payment_plan']
+
         # Search prepaids______________________________________
         prepaids = PrepaidQuerySet.find(
             {'disbursement_id': str(disbursement_update['id'])})
