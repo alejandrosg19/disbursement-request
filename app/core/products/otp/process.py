@@ -177,7 +177,7 @@ class OtpProcess:
             'state': ''
         }
         data = {
-            'startDate': get_now(True),
+            'startDate': get_now(),
             "reason": "Disbursed"
         }
 
