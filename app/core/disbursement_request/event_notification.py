@@ -23,7 +23,7 @@ from app.core.common.infraestructure.event_bridge_service_provider import (
 @shared_task()
 @handle_exceptions_notify_app
 def notify_about_to_be_late_or_after(
-        app: dict, _: dict, date_configuration: dict):
+        app: dict, current_quota: dict, date_configuration: dict):
     logger.info("notify_about_to_be_late_or_after check")
     contact, product, _ = get_base_records(
         {'contactId': app['contact_id'], 'productId': app['product_id']})
@@ -51,6 +51,7 @@ def notify_about_to_be_late_or_after(
     info_disbursement["total_quotas"] = quotas[-1].get(
         "quota_number") if quotas else "-"
     info_disbursement["quotas_late"] = quotas_late
+    info_disbursement["current_quota"] = current_quota
 
     values_to_paid = (
         calculate_instance.to_pay_at_date()
