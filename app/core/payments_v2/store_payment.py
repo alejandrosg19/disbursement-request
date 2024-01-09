@@ -5,7 +5,6 @@ from sqlalchemy import desc
 from mongomock import ObjectId
 from config import Session, logger, settings, redis
 from app.core.common.utils import get_now, meta_date
-from app.core.payments.handlers import PaymentsHandler
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.payments_v2.helpers import get_info_from_calculator
 from app.core.payments_v2.handle_error import handle_exceptions_payments
@@ -592,10 +591,6 @@ class StorePayment:
 
         PaymentsQuerySet.delete({'id': self.payment_sent.id})
 
-        payment_request = PaymentRequestSqlQuerySet.find({
+        PaymentRequestSqlQuerySet.delete({
             'id':  self.payment_sent.payment_request_id
-        })
-
-        PaymentsHandler.put_delete_payment_requests({
-            "sign": payment_request.get('sign')
         })

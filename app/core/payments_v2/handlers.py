@@ -106,7 +106,6 @@ class PaymentHandler:
 
         credit_line = CreditLinesQuerySet.find({
             'id': payment_request["credit_line_id"],
-            'is_active': True
         })
         DisbursementHandler.update_disbursments_quotas(
             store_payment.result_payments
