@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from app.core.common.enums import NotificationType
 from app.core.payments.payment_handler import PaymentHandler
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.payments_v2.handlers import PaymentHandler as PaymentHandlerV2
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from config.settings import (
     REDIS_TIME_OUT_REVERSE,
@@ -38,7 +39,6 @@ from app.core.common.calculate_process import (
     CalculateProcess
 )
 from app.core.common.exceptions import (
-    CalculatorVersionNotBelongToLine,
     ContactNotFound,
     CreditLineNotFound,
     InvalidFormatDate,
@@ -225,7 +225,7 @@ class PurchaseProcess:
         version_calculator = get_calculator_version(disbursements)
 
         if version_calculator != VersionsCalculator.DEFAULT.value:
-            raise CalculatorVersionNotBelongToLine
+            return PaymentHandlerV2.make_payment(data)
 
         disbursement_id = data.get('disbursement_id', None)
         data['is_debit'] = data.get('is_debit', "false")
