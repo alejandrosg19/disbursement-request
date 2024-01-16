@@ -72,30 +72,53 @@ def check_late_quotas() -> dict:
 
     # GET credit_lines to update before update is_late
     # 1 Update quotas ------------------------------------------------------
-    query = {
-        "quotas": {
-            "$elemMatch": {
-                "payment_date": {"$lte": yesterday},
-                "is_late": {"$in": [None, 1]}
+    query_combined = {
+        "flow_state": DisbursementStatus.DISBURSED.value,
+        "$or": [
+            {
+                "quotas": {
+                    "$elemMatch": {
+                        "payment_date": {"$lte": yesterday},
+                        "is_late": {"$in": [None, 1]},
+                        "expire_date": {"$exists": False}
+                    }
+                }
+            },
+            {
+                "quotas": {
+                    "$elemMatch": {
+                        "is_late": {"$in": [None, 1]},
+                        "expire_date": {"$lte": yesterday}
+                    }
+                }
             }
-        },
-        "flow_state": DisbursementStatus.DISBURSED.value
+        ]
     }
-    disbursements = DisbursementQuerySet.find_all(query)
-    credit_lines = [app["credit_line_id"] for app in disbursements]
+    disbursements_without_expire = DisbursementsModel._get_collection(
+    ).find(query_combined)
+
+    credit_lines = [app["credit_line_id"]
+                    for app in disbursements_without_expire]
     credit_lines = set(credit_lines)
     # 1 Update quotas ------------------------------------------------------
-    array_filters = {
-        "quota.payment_date": {"$lte": yesterday},
-        "quota.is_late": None
+    array_filters_combined = {
+        "$or": [
+            {
+                "quota.payment_date": {"$lte": yesterday},
+                "quota.is_late": None,
+                "quota.expire_date": {"$exists": False}
+            },
+            {
+                "quota.is_late": None,
+                "quota.expire_date": {"$lte": yesterday}
+            }
+        ]
     }
-
     quota_info = DisbursementsModel._get_collection().update_many(
         {"flow_state": DisbursementStatus.DISBURSED.value},
         {"$set": {"quotas.$[quota].is_late": 1}},
-        array_filters=[array_filters]
+        array_filters=[array_filters_combined]
     )
-
     # 2 Update credit_lines ------------------------------------------------
     logger.info(f"Credit lines to block:: {credit_lines}")
     if credit_lines:
