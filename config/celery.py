@@ -84,6 +84,10 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.disbursement_request.tasks.storage_of_lines_with_many_disbursements',
         'schedule': crontab(hour=0, minute=30)
     },
+    'notification_panel': {
+        'task': 'app.core.disbursement_request.tasks.send_notify_users',
+        'schedule': crontab(hour=0, minute=55)
+    },
     'atomatic_payments_waldos': {
         'task': 'app.core.disbursement_request.tasks.atomatic_payments_waldos',
         'schedule': crontab(minute='*/120')

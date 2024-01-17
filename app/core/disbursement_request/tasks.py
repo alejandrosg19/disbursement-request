@@ -891,6 +891,14 @@ def atomatic_payments_waldos():
 
 @shared_task
 def send_notify_users():
+
+    if not environ.get("SEND_NOTIFICATIONS_PANEL", None):
+        return
+
+    if not environ.get("SOURCE_EVENT_BRIDGE_FIREBASE", None):
+        logger.error("source SOURCE_EVENT_BRIDGE_FIREBASE is required")
+        return
+
     current_date_str = datetime.now().strftime("%Y-%m-%d")
     # Pipeline for before debt Debt and cut day
     cons_days_late = "disbursement.days_late"
@@ -959,6 +967,17 @@ class ProfileNotify:
 
         template = template["data"]
         for record in records:
+            credit_line_info = record.get("credit_line", "-")
+            key_redis = f"notifiaction_panel_{credit_line_info}"
+
+            if redis.get(key_redis):
+                continue
+
+            redis.set(
+                key_redis,
+                key_redis,
+                ex=300
+            )
             days_late = self.find_days_late(record)
             # add Dynamic days
             items = ["title", "resumen", "detail"]
@@ -987,10 +1006,9 @@ class ProfileNotify:
         return data_to_notify
 
     def send_notify(self, data: dict):
+        source = environ.get('SOURCE_EVENT_BRIDGE_FIREBASE', None)
         EventBridgeServiceProvider.put_events(
-            source=environ.get(
-                'SOURCE_EVENT_BRIDGE_FIREBASE',
-                "comunications.waldos.firebase"),
+            source=source,
             detail_type='Notification',
             detail=json.dumps(data)
         )
