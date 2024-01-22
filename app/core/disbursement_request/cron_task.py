@@ -117,6 +117,5 @@ def notify(data_to_publish: dict, dates: dict):
 
 @shared_task
 def check_notify_applications_close_to_late_or_after():
-    return
-    # notify_applications = NotifyApplicationsCloseToLateOrAfter()
-    # notify_applications.handle()
+    notify_applications = NotifyApplicationsCloseToLateOrAfter()
+    notify_applications.handle()
