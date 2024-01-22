@@ -20,8 +20,8 @@ class Service:
         # # fng commision should be go last because
         # # the principal amount could be modified
         fng_commission = PrepaidCharges.get_fng_commission(disbursement)
-
-        all_comissions.append(fng_commission)
+        if fng_commission:
+            all_comissions.append(fng_commission)
 
         if not all_comissions:
             return disbursement
