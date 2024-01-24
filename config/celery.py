@@ -72,14 +72,6 @@ celery_app.conf.beat_schedule = {
         '.delete_disbursements_and_prepaids_simulated',
         'schedule': crontab(minute='*/120')
     },
-    # 'generate-extracts-by-product': {
-    #     'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_product',
-    #     'schedule': crontab(minute='*/120')
-    # },
-    'generate-extracts-by-client': {
-        'task': 'app.core.disbursement_request.tasks.generate_extract_information_by_client',
-        'schedule': crontab(minute='*/920')
-    },
     'storage_of_lines_with_many_disbursements': {
         'task': 'app.core.disbursement_request.tasks.storage_of_lines_with_many_disbursements',
         'schedule': crontab(hour=0, minute=30)
@@ -87,10 +79,6 @@ celery_app.conf.beat_schedule = {
     'notification_panel': {
         'task': 'app.core.disbursement_request.tasks.send_notify_users',
         'schedule': crontab(hour=0, minute=55)
-    },
-    'atomatic_payments_waldos': {
-        'task': 'app.core.disbursement_request.tasks.atomatic_payments_waldos',
-        'schedule': crontab(minute='*/120')
     },
     'release_capital_after_payment': {
         'task': 'app.core.payments.tasks.release_capital_after_payment',
