@@ -669,3 +669,10 @@ class CalculatorVersionNotBelongToLine(Exception):
         self.code = 400
         self.message = ('The calculator version to which the product of the '
                         'line to be paid refers does not correspond to this end point')
+
+
+class InstallmentsNotMatch(Exception):
+    def __init__(self):
+        self.code = 400
+        self.message = ('The number of installments does not match'
+                        ' the one configured in the disbursement')

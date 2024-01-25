@@ -6,7 +6,7 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.enums import ResourcesCalculator
 from app.core.common.calculate_process import CalculateProcess
-from app.core.common.exceptions import ContactNotFound
+from app.core.common.exceptions import ContactNotFound, InstallmentsNotMatch
 from app.core.common.utils import (
     parse_date,
     long_date,
@@ -51,6 +51,8 @@ class Service:
 
         _ = calculate_instance.process()
         quotas = calculate_instance.get_quotas(formatted=True)
+        if len(quotas) != int(disbursement['periods']):
+            raise InstallmentsNotMatch
         return Service._update_disbursement_quotas(quotas, disbursement['id'])
 
     @staticmethod

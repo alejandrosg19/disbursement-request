@@ -1,7 +1,8 @@
 from config.celery import celery_app
 from app.core.disbursement_request.helpers import BuildNotifiactionInformation
 from app.core.disbursement_request.components import (
-    EmailService, SmsService, WebHookService, NotifyService
+    EmailService, SmsService, WebHookService, NotifyService,
+    NotifyBilling
 )
 
 
@@ -257,3 +258,21 @@ def alert_profile_credit_create(**kwargs):
 
     NotifyService.run(data)
     return {}
+
+
+@celery_app.task()
+def billing_payment(**kwargs):
+    """[summary]
+        kwargs: {
+            "disbursement" : dict
+            "extra_information": dict
+
+        }
+    """
+    disbursement = kwargs.get('disbursement', None)
+    data = BuildNotifiactionInformation.billing_payment(
+        **kwargs)
+    NotifyBilling.run(
+        disbursement=disbursement,
+        data_to_send=data,
+    )

@@ -15,6 +15,8 @@ from app.core.disbursement_request.helpers import (
 from app.core.common.exceptions import (
     CreditLineNotFound
 )
+from app.core.disbursement_request.components.handler import ComponentsHandler
+from app.core.common.enums import NotificationType
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
@@ -57,10 +59,19 @@ class ReleaseCapital:
             paid_capital += get_capital_paid(payments)
 
             late_quota = self.update_late_days(disbursement)
-            at_least_one_is_late = True if (late_quota or at_least_one_is_late) else False
+            at_least_one_is_late = True if (
+                late_quota or at_least_one_is_late) else False
             logger.info("Release capital, disbursement: {} OK".format(
                 disbursement['uid']
             ))
+
+            ComponentsHandler(
+                notification_types=[
+                    NotificationType.BILLING_PAYMENT.value
+                ],
+                disbursement=disbursement,
+                extra_information=self.payment
+            ).run()
 
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)

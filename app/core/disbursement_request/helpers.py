@@ -664,6 +664,10 @@ class BuildNotifiactionInformation:
         return data_to_send
 
     @staticmethod
+    def billing_payment(**kwargs) -> dict:
+        return kwargs
+
+    @staticmethod
     def get_info_contact(code: str) -> dict:
         """_summary_
 
