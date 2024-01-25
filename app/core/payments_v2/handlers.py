@@ -21,7 +21,8 @@ from app.core.common.utils import (
 )
 from app.core.payments_v2.exceptions import (
     ErrorReversePayment,
-    InvalidFormatDate
+    InvalidFormatDate,
+    InactiveCreditLine
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -68,6 +69,8 @@ class PaymentHandler:
         credit_line, disbursements = get_data_for_line(
             data.get("credit_reference", None)
         )
+        if not credit_line.is_active:
+            raise InactiveCreditLine
 
         version_calculator = get_calculator_version(disbursements)
 
@@ -107,9 +110,6 @@ class PaymentHandler:
         credit_line = CreditLinesQuerySet.find({
             'id': payment_request["credit_line_id"],
         })
-        DisbursementHandler.update_disbursments_quotas(
-            store_payment.result_payments
-        )
         return {
             'customer_name': contact.get("name", None),
             'credit_reference': credit_line.uid if credit_line else None,

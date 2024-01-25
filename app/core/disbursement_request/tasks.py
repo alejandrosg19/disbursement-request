@@ -1,6 +1,5 @@
 import json
 import openpyxl
-import secrets
 from config.settings import AWS
 from os import environ
 from celery import shared_task
@@ -46,7 +45,6 @@ from app.core.common.infraestructure.queryset import (
     TemplateQuerySet
 )
 from app.core.common.utils import bytes_to_json
-from app.core.payments.payment_handler import PaymentHandler
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
 

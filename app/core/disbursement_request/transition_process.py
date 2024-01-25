@@ -53,15 +53,25 @@ class TransitionProcess:
         return getattr(module, 'Service')
 
     def _update_state(self, record_id, state):
+        dict_to_update = {}
+        keys_allowed = ["days_late", "closed_at", "is_active"]
         reason = '' if 'reason' not in self.data else self.data['reason']
         record = {
             'id': record_id
         }
+
+        for key in keys_allowed:
+            if key in self.data:
+                dict_to_update[key] = self.data[key]
+
         data_to_update = {
             'flow_state': state,
             'flow_state_reason': reason,
             'updated_at': get_now(),
         }
+        if dict_to_update:
+            data_to_update.update(dict_to_update)
+
         record = DisbursementQuerySet.update(record, data_to_update)
         return record
 
