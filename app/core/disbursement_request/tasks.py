@@ -72,6 +72,7 @@ def check_late_quotas() -> dict:
     # 1 Update quotas ------------------------------------------------------
     query_combined = {
         "flow_state": DisbursementStatus.DISBURSED.value,
+        "is_active": True,
         "$or": [
             {
                 "quotas": {
@@ -113,7 +114,10 @@ def check_late_quotas() -> dict:
         ]
     }
     quota_info = DisbursementsModel._get_collection().update_many(
-        {"flow_state": DisbursementStatus.DISBURSED.value},
+        {
+            "flow_state": DisbursementStatus.DISBURSED.value,
+            "is_active": True
+        },
         {"$set": {"quotas.$[quota].is_late": 1}},
         array_filters=[array_filters_combined]
     )
@@ -359,7 +363,8 @@ def update_days_lates() -> dict:
     """
     disbursements = DisbursementsModel._get_collection().find({
         "flow_state": DisbursementStatus.DISBURSED.value,
-        "quotas.is_late": 1
+        "quotas.is_late": 1,
+        "is_active": True
     }, {
         "_id": 1,
         "quotas": 1
