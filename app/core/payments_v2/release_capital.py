@@ -15,6 +15,8 @@ from app.core.disbursement_request.helpers import (
 from app.core.common.exceptions import (
     CreditLineNotFound
 )
+from app.core.disbursement_request.components.handler import ComponentsHandler
+from app.core.common.enums import NotificationType
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
     DisbursementQuerySet,
@@ -45,22 +47,36 @@ class ReleaseCapital:
 
         for payment_id, amortized_data in amortized_payments.items():
             self.payment = PaymentsQuerySet.find_first({'id': payment_id})
-            quotas_to_update = amortized_data.get('quotas_modified')
 
-            disbursement = self.close_or_update_disbursement(
+            quotas_to_update = (amortized_data.get(
+                'new_payment_plan', []
+            ) or amortized_data.get('quotas_modified'))
+
+            disbursement = self.update_modified_quotas(
                 quotas_to_update,
                 amortized_data.get('disbursement_uid')
             )
+            self.validate_and_close_disbursement(
+                amortized_data.get('disbursement_uid'))
 
             total_capital += float(disbursement.principal)
             payments = self.get_disbursement_payments(disbursement)
             paid_capital += get_capital_paid(payments)
 
             late_quota = self.update_late_days(disbursement)
-            at_least_one_is_late = True if (late_quota or at_least_one_is_late) else False
+            at_least_one_is_late = True if (
+                late_quota or at_least_one_is_late) else False
             logger.info("Release capital, disbursement: {} OK".format(
                 disbursement['uid']
             ))
+
+            ComponentsHandler(
+                notification_types=[
+                    NotificationType.BILLING_PAYMENT.value
+                ],
+                disbursement=disbursement,
+                extra_information=self.payment
+            ).run()
 
         self.block_unblock_line_if_apply(at_least_one_is_late)
         self.balance_update(total_capital, paid_capital)
@@ -74,44 +90,60 @@ class ReleaseCapital:
 
         return credit_line
 
-    def close_or_update_disbursement(self, quotas: dict, disbursement_uid: str):
+    def update_modified_quotas(self, quotas: dict, disbursement_uid: str):
         data_update = {}
-        number_of_quotas_paid = 0
-        for quota in quotas:
+        for new_quota in quotas:
             single_quota = format_quotas_calculator(
-                quota,
-                quota['quota'],
-                quota['init_payment_date']
+                new_quota,
+                new_quota['quota'],
+                new_quota['init_payment_date']
             )
-            single_quota['is_late'] = 0 if quota['paid'] else None
+            single_quota['is_late'] = 0 if new_quota['paid'] else None
+
+            if new_quota['paid']:
+                # Quota Paid
+                if new_quota.get("modified_at", None):
+                    single_quota["updated_at"] = new_quota["modified_at"]
+
+                # Quota deleted
+                elif new_quota['total_quota_value'] == 0:
+                    single_quota["deleted_at"] = get_now(True)
+
             key_quota = "set__quotas__{}".format(
-                int(quota['quota']) - 1
+                int(new_quota['quota']) - 1
             )
             data_update[key_quota] = single_quota
-
-            if quota['paid']:
-                number_of_quotas_paid += 1
-
-        disbursement = DisbursementQuerySet.find({'uid': disbursement_uid})
-
-        if disbursement.periods == number_of_quotas_paid:
-            data_update['is_active'] = False
-            data_update['updated_at'] = get_now()
-            data_update['closed_at'] = self.payment.get('date_at')
 
         record = DisbursementQuerySet.update(
             {'uid': disbursement_uid},
             data_update
         )
-
-        if disbursement.periods == number_of_quotas_paid:
-            self.pay_disbursement(record)
-
         return record
+
+    def validate_and_close_disbursement(self, disbursement_uid) -> None:
+        """_summary_
+
+        Args:
+            new_quotas (dict): _description_
+        """
+        disbursement = DisbursementQuerySet.find({'uid': disbursement_uid})
+        if not disbursement:
+            logger.error(
+                f"Error clousing Disbursment {disbursement_uid} not found")
+            return
+        quotas_to_pay = [item for item in disbursement.quotas if item[
+            "charges"]["capital"] > 0 and item["is_late"] is None]
+        print(len(quotas_to_pay))
+        if not quotas_to_pay:
+            self.pay_disbursement(disbursement)
 
     def pay_disbursement(self, disbursement: object):
         data = {
-            'reason': 'payments completed'
+            'reason': 'payments completed',
+            'is_active': False,
+            'updated_at': get_now(),
+            'closed_at': get_now(),
+            'days_late': 0
         }
         params = {
             'state': DisbursementStatus.PAID.value

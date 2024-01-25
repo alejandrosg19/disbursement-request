@@ -1,6 +1,5 @@
 import json
 import openpyxl
-import secrets
 from config.settings import AWS
 from os import environ
 from celery import shared_task
@@ -46,7 +45,6 @@ from app.core.common.infraestructure.queryset import (
     TemplateQuerySet
 )
 from app.core.common.utils import bytes_to_json
-from app.core.payments.payment_handler import PaymentHandler
 from app.core.common.models.mongo import DisbursementsModel
 from app.core.common.services import MsExtractsApi
 
@@ -74,6 +72,7 @@ def check_late_quotas() -> dict:
     # 1 Update quotas ------------------------------------------------------
     query_combined = {
         "flow_state": DisbursementStatus.DISBURSED.value,
+        "is_active": True,
         "$or": [
             {
                 "quotas": {
@@ -115,7 +114,10 @@ def check_late_quotas() -> dict:
         ]
     }
     quota_info = DisbursementsModel._get_collection().update_many(
-        {"flow_state": DisbursementStatus.DISBURSED.value},
+        {
+            "flow_state": DisbursementStatus.DISBURSED.value,
+            "is_active": True
+        },
         {"$set": {"quotas.$[quota].is_late": 1}},
         array_filters=[array_filters_combined]
     )
@@ -223,7 +225,6 @@ def generate_extract_information_by_client() -> dict:
         if not quotas:
             continue
 
-        # 2022-06-24
         generate_extract = list(
             filter(lambda quota: quota['payment_date'] == actual_date, quotas))
         if generate_extract:
@@ -362,7 +363,8 @@ def update_days_lates() -> dict:
     """
     disbursements = DisbursementsModel._get_collection().find({
         "flow_state": DisbursementStatus.DISBURSED.value,
-        "quotas.is_late": 1
+        "quotas.is_late": 1,
+        "is_active": True
     }, {
         "_id": 1,
         "quotas": 1
@@ -864,29 +866,6 @@ def generate_payment_report():
     S3ServiceProvider.put_file(file_path, file, bucket)
     link = S3ServiceProvider.get_link(file, bucket, 500000)
     logger.info(f"AWS file {link}")
-
-
-@shared_task
-def atomatic_payments_waldos():
-    if not environ.get('SEND_PAYMENTS_AUTOMATICALLY', None):
-        return {}
-
-    credit_lines = ["104000604389", "104000000943"]
-    for line in credit_lines:
-        result = PurchaseProcess.get_info(line)
-        debt = int(result.get("resume", {}).get("total", 0))
-        date = str(get_now(False))
-        if debt > 10:
-            payment = {
-                "date": f"{date} 00:00:00",
-                        "amount": f"{debt}",
-                        "reference": str(secrets.randbelow(100000)),
-                        "is_debit": "true",
-                        "provider_id": "6A0DBBCB-004E-4831-BD21-99501C6EBFBA",
-                        "credit_reference": line
-            }
-            PaymentHandler.run(payment)
-            logger.info(f"Linea de credito {line} pago enviado por {debt}")
 
 
 @shared_task

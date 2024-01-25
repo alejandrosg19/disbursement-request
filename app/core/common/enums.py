@@ -182,6 +182,8 @@ class NotificationType(Enum):
 
     ALERT_CREDIT_CREATED = "alert_profile_credit_create"
 
+    BILLING_PAYMENT = "billing_payment"
+
     @staticmethod
     def values():
         return list(map(lambda e: e.value, NotificationType))

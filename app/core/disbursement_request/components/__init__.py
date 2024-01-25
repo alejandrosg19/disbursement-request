@@ -2,7 +2,8 @@ __all__ = (
     'EmailService',
     'SmsService',
     'WebHookService',
-    'NotifyService'
+    'NotifyService',
+    'NotifyBilling'
 )
 from app.core.disbursement_request.components.send_email.services import (
     Service as EmailService
@@ -17,4 +18,7 @@ from app.core.disbursement_request.components.send_webhook.services import (
 
 from app.core.disbursement_request.components.send_notify.services import (
     Service as NotifyService
+)
+from app.core.disbursement_request.components.send_billing.services import (
+    Service as NotifyBilling
 )

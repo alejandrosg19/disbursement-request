@@ -37,3 +37,9 @@ class ErrorReversePayment(Exception):
     def __init__(self, msg):
         self.code = 2003
         self.message = 'Error reverse payment, calculator msg: {}'.format(msg)
+
+
+class InactiveCreditLine(Exception):
+    def __init__(self):
+        self.code = 2003
+        self.message = 'Inactive credit line'
