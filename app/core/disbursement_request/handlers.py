@@ -1059,7 +1059,10 @@ class DisbursementHandler:
             raise CreditLineNotFound
 
         disbursement = DisbursementQuerySet.find(
-            {'credit_line_id': str(credit_line.id)})
+            {
+                'credit_line_id': str(credit_line.id),
+                "is_active": True
+            })
 
         if not disbursement:
             raise DisbursementNotFound
