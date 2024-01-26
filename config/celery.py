@@ -62,11 +62,11 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.disbursement_request.tasks.verify_notify_disbursements_in_arrears',
         'schedule': crontab(minute='*/10')
     },
-    # 'check-notify-applications-close-to-late-or-after': {
-    #     'task': 'app.core.disbursement_request.cron_task'
-    #     '.check_notify_applications_close_to_late_or_after',
-    #     'schedule': crontab(hour=2, minute=0)
-    # },
+    'check-notify-applications-close-to-late-or-after': {
+        'task': 'app.core.disbursement_request.cron_task'
+        '.check_notify_applications_close_to_late_or_after',
+        'schedule': crontab(hour=2, minute=0)
+    },
     'delete_disbursements_and_prepaids_simulated': {
         'task': 'app.core.disbursement_request.tasks'
         '.delete_disbursements_and_prepaids_simulated',
