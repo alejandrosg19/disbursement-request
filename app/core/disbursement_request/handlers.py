@@ -161,7 +161,10 @@ class DisbursementHandler:
                 "calculator_config"][
                     "version_calculator"] = version_calculator
 
-            charges = calculations_config.get("charges", {}, )
+            charges = calculations_config.get("charges", {})
+            if not charges:
+                charges = getattr(product, "charges", {})
+
             disbursement_data[
                 "calculator_config"]["charges"] = charges
 
