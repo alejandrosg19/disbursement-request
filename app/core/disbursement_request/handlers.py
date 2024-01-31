@@ -271,6 +271,9 @@ class DisbursementHandler:
             "numberOfPeriods": constants.get('periodos_constant'),
             "startDate": start_date
         }
+        if calculations_config.get("version_information"):
+            data_to_send["principalAmount"] = constants.get('capital')
+            data_to_send["numberOfPeriods"] = constants.get('periods')
 
         return DisbursementHandler.payment_plan(
             params=params,
