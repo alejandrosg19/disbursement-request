@@ -77,7 +77,7 @@ class CalculateProcess(CalculateProcess):
             "params": constants,
             "charges": self.disbursement.calculator_config.get("charges")
         }
-        self.params["params"]["capital"] = self.disbursement.principal
+        self.params["params"]["capital"] = float(self.disbursement.principal)
         self.params["params"]["init_date"] = self.specific_date
         self.params["params"]["periods"] = self.disbursement.periods
         if self.iva_device:
