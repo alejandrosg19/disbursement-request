@@ -265,7 +265,7 @@ class CreditLinesModel(BaseDocument, Document):
         record = CreditLinesModel.objects(**record).modify(**data)
         if record:
             record = record.reload()
-            NotifyTransaction.notify(record)
+            # NotifyTransaction.notify(record)
         return record
 
     @staticmethod
