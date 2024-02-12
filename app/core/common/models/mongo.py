@@ -736,6 +736,7 @@ class CreditLinesArrearModel(Document):
     date_calculate = DateTimeField()
     credit_line_id = StringField()
     status = StringField()
+    retries = IntField(default=0)
     error = StringField(default="")
     error_date = DateTimeField()
     published = BooleanField(default=False)
