@@ -21,6 +21,8 @@ from app.core.common.enums import (
 from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
+    add_or_substract_time,
+    meta_date,
     parse_date,
     format_mongo_object,
     get_now,
@@ -422,9 +424,19 @@ def notify_disbursements_in_arrears() -> dict:
         logger.info(f"Source value for disbursements in arrears is: {source}")
         return {}
 
+    process_id = "{}-{}".format(
+        'process_credit_lines_arrears',
+        get_now(True)
+    )
+    redis.set(
+        process_id,
+        str({"process_init": get_now(), "process_end": ""}),
+        ex=3600
+    )
     credit_line_ids = DisbursementQuerySet.filter_records(
         {'days_late__gt': 0,
-         'is_active': True},
+         'is_active': True,
+         'flow_state': DisbursementStatus.DISBURSED.value},
         {'credit_line_id'})
 
     set_ids = set([list(dict_id.values())[0] for dict_id in credit_line_ids])
@@ -457,8 +469,35 @@ def verify_notify_disbursements_in_arrears() -> dict:
         "status__in": [
             CreditLinesArrearTypes.PENDING.value,
             CreditLinesArrearTypes.ERROR.value],
-        "published": False
+        "published": False,
+        "created__gte": get_now(True),
+        "created__lt": meta_date(add_or_substract_time(
+            parse_date(get_now()), {"days": 1}, "sum"), True),
+        "retries__lt": 5
     })
+
+    process_id = "{}-{}".format(
+        'process_credit_lines_arrears',
+        get_now(True)
+    )
+
+    if not pending_credit_line_arrear and redis.get(process_id):
+        capturated_time = bytes_to_json(redis.get(process_id))
+        capturated_time['process_end'] = get_now()
+        capturated_time['report_slug'] = environ.get('SOURCE_SEND_EVENT_LAMBDA', '')
+        redis.delete(process_id)
+
+        EventBridgeServiceProvider.put_events(
+            source=capturated_time['report_slug'],
+            detail_type='communications',
+            detail=json.dumps(capturated_time)
+        )
+        msg_log = 'Sent event of credit lines arrears, data to sent: {}'.format(
+            capturated_time
+        )
+        logger.info(msg_log)
+        return
+
     for credit_line_arrear in pending_credit_line_arrear:
         process_disbursements_in_arrears.delay({
             "line_id": credit_line_arrear.get("credit_line_id", None),
@@ -516,7 +555,7 @@ def process_disbursements_in_arrears(data_to_process):
     if not delinquent_disbursements:
         data_update = {
             "status": CreditLinesArrearTypes.PROCESSED.value,
-            "error": "Not days_late found"
+            "error": "Credit line hasn't disbursements in 'request-disbursed' status"
         }
         CreditLinesArrearQuerySet.update(query, data_update)
         return
