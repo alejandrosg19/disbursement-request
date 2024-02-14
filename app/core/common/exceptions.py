@@ -676,3 +676,9 @@ class InstallmentsNotMatch(Exception):
         self.code = 400
         self.message = ('The number of installments does not match'
                         ' the one configured in the disbursement')
+
+
+class AppRequired(Exception):
+    def __init__(self, app):
+        self.code = 411
+        self.message = f"Type of app {app} not found"

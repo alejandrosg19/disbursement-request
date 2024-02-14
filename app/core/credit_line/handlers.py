@@ -41,7 +41,8 @@ from app.core.common.exceptions import (
     NotNumericUid,
     CreditUpdateRequestNotFound,
     CreditUpdateRequestNotAllowed,
-    UpdateRequestTypeInvalid
+    UpdateRequestTypeInvalid,
+    AppRequired
 )
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.enums import NotificationType
@@ -999,13 +1000,61 @@ class CreditLineHandler:
         }
         data = type_apps_allowed.get(app_type, None)
         if not data:
-            return "error"
+            raise AppRequired(app_type)
         return data(params)
 
     @staticmethod
     def credit_lines_constants(params: dict = {}) -> dict:
-        pass
+        return {
+            "data": {
+                "3232332": {
+                    "type": "disbursement",
+                    "configuration": {
+                        "effective_annual_rate": 0.45,
+                        "due_effective_annual_rate": 0.52
+                    }
+                },
+                "6885656": {
+                    "type": "credit_line",
+                    "configuration": {
+                        "effective_annual_rate": 0.50,
+                        "due_effective_annual_rate": 0.1
+                    }
+                }
+            },
+            "pagination": {
+                "count": 1,
+                "lastPage": 1,
+                "perPage": 15,
+                "currentPage": 1,
+                "total": 1
+            }
+        }
 
     @staticmethod
     def disbursements_constants(app_type, params: dict = {}) -> dict:
-        pass
+        return {
+            "data": {
+                "3232332": {
+                    "type": "disbursement",
+                    "configuration": {
+                        "effective_annual_rate": 0.45,
+                        "due_effective_annual_rate": 0.52
+                    }
+                },
+                "6885656": {
+                    "type": "credit_line",
+                    "configuration": {
+                        "effective_annual_rate": 0.50,
+                        "due_effective_annual_rate": 0.1
+                    }
+                }
+            },
+            "pagination": {
+                "count": 1,
+                "lastPage": 1,
+                "perPage": 15,
+                "currentPage": 1,
+                "total": 1
+            }
+        }
