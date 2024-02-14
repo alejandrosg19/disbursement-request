@@ -394,6 +394,7 @@ class CalculateProcess(CalculateProcess):
             json=data,
             headers=CONTENT_TYPE
         )
+        logger.info(f"Envio de pago a url {url_format}: {data}")
         self.result = response.json()
         if response.status_code in [500, 400] or not self.result['data']:
             error = "Error send payment: {} url: {} data send {}".format(
