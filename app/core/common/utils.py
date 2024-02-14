@@ -355,3 +355,11 @@ def merge_dicts(dict_base: dict = {}, dict_to_merge: dict = {}) -> dict:
         elif isinstance(value, dict):
             merge_dicts(dict_base, value)
     return dict_base
+
+
+def validate_tags(tags, tags_to_validate):
+    assigned_tags = {tag["tag"].lower() for tag in tags if tag["assigned"]}
+    for item in tags_to_validate:
+        if item.lower() in assigned_tags:
+            return True
+    return False

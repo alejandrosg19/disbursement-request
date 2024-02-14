@@ -450,3 +450,31 @@ class ExternalApi:
             error = "ExternalApi error {}".format(e)
             logger.error(error)
         return {}
+
+
+class TagApi:
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE,
+    }
+
+    @staticmethod
+    def get_tags(credit_line_uid: str):
+        url_service = recursive_get(
+            settings.SOURCES,
+            'TAGS_SERVICE.get_tags',
+            default=''
+        ).replace("credit_line", credit_line_uid)
+        try:
+            response = requests.get(
+                url=url_service,
+                params={
+                    "assigned": True
+                }
+            )
+            if response.status_code == 200:
+                return response.json().get("data", [])
+            return []
+        except requests.exceptions.RequestException as e:
+            error = "ExternalApi error {}".format(e)
+            logger.error(error)
+            return []

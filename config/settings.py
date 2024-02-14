@@ -91,6 +91,10 @@ SOURCES = {
     "DISPERSION_SERVICE": {
         "get_bank_origen": '{}/api/v1/companies/id_company/banks'.format(
             environ.get('DISPERSION_SERVICE_URL', None))
+    },
+    "TAGS_SERVICE": {
+        "get_tags": '{}/api/v1/tags/references/credit_line/assigned'.format(
+            environ.get('SOURCE_TAGS_SERVICE', None))
     }
 }
 
