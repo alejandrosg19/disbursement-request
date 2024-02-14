@@ -982,3 +982,30 @@ class CreditLineHandler:
         data['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
         return {'uid': credit_line.uuid}
+
+    @staticmethod
+    def applications_constants(app_type, params: dict = {}) -> dict:
+        """_summary_
+
+        Args:
+            params (dict, optional): _description_. Defaults to {}.
+
+        Returns:
+            dict: _description_
+        """
+        type_apps_allowed = {
+            "credit_lines": CreditLineHandler.credit_lines_constants,
+            "disbursements": CreditLineHandler.disbursements_constants
+        }
+        data = type_apps_allowed.get(app_type, None)
+        if not data:
+            return "error"
+        return data(params)
+
+    @staticmethod
+    def credit_lines_constants(params: dict = {}) -> dict:
+        pass
+
+    @staticmethod
+    def disbursements_constants(app_type, params: dict = {}) -> dict:
+        pass
