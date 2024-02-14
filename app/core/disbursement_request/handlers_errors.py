@@ -11,6 +11,15 @@ def handle_exceptions_credit_arrears(function):
         try:
             return function(*args, **kw)
         except Exception as e:
+            field = CreditLinesArrearQuerySet.find({
+                'id': args[0]['process_id']
+            })
+
+            if not field:
+                logger.error("Not found CreditLinesArrear {} for update".format(
+                    args[0]['process_id']
+                ))
+
             query = {
                 "id": args[0]['process_id']
             }
@@ -18,6 +27,7 @@ def handle_exceptions_credit_arrears(function):
                 "status": CreditLinesArrearTypes.ERROR.value,
                 "error": str(e),
                 "error_date": parse_date(get_now(False), False),
+                "retries": int(field[0].get('retries', 0)) + 1
             }
             CreditLinesArrearQuerySet.update(query, data_update)
     return wrapper
