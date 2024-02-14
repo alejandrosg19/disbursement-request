@@ -466,7 +466,10 @@ class TagApi:
         ).replace("credit_line", credit_line_uid)
         try:
             response = requests.get(
-                url=url_service
+                url=url_service,
+                params={
+                    "assigned": True
+                }
             )
             if response.status_code == 200:
                 return response.json().get("data", [])
