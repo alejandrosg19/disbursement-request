@@ -358,9 +358,13 @@ def format_quotas_calculator(quota: dict, number: int, init_date: str) -> dict:
 
     # load charges simulator
     capital_charges = items["capital"]["charges"]
+    single_quota["charges_taxes"] = {
+        "tax_value": 0
+    }
     for name_charge, value_charge in capital_charges.items():
         single_quota["charges"][name_charge] = value_charge["total"]
-
+        single_quota["charges_taxes"]["tax_value"] += value_charge.get(
+            "tax_value", 0)
     return single_quota
 
 
