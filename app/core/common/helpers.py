@@ -358,9 +358,13 @@ def format_quotas_calculator(quota: dict, number: int, init_date: str) -> dict:
 
     # load charges simulator
     capital_charges = items["capital"]["charges"]
+    single_quota["charges_taxes"] = {
+        "tax_value": 0
+    }
     for name_charge, value_charge in capital_charges.items():
         single_quota["charges"][name_charge] = value_charge["total"]
-
+        single_quota["charges_taxes"]["tax_value"] += value_charge.get(
+            "tax_value", 0)
     return single_quota
 
 
@@ -413,15 +417,3 @@ def get_calculator_version(disbursements: list) -> str:
         )
 
     return version_calculator
-
-
-def get_value_charges(quota: list, taxes_to_find: list) -> dict:
-    charges = quota.get("items", {}).get("capital", {}).get("charges", {})
-    data_return = {}
-    for _, charge_info in charges.items():
-        for tax in taxes_to_find:
-            if tax in charge_info:
-                if tax not in data_return:
-                    data_return[tax] = 0
-                data_return[tax] += charge_info[tax]
-    return data_return
