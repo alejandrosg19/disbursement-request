@@ -19,8 +19,7 @@ from app.core.common.enums import DisbursementStatus
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.helpers import (
     get_base_records,
-    validate_keys_in_dict,
-    get_value_charges
+    validate_keys_in_dict
 )
 from app.core.common.infraestructure.queryset import (
     ProductsQuerySet,
@@ -211,18 +210,16 @@ class DisbursementHandler:
             endpoint=ResourcesCalculator.PAYMENT_PLAN.value,
             iva_device=iva_device
         )
-        charges_resume = {}
         _ = calculate_instance.process()
         payment_plan = calculate_instance.payment_plan()
 
         if not payment_plan:
-            payment_plan = calculate_instance.result['payment_plan']
-            taxes_to_sum = ["tax_value"]
-            for quota in payment_plan:
-                taxes = get_value_charges(quota, taxes_to_sum)
-                for tax in taxes_to_sum:
-                    charges_resume[tax] = charges_resume.get(
-                        tax, 0) + taxes.get(tax, 0)
+            payment_plan_info = calculate_instance.get_quotas(True)
+            payment_plan = []
+            for quota in payment_plan_info:
+                quota_format = quota.get("raw_object", {})
+                quota_format["charges_taxes"] = quota.get("charges_taxes", {})
+                payment_plan.append(quota_format)
         # Search prepaids______________________________________
         prepaids = PrepaidQuerySet.find(
             {'disbursement_id': str(disbursement_update['id'])})
@@ -230,8 +227,7 @@ class DisbursementHandler:
         return {
             'prepaids': prepaids.get('items', {}).get('prepaid', []),
             'calculator_config': disbursement_data["calculator_config"]["constants"],
-            'payment_plan': payment_plan,
-            'charges_resume': charges_resume
+            'payment_plan': payment_plan
         }
 
     @staticmethod
