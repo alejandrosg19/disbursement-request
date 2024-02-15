@@ -218,7 +218,7 @@ class DisbursementHandler:
             payment_plan_info = calculate_instance.get_quotas(True)
             payment_plan = []
             for quota in payment_plan_info:
-                quota_format = quota["raw_object"]
+                quota_format = quota.get("raw_object", {})
                 quota_format["charges_taxes"] = quota.get("charges_taxes", {})
                 payment_plan.append(quota_format)
         # Search prepaids______________________________________
