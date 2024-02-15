@@ -417,15 +417,3 @@ def get_calculator_version(disbursements: list) -> str:
         )
 
     return version_calculator
-
-
-def get_value_charges(quota: list, taxes_to_find: list) -> dict:
-    charges = quota.get("items", {}).get("capital", {}).get("charges", {})
-    data_return = {}
-    for _, charge_info in charges.items():
-        for tax in taxes_to_find:
-            if tax in charge_info:
-                if tax not in data_return:
-                    data_return[tax] = 0
-                data_return[tax] += charge_info[tax]
-    return data_return
