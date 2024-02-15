@@ -1,6 +1,7 @@
 from os import environ
 import uuid
 from first import first
+from config import settings
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import get_now, format_mongo_object, format_value
 from app.core.common.infraestructure.credit_process import CreditProccess
@@ -1001,38 +1002,51 @@ class CreditLineHandler:
         data = type_apps_allowed.get(app_type, None)
         if not data:
             raise AppRequired(app_type)
-        return data(params)
+
+        query_params = {}
+        for key, value in params.items():
+            if key not in settings.PARAMS_PAGINATOR:
+                query_params[key] = value
+
+        query = {}
+        for key, value in params.items():
+            if key in ["uuid", "uid", "credit_line_uid"]:
+                query[key] = value
+        return data(params, query)
 
     @staticmethod
-    def credit_lines_constants(params: dict = {}) -> dict:
-        return {
-            "data": {
-                "3232332": {
-                    "type": "disbursement",
-                    "configuration": {
-                        "effective_annual_rate": 0.45,
-                        "due_effective_annual_rate": 0.52
-                    }
-                },
-                "6885656": {
-                    "type": "credit_line",
-                    "configuration": {
-                        "effective_annual_rate": 0.50,
-                        "due_effective_annual_rate": 0.1
-                    }
-                }
-            },
-            "pagination": {
-                "count": 1,
-                "lastPage": 1,
-                "perPage": 15,
-                "currentPage": 1,
-                "total": 1
+    def credit_lines_constants(query_params: dict, query: dict = {}) -> dict:
+        print(query)
+        info = CreditLinesQuerySet.find_and_return_paginator(
+            query_params,
+            query
+        )
+        data_credit_line = {}
+        for credit_line in info["credit_lines"]:
+            credit_request = CreditRequestQuerySet.find({
+                "code": credit_line.credit_request_id
+            })
+            data_credit_line[credit_line.uid] = {
+                "type": "credit_line",
+                "configuration": credit_request.product_config.get("charges", {})
             }
+            disbursements = DisbursementQuerySet.find_all({
+                "is_active": True,
+                "credit_line_id": str(credit_line.id)
+            })
+            for disbursement in disbursements:
+                data_credit_line[disbursement.uid] = {
+                    "type": "disbursement",
+                    "configuration": disbursement.calculator_config.get(
+                        "charges", {})
+                }
+        return {
+            "data": data_credit_line,
+            "pagination": info["pagination"]
         }
 
     @staticmethod
-    def disbursements_constants(app_type, params: dict = {}) -> dict:
+    def disbursements_constants(params: dict = {}) -> dict:
         return {
             "data": {
                 "3232332": {
