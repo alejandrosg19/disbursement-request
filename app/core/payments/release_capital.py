@@ -171,7 +171,7 @@ class ReleaseCapital:
         for quota in quotas:
             quota = dict(quota)
             remain = paid_capital - float(quota['charges']['capital'])
-            if quota['is_late'] != 0 and (remain + value_to_consider_paid) > 0:
+            if quota['is_late'] != 0 and (remain + value_to_consider_paid) >= 0:
                 quota = self.set_late(quota, last_payment_date, False)
                 quotas_paid.append(quota)
 
