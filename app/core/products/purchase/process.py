@@ -40,7 +40,6 @@ from app.core.common.calculate_process import (
 )
 from app.core.common.exceptions import (
     ContactNotFound,
-    CreditLineNotFound,
     InvalidFormatDate,
     PaymentRequestNotFound
 )
@@ -82,7 +81,7 @@ class PurchaseProcess:
         })
 
         if not credit_line:
-            raise CreditLineNotFound
+            return
 
         contact, product, _ = get_base_records({
             'contactId': credit_line.contact_id,
