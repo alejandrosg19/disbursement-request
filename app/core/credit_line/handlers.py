@@ -8,6 +8,7 @@ from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
     CreditLinesRequestStatus,
+    DisbursementStatus,
     TypesCredit,
     CreditLinesRequestsType
 )
@@ -1003,23 +1004,49 @@ class CreditLineHandler:
         if not data:
             raise AppRequired(app_type)
 
+        base_disbursement_query = {
+            "is_active": True,
+            "flow_state__in": [
+                DisbursementStatus.INIT.value,
+                DisbursementStatus.READY_TO_DISBURSE.value,
+                DisbursementStatus.DISBURSED.value
+            ],
+            "concept__nin": "simulate_disbursement"
+        }
+
         query_params = {}
+        general_keys = {}
         for key, value in params.items():
-            if key not in settings.PARAMS_PAGINATOR:
+            if key in settings.PARAMS_PAGINATOR:
                 query_params[key] = value
 
-        query = {}
-        for key, value in params.items():
-            if key in ["uuid", "uid", "credit_line_uid"]:
-                query[key] = value
-        return data(params, query)
+            if key in ["uuid", "uid"]:
+                general_keys[key] = value
+
+            if key in ["credit_line_id"]:
+                base_disbursement_query[key] = value
+
+        return data(params, general_keys, base_disbursement_query)
 
     @staticmethod
-    def credit_lines_constants(query_params: dict, query: dict = {}) -> dict:
-        print(query)
+    def credit_lines_constants(
+        query_params: dict,
+        credit_line_query: dict = {},
+        base_disbursement_query: dict = {}
+    ) -> dict:
+        """_summary_
+
+        Args:
+            query_params (dict): _description_
+            query (dict, optional): _description_. Defaults to {}.
+            disbursement_query (dict, optional): _description_. Defaults to {}.
+
+        Returns:
+            dict: _description_
+        """
         info = CreditLinesQuerySet.find_and_return_paginator(
             query_params,
-            query
+            credit_line_query
         )
         data_credit_line = {}
         for credit_line in info["credit_lines"]:
@@ -1030,10 +1057,9 @@ class CreditLineHandler:
                 "type": "credit_line",
                 "configuration": credit_request.product_config.get("charges", {})
             }
-            disbursements = DisbursementQuerySet.find_all({
-                "is_active": True,
-                "credit_line_id": str(credit_line.id)
-            })
+            base_disbursement_query["credit_line_id"] = str(credit_line.id)
+            disbursements = DisbursementQuerySet.find_all(
+                base_disbursement_query)
             for disbursement in disbursements:
                 data_credit_line[disbursement.uid] = {
                     "type": "disbursement",
@@ -1046,29 +1072,34 @@ class CreditLineHandler:
         }
 
     @staticmethod
-    def disbursements_constants(params: dict = {}) -> dict:
-        return {
-            "data": {
-                "3232332": {
-                    "type": "disbursement",
-                    "configuration": {
-                        "effective_annual_rate": 0.45,
-                        "due_effective_annual_rate": 0.52
-                    }
-                },
-                "6885656": {
-                    "type": "credit_line",
-                    "configuration": {
-                        "effective_annual_rate": 0.50,
-                        "due_effective_annual_rate": 0.1
-                    }
-                }
-            },
-            "pagination": {
-                "count": 1,
-                "lastPage": 1,
-                "perPage": 15,
-                "currentPage": 1,
-                "total": 1
+    def disbursements_constants(
+        query_params: dict,
+        query: dict = {},
+        disbursement_query: dict = {}
+    ) -> dict:
+        """_summary_
+
+        Args:
+            query_params (dict): _description_
+            query (dict): _description_
+            disbursement_query (dict): _description_
+
+        Returns:
+            dict: _description_
+        """
+        data_disbursement = {}
+        query.update(disbursement_query)
+        info = DisbursementQuerySet.find_and_return_paginator(
+            query_params,
+            query
+        )
+        for disbursement in info["disbursements"]:
+            data_disbursement[disbursement.uid] = {
+                "type": "disbursement",
+                "configuration": disbursement.calculator_config.get(
+                    "charges", {})
             }
+        return {
+            "data": data_disbursement,
+            "pagination": info["pagination"]
         }
