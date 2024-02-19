@@ -1011,7 +1011,9 @@ class CreditLineHandler:
                 DisbursementStatus.READY_TO_DISBURSE.value,
                 DisbursementStatus.DISBURSED.value
             ],
-            "concept__nin": "simulate_disbursement"
+            "concept__nin": "simulate_disbursement",
+            "calculator_config__version_calculator__exists": True,
+            "calculator_config__version_calculator__ne": {}
         }
 
         query_params = {}
@@ -1060,8 +1062,9 @@ class CreditLineHandler:
             base_disbursement_query["credit_line_id"] = str(credit_line.id)
             disbursements = DisbursementQuerySet.find_all(
                 base_disbursement_query)
+            data_credit_line[credit_line.uid]["disbursements"] = {}
             for disbursement in disbursements:
-                data_credit_line[disbursement.uid] = {
+                data_credit_line[credit_line.uid]["disbursements"] = {
                     "type": "disbursement",
                     "configuration": disbursement.calculator_config.get(
                         "charges", {})
