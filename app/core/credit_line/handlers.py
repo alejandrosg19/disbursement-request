@@ -1046,6 +1046,7 @@ class CreditLineHandler:
         Returns:
             dict: _description_
         """
+        credit_line_query["is_active"] = True
         info = CreditLinesQuerySet.find_and_return_paginator(
             query_params,
             credit_line_query
