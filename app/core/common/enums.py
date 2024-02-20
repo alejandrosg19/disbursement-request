@@ -255,6 +255,7 @@ class VersionsCalculator(Enum):
     LINERU_LITE = "demo"
     WALDOS_MOTOS = "waldos_motos"
     PLURALL = "plurall"
+    CREDITOO = "creditoo"
 
     @staticmethod
     def values():
