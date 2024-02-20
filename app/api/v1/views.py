@@ -42,7 +42,6 @@ from app.api.v1.serializers.disbursements import (
     DisbursementAmountToPayResponseSerializer,
     DisbursementAmountToPaySerializer,
     DisbursementBankInfoResponseSerializer,
-    DisbursementForgiveResponseSerializer,
     DisbursementIsActiveResponseSerializer,
     DisbursementIsOpenResponseSerializer,
     DisbursementPaymentResponseSerializer,
@@ -943,35 +942,6 @@ class DisbursementPrepaidView:
             payments = DisbursementHandler.create_or_update_prepaid(
                 params,
                 data
-            )
-            response.status = falcon.HTTP_200
-            response.media = {
-                "data": payments,
-            }
-        except Exception as e:
-            format_error(e, response)
-
-
-class DisbursementForgiveView:
-    @api.validate(
-        resp=Response(
-            HTTP_200=DisbursementForgiveResponseSerializer,
-            HTTP_403=None
-        ), tags=['Disbursement']
-    )
-    def on_post(self, request, response, contact_id, disbursement_id):
-        """
-        Forgive disbursement if it is paid
-        """
-        data = request.params
-        params = {
-            'contactId': contact_id,
-            'disbursedId': disbursement_id,
-            'params': data,
-        }
-        try:
-            payments = DisbursementHandler.forgive_disbursement(
-                params,
             )
             response.status = falcon.HTTP_200
             response.media = {

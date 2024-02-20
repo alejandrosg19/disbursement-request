@@ -12,10 +12,10 @@ from constants_and_utils.utils.helpers import recursive_get
 from .handling_exceptions import handle_exceptions_payments
 from app.core.payments.event_notification import EventNotification
 from app.core.common.enums import ReleaseCapital as EnumReleaseCapital
+from app.core.disbursement_request.handlers import DisbursementHandler
 from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.utils import (
-    get_now, parse_date,
-    bytes_to_json
+    get_now, parse_date
 )
 from app.core.common.exceptions import (
     CreditLineNotFound,
@@ -23,7 +23,7 @@ from app.core.common.exceptions import (
 )
 from app.core.disbursement_request.helpers import (
     check_ordinary_or_rotative_credit,
-    get_capital_paid
+    get_capital_paid_from_calc
 )
 from app.core.common.infraestructure.queryset import (
     CreditLinesQuerySet,
@@ -64,15 +64,28 @@ class ReleaseCapital:
             payments = self.get_disbursement_payments(disbursement)
 
             if not payments:
-                continue
+                logger.error("Release capital, payments not found disbursement: {}".format(
+                     disbursement['uid']))
+
+            last_payments = payments[-1]
 
             if not isinstance(payments, list):
                 continue
 
-            paid_capital_disbursement = get_capital_paid(payments)
+            disbursement_debt = DisbursementHandler.disbursement_calculator_object({
+                "disbursement": disbursement['uid'],
+                "date":  last_payments['date_at']
+            })
+            data_from_debt = disbursement_debt[1].get('response', []).get('data', [])
+            paid_capital_disbursement = get_capital_paid_from_calc(
+                data_from_debt.get('payment', []).get(disbursement['uuid'], []))
+
             paid_capital += paid_capital_disbursement
-            last_payments = payments[-1]
-            self.close_disbursement_if_apply(disbursement, last_payments)
+            self.close_disbursement_if_apply(
+                disbursement,
+                data_from_debt.get('total', {})['0'],
+                last_payments['date_at']
+            )
             self.update_disbursement_quotas(disbursement, last_payments,
                                             paid_capital_disbursement)
             late_quota = self.update_late_days(disbursement)
@@ -119,11 +132,10 @@ class ReleaseCapital:
         return payments
 
     def close_disbursement_if_apply(self, disbursement: object,
-                                    last_payments: dict):
-        meta_calculate = PaymentsQuerySet \
-            .get_meta(last_payments['meta_calculate'])
-        meta_calculate = bytes_to_json(meta_calculate)
-        total_remain = meta_calculate['todayToPay']['total']
+                                    debt_disbursement: dict,
+                                    date_close_disbursement: str):
+
+        total_remain = debt_disbursement['daypay']['total']
         if total_remain > int(os.environ.get("CAPITAL_TOLERANCE_VALUE", 10)):
             return
 
@@ -133,7 +145,7 @@ class ReleaseCapital:
         data_to_update = {
             'is_active': False,
             'updated_at': get_now(),
-            'closed_at': last_payments['date_at']
+            'closed_at': date_close_disbursement
         }
 
         disbursement = DisbursementQuerySet.update(record, data_to_update)
