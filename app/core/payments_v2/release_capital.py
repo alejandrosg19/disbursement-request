@@ -138,9 +138,16 @@ class ReleaseCapital:
             self.pay_disbursement(disbursement)
 
     def pay_disbursement(self, disbursement: object):
+        record = {
+            'id': disbursement.id
+        }
+        data = {
+            'is_active': False,
+            'updated_at': get_now()
+        }
+        disbursement = DisbursementQuerySet.update(record, data)
         data = {
             'reason': 'payments completed',
-            'is_active': False,
             'updated_at': get_now(),
             'closed_at': get_now(),
             'days_late': 0

@@ -392,6 +392,7 @@ class StorePayment:
         response, code = self.info_cal.send_payments(data_payment)
 
         if code != 200:
+            logger.error(response)
             raise ErrorSendingPayment(response.text)
 
         self.payment_sent = payment
@@ -442,7 +443,8 @@ class StorePayment:
 
         # Store answer calculator in meta_calculate____________________________
         total_credit_disbursement = (
-            list(filter(lambda x: x.get('uid', 0) == disbursement_id, self.values_to_pay))[0]['total_credit']
+            list(filter(lambda x: x.get('uid', 0) == disbursement_id,
+                 self.values_to_pay))[0]['total_credit']
         )
         meta_calculate["responseCalculator"] = response_calculator
         meta_calculate['todayToPay'] = {}
