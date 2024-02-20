@@ -10,6 +10,7 @@ from app.core.common.calculate_process.plurall import CalculateProcess as Plural
 from .default_calculator import CalculateProcess as DefaultCalculator
 from .movistar_calculator import CalculateProcess as MovistarCalculator
 from .demo_calculator import CalculateProcess as DemoCalculator
+from .creditoo import CalculateProcess as CreditooCalculator
 from .waldos_motos import CalculateProcess as WaldosMotosCalculator
 from app.core.common.infraestructure.queryset import PrepaidQuerySet
 from app.core.common.enums import VersionsCalculator, ResourcesCalculator
@@ -25,7 +26,8 @@ class CalculateProcess():
             VersionsCalculator.MOVISTAR.value: MovistarCalculator,
             VersionsCalculator.LINERU_LITE.value: DemoCalculator,
             VersionsCalculator.WALDOS_MOTOS.value: WaldosMotosCalculator,
-            VersionsCalculator.PLURALL.value: PlurallCalculator
+            VersionsCalculator.PLURALL.value: PlurallCalculator,
+            VersionsCalculator.CREDITOO.value: CreditooCalculator
         }
 
         args["source"] = self.source

@@ -1,12 +1,14 @@
 from os import environ
 import uuid
 from first import first
+from config import settings
 from app.core.common.helpers import get_base_records
 from app.core.common.utils import get_now, format_mongo_object, format_value
 from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.enums import (
     CreditLineStatus,
     CreditLinesRequestStatus,
+    DisbursementStatus,
     TypesCredit,
     CreditLinesRequestsType
 )
@@ -41,7 +43,8 @@ from app.core.common.exceptions import (
     NotNumericUid,
     CreditUpdateRequestNotFound,
     CreditUpdateRequestNotAllowed,
-    UpdateRequestTypeInvalid
+    UpdateRequestTypeInvalid,
+    AppRequired
 )
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.enums import NotificationType
@@ -982,3 +985,125 @@ class CreditLineHandler:
         data['updated_at'] = get_now()
         CreditLinesQuerySet.update({'uuid': credit_line.uuid}, data)
         return {'uid': credit_line.uuid}
+
+    @staticmethod
+    def applications_constants(app_type, params: dict = {}) -> dict:
+        """_summary_
+
+        Args:
+            params (dict, optional): _description_. Defaults to {}.
+
+        Returns:
+            dict: _description_
+        """
+        type_apps_allowed = {
+            "credit_lines": CreditLineHandler.credit_lines_constants,
+            "disbursements": CreditLineHandler.disbursements_constants
+        }
+        data = type_apps_allowed.get(app_type, None)
+        if not data:
+            raise AppRequired(app_type)
+
+        base_disbursement_query = {
+            "is_active": True,
+            "flow_state__in": [
+                DisbursementStatus.INIT.value,
+                DisbursementStatus.READY_TO_DISBURSE.value,
+                DisbursementStatus.DISBURSED.value
+            ],
+            "concept__nin": "simulate_disbursement",
+            "calculator_config__version_calculator__exists": True,
+            "calculator_config__version_calculator__ne": {}
+        }
+
+        query_params = {}
+        general_keys = {}
+        for key, value in params.items():
+            if key in settings.PARAMS_PAGINATOR:
+                query_params[key] = value
+
+            if key in ["uuid", "uid"]:
+                general_keys[key] = value
+
+            if key in ["credit_line_id"]:
+                base_disbursement_query[key] = value
+
+        return data(params, general_keys, base_disbursement_query)
+
+    @staticmethod
+    def credit_lines_constants(
+        query_params: dict,
+        credit_line_query: dict = {},
+        base_disbursement_query: dict = {}
+    ) -> dict:
+        """_summary_
+
+        Args:
+            query_params (dict): _description_
+            query (dict, optional): _description_. Defaults to {}.
+            disbursement_query (dict, optional): _description_. Defaults to {}.
+
+        Returns:
+            dict: _description_
+        """
+        credit_line_query["is_active"] = True
+        info = CreditLinesQuerySet.find_and_return_paginator(
+            query_params,
+            credit_line_query
+        )
+        data_credit_line = {}
+        for credit_line in info["credit_lines"]:
+            credit_request = CreditRequestQuerySet.find({
+                "code": credit_line.credit_request_id
+            })
+            data_credit_line[credit_line.uid] = {
+                "type": "credit_line",
+                "configuration": credit_request.product_config.get("charges", {})
+            }
+            base_disbursement_query["credit_line_id"] = str(credit_line.id)
+            disbursements = DisbursementQuerySet.find_all(
+                base_disbursement_query)
+            data_credit_line[credit_line.uid]["disbursements"] = {}
+            for disbursement in disbursements:
+                data_credit_line[credit_line.uid]["disbursements"] = {
+                    "type": "disbursement",
+                    "configuration": disbursement.calculator_config.get(
+                        "charges", {})
+                }
+        return {
+            "data": data_credit_line,
+            "pagination": info["pagination"]
+        }
+
+    @staticmethod
+    def disbursements_constants(
+        query_params: dict,
+        query: dict = {},
+        disbursement_query: dict = {}
+    ) -> dict:
+        """_summary_
+
+        Args:
+            query_params (dict): _description_
+            query (dict): _description_
+            disbursement_query (dict): _description_
+
+        Returns:
+            dict: _description_
+        """
+        data_disbursement = {}
+        query.update(disbursement_query)
+        info = DisbursementQuerySet.find_and_return_paginator(
+            query_params,
+            query
+        )
+        for disbursement in info["disbursements"]:
+            data_disbursement[disbursement.uid] = {
+                "type": "disbursement",
+                "configuration": disbursement.calculator_config.get(
+                    "charges", {})
+            }
+        return {
+            "data": data_disbursement,
+            "pagination": info["pagination"]
+        }
