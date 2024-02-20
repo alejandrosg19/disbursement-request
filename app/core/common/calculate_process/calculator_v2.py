@@ -7,6 +7,7 @@ from app.core.common.exceptions import CalculatorError
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.utils import add_or_substract_time, long_date
 from app.core.common.calculate_process.default_calculator import CalculateProcess
+from app.core.common.enums import VersionsCalculator
 from app.core.common.handler_errors.payment_plan import handle_exceptions_payment_plan
 from app.core.common.utils import (
     merge_dicts,
@@ -80,8 +81,15 @@ class CalculateProcess(CalculateProcess):
         self.params["params"]["capital"] = float(self.disbursement.principal)
         self.params["params"]["init_date"] = self.specific_date
         self.params["params"]["periods"] = self.disbursement.periods
+        self.params["params"]["additional_config"] = getattr(
+            self.product,
+            "additional_config", {})
         if self.iva_device:
             self.params["params"]["other_capitals"] = self.product.other_capitals
+
+        if self.calculator_name.lower() == VersionsCalculator.CREDITOO.value:
+            self.params["params"]["payment_day"] = self.specific_date.split(
+                "-")[-1]
 
     def _end_of_day(self):
         return '{} 23:59:59'.format(self.specific_date)
