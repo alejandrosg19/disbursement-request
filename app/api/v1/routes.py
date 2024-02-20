@@ -10,7 +10,6 @@ from .views import DisbursementBankInfoView
 from .views import DisbursementPrepaidView
 from .views import CompaniesDisbuersementsView
 from .views import CompaniesDisbuersementsByStateView
-from .views import DisbursementForgiveView
 from .views import FindOrCreateContactView
 from .views import PaymentsView
 from .views import ExternalIntegrationView
@@ -151,9 +150,6 @@ routes = {
     },
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'prepaid': DisbursementPrepaidView(),
-
-    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
-    'forgive': DisbursementForgiveView(),
 
     '/api/v1/disbursement/{disbursment_uid}/{date}': {
         'view': DisbursementView(),

@@ -37,6 +37,13 @@ def get_capital_paid(payments: list) -> float:
     return capital_paid
 
 
+def get_capital_paid_from_calc(amortized_payments: list) -> float:
+    capital_paid = 0
+    if amortized_payments:
+        capital_paid = sum(float(pay.get('capital', 0).get('cascade', 0)) for pay in amortized_payments.values())
+    return capital_paid
+
+
 def check_ordinary_or_rotative_credit(allow_capital_reuse: bool,
                                       balance: float,
                                       amount_enabled: float,
