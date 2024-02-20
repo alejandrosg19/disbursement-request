@@ -220,6 +220,10 @@ routes = {
         'view': CreditLineView(),
         'suffix': 'update_request_apply'
     },
+    '/api/v1/applications_constants/type/{app_type}': {
+        'view': CreditLineView(),
+        'suffix': 'applications_constants'
+    },
     # Product
     '/api/contacts/{contact_id}/product/{product_id}/'
     'contact_calculate': ApplicationPaymentPlanView(),
