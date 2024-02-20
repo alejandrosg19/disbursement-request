@@ -1575,13 +1575,12 @@ class TaskView:
         except Exception as e:
             format_error(e, response)
 
-    def on_put_remove_redis_key(self, request, response):
+    def on_put_remove_redis_key(self, _, response, credit_line_id):
         """
         Run task
         """
-        data = request.params if request.params else {}
         try:
-            result = TasksHandler.delete_redis_key(data)
+            result = TasksHandler.delete_redis_key(credit_line_id)
             response.status = falcon.HTTP_200
             response.media = result
         except Exception as e:

@@ -60,7 +60,7 @@ routes = {
         'view': TaskView(),
         'suffix': 'get_redis'
     },
-    '/api/v1/delete_redis/{redis_key}': {
+    '/api/v1/delete_redis/{credit_line_id}': {
         'view': TaskView(),
         'suffix': 'remove_redis_key'
     },
