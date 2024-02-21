@@ -47,12 +47,10 @@ class NotifyTransaction:
             )
 
             # Do not send delinquent lines of credit, all others are sent.
-            if (not (data.get('state') == CreditLineStatus.ALLOWED.value and data.get('is_blocked'))):
-                detail_notify_transaction = (
-                    settings.DETAIL_NOTIFY_TRANSACTION.get('line_paid') if
-                    data.get('state') == CreditLineStatus.PAID.value else
-                    settings.DETAIL_NOTIFY_TRANSACTION.get('line_deleted')
-                )
+            if data.get('state') == CreditLineStatus.PAID.value:
+                detail_notify_transaction = settings.DETAIL_NOTIFY_TRANSACTION.get('line_paid')
+            elif data.get('deleted_at'):
+                detail_notify_transaction = settings.DETAIL_NOTIFY_TRANSACTION.get('line_deleted')
 
         if contract_name == "DisbursementsModel":
             if not data.get("contact_id", None) or not data.get(
