@@ -1057,16 +1057,16 @@ class CreditLineHandler:
                 "code": credit_line.credit_request_id
             })
             data_credit_line[credit_line.uid] = {
-                "type": "credit_line",
+                "type": "credit_lines",
                 "configuration": credit_request.product_config.get("charges", {})
             }
             base_disbursement_query["credit_line_id"] = str(credit_line.id)
             disbursements = DisbursementQuerySet.find_all(
                 base_disbursement_query)
-            data_credit_line[credit_line.uid]["disbursements"] = {}
             for disbursement in disbursements:
-                data_credit_line[credit_line.uid]["disbursements"] = {
-                    "type": "disbursement",
+                data_credit_line[disbursement.uid] = {
+                    "uid": disbursement.uid,
+                    "type": "disbursements",
                     "configuration": disbursement.calculator_config.get(
                         "charges", {})
                 }
@@ -1099,7 +1099,7 @@ class CreditLineHandler:
         )
         for disbursement in info["disbursements"]:
             data_disbursement[disbursement.uid] = {
-                "type": "disbursement",
+                "type": "disbursements",
                 "configuration": disbursement.calculator_config.get(
                     "charges", {})
             }
