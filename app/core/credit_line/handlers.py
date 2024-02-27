@@ -29,6 +29,7 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.exceptions import (
     ContactNotFound,
+    CreditRequestNotFound,
     ProductNotFound,
     CreditLineExist,
     InvalidAmount,
@@ -1056,6 +1057,9 @@ class CreditLineHandler:
             credit_request = CreditRequestQuerySet.find({
                 "code": credit_line.credit_request_id
             })
+            if not credit_request:
+                raise CreditRequestNotFound(credit_line.credit_request_id)
+
             data_credit_line[credit_line.uid] = {
                 "type": "credit_lines",
                 "configuration": credit_request.product_config.get("charges", {})
