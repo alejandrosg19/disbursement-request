@@ -123,6 +123,17 @@ def format_product_name(product_name: str):
     return product_name
 
 
+def get_quotas_late(quotas: dict):
+    quotas_late = []
+    count_quotas_late = 0
+    for quota in quotas:
+        if quota.get("is_late", None) == 1:
+            quotas_late.append(quota)
+            count_quotas_late += 1
+
+    return count_quotas_late, quotas_late
+
+
 class Paginator:
     def __init__(self,
                  object_list: list,

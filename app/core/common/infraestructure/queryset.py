@@ -19,7 +19,8 @@ from app.core.common.models.mongo import (
     TmpDataLinesPublish,
     UpdateCreditRequestModel,
     TemplateModel,
-    TrackingModel
+    TrackingModel,
+    ClientCloseToArrear
 )
 from app.core.common.models.mysql import (
     Payments,
@@ -780,3 +781,17 @@ class TrackingQuerySet:
     @staticmethod
     def save_record(data):
         return TrackingModel.save_record(data)
+
+
+class ClientCloseToArrearQuerySet:
+    @staticmethod
+    def save_record(data):
+        return ClientCloseToArrear.save_record(data)
+
+    @staticmethod
+    def find(query):
+        return ClientCloseToArrear.find(query)
+
+    @staticmethod
+    def update(query, data):
+        return ClientCloseToArrear.update(query, data)

@@ -1243,3 +1243,43 @@ class TrackingModel(BaseDocument, Document):
         record = TrackingModel(**data)
         record.save()
         return record
+
+
+class ClientCloseToArrear(Document):
+    created_at = DateTimeField(default=datetime.datetime.utcnow)
+    list_date = DateTimeField()
+    document = StringField()
+    full_name = StringField()
+    phone = StringField()
+    email = StringField()
+    date_disbursed = DateTimeField()
+    disbursement_amount = FloatField()
+    credit_line = StringField()
+    days_left_to_expire = IntField()
+    due_date_quota = DateTimeField()
+    value_due_quota = FloatField()
+    number_quota_late = IntField()
+    total_quotas = IntField()
+    debt_to_date = FloatField()
+    meta = {
+        'indexes': [
+            {'fields': ['created_at'],
+                'expireAfterSeconds': TIME_EXPIRE_TMP_DATA_CREDIT_LINES}
+        ]
+    }
+
+    @staticmethod
+    def save_record(data):
+        record = ClientCloseToArrear(**data)
+        record.save()
+        return record
+
+    @staticmethod
+    def find(query):
+        record = ClientCloseToArrear.objects.filter(**query).all()
+        return [format_mongo_object(line) for line in record]
+
+    @staticmethod
+    def update(query, data):
+        record = ClientCloseToArrear.objects(**query).modify(**data)
+        return record
