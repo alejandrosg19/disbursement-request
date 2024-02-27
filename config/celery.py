@@ -80,6 +80,10 @@ celery_app.conf.beat_schedule = {
         'task': 'app.core.disbursement_request.tasks.send_notify_users',
         'schedule': crontab(hour=0, minute=55)
     },
+    'notify_app_about_to_arrear': {
+        'task': 'app.core.disbursement_request.tasks.notify_app_about_to_arrear',
+        'schedule': crontab(hour=2, minute=30)
+    },
     'release_capital_after_payment': {
         'task': 'app.core.payments.tasks.release_capital_after_payment',
         'schedule': crontab()
