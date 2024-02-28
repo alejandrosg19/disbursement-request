@@ -7,19 +7,26 @@ from datetime import timedelta, datetime
 from operator import itemgetter
 from bson.objectid import ObjectId
 from config import settings, logger, redis
+from app.core.common.services import StpApi
+from app.core.common.utils import bytes_to_json
 from app.core.common.enums import ReferenceTypes
+from app.core.common.services import MsExtractsApi
 from app.core.common.helpers import get_base_records
 from app.core.common.exceptions import CreditLineNotFound
+from app.core.common.models.mongo import DisbursementsModel
+from app.core.common.calculate_process import CalculateProcess
 from app.core.products.purchase.process import PurchaseProcess
+from app.core.disbursement_request.helpers import get_quotas_late
 from app.core.payments.event_notification import EventNotification
 from app.core.disbursement_request.handlers import DisbursementHandler
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
+from app.core.disbursement_request.cron_task import NotifyApplicationsCloseToLateOrAfter
+from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.enums import (
     CreditLinesArrearTypes,
     DisbursementStatus,
     NotifyTemplatesName
 )
-from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
-from app.core.disbursement_request.handlers_errors import handle_exceptions_credit_arrears
 from app.core.common.utils import (
     add_or_substract_time,
     meta_date,
@@ -29,12 +36,11 @@ from app.core.common.utils import (
     info_dates_extract,
     info_dates_extract_product
 )
-from app.core.common.services import StpApi
-
 from app.core.common.infraestructure.event_bridge_service_provider import (
     EventBridgeServiceProvider
 )
 from app.core.common.infraestructure.queryset import (
+    ClientCloseToArrearQuerySet,
     DisbursementQuerySet,
     CreditLinesQuerySet,
     CreditRequestQuerySet,
@@ -46,9 +52,6 @@ from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
     TemplateQuerySet
 )
-from app.core.common.utils import bytes_to_json
-from app.core.common.models.mongo import DisbursementsModel
-from app.core.common.services import MsExtractsApi
 
 GENERAL_STRING_FORMATTING = "{}-{}"
 
@@ -971,6 +974,75 @@ def send_notify_users():
         disbursements,
         NotifyTemplatesName.CUT_DAY_DEBT.value
     )
+
+
+@shared_task
+def notify_app_about_to_arrear():
+    product_to_notify = ProductsQuerySet. \
+        find_all_query({"collection_report__exists": True})
+
+    if not product_to_notify:
+        return {}
+
+    class_notify = NotifyApplicationsCloseToLateOrAfter()
+    for product in product_to_notify:
+        dates = class_notify.get_dates_from_days(
+            {"daysCloseToLate": [],
+             "daysOverdue": product.collection_report})
+        _, apps = class_notify.get_apps(dates, product.uuid)
+
+        for app in apps:
+            save_client_close_to_arrear.delay(app, dates)
+
+
+@shared_task
+def save_client_close_to_arrear(app: dict, dates: dict):
+    disbursement = app.get('application')
+    quota = app.get('quota')
+    contact, product, _ = get_base_records(
+        {'contactId': disbursement['contact_id'], 'productId': disbursement['product_id']})
+    credit_line = CreditLinesQuerySet.find({'id': disbursement.get('credit_line_id')})
+    credit_request = CreditRequestQuerySet.find({'code': credit_line.credit_request_id})
+    info_contact = credit_request.contact
+    quotas = disbursement.get("quotas", [])
+    quotas_late, _ = get_quotas_late(quotas)
+    days_left_to_expire = dates.get('datesWithConfig', 0).get(
+        quota.get('payment_date'), 0).get('days', 0)
+    calculations_config = ProductsQuerySet.get_calculation_config(product)
+
+    calculate_instance = CalculateProcess(
+        contact=contact,
+        product=product,
+        calculations_config=calculations_config,
+        disbursement=disbursement,
+        specific_date=get_now(True)
+    )
+    _ = calculate_instance.process()
+
+    values_to_paid = (
+        calculate_instance.to_pay_at_date()
+        if calculate_instance else ''
+    )
+
+    data_to_save = {
+        "created_at": get_now(),
+        "list_date": get_now(),
+        "document": info_contact.get('document_customer', ''),
+        "full_name": info_contact.get('full_name', ''),
+        "phone": info_contact.get('phone', ''),
+        "email": info_contact.get('email', ''),
+        "date_disbursed": disbursement.get('plan_start_date'),
+        "disbursement_amount": disbursement.get('principal'),
+        "credit_line": credit_line.uid,
+        "days_left_to_expire": days_left_to_expire,
+        "due_date_quota": quota.get('payment_date'),
+        "value_due_quota": quota.get('charges', 0).get('cuota', 0),
+        "number_quota_late": quotas_late,
+        "total_quotas": disbursement.get('periods'),
+        "debt_to_date": values_to_paid.get('value')
+    }
+
+    ClientCloseToArrearQuerySet.save_record(data_to_save)
 
 
 class ProfileNotify:

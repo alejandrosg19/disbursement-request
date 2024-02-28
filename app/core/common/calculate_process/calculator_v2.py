@@ -81,9 +81,10 @@ class CalculateProcess(CalculateProcess):
         self.params["params"]["capital"] = float(self.disbursement.principal)
         self.params["params"]["init_date"] = self.specific_date
         self.params["params"]["periods"] = self.disbursement.periods
-        self.params["params"]["additional_config"] = getattr(
-            self.product,
-            "additional_config", {})
+        if not constants.get("additional_config", None):
+            self.params["params"]["additional_config"] = getattr(
+                self.product,
+                "additional_config", {})
         if self.iva_device:
             self.params["params"]["other_capitals"] = self.product.other_capitals
 

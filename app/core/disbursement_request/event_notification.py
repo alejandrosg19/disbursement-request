@@ -11,6 +11,7 @@ from app.core.common.utils import (
 )
 from app.core.common.services import TagApi
 from app.core.common.calculate_process import CalculateProcess
+from app.core.disbursement_request.helpers import get_quotas_late
 from app.core.disbursement_request.map_dict import update_data_map
 from app.core.disbursement_request.handlers_errors import handle_exceptions_notify_app
 from app.core.common.infraestructure.queryset import (
@@ -63,10 +64,7 @@ def notify_about_to_be_late_or_after(
     _ = calculate_instance.process()
     info_disbursement = format_mongo_object(disbursement)
     quotas = info_disbursement.get("quotas", [])
-    quotas_late = 0
-    for quota in quotas:
-        if quota.get("is_late", None) == 1:
-            quotas_late += 1
+    quotas_late, _ = get_quotas_late(quotas)
 
     info_disbursement["total_quotas"] = quotas[-1].get(
         "quota_number") if quotas else "-"

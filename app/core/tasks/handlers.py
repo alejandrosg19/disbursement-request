@@ -2,6 +2,7 @@ import os
 import importlib
 import requests
 from os import environ
+from app.core.disbursement_request.handlers import DisbursementHandler
 from config import settings, redis, file_handler
 from app.core.common.utils import bytes_to_json, get_now
 from celery import shared_task
@@ -14,8 +15,7 @@ from app.core.common.infraestructure.queryset import (
     ContactQuerySet,
     PaymentsQuerySet,
     ReverseModelQuerySet,
-    PrepaidQuerySet,
-    TmpDataQuerySet
+    PrepaidQuerySet
 )
 from app.core.common.transaction_notifications import (
     NotifyTransaction
@@ -175,7 +175,7 @@ class TasksHandler:
         }
 
     @staticmethod
-    def delete_redis_key(request) -> str:
+    def delete_redis_key(credit_line_id) -> str:
         """_summary_
 
         Args:
@@ -186,11 +186,8 @@ class TasksHandler:
         Returns:
             str: "Success"
         """
-        redis_key = request.get("redis_key")
-        TmpDataQuerySet.delete_record({
-            "key": redis_key
-        })
-        return f"key {redis_key} deleted"
+        DisbursementHandler.clean_data_of_line_in_redis(credit_line_id)
+        return f"key {credit_line_id} deleted"
 
     @staticmethod
     def run_action(request: dict) -> str:

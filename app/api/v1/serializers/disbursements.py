@@ -638,10 +638,6 @@ class InfoForgive(BaseModel):
         description="forgiven amount")
 
 
-class DisbursementForgiveResponseSerializer(BaseModel):
-    data: InfoForgive
-
-
 class InfoDisbursementWithProductVersion(BaseModel):
     uid: str = field_handler('DISBURSEMENT_UID')
     uuid: str = field_handler('DISBURSEMENT_UUID')

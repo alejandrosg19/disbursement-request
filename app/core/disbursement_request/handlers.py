@@ -34,7 +34,6 @@ from app.core.common.infraestructure.queryset import (
     TmpDataQuerySet
 )
 from app.core.common.infraestructure.credit_process import CreditProccess
-from app.core.payments.release_capital import ReleaseCapital
 from app.core.common.utils import (
     get_now,
     get_date_from_str,
@@ -64,7 +63,6 @@ from app.core.common.exceptions import (
     ScopeNotFound,
     DataRequredPrepaid,
     ProductConfigNotFound,
-    DisbursementNotAllowForgiven,
     ExceedsAllowedForgiven,
     InvalidEmail,
     CreditRequestMissingTransitions,
@@ -1808,83 +1806,6 @@ class DisbursementHandler:
         return {
             "data": data_response,
             "pagination": info_disbursements.get("pagination", ""),
-        }
-
-    @staticmethod
-    def forgive_disbursement(request: dict) -> dict:
-        """[summary]
-
-        Args:
-            request (dict): {
-                'contactId': '',
-                'disbursedId': '',
-                'params': {
-                    "userId": 1
-                }
-            }
-
-        Returns:
-            dict
-        """
-        contact, _, disbursement = get_base_records(request)
-
-        if str(disbursement.contact_id) != str(contact.get("id", {})):
-            raise DisbursementNotBelong
-
-        _, product, _ = get_base_records({
-            "productId": disbursement.product_id
-        })
-
-        calculations_config = ProductsQuerySet.get_calculation_config(product)
-
-        if not calculations_config:
-            raise ProductConfigNotFound
-
-        calculate_instance = CalculateProcess(
-            contact=contact,
-            product=product,
-            calculations_config=calculations_config,
-            disbursement=disbursement
-        )
-        _ = calculate_instance.process()
-
-        to_pay_at_date = calculate_instance.to_pay_at_date()
-        total_to_pay = recursive_get(to_pay_at_date, "total", default=0)
-
-        if disbursement.flow_state != DisbursementStatus.COMPLETED.value:
-            raise DisbursementNotAllowForgiven
-
-        max_amount_allowed_to_forgive = recursive_get(
-            settings.TOLERANCE_VALUES,
-            'loanForgiveTolerance',
-            default=0
-        )
-        if total_to_pay > max_amount_allowed_to_forgive:
-            raise ExceedsAllowedForgiven
-
-        params = {
-            'state': DisbursementStatus.PAID.value,
-        }
-
-        product_transitions = ProductsQuerySet.get_transitions_config(product)
-        transition_processor = TransitionProcess(
-            data={},
-            params=params,
-            disbursement=disbursement,
-            transitions=product_transitions,
-            product=product
-        )
-
-        # Update status disbursements
-        transition_processor.run()
-
-        # Update quotas, credict line and disbirsements
-        handle_case = ReleaseCapital()
-        handle_case.execute(
-            credit_line_id=disbursement.credit_line_id
-        )
-        return {
-            "forgivenAmount": total_to_pay
         }
 
     @staticmethod
