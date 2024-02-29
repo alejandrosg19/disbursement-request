@@ -221,21 +221,21 @@ class DisbursementView:
             format_error(e, response)
 
     @api.validate(
-        json=UpdateCalculatorDisbursementSerializer,
+        json=None,
         resp=Response(
-            HTTP_200=CalculatorDisbursementResponseSerializer,
+            HTTP_200=None,
             HTTP_403=None
         ), tags=['Disbursement']
     )
-    def on_post_update_constans(self, request, response, contact_id,
-                                disbursement_id):
+    def on_post_update_constans(self, request, response, app_type,
+                                uid):
         """
-        Update disbursement constants
+        Update disbursement/credit_line constants
         """
-        data = request.media
+        data = request.media or {}
         params = {
-            'contactId': contact_id,
-            'disbursedId': disbursement_id
+            'app_type': app_type,
+            'uid': uid
         }
         try:
             result = DisbursementHandler \

@@ -478,3 +478,25 @@ class TagApi:
             error = "ExternalApi error {}".format(e)
             logger.error(error)
             return []
+
+
+class CalculatorAPi:
+    headers = {
+        'Content-Type': GENERA_CONTENT_TYPE,
+    }
+
+    @staticmethod
+    def change_constant(url: str, app: str, constants: dict):
+        try:
+            base_url = f"{url}/api/v1/application/{app}/modify_charges"
+            response = requests.post(
+                url=base_url,
+                json=constants
+            )
+            if response.status_code == 200:
+                return 200, response.json()
+            return response.status_code, response.text
+        except requests.exceptions.RequestException as e:
+            error = "Calculator error {}".format(e)
+            logger.error(error)
+            return 500, error

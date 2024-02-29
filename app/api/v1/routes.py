@@ -133,8 +133,7 @@ routes = {
     '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
     'bank-info': DisbursementBankInfoView(),
 
-    '/api/contacts/{contact_id}/disbursement/{disbursement_id}/'
-    'calc-config': {
+    '/api/v1/update_constants/{app_type}/{uid}': {
         'view': DisbursementView(),
         'suffix': 'update_constans'
     },

@@ -45,6 +45,7 @@ from app.core.common.utils import (
     last_day_month
 )
 from app.core.common.exceptions import (
+    AppOrUrlsNotFound,
     DisbursementState,
     KeysNotMatch,
     CreditLineNotFound,
@@ -74,7 +75,8 @@ from app.core.common.exceptions import (
     DisbursementDatePriorOneAlreadyActive,
     ContactNotFound,
     DisbursementNotFound,
-    DataRequredContactOrCredit
+    DataRequredContactOrCredit,
+    AppNotFound
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -94,7 +96,7 @@ from app.core.common.infraestructure.utils import (
 )
 from app.core.common.enums import ResourcesCalculator
 from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.services import DispersionApi
+from app.core.common.services import DispersionApi, CalculatorAPi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
@@ -1229,8 +1231,8 @@ class DisbursementHandler:
              params (dict): Example
                 ::
                     {
-                    'contactId' str: '111'
-                    'disbursementId' str: '111'
+                    'app_type' str: 'credit_lines/disbursements'
+                    'uid' str: '111'
                 }
             data (dict): Example{
                 "constants": {
@@ -1245,38 +1247,38 @@ class DisbursementHandler:
         Returns:
             dict
         """
-        contact, _, disbursement = get_base_records(params)
-        if disbursement.contact_id != contact["id"]:
-            raise DisbursementNotBelong
-        if disbursement.flow_state == DisbursementStatus.PAID.value:
-            raise DisbursementState(DisbursementStatus.PAID.name)
+        type_app = params.get("app_type", None)
+        uid = params.get("uid", None)
+        init_date = params.get("init_date", None)
 
-        data_update = []
-        for key, _ in data.items():
-            if key == "constants":
-                data_constants = data["constants"]
-                product_constants = disbursement.calculator_config["constants"]
-                constants = data_constants.keys() & product_constants.keys()
-                if not constants:
-                    continue
-                constants.add('fng_type')
-                info_update = dict((constant_key, constant_value)
-                                   for constant_key, constant_value
-                                   in (data_constants.items())
-                                   if constant_key in constants and not isinstance(constant_value, str))
+        query_params = {
+            "uid": uid
+        }
+        app_info = CreditLineHandler.applications_constants(
+            type_app, query_params)
+        if not app_info.get("data", []):
+            raise AppNotFound(uid, type_app)
 
-                field_query = "set__calculator_config__constants"
-                query_update = disbursement_utils \
-                    .query_update_calculator_config(field_query, info_update)
-                disbursement_update = DisbursementQuerySet \
-                    .update({'id': str(disbursement.id)}, query_update)
-                data_update = disbursement_update \
-                    .calculator_config["constants"]
+        charges_to_change = [
+            "effective_annual_rate",
+            "due_effective_annual_rate"
+        ]
+        data_to_update = {}
+        for key, value in data.items():
+            if key not in charges_to_change:
+                continue
+            data_to_update[key] = value
 
-        if not data_update:
+        if not data_to_update:
             raise KeysNotMatch
 
-        return {"constants": data_update}
+        change_types = {
+            "disbursements":
+                DisbursementHandler.update_disbursement_constants,
+            "credit_lines":
+                DisbursementHandler.update_line_constants
+        }
+        return change_types[type_app](uid, data_to_update, init_date)
 
     @staticmethod
     def get_calculator_configuration(params: dict, data: dict) -> dict:
@@ -2489,3 +2491,93 @@ class DisbursementHandler:
         """
         disbursements = DisbursementQuerySet.find_all(query)
         return float(sum(diccionario[key] for diccionario in disbursements))
+
+    @staticmethod
+    def update_disbursement_constants(
+        uid: str,
+        constants: dict,
+        init_date: str
+    ) -> dict:
+        """_summary_
+
+        Args:
+            uid (str): _description_
+            constants (dict): _description_
+            init_date (str): _description_
+
+        Returns:
+            dict: _description_
+        """
+        disbursement = DisbursementQuerySet.find({
+            "uid": uid,
+            "is_active": True,
+            "deleted_at": None
+        })
+
+        if not disbursement:
+            raise DisbursementNotFound
+
+        calculator_url = recursive_get(
+            disbursement.calculator_config,
+            'version_calculator.url',
+            None
+        )
+        if not calculator_url:
+            raise AppOrUrlsNotFound
+
+        data_to_calcuator = {
+            "name": "interest",
+            "config": {
+                "init_date": init_date
+            }
+        }
+        code, response = CalculatorAPi.change_constant(
+            calculator_url,
+            uid,
+            data_to_calcuator
+        )
+        data_to_calcuator["config"].update(constants)
+        field_query = "set__calculator_config__constants"
+        query_update = disbursement_utils \
+            .query_update_calculator_config(field_query, info_update)
+        disbursement_update = DisbursementQuerySet \
+            .update({'id': str(disbursement.id)}, query_update)
+        data_update = disbursement_update \
+            .calculator_config["constants"]
+
+    @staticmethod
+    def update_line_constants(
+        uid: str,
+        constants: dict,
+        _: str
+    ) -> dict:
+
+        credit_line = CreditLinesQuerySet \
+            .get_by_line({
+                'uid': uid,
+                'deleted_at': None,
+                "is_active": True
+            })
+
+        if not credit_line:
+            raise CreditLineNotFound
+
+        query = {
+            "code": credit_line.credit_request_id,
+            "product_config__calculator_config__version_information__exists": True,
+            "product_config__calculator_config__version_information__ne": {}
+        }
+        credit_request = CreditRequestQuerySet.find(query)
+        if not credit_request:
+            raise CreditRequestNotFound
+
+        field_query = "set__product_config__charges"
+        query_update = disbursement_utils.query_update_calculator_config(
+            field_query, constants
+        )
+        credit_request = CreditRequestQuerySet.update({
+            'id': str(credit_request.id
+                      )},
+            query_update
+        )
+        return credit_request.product_config["charges"]

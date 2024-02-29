@@ -682,3 +682,9 @@ class AppRequired(Exception):
     def __init__(self, app):
         self.code = 411
         self.message = f"Type of app {app} not found"
+
+
+class AppNotFound(Exception):
+    def __init__(self, app, app_type):
+        self.code = 411
+        self.message = f"app {app} type {app_type} not found"
