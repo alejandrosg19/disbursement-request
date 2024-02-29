@@ -363,3 +363,46 @@ def validate_tags(tags, tags_to_validate):
         if item.lower() in assigned_tags:
             return True
     return False
+
+
+def delete_keys(data: dict, keys_to_delete: list) -> dict:
+    """_summary_
+
+    Args:
+        data (dict): {
+            "value1":{
+                "value2":1
+            },
+            "value4":[
+                {
+                    "value4":1
+                }
+            ]
+        }
+        keys_to_delete (list): ["value1.value2", "value3.0.value4"]
+
+    Returns:
+        dict: dict with keys deleted
+    """
+    def delete_recursive(obj, keys):
+        if not keys:
+            return
+        key = keys[0]
+        if isinstance(obj, list):
+            for item in obj:
+                delete_recursive(item, keys)
+        elif isinstance(obj, dict):
+            if key in obj:
+                if len(keys) == 1:
+                    del obj[key]
+                else:
+                    delete_recursive(obj[key], keys[1:])
+            else:
+                for value in obj.values():
+                    delete_recursive(value, keys)
+
+    for key in keys_to_delete:
+        keys = key.split('.')
+        delete_recursive(data, keys)
+
+    return data

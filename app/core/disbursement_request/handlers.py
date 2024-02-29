@@ -7,16 +7,21 @@ import importlib
 import operator
 from os import environ
 from config import logger
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import wait
+from config import settings
 from operator import itemgetter
 from app.core.common import utils
-from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
-from config import settings
 from bson.objectid import ObjectId
+from concurrent.futures import wait
 from app.core.common.utils import validate_bool
+from concurrent.futures import ThreadPoolExecutor
+from app.core.common.services import DispersionApi
 from app.core.common.enums import DisbursementStatus
+from app.core.common.enums import ResourcesCalculator
+from app.core.credit_line.handlers import CreditLineHandler
 from constants_and_utils.utils.helpers import recursive_get
+from app.core.common.infraestructure.credit_process import CreditProccess
+from app.core.disbursement_request.transition_process import TransitionProcess
+from app.core.common.infraestructure.s3_service_provider import S3ServiceProvider
 from app.core.common.helpers import (
     get_base_records,
     validate_keys_in_dict
@@ -33,7 +38,6 @@ from app.core.common.infraestructure.queryset import (
     PaymentMethodsSqlQuerySet,
     TmpDataQuerySet
 )
-from app.core.common.infraestructure.credit_process import CreditProccess
 from app.core.common.utils import (
     get_now,
     get_date_from_str,
@@ -80,21 +84,18 @@ from app.core.disbursement_request.helpers import (
     validate_format_date,
     rename_and_add_key_in_list_of_dict,
     Paginator,
-    add_last_day
+    add_last_day,
+    validate_of_fields_to_delete
 )
 
 from app.core.common.calculate_process import (
     CalculateProcess,
     CreateOrUpdatePrepaidItem
 )
-from app.core.disbursement_request.transition_process import TransitionProcess
 from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
 )
-from app.core.common.enums import ResourcesCalculator
-from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.services import DispersionApi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
@@ -631,6 +632,7 @@ class DisbursementHandler:
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
         debt_date = params.get('debtDate', "")
+        skip_keys = params.get('skip_keys', False)
         id_disbursement = params.get('idDisbursement', "")
 
         with_calculations = params.get('withCalculations', True)
@@ -715,7 +717,8 @@ class DisbursementHandler:
             log_cal_sentry=log_cal_sentry,
             check_states_in_cal=check_states_in_cal,
             key_process_redis=key_process_redis,
-            cut_day_consultation=cut_day_consultation
+            cut_day_consultation=cut_day_consultation,
+            skip_keys=skip_keys
         )
 
     @staticmethod
@@ -731,6 +734,7 @@ class DisbursementHandler:
         check_states_in_cal = kwargs.get("check_states_in_cal", False)
         cut_day_consultation = kwargs.get("cut_day_consultation", False)
         key_process_redis = kwargs.get("key_process_redis")
+        skip_keys = kwargs.get("skip_keys")
 
         applications_payments = []
         itemized_charges = {}
@@ -878,6 +882,10 @@ class DisbursementHandler:
 
         if not response['credit_line']:
             response.pop('credit_line')
+
+        if skip_keys:
+            response = validate_of_fields_to_delete(
+                response, product, "endpoint_debt")
 
         return response
 
@@ -2344,6 +2352,7 @@ class DisbursementHandler:
     def get_all_info(params: dict) -> dict:
         contact_id = params.get('contact_id')
         credit_line_uid = params.get('credit_line_uid')
+        skip_keys = params.get('skip_keys', False)
 
         if not credit_line_uid and not contact_id:
             raise DataRequredContactOrCredit
@@ -2388,6 +2397,14 @@ class DisbursementHandler:
                         format_mongo_object(payment))
 
                 credit_line_data["disbursements"].append(disbursement)
+
+            if skip_keys:
+                _, product, _ = get_base_records({
+                    'productId': credit_line.product_id
+                })
+                credit_line_data = validate_of_fields_to_delete(
+                    credit_line_data, product, "endpoint_all_info")
+
             response.update({credit_line_data["uid"]: credit_line_data})
 
         return response
