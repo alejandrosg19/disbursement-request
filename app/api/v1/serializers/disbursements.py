@@ -37,7 +37,7 @@ class GeneralInfoDisbursement(BaseModel):
     plan_start_date: str = field_handler('START_DATE')
     quotas: Optional[List[InfoQuotas]]
     calculator_config: Optional[CalculatorConfig]
-    contact_bank: GeneralContactBank
+    contact_bank: Optional[GeneralContactBank]
     contact_forms: Optional[ContactForms]
     concept: Optional[str] = Field(
         None,

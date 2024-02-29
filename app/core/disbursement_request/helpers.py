@@ -1,27 +1,29 @@
 import math
 import datetime
 from os import environ
-from config import settings, logger
 from operator import itemgetter
 from config.settings import AWS
+from config import settings, logger
 from app.core.common.helpers import html_to_pdf
-from app.core.common.utils import format_mongo_object
 from constants_and_utils.utils.helpers import recursive_get
 from app.core.common.calculate_process import CalculateProcess
+from app.core.common.utils import delete_keys, format_mongo_object
+from app.core.common.infraestructure.queryset import TemplateQuerySet
+from app.core.disbursement_request.exceptions import IncorrectDateFormat
 from app.core.common.enums import (
     CreditLineStatus,
     DisbursementStatus,
     NotifyTemplatesName
 )
 from app.core.common.infraestructure.queryset import (
-    CreditRequestQuerySet, DisbursementQuerySet, CreditLinesQuerySet, ProductsQuerySet
+    CreditRequestQuerySet,
+    DisbursementQuerySet,
+    CreditLinesQuerySet,
+    ProductsQuerySet
 )
-from app.core.disbursement_request.exceptions import IncorrectDateFormat
 from app.core.common.infraestructure.s3_service_provider import (
     S3ServiceProvider
 )
-from app.core.common.infraestructure.queryset import TemplateQuerySet
-
 from app.core.common.utils import (
     get_now, short_date,
     meta_date,
@@ -132,6 +134,19 @@ def get_quotas_late(quotas: dict):
             count_quotas_late += 1
 
     return count_quotas_late, quotas_late
+
+
+def validate_of_fields_to_delete(data: dict, product: dict, name_default_config: str) -> dict:
+    if not isinstance(product, dict):
+        product = format_mongo_object(product)
+
+    keys_to_delete = product.get('config_fields_to_omit', {})
+
+    if not keys_to_delete:
+        keys_to_delete = recursive_get(
+            settings.DEFAULT_FIELDS_TO_DELETE, name_default_config)
+
+    return delete_keys(data, keys_to_delete)
 
 
 class Paginator:
