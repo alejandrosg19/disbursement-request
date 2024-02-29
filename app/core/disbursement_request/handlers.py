@@ -632,7 +632,7 @@ class DisbursementHandler:
         str_state = params.get('states', "")
         disbursed = params.get('disbursed', "")
         debt_date = params.get('debtDate', "")
-        skip_keys = params.get('skip_keys', False)
+        source = params.get('source', None)
         id_disbursement = params.get('idDisbursement', "")
 
         with_calculations = params.get('withCalculations', True)
@@ -718,7 +718,7 @@ class DisbursementHandler:
             check_states_in_cal=check_states_in_cal,
             key_process_redis=key_process_redis,
             cut_day_consultation=cut_day_consultation,
-            skip_keys=skip_keys
+            source=source
         )
 
     @staticmethod
@@ -734,7 +734,7 @@ class DisbursementHandler:
         check_states_in_cal = kwargs.get("check_states_in_cal", False)
         cut_day_consultation = kwargs.get("cut_day_consultation", False)
         key_process_redis = kwargs.get("key_process_redis")
-        skip_keys = kwargs.get("skip_keys")
+        source = kwargs.get("source")
 
         applications_payments = []
         itemized_charges = {}
@@ -883,7 +883,7 @@ class DisbursementHandler:
         if not response['credit_line']:
             response.pop('credit_line')
 
-        if skip_keys:
+        if source and source in settings.SOURCE_ALLOWED_TO_DELETE:
             response = validate_of_fields_to_delete(
                 response, product, "endpoint_debt")
 
@@ -2352,7 +2352,7 @@ class DisbursementHandler:
     def get_all_info(params: dict) -> dict:
         contact_id = params.get('contact_id')
         credit_line_uid = params.get('credit_line_uid')
-        skip_keys = params.get('skip_keys', False)
+        source = params.get('source', None)
 
         if not credit_line_uid and not contact_id:
             raise DataRequredContactOrCredit
@@ -2398,7 +2398,7 @@ class DisbursementHandler:
 
                 credit_line_data["disbursements"].append(disbursement)
 
-            if skip_keys:
+            if source and source in settings.SOURCE_ALLOWED_TO_DELETE:
                 _, product, _ = get_base_records({
                     'productId': credit_line.product_id
                 })
