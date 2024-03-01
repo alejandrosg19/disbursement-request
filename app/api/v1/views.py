@@ -57,7 +57,6 @@ from app.api.v1.serializers.disbursements import (
     ItemsGetTransactionFilters,
     PrepaidSerializer,
     TransactionsResponseSerializer,
-    UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     GetAllInfoContact,
 
