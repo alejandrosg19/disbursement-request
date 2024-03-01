@@ -688,3 +688,9 @@ class AppNotFound(Exception):
     def __init__(self, app, app_type):
         self.code = 411
         self.message = f"app {app} type {app_type} not found"
+
+
+class CacualtorUpdateError(Exception):
+    def __init__(self, error):
+        self.code = 416
+        self.message = f"Calcualtor error: {error}"

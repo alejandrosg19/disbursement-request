@@ -76,7 +76,8 @@ from app.core.common.exceptions import (
     ContactNotFound,
     DisbursementNotFound,
     DataRequredContactOrCredit,
-    AppNotFound
+    AppNotFound,
+    CacualtorUpdateError
 )
 from app.core.disbursement_request.helpers import (
     validate_format_date,
@@ -1249,7 +1250,7 @@ class DisbursementHandler:
         """
         type_app = params.get("app_type", None)
         uid = params.get("uid", None)
-        init_date = params.get("init_date", None)
+        init_date = data.get("init_date", None)
 
         query_params = {
             "uid": uid
@@ -2525,25 +2526,26 @@ class DisbursementHandler:
         if not calculator_url:
             raise AppOrUrlsNotFound
 
+        constants["init_date"] = init_date
         data_to_calcuator = {
             "name": "interest",
-            "config": {
-                "init_date": init_date
-            }
+            "config": constants
         }
         code, response = CalculatorAPi.change_constant(
             calculator_url,
             uid,
             data_to_calcuator
         )
-        data_to_calcuator["config"].update(constants)
-        field_query = "set__calculator_config__constants"
+        if code != 200:
+            raise CacualtorUpdateError(response)
+
+        constants.pop("init_date")
+        field_query = "set__calculator_config__charges"
         query_update = disbursement_utils \
-            .query_update_calculator_config(field_query, info_update)
+            .query_update_calculator_config(field_query, constants)
         disbursement_update = DisbursementQuerySet \
             .update({'id': str(disbursement.id)}, query_update)
-        data_update = disbursement_update \
-            .calculator_config["constants"]
+        return disbursement_update.calculator_config["charges"]
 
     @staticmethod
     def update_line_constants(
