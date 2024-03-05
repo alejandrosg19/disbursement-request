@@ -143,8 +143,9 @@ def validate_of_fields_to_delete(data: dict, product: dict, name_default_config:
     keys_to_delete = product.get('config_fields_to_omit', {})
 
     if not keys_to_delete:
-        keys_to_delete = recursive_get(
-            settings.DEFAULT_FIELDS_TO_DELETE, name_default_config)
+        keys_to_delete = settings.DEFAULT_FIELDS_TO_DELETE
+
+    keys_to_delete = recursive_get(keys_to_delete, name_default_config)
 
     return delete_keys(data, keys_to_delete)
 
