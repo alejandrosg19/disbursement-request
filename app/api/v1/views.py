@@ -809,6 +809,26 @@ class CreditLineView:
         except Exception as e:
             format_error(e, response)
 
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Applications constants']
+    )
+    def on_get_all_applications_constants(self, request, response, product_uuid):
+        """
+        Create/update template
+        """
+        try:
+            result = CreditLineHandler.all_applications_constants(
+                product_uuid,
+                request.params
+            )
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
 
 class DisbursementPaymentView:
     @api.validate(

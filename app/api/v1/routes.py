@@ -223,6 +223,10 @@ routes = {
         'view': CreditLineView(),
         'suffix': 'applications_constants'
     },
+    '/api/v1/all_applications_constants/{product_uuid}': {
+        'view': CreditLineView(),
+        'suffix': 'all_applications_constants'
+    },
     # Product
     '/api/contacts/{contact_id}/product/{product_id}/'
     'contact_calculate': ApplicationPaymentPlanView(),

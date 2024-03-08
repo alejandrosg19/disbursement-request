@@ -694,3 +694,9 @@ class CacualtorUpdateError(Exception):
     def __init__(self, error):
         self.code = 416
         self.message = f"Calcualtor error: {error}"
+
+
+class CodesNotFound(Exception):
+    def __init__(self, product):
+        self.code = 411
+        self.message = f"apps for product {product} not found"
