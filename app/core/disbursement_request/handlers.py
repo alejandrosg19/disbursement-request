@@ -14,7 +14,7 @@ from bson.objectid import ObjectId
 from concurrent.futures import wait
 from app.core.common.utils import validate_bool
 from concurrent.futures import ThreadPoolExecutor
-from app.core.common.services import DispersionApi
+from app.core.common.services import DispersionApi, CalculatorAPi
 from app.core.common.enums import DisbursementStatus
 from app.core.common.enums import ResourcesCalculator
 from app.core.credit_line.handlers import CreditLineHandler
@@ -99,9 +99,6 @@ from app.core.common.infraestructure.utils import (
     disbursement_utils,
     credit_line_utils
 )
-from app.core.common.enums import ResourcesCalculator
-from app.core.credit_line.handlers import CreditLineHandler
-from app.core.common.services import DispersionApi, CalculatorAPi
 
 GENERAL_MESSAGE_DATA_SAVED = "data saved successfully"
 GENERAL_STRING_FORMATTING = "{}-{}"
