@@ -61,9 +61,9 @@ class CreditLineNotFound(Exception):
 
 
 class CreditRequestNotFound(Exception):
-    def __init__(self):
+    def __init__(self, code=""):
         self.code = 403
-        self.message = "credit request not found"
+        self.message = f"credit request {code} not found"
 
 
 class UidIncorrect(Exception):
@@ -682,3 +682,21 @@ class AppRequired(Exception):
     def __init__(self, app):
         self.code = 411
         self.message = f"Type of app {app} not found"
+
+
+class AppNotFound(Exception):
+    def __init__(self, app, app_type):
+        self.code = 411
+        self.message = f"app {app} type {app_type} not found"
+
+
+class CacualtorUpdateError(Exception):
+    def __init__(self, error):
+        self.code = 416
+        self.message = f"Calcualtor error: {error}"
+
+
+class CodesNotFound(Exception):
+    def __init__(self, product):
+        self.code = 411
+        self.message = f"apps for product {product} not found"

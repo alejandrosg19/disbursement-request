@@ -376,6 +376,10 @@ class CreditRequestQuerySet:
         return CreditRequestModel.delete(query)
 
     @staticmethod
+    def find_all_codes(query):
+        return CreditRequestModel.find_all_codes_by_query(query)
+
+    @staticmethod
     def find_and_return_paginator(params_paginator, query, not_object=None):
         return CreditRequestModel.find_and_return_paginator(
             params_paginator,

@@ -57,7 +57,6 @@ from app.api.v1.serializers.disbursements import (
     ItemsGetTransactionFilters,
     PrepaidSerializer,
     TransactionsResponseSerializer,
-    UpdateCalculatorDisbursementSerializer,
     UpdateContactDisbursementSerializer,
     GetAllInfoContact,
 
@@ -221,21 +220,21 @@ class DisbursementView:
             format_error(e, response)
 
     @api.validate(
-        json=UpdateCalculatorDisbursementSerializer,
+        json=None,
         resp=Response(
-            HTTP_200=CalculatorDisbursementResponseSerializer,
+            HTTP_200=None,
             HTTP_403=None
         ), tags=['Disbursement']
     )
-    def on_post_update_constans(self, request, response, contact_id,
-                                disbursement_id):
+    def on_post_update_constans(self, request, response, app_type,
+                                uid):
         """
-        Update disbursement constants
+        Update disbursement/credit_line constants
         """
-        data = request.media
+        data = request.media or {}
         params = {
-            'contactId': contact_id,
-            'disbursedId': disbursement_id
+            'app_type': app_type,
+            'uid': uid
         }
         try:
             result = DisbursementHandler \
@@ -803,6 +802,26 @@ class CreditLineView:
         try:
             result = CreditLineHandler.applications_constants(
                 app_type,
+                request.params
+            )
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
+    @api.validate(
+        resp=Response(
+            HTTP_200=None,
+            HTTP_403=None
+        ), tags=['Applications constants']
+    )
+    def on_get_all_applications_constants(self, request, response, product_uuid):
+        """
+        Create/update template
+        """
+        try:
+            result = CreditLineHandler.all_applications_constants(
+                product_uuid,
                 request.params
             )
             response.status = falcon.HTTP_200

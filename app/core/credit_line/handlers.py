@@ -29,6 +29,7 @@ from app.core.common.infraestructure.queryset import (
 )
 from app.core.common.exceptions import (
     ContactNotFound,
+    CreditRequestNotFound,
     ProductNotFound,
     CreditLineExist,
     InvalidAmount,
@@ -44,7 +45,8 @@ from app.core.common.exceptions import (
     CreditUpdateRequestNotFound,
     CreditUpdateRequestNotAllowed,
     UpdateRequestTypeInvalid,
-    AppRequired
+    AppRequired,
+    CodesNotFound
 )
 from app.core.disbursement_request.components.handler import ComponentsHandler
 from app.core.common.enums import NotificationType
@@ -987,7 +989,11 @@ class CreditLineHandler:
         return {'uid': credit_line.uuid}
 
     @staticmethod
-    def applications_constants(app_type, params: dict = {}) -> dict:
+    def applications_constants(
+        app_type: str,
+        params: dict = {},
+        credit_lines_codes={}
+    ) -> dict:
         """_summary_
 
         Args:
@@ -1025,9 +1031,8 @@ class CreditLineHandler:
             if key in ["uuid", "uid"]:
                 general_keys[key] = value
 
-            if key in ["credit_line_id"]:
-                base_disbursement_query[key] = value
-
+        if credit_lines_codes:
+            general_keys["credit_request_id__in"] = credit_lines_codes
         return data(params, general_keys, base_disbursement_query)
 
     @staticmethod
@@ -1056,17 +1061,20 @@ class CreditLineHandler:
             credit_request = CreditRequestQuerySet.find({
                 "code": credit_line.credit_request_id
             })
+            if not credit_request:
+                raise CreditRequestNotFound(credit_line.credit_request_id)
+
             data_credit_line[credit_line.uid] = {
-                "type": "credit_line",
+                "type": "credit_lines",
                 "configuration": credit_request.product_config.get("charges", {})
             }
             base_disbursement_query["credit_line_id"] = str(credit_line.id)
             disbursements = DisbursementQuerySet.find_all(
                 base_disbursement_query)
-            data_credit_line[credit_line.uid]["disbursements"] = {}
             for disbursement in disbursements:
-                data_credit_line[credit_line.uid]["disbursements"] = {
-                    "type": "disbursement",
+                data_credit_line[disbursement.uid] = {
+                    "uid": disbursement.uid,
+                    "type": "disbursements",
                     "configuration": disbursement.calculator_config.get(
                         "charges", {})
                 }
@@ -1093,13 +1101,14 @@ class CreditLineHandler:
         """
         data_disbursement = {}
         query.update(disbursement_query)
+        query_params["perPage"] = 100
         info = DisbursementQuerySet.find_and_return_paginator(
             query_params,
             query
         )
         for disbursement in info["disbursements"]:
             data_disbursement[disbursement.uid] = {
-                "type": "disbursement",
+                "type": "disbursements",
                 "configuration": disbursement.calculator_config.get(
                     "charges", {})
             }
@@ -1107,3 +1116,20 @@ class CreditLineHandler:
             "data": data_disbursement,
             "pagination": info["pagination"]
         }
+
+    @staticmethod
+    def all_applications_constants(product_uuid: str, params: dict = {}) -> dict:
+        base_disbursement_query = {
+            "product_config__calculator_config__version_information__exists": True,
+            "product_config__calculator_config__version_information__ne": {},
+            "product_uuid": product_uuid
+        }
+        codes = CreditRequestQuerySet.find_all_codes(base_disbursement_query)
+        if not codes:
+            raise CodesNotFound(product_uuid)
+
+        return CreditLineHandler.applications_constants(
+            app_type="credit_lines",
+            params=params,
+            credit_lines_codes=codes
+        )

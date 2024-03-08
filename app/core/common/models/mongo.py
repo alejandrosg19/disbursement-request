@@ -456,6 +456,11 @@ class CreditRequestModel(DynamicDocument):
         NotifyTransaction.notify(record.reload())
         return record.reload()
 
+    @staticmethod
+    def find_all_codes_by_query(query):
+        records = CreditRequestModel.objects.filter(**query)
+        return [record.code for record in records]
+
 
 class UpdateCreditRequestModel(BaseDocument, Document):
     uid = StringField()
