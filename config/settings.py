@@ -242,3 +242,17 @@ DETAIL_NOTIFY_TRANSACTION = {
     'line_paid': 'credit-line.paid',
     'line_deleted': 'credit-line.deleted'
 }
+SOURCE_ALLOWED_TO_DELETE = ['plurall']
+DEFAULT_FIELDS_TO_DELETE = {
+    "endpoint_debt": [
+        "disbursements.disbursement.calculator_config",
+        "disbursements.disbursement.contact_bank",
+        "disbursements.disbursement.contact_forms",
+        "disbursements.paymentPlan"
+    ],
+    "endpoint_all_info": [
+        "disbursements.calculator_config",
+        "disbursements.contact_bank",
+        "disbursements.contact_forms"
+    ]
+}
