@@ -74,6 +74,7 @@ from app.api.v1.serializers.credit_line import (
     CreditLinesRequestSerializer,
     CreditLinesRequestUpdateApplySerializer,
     CreditLinesRequestUpdateSerializer,
+    GeneralCreditLineResponseSerializer,
     GetCreditLineResponseSerializer,
     ItemsGetCreditLinesRequestFilters,
     ItemsGetLineFilters,
@@ -515,6 +516,23 @@ class ApplicationTransitionView:
 
 
 class CreditLineView:
+    @api.validate(
+        resp=Response(
+            HTTP_200=GeneralCreditLineResponseSerializer,
+            HTTP_403=None
+        ), tags=['Credit Line']
+    )
+    def on_get_validate_line(self, request, response, credit_line):
+        """
+        Validate credit line
+        """
+        try:
+            result = CreditLineHandler.validate_line(credit_line)
+            response.status = falcon.HTTP_200
+            response.media = result
+        except Exception as e:
+            format_error(e, response)
+
     @api.validate(
         json=CreateCreditLineSerializer,
         resp=Response(

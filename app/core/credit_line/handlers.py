@@ -75,6 +75,19 @@ class CreditLineHandler:
         return credit_line
 
     @staticmethod
+    def validate_line(credit_line: str) -> str:
+        line = CreditLinesQuerySet.find({
+            'uid': credit_line,
+            'is_active': True,
+            'deleted_at': None
+        })
+
+        if not line:
+            raise CreditLineNotFound()
+
+        return format_mongo_object(line, settings.KEYS_TO_OMIT_IN_CREDIT_LINE)
+
+    @staticmethod
     def get_line_by_product(contact_id: str,
                             product_uuid: str,
                             credit_request: str = '') -> dict:

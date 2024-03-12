@@ -167,6 +167,11 @@ routes = {
     },
 
     # Credit line
+    '/api/credit_line/validate/{credit_line}': {
+        'view': CreditLineView(),
+        'suffix': 'validate_line'
+    },
+
     '/api/credit_line/client/{contact_id}': {
         'view': CreditLineView(),
         'suffix': 'line_by_contact'
