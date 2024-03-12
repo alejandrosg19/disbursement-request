@@ -75,7 +75,7 @@ class CreditLineHandler:
         return credit_line
 
     @staticmethod
-    def validate_line(credit_line: str) -> str:
+    def validate_line(credit_line: str) -> dict:
         line = CreditLinesQuerySet.find({
             'uid': credit_line,
             'is_active': True,
