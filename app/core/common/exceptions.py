@@ -55,9 +55,9 @@ class DisbursementDatePriorOneAlreadyActive(Exception):
 
 
 class CreditLineNotFound(Exception):
-    def __init__(self):
+    def __init__(self, line: str = ''):
         self.code = 403
-        self.message = "credit line not found"
+        self.message = f"credit line not found {line}"
 
 
 class CreditRequestNotFound(Exception):

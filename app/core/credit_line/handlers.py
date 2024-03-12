@@ -83,7 +83,7 @@ class CreditLineHandler:
         })
 
         if not line:
-            raise CreditLineNotFound()
+            raise CreditLineNotFound(credit_line)
 
         return format_mongo_object(line, settings.KEYS_TO_OMIT_IN_CREDIT_LINE)
 
