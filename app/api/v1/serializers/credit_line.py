@@ -317,3 +317,64 @@ class ItemsGetCreditLinesRequestFilters(BaseModel):
         None,
         example="11212",
         description="credit line uid")
+
+
+class GeneralCreditLineResponseSerializer(BaseModel):
+    uid: str = Field(
+        None,
+        example="Credit line uid"
+    )
+    uuid: str = Field(
+        None,
+        example="Credit line uuid"
+    )
+    credit_type: str = Field(
+        None,
+        example='ordinario',
+        description="ordinario or rotativo"
+    )
+    is_active: bool = Field(
+        None,
+        example=True,
+        description="credit line status"
+    )
+    is_blocked: bool = Field(
+        None,
+        example=False,
+        description="credit line status"
+    )
+    state: str = Field(
+        None,
+        example=False,
+        description="allowed"
+    )
+    base: int = Field(
+        None,
+        example=False,
+        description="credit line base"
+    )
+    amount_allowed: float = Field(
+        None,
+        example=False,
+        description="credit line amount allowed"
+    )
+    amount_enabled: float = Field(
+        None,
+        example=False,
+        description="credit line amount enabled"
+    )
+    balance: float = Field(
+        None,
+        example=False,
+        description="credit line balance"
+    )
+    max_quotas_allowed: int = Field(
+        None,
+        example=False,
+        description="credit line max quotas"
+    )
+    credit_request_id: int = Field(
+        None,
+        example=False,
+        description="code credit request"
+    )

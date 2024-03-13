@@ -256,3 +256,4 @@ DEFAULT_FIELDS_TO_DELETE = {
         "disbursements.contact_forms"
     ]
 }
+KEYS_TO_OMIT_IN_CREDIT_LINE = ['id', 'contact_id', 'product_id', 'payment_day']
