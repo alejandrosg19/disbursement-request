@@ -1065,6 +1065,14 @@ class CreditLineHandler:
             dict: _description_
         """
         credit_line_query["is_active"] = True
+        if not credit_line_query.get("credit_request_id__in", None):
+            requet_query = {
+                "product_config__calculator_config__version_information__exists": True,
+                "product_config__calculator_config__version_information__ne": {}
+            }
+            codes = CreditRequestQuerySet.find_all_codes(requet_query)
+            credit_line_query["credit_request_id__in"] = codes
+
         info = CreditLinesQuerySet.find_and_return_paginator(
             query_params,
             credit_line_query
