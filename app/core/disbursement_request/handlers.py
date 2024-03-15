@@ -88,7 +88,8 @@ from app.core.disbursement_request.helpers import (
     rename_and_add_key_in_list_of_dict,
     Paginator,
     add_last_day,
-    validate_of_fields_to_delete
+    validate_of_fields_to_delete,
+    calculate_charges_values
 )
 
 from app.core.common.calculate_process import (
@@ -226,10 +227,15 @@ class DisbursementHandler:
         prepaids = PrepaidQuerySet.find(
             {'disbursement_id': str(disbursement_update['id'])})
 
+        pre_charges = calculate_charges_values(
+            principal_amount,
+            getattr(product, "pre_charges", {}))
+
         return {
             'prepaids': prepaids.get('items', {}).get('prepaid', []),
             'calculator_config': disbursement_data["calculator_config"]["constants"],
-            'payment_plan': payment_plan
+            'payment_plan': payment_plan,
+            'pre_charges': pre_charges
         }
 
     @staticmethod
