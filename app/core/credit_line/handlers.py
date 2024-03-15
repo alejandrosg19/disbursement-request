@@ -85,7 +85,15 @@ class CreditLineHandler:
         if not line:
             raise CreditLineNotFound(credit_line)
 
-        return format_mongo_object(line, settings.KEYS_TO_OMIT_IN_CREDIT_LINE)
+        _, product, _ = get_base_records({
+                "productId": line.product_id
+        })
+
+        obj_line = format_mongo_object(line, settings.KEYS_TO_OMIT_IN_CREDIT_LINE)
+        obj_product = format_mongo_object(product)
+        obj_line['product_type'] = obj_product.get('product_type', None).get('slug', None)
+
+        return obj_line
 
     @staticmethod
     def get_line_by_product(contact_id: str,
