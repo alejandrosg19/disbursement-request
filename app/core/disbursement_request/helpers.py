@@ -1,3 +1,4 @@
+import re
 import math
 import datetime
 from os import environ
@@ -42,7 +43,8 @@ def get_capital_paid(payments: list) -> float:
 def get_capital_paid_from_calc(amortized_payments: list) -> float:
     capital_paid = 0
     if amortized_payments:
-        capital_paid = sum(float(pay.get('capital', 0).get('cascade', 0)) for pay in amortized_payments.values())
+        capital_paid = sum(float(pay.get('capital', 0).get('cascade', 0))
+                           for pay in amortized_payments.values())
     return capital_paid
 
 
@@ -738,3 +740,58 @@ class BuildNotifiactionInformation:
             "email": contact.get("email", ""),
             "name": contact.get("first_name", "")
         }
+
+
+def calculate_charges_values(principal: float, config: dict) -> dict:
+    """_summary_
+
+    Args:
+        principal (float): 1000
+        config (dict): {
+            "charge_1": {"value": "0.07+{principal}"},
+            "fng_commission": {
+                "pre_value": "0.07*{principal}",
+                "value": "{pre_value}+(0.19*{pre_value})"
+            }
+        }
+    Returns:
+        dict: {'charge_1': 1000.07, 'fng_commission': 83.3}
+    """
+    response = {}
+    for key, values in config.items():
+        result = CalculateChargesValues(principal)
+        value = result.extract_and_calculate(values)
+        response[key] = value
+    return response
+
+
+class CalculateChargesValues:
+    def __init__(self, principal: float) -> None:
+        self.principal = principal
+        self.value = None
+
+    def extract_and_calculate(self, values: dict) -> int or float:
+        """_summary_
+
+        Args:
+            values (dict): {
+                    "pre_value": "0.07*{principal}",
+                    "value": "{pre_value}+(0.19*{pre_value})"
+                    }
+        Returns:
+            int or float: 83.3
+        """
+        for key, equation in values.items():
+            result = self.make_operations(equation)
+            setattr(self, key, result)
+        return int(self.value)
+
+    def make_operations(self, equation):
+        placeholders = re.findall(r'\{(.*?)\}', equation)
+        modified_data = equation
+        for placeholder in placeholders:
+            value = getattr(self, placeholder)
+            modified_data = modified_data.replace(
+                "{" + placeholder + "}", str(value))
+        result = eval(modified_data)
+        return result
