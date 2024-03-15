@@ -886,15 +886,16 @@ class DisbursementHandler:
             'pagination': info_disbursements['pagination']
         }
         # save response in redis______________________________________________
+
+        if source and source in settings.SOURCE_ALLOWED_TO_DELETE:
+            response = validate_of_fields_to_delete(
+                response, product, "endpoint_debt")
+
         DisbursementHandler.save_data_in_redis(
             response, key_process_redis)
 
         if not response['credit_line']:
             response.pop('credit_line')
-
-        if source and source in settings.SOURCE_ALLOWED_TO_DELETE:
-            response = validate_of_fields_to_delete(
-                response, product, "endpoint_debt")
 
         return response
 
