@@ -231,9 +231,14 @@ class DisbursementHandler:
             principal_amount,
             getattr(product, "pre_charges", {}))
 
+        info_calculator_config = {
+            **disbursement_data["calculator_config"]["constants"],
+            'charges': disbursement_data["calculator_config"].get("charges", {})
+        }
+
         return {
             'prepaids': prepaids.get('items', {}).get('prepaid', []),
-            'calculator_config': disbursement_data["calculator_config"]["constants"],
+            'calculator_config': info_calculator_config,
             'payment_plan': payment_plan,
             'pre_charges': pre_charges
         }
@@ -289,6 +294,8 @@ class DisbursementHandler:
             "startDate": start_date
         }
         if calculations_config.get("version_information"):
+            calculations_config["charges"] = credit_request.product_config.get(
+                'charges')
             data_to_send["principalAmount"] = constants.get('capital')
             data_to_send["numberOfPeriods"] = constants.get('periods')
 
